@@ -1,6 +1,7 @@
 # Local mode: the desktop app on your own computer
 
-No Docker, account or internet. The desktop app runs the same game rules as the server, saves on your PC, and
+No Docker or account, and no internet with a model on your PC (turn off **Use local weather** in Settings to
+stay fully offline). The desktop app runs the same game rules as the server, saves on your PC, and
 your character thinks with a model on your PC.
 
 1. Install [Ollama](https://ollama.com) and run `ollama pull llama3.2`.
@@ -10,8 +11,7 @@ your character thinks with a model on your PC.
 | What | Where |
 | --- | --- |
 | Saved game and memories | the app's user data folder (`%APPDATA%\@creature\desktop` from source) |
-| Another model | **Settings**, **AI on this computer** |
-| Another local AI server (OpenAI-compatible) | set `AIWORLD_AI_URL` |
+| Another AI or model | **Settings**, **AI** ([every provider](providers.md)) |
 | A shared server instead | **Settings**, **World server**, or start with `--url=` |
 
 While a slow model is writing a reply, other screens wait for it.

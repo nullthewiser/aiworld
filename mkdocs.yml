@@ -48,6 +48,8 @@ nav:
       - Portability and consoles: portability.md
       - Backup and restore: backup.md
       - Local mode: local-mode.md
+      - AI providers: providers.md
+      - Launch gaps: launch-gaps.md
       - Build the world: build.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md

@@ -8,7 +8,7 @@ import type { Surroundings } from './surroundings.ts';
 
 export const COOKIE = 'aiworld_local';
 
-export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose'>; memory: ReturnType<typeof memories>; around: Surroundings }
+export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test'>; memory: ReturnType<typeof memories>; around: Surroundings }
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -40,15 +40,18 @@ export async function frontDoor(door: FrontDoor) {
     return reply.code(204).send();
   });
   app.get('/bff/ai', () => door.model.status());
-  app.post<{ Body: { model?: unknown } | undefined }>('/bff/ai', async (req, reply) => {
+  app.post('/bff/ai/test', () => door.model.test());
+  app.post<{ Body: object | undefined }>('/bff/ai', async (req, reply) => {
     try {
-      await door.model.choose(req.body?.model);
+      await door.model.choose(req.body ?? {});
       return await reply.code(204).send();
     } catch (error) {
       return reply.code(400).send({ message: (error as Error).message });
     }
   });
   app.post<{ Params: { id: string }; Body: object }>('/bff/rpc/:id', async (req, reply) => {
+    // Talking may need a fresh sign-in token first.
+    if (req.params.id === 'pet_talk') await door.model.ready();
     try {
       return await reply.type('application/json').send(door.call(req.params.id, req.body as object));
     } catch (error) {

@@ -1,6 +1,7 @@
 // The one way screens talk to the game server. Behind the gateway the browser holds only a cookie;
 // without it (desktop, mobile, dev) it signs in with a device id.
 import { Client, type Session } from '@heroiclabs/nakama-js';
+import type { AiChoice, AiStatus } from '@creature/domain';
 import type { Rpc } from '@creature/domain';
 
 /** The server answered with a rule or sign-in error. */
@@ -9,9 +10,6 @@ export class SignInNeeded extends Refused {}
 
 // Nakama adds the script position to rule errors; players only need the sentence.
 const sentence = (message: string) => message.replace(/^(GoError: |Error: )+/, '').split(' at ', 1).join('');
-
-/** The model on this computer, when the game runs here. */
-export interface LocalAi { model: string; models: string[]; running: boolean }
 
 export interface ApiKey { id: string; name: string; ends: string }
 
@@ -32,13 +30,16 @@ export interface Remembered { at: number; text: string }
 
 /** What only the game on your own computer has. */
 function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
-  async function localAi(): Promise<LocalAi | undefined> {
-    return await here() ? await (await fetch('bff/ai')).json() as LocalAi : undefined;
+  async function localAi(): Promise<AiStatus | undefined> {
+    return await here() ? await (await fetch('bff/ai')).json() as AiStatus : undefined;
   }
-  async function chooseModel(model: string): Promise<void> {
-    const res = await fetch('bff/ai', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ model }) });
+  async function send(path: string, body: object): Promise<Response> {
+    const res = await fetch(path, { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) throw new Refused((await res.json() as { message: string }).message);
+    return res;
   }
+  const chooseModel = async (choice: AiChoice): Promise<void> => { await send('bff/ai', choice); };
+  const testModel = async () => await (await send('bff/ai/test', {})).json() as { ok: boolean; reply: string };
   /** Nothing on a shared server: memories stay with whoever runs the loop. */
   async function memoriesOf(petId: string): Promise<Remembered[] | undefined> {
     return await here() ? await (await fetch('bff/memories/' + encodeURIComponent(petId))).json() as Remembered[] : undefined;
@@ -46,7 +47,7 @@ function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
   async function tellWeather(seen: { name: string; temperature: number } | undefined): Promise<void> {
     if (await here()) await fetch('bff/weather', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(seen ?? {}) });
   }
-  return { localAi, chooseModel, memoriesOf, tellWeather };
+  return { localAi, chooseModel, testModel, memoriesOf, tellWeather };
 }
 
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
@@ -123,6 +124,6 @@ export function createApi(client: Server, web: Web) {
   return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { localAi, chooseModel, memoriesOf, tellWeather, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { localAi, chooseModel, testModel, memoriesOf, tellWeather, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

@@ -56,9 +56,11 @@ describe('web api behind the gateway', () => {
     const status = { model: 'a', models: ['a'], running: true };
     const { api, asked } = gateway({ 'bff/user': local, 'bff/ai': () => json(status) });
     assert.deepEqual(await api.localAi(), status);
-    await api.chooseModel('a');
-    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ model: 'a' }));
-    await assert.rejects(gateway({ 'bff/ai': () => json({ message: 'no such model' }, 400) }).api.chooseModel('b'), { message: 'no such model' });
+    const choice = { provider: 'ollama', model: 'a' };
+    await api.chooseModel(choice);
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify(choice));
+    await assert.rejects(gateway({ 'bff/ai': () => json({ message: 'no such model' }, 400) }).api.chooseModel({ provider: 'ollama', model: 'b' }), { message: 'no such model' });
+    assert.deepEqual(await gateway({ 'bff/ai/test': () => json({ ok: true, reply: 'hi' }) }).api.testModel(), { ok: true, reply: 'hi' });
     assert.equal(await gateway({ 'bff/user': signedIn }).api.localAi(), undefined);
     assert.equal(await gateway({}).api.localAi(), undefined);
   });

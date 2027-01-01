@@ -4,8 +4,6 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
 import { join } from 'node:path';
-import { localAi, OLLAMA } from '../src/ai.ts';
-import { modelChoice } from '../src/model.ts';
 import { accompany } from '../src/companion.ts';
 import { createGame } from '../src/game.ts';
 import { world } from '../../../packages/domain/src/index.ts';
@@ -19,40 +17,6 @@ import { startLocal } from '../src/start.ts';
 const folder = () => mkdtempSync(join(tmpdir(), 'aiworld-'));
 const model: Http = () => ({ code: 200, body: JSON.stringify({ choices: [{ message: { content: 'Hello!' } }] }) });
 const names = (ids: string[]) => (() => Promise.resolve(Response.json({ data: ids.map((id) => ({ id })) }))) as unknown as typeof fetch;
-
-describe('choosing the local model', () => {
-  it('uses the one asked for', async () => {
-    assert.deepEqual(await localAi({ AIWORLD_AI_URL: 'http://x/v1', AIWORLD_AI_MODEL: 'm' }), { url: 'http://x/v1', model: 'm' });
-  });
-  it('prefers llama3.2, then whatever is installed', async () => {
-    assert.equal((await localAi({}, undefined, names(['qwen', 'llama3.2:latest']))).model, 'llama3.2:latest');
-    assert.equal((await localAi({}, undefined, names(['qwen']))).model, 'qwen');
-    assert.equal((await localAi({}, undefined, names([]))).model, 'llama3.2');
-    const odd = (() => Promise.resolve(Response.json({}))) as unknown as typeof fetch;
-    assert.equal((await localAi({}, undefined, odd)).model, 'llama3.2');
-  });
-  it('still starts when nothing is listening', async () => {
-    const down = (() => Promise.reject(new Error('refused'))) as unknown as typeof fetch;
-    assert.deepEqual(await localAi({}, undefined, down), { url: OLLAMA, model: 'llama3.2' });
-  });
-});
-
-describe('changing the model while playing', () => {
-  it('offers what is installed, remembers the choice and refuses others', async () => {
-    const file = join(folder(), 'ai.json');
-    const game: Record<string, string> = {};
-    const model = await modelChoice({ file, env: {}, game, fetch: names(['a', 'b']) });
-    assert.deepEqual(await model.status(), { model: 'a', models: ['a', 'b'], running: true });
-    await model.choose('b');
-    assert.equal(game.AI_MODEL, 'b');
-    await assert.rejects(model.choose('c'), /not installed/);
-    await assert.rejects(model.choose(1), /not installed/);
-    const down = (() => Promise.reject(new Error('refused'))) as unknown as typeof fetch;
-    const later = await modelChoice({ file, env: {}, game: {}, fetch: down });
-    assert.deepEqual(await later.status(), { model: 'b', models: [], running: false });
-    await assert.rejects(later.choose('b'), /not installed/);
-  });
-});
 
 describe('requests made from inside the rules', () => {
   it('returns a real answer directly', () => {
@@ -223,7 +187,7 @@ describe('the desktop background process', () => {
     Object.assign(process.env, { AIWORLD_DATA: data, AIWORLD_WEB: web, AIWORLD_AI_MODEL: 'm' });
     let told: { url?: string; token?: string } = {};
     const host = process as unknown as { parentPort?: object };
-    host.parentPort = { postMessage: (m: { url: string; token: string }) => { told = m; } };
+    host.parentPort = { on: () => undefined, postMessage: (m: { url: string; token: string }) => { told = m; } };
     const { running } = await import('../src/main.ts');
     assert.equal(told.url, running.url);
     await running.stop();
@@ -249,8 +213,10 @@ describe('the front door', () => {
     assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: '!' })).status, 400);
     assert.deepEqual(await (await fetch(run.url + 'bff/keys', { headers: { cookie } })).json(), []);
     const ai = (body?: object) => fetch(run.url + 'bff/ai', { method: 'POST', headers: { cookie, 'X-CSRF': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
-    assert.equal((await ai({ model: 'm' })).status, 204);
-    assert.equal((await ai({ model: 'zz' })).status, 400);
+    assert.equal((await ai({ provider: 'ollama', model: 'm' })).status, 204);
+    assert.equal((await fetch(run.url + 'bff/ai/test', { method: 'POST', headers: { cookie, 'X-CSRF': '1' } })).status, 200);
+    assert.equal((await post('pet_talk', { 'X-CSRF': '1' }, {})).status, 400);
+    assert.equal((await ai({ provider: 'nobody', model: 'zz' })).status, 400);
     assert.equal((await ai()).status, 400);
     assert.equal(((await (await fetch(run.url + 'bff/ai', { headers: { cookie } })).json()) as { model: string }).model, 'm');
     const weather = (body: object) => fetch(run.url + 'bff/weather', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

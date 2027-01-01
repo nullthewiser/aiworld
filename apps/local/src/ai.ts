@@ -1,15 +1,10 @@
-// The model on this computer. Ollama by default; any OpenAI-compatible local server works.
-export const OLLAMA = 'http://127.0.0.1:11434/v1';
+// Asking a provider what it has. Ollama on this computer is the default.
 const PREFERRED = 'llama3.2';
 
-export interface LocalAi { url: string; model: string }
-/** What the Settings screen shows. */
-export interface AiStatus { model: string; models: string[]; running: boolean }
-
-/** The installed models, or nothing when no AI server answers. */
-export async function installed(url: string, send: typeof fetch = fetch): Promise<string[] | undefined> {
+/** The models on offer, or nothing when no AI server answers. Not every provider can list them. */
+export async function installed(url: string, key = '', send: typeof fetch = fetch): Promise<string[] | undefined> {
   try {
-    const res = await send(`${url}/models`, { signal: AbortSignal.timeout(2000) });
+    const res = await send(`${url}/models`, { signal: AbortSignal.timeout(5000), headers: key ? { Authorization: `Bearer ${key}` } : {} });
     return ((await res.json()) as { data?: { id: string }[] }).data?.map((m) => m.id) ?? [];
   } catch {
     // Not running yet: talking will work once it is.
@@ -17,11 +12,5 @@ export async function installed(url: string, send: typeof fetch = fetch): Promis
   }
 }
 
-/** The chosen model; otherwise llama3.2 if installed, otherwise the first installed one. */
-export async function localAi(env: Partial<Record<string, string>>, chosen?: string, send: typeof fetch = fetch): Promise<LocalAi> {
-  const url = env.AIWORLD_AI_URL ?? OLLAMA;
-  const asked = chosen ?? env.AIWORLD_AI_MODEL;
-  if (asked) return { url, model: asked };
-  const names = await installed(url, send) ?? [];
-  return { url, model: names.find((n) => n.startsWith(PREFERRED)) ?? names[0] ?? PREFERRED };
-}
+/** llama3.2 if installed, otherwise the first one. */
+export const preferred = (names: string[]): string => names.find((n) => n.startsWith(PREFERRED)) ?? names[0] ?? PREFERRED;

@@ -6,7 +6,7 @@ import { describe, it } from 'mocha';
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
 const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
-export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog');
+export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog'), safeStorage = now('safeStorage');
 `;
 registerHooks({
   resolve: (specifier, context, next) => (specifier === 'electron' ? { url: 'electron:fake', shortCircuit: true } : next(specifier, context)),
@@ -16,7 +16,7 @@ registerHooks({
 /** Starts the app once with the given settings and returns everything it did. */
 async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
   const crash = { code: second === 'crash' ? 1 : 0 };
-  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [] };
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined };
   class BrowserWindow {
     static all = [];
     static getAllWindows() { return BrowserWindow.all; }
@@ -38,8 +38,15 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
     utilityProcess: {
       fork: (script, args, options) => {
         done.forked.push(options.env);
-        return { on: (name, f) => { if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); } };
+        return {
+          postMessage: (message) => { done.answers.push(message); },
+          on: (name, f) => { if (name === 'message') done.say = f; if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); },
+        };
       },
+    },
+    safeStorage: {
+      isEncryptionAvailable: () => true, getSelectedStorageBackend: () => globalThis.backend,
+      encryptString: (text) => Buffer.from('x' + text), decryptString: (data) => { if (data[0] !== 120) throw new Error('not ours'); return data.toString().slice(1); },
     },
     dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
     app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
@@ -132,5 +139,19 @@ describe('desktop app on this computer', () => {
     const app = await start({ tag: 'crash', second: 'crash' });
     assert.match(app.errors[0], /saved game has not been changed/);
     assert.ok(app.loaded[0].replaceAll('\\', '/').endsWith('web/dist/index.html'));
+  });
+});
+
+describe('keys kept by the desktop app', () => {
+  it('seals and opens them with the system store, and not at all without a real one', async () => {
+    const app = await start({ tag: 'vault', local: { url: 'http://127.0.0.1:1/', token: 't' } });
+    const ask = async (what, text) => { await app.say({ vault: what, id: 1, text }); return app.answers.at(-1).text; };
+    globalThis.backend = 'gnome_libsecret';
+    const sealed = await ask('seal', 'k');
+    assert.notEqual(sealed, 'k');
+    assert.equal(await ask('open', sealed), 'k');
+    assert.equal(await ask('open', Buffer.from('other').toString('base64')), undefined);
+    globalThis.backend = 'basic_text';
+    assert.equal(await ask('seal', 'k'), undefined);
   });
 });

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, session, shell, utilityProcess } from 'electron';
+import { app, BrowserWindow, dialog, safeStorage, session, shell, utilityProcess } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
@@ -16,6 +16,18 @@ const ours = (url) => {
   return u.protocol === home.protocol && u.host === home.host;
 };
 
+// API keys are encrypted by the system (Windows DPAPI, macOS Keychain, a Linux keyring), or not stored at all.
+function vault({ vault: what, text }) {
+  const safe = safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text';
+  if (!safe) return undefined;
+  try {
+    return what === 'seal' ? safeStorage.encryptString(text).toString('base64') : safeStorage.decryptString(Buffer.from(text, 'base64'));
+  } catch {
+    // Sealed on another computer or by another user: the key has to be typed again.
+    return undefined;
+  }
+}
+
 /** The game in its own process, so a slow model never freezes the window. */
 let local;
 function startLocal() {
@@ -23,7 +35,9 @@ function startLocal() {
   const web = fileURLToPath(new URL('./', pathToFileURL(bundled)));
   const child = utilityProcess.fork(script, [], { env: { ...process.env, AIWORLD_DATA: app.getPath('userData'), AIWORLD_WEB: web } });
   return new Promise((resolve) => {
-    child.on('message', async ({ url, token }) => {
+    child.on('message', async (message) => {
+      if (message.vault) return child.postMessage({ id: message.id, text: vault(message) });
+      const { url, token } = message;
       // Only this window holds the key to the local game.
       await session.defaultSession.cookies.set({ url, name: 'aiworld_local', value: token, httpOnly: true, sameSite: 'strict' });
       resolve(url);

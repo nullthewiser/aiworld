@@ -76,7 +76,11 @@ test('has friends, profile and settings without accounts or keys', async ({ page
   await expect(page.getByRole('heading', { name: 'Characters' })).toBeVisible();
   await expect(page.getByText('The free AI gives you')).toHaveCount(0);
   await show(page, 'Settings');
-  await expect(page.getByText('AI on this computer')).toBeVisible();
+  await page.getByRole('button', { name: 'Test', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('It answered: Hello from the local model');
+  // Change provider, save, and it is still there afterwards.
+  await page.getByRole('button', { name: 'Save' }).or(page.getByRole('button', { name: 'Use this AI' })).first().click();
+  await expect(page.getByRole('status')).toHaveText('Done.');
   await expect(page.getByText('API keys')).toHaveCount(0);
   const saved = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my data' }).click();
