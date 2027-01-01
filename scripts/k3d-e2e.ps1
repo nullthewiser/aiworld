@@ -32,7 +32,7 @@ try {
         k3d image import -c $Cluster $image
     }
     kubectl create namespace aiworld
-    helm upgrade --install aw deploy/helm/aiworld -n aiworld --set devLogin=true --wait --timeout 8m
+    helm upgrade --install aw deploy/helm/aiworld -n aiworld --set devLogin=true --set adminSubjects=dev:admin --wait --timeout 8m
     $forward = Start-Process kubectl -ArgumentList '-n', 'aiworld', 'port-forward', 'svc/edge', '8080:8080' -PassThru
     $ready = $false
     for ($i = 0; $i -lt 60 -and -not $ready; $i++) {

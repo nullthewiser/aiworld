@@ -42,4 +42,5 @@ in the audit log.
 ## Not verified
 
 The Terraform passes `terraform validate`, and the server parts are tested against stand-ins. Nothing has been
-applied to a real Cloudflare account or domain. Helm does not yet carry these settings.
+applied to a real Cloudflare account or domain. The Helm values `admin.*`
+and `cloudflareZoneId` carry them on Kubernetes; not tried on a cluster.
