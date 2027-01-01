@@ -3,13 +3,24 @@
 ## Components
 ```mermaid
 flowchart LR
-  client["Clients: web, mobile, desktop, Xbox"] -->|"sign in, RPC"| nakama["Nakama: accounts, wallet, leaderboards"]
-  nakama --> module["apps/backend: authoritative module"]
-  module --> domain["packages/domain: pure game rules"]
-  nakama --> db[("PostgreSQL")]
-  client -.->|"current demo screen"| demo["apps/server: single demo animal"]
-  demo --> ai["packages/ai: providers, budgets"]
+  subgraph Clients
+    W[Web and desktop]
+    M[Mobile]
+    X[Xbox / bridge clients]
+  end
+  W -- "HTTPS REST" --> E[Traefik edge]
+  E -- mTLS --> G[Gateway / BFF]
+  G -- "OIDC over mTLS" --> I[Identity: OpenIddict]
+  G -- "gRPC over mTLS" --> N[Nakama + sidecar]
+  M -.->|"device sign-in, local stack only"| N
+  N --> R[packages/domain: pure game rules]
+  N -- "TLS + client cert" --> DB[(PostgreSQL)]
+  I -- "TLS + client cert" --> DB
+  G -. "OTLP over mTLS" .-> O[Grafana, Loki, Tempo, Prometheus]
+  I -. "OTLP over mTLS" .-> O
 ```
+
+Who may call whom, and how certificates are issued, is in [security](security.md).
 
 ## Layers
 | Layer | Rule |

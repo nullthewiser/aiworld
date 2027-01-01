@@ -56,6 +56,17 @@ jobs:
         run: docker compose -f infra/stack/compose.yaml --env-file infra/stack/.env logs --tail 100
       - if: always()
         run: npm run stack -- down
+  # Installs the Helm chart into a throwaway cluster and plays through it.
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/k3d-e2e.sh
   container:
     runs-on: ubuntu-latest
     steps:

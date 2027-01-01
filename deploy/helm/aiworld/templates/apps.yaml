@@ -1,0 +1,164 @@
+{{- $r := .Release.Name }}
+{{- $v := .Values }}
+{{- range $name, $port := dict "gateway" 8443 "identity" 8443 "nakama" 9443 "postgres" 5432 }}
+---
+apiVersion: v1
+kind: Service
+metadata: { name: {{ $name }} }
+spec:
+  selector: { app: {{ $name }} }
+  ports: [{ port: {{ $port }} }]
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: identity }
+spec:
+  replicas: 1    # OpenIddict keys are per instance without signingSecret
+  selector: { matchLabels: { app: identity } }
+  template:
+    metadata: { labels: { app: identity } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 1654 }
+      containers:
+        - name: identity
+          image: {{ $v.images.identity }}
+          imagePullPolicy: {{ $v.images.pullPolicy }}
+          securityContext: {{- include "hardened" . | nindent 12 }}
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: {{ $v.environment }} }
+            - { name: ASPNETCORE_HTTP_PORTS, value: "" }
+            - { name: PublicUrl, value: {{ $v.publicUrl | quote }} }
+            - { name: DevLogin, value: {{ $v.devLogin | quote }} }
+            - { name: Tls__Cert, value: /certs/tls.crt }
+            - { name: Tls__Key, value: /certs/tls.key }
+            - { name: Tls__Ca, value: /certs/ca.crt }
+            - { name: Tls__Clients, value: "gateway,nakama-proxy" }
+            {{- if $v.signingSecret }}
+            - { name: Certificates__Signing, value: /signing/signing.p12 }
+            - { name: Certificates__Encryption, value: /signing/encryption.p12 }
+            {{- end }}
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: {{ $v.otlpEndpoint | quote }} }
+            - { name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf }
+            - { name: OTEL_SERVICE_NAME, value: identity }
+            {{- include "secretEnv" (dict "root" $ "name" "GatewaySecret" "key" "gateway") | nindent 12 }}
+            {{- include "secretEnv" (dict "root" $ "name" "DB_PASSWORD" "key" "identityDb") | nindent 12 }}
+            - { name: ConnectionStrings__Identity, value: "Host=postgres;Database=identity;Username=identity;Password=$(DB_PASSWORD);SSL Mode=VerifyFull;Root Certificate=/db/ca.crt;SSL Certificate=/db/tls.crt;SSL Key=/db/tls.key" }
+          ports: [{ containerPort: 8443 }]
+          readinessProbe: { tcpSocket: { port: 8443 } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: certs, mountPath: /certs, readOnly: true }
+            - { name: db, mountPath: /db, readOnly: true }
+            {{- if $v.signingSecret }}
+            - { name: signing, mountPath: /signing, readOnly: true }
+            {{- end }}
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        {{- include "certVolume" (dict "name" "certs" "release" $r "cert" "identity") | nindent 8 }}
+        {{- include "certVolume" (dict "name" "db" "release" $r "cert" "db-identity") | nindent 8 }}
+        {{- if $v.signingSecret }}
+        - { name: signing, secret: { secretName: {{ $v.signingSecret }}, defaultMode: 0440 } }
+        {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: gateway }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: gateway } }
+  template:
+    metadata: { labels: { app: gateway } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 1654 }
+      containers:
+        - name: gateway
+          image: {{ $v.images.gateway }}
+          imagePullPolicy: {{ $v.images.pullPolicy }}
+          securityContext: {{- include "hardened" . | nindent 12 }}
+          env:
+            - { name: ASPNETCORE_ENVIRONMENT, value: {{ $v.environment }} }
+            - { name: ASPNETCORE_HTTP_PORTS, value: "" }
+            - { name: PublicUrl, value: {{ $v.publicUrl | quote }} }
+            - { name: Identity__Url, value: "https://identity:8443" }
+            - { name: Nakama__Grpc, value: "https://nakama:9443" }
+            - { name: Tls__Cert, value: /certs/tls.crt }
+            - { name: Tls__Key, value: /certs/tls.key }
+            - { name: Tls__Ca, value: /certs/ca.crt }
+            - { name: Tls__Clients, value: traefik }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: {{ $v.otlpEndpoint | quote }} }
+            - { name: OTEL_EXPORTER_OTLP_PROTOCOL, value: http/protobuf }
+            - { name: OTEL_SERVICE_NAME, value: gateway }
+            {{- include "secretEnv" (dict "root" $ "name" "GatewaySecret" "key" "gateway") | nindent 12 }}
+            {{- include "secretEnv" (dict "root" $ "name" "Nakama__ServerKey" "key" "server") | nindent 12 }}
+          ports: [{ containerPort: 8443 }]
+          readinessProbe: { tcpSocket: { port: 8443 } }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: certs, mountPath: /certs, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        {{- include "certVolume" (dict "name" "certs" "release" $r "cert" "gateway") | nindent 8 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: {{ $r }}-config }
+data:
+  {{- range $path, $_ := .Files.Glob "files/*" }}
+  {{ base $path }}: {{ $.Files.Get $path | toJson }}
+  {{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: nakama }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: nakama } }
+  template:
+    metadata: { labels: { app: nakama } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 1000 }
+      containers:
+        - name: nakama
+          image: {{ $v.images.nakama }}
+          imagePullPolicy: {{ $v.images.pullPolicy }}
+          securityContext:
+            runAsUser: 1000
+            {{- include "hardened" . | nindent 12 }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              DB="nakama:$DB_PASSWORD@postgres:5432/nakama?sslmode=verify-full&sslrootcert=/db/ca.crt&sslcert=/db/tls.crt&sslkey=/db/tls.key"
+              until /nakama/nakama migrate up --database.address "$DB"; do sleep 2; done
+              exec /nakama/nakama --database.address "$DB" --socket.server_key $SERVER_KEY --data_dir /tmp/nakama \
+                --socket.address 127.0.0.1 --console.address 127.0.0.1 \
+                --session.encryption_key $SESSION_KEY --session.refresh_encryption_key $REFRESH_KEY \
+                --runtime.http_key $HTTP_KEY --console.password $CONSOLE_PASSWORD --console.signing_key $CONSOLE_KEY \
+                --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
+                --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo
+          env:
+            {{- range $name, $key := dict "DB_PASSWORD" "nakamaDb" "SERVER_KEY" "server" "SESSION_KEY" "session" "REFRESH_KEY" "refresh" "HTTP_KEY" "http" "CONSOLE_PASSWORD" "console" "CONSOLE_KEY" "consoleKey" }}
+            {{- include "secretEnv" (dict "root" $ "name" $name "key" $key) | nindent 12 }}
+            {{- end }}
+          readinessProbe: { exec: { command: [/nakama/nakama, healthcheck] }, periodSeconds: 5 }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: db, mountPath: /db, readOnly: true }
+        - name: proxy
+          image: {{ $v.images.traefik }}
+          securityContext:
+            runAsUser: 65532
+            {{- include "hardened" . | nindent 12 }}
+          args: ["--providers.file.filename=/etc/traefik/nakama-proxy.yaml", "--entrypoints.mesh.address=:9443", "--entrypoints.identity.address=127.0.0.1:9080", "--entrypoints.herald.address=127.0.0.1:9081"]
+          ports: [{ containerPort: 9443 }]
+          volumeMounts:
+            - { name: config, mountPath: /etc/traefik, readOnly: true }
+            - { name: certs, mountPath: /certs, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: config, configMap: { name: {{ $r }}-config } }
+        {{- include "certVolume" (dict "name" "db" "release" $r "cert" "db-nakama") | nindent 8 }}
+        {{- include "certVolume" (dict "name" "certs" "release" $r "cert" "nakama-proxy") | nindent 8 }}

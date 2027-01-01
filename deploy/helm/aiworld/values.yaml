@@ -1,0 +1,30 @@
+# One release per namespace (service names are fixed, as in the local stack).
+# Requires cert-manager: it issues and rotates the internal mutual-TLS certificates.
+# Where players reach the site. With edge.domain set this is https://<domain>.
+publicUrl: http://localhost:8080
+# Test sign-in for local clusters. Never on a public one.
+devLogin: false
+# ASP.NET environment. Production needs HTTPS and signingSecret.
+environment: Development
+# Secret with signing.p12 and encryption.p12, required in Production.
+signingSecret: ""
+images:
+  gateway: ghcr.io/nullthewiser/aiworld/gateway:latest
+  identity: ghcr.io/nullthewiser/aiworld/identity:latest
+  nakama: ghcr.io/nullthewiser/aiworld/nakama:latest
+  traefik: traefik:v3
+  postgres: postgres:16-alpine
+  pullPolicy: IfNotPresent
+# Existing Secret (for example from External Secrets / OpenBao) with keys:
+# postgres, nakamaDb, identityDb, gateway, server, session, refresh, http, console, consoleKey
+existingSecret: ""
+postgres:
+  storage: 5Gi
+edge:
+  serviceType: ClusterIP      # LoadBalancer on a cloud cluster
+  domain: ""                  # set both for automatic Let's Encrypt certificates
+  acmeEmail: ""
+certificates:
+  duration: 2160h             # 90 days
+  renewBefore: 720h           # renewed 30 days early
+otlpEndpoint: ""

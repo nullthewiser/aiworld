@@ -1,0 +1,37 @@
+{{- $r := .Release.Name }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsUser: 70, runAsGroup: 70, fsGroup: 70, runAsNonRoot: true }
+      containers:
+        - name: postgres
+          image: {{ .Values.images.postgres }}
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, seccompProfile: { type: RuntimeDefault } }
+          args: [-c, ssl=on, -c, ssl_cert_file=/certs/tls.crt, -c, ssl_key_file=/certs/tls.key, -c, ssl_ca_file=/certs/ca.crt,
+                 -c, ssl_min_protocol_version=TLSv1.3, -c, hba_file=/config/pg_hba.conf]
+          env:
+            {{- include "secretEnv" (dict "root" . "name" "POSTGRES_PASSWORD" "key" "postgres") | nindent 12 }}
+            {{- include "secretEnv" (dict "root" . "name" "NAKAMA_DB_PASSWORD" "key" "nakamaDb") | nindent 12 }}
+            {{- include "secretEnv" (dict "root" . "name" "IDENTITY_DB_PASSWORD" "key" "identityDb") | nindent 12 }}
+            - { name: PGDATA, value: /var/lib/postgresql/data/db }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe: { exec: { command: [pg_isready, -h, 127.0.0.1, -U, postgres] } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: certs, mountPath: /certs, readOnly: true }
+            - { name: config, mountPath: /config, readOnly: true }
+            - { name: config, mountPath: /docker-entrypoint-initdb.d/roles.sh, subPath: roles.sh, readOnly: true }
+      volumes:
+        - { name: config, configMap: { name: {{ $r }}-config } }
+        {{- include "certVolume" (dict "name" "certs" "release" $r "cert" "postgres") | nindent 8 }}
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: {{ .Values.postgres.storage }} } } }

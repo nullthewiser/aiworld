@@ -1,0 +1,39 @@
+# Internal certificate authority and one certificate per service (cert-manager).
+{{- $r := .Release.Name }}
+{{- $c := .Values.certificates }}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: { name: {{ $r }}-selfsigned }
+spec: { selfSigned: {} }
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: { name: {{ $r }}-ca }
+spec:
+  isCA: true
+  commonName: aiworld internal CA
+  secretName: {{ $r }}-ca
+  duration: 87600h
+  privateKey: { algorithm: ECDSA, size: 256 }
+  issuerRef: { name: {{ $r }}-selfsigned }
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata: { name: {{ $r }}-internal }
+spec: { ca: { secretName: {{ $r }}-ca } }
+{{- /* certificate: [common name, extra DNS name]. Database client names are role names. */}}
+{{- range $name, $cn := dict "traefik" (list "traefik") "gateway" (list "gateway") "identity" (list "identity") "nakama-proxy" (list "nakama-proxy" "nakama") "postgres" (list "postgres") "db-nakama" (list "nakama") "db-identity" (list "identity") }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: { name: {{ $r }}-{{ $name }} }
+spec:
+  secretName: {{ $r }}-tls-{{ $name }}
+  commonName: {{ first $cn }}
+  dnsNames: {{ toJson $cn }}
+  duration: {{ $c.duration }}
+  renewBefore: {{ $c.renewBefore }}
+  privateKey: { algorithm: ECDSA, size: 256, rotationPolicy: Always }
+  usages: [digital signature, server auth, client auth]
+  issuerRef: { name: {{ $r }}-internal }
+{{- end }}
