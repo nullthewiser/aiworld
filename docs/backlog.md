@@ -28,6 +28,7 @@ session that built the MVP, **B** is the session closing out the release.
 | 0.3: Luanti starter town with the same four places | B | `ai/shared-content` | built; Lua tests 100%, built on a real 5.6.1 server; linking to accounts and AI still open |
 | 0.3 cut: pull request #9 (`feature/shared-content`) and `release/0.3` (`9845ea6`) | B | | every target built on `13920b2`; docs check and PR description fixed after; rerunning |
 | **0.3 backlog close-out (owner, 18:05): B works the open rows in waves.** Wave 1: all characters in the town, shadows, property tests | B | `ai/backlog-wave-1` | wave 1 written; town and rules tests, lint, types pass; full gate not run |
+| Wave 2 (B keeps off `release/0.2`, `develop` and `main`; PR #9 is on hold until the MVP is live): block world link, replies read aloud, controller buttons, image SBOMs | B | `ai/backlog-wave-1` | source written; lint and types pass; no tests yet |
 | `ai/offline-choice` | B | | dropped: A's offline work in `release/0.2` replaces it. `release/0.3` now includes `release/0.2` (`089c218`) |
 | **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `release/0.2` (`fd1f65f`) | done: PR #4 merged into `develop`; CI and release build green, Windows installer installed and started on a build machine. Left: owner tags the beta and tries it on their PC |
 | Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `release/0.2` (`fd1f65f`) | done |
@@ -86,7 +87,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
 | JSON Forms for settings and integration screens | open |
 | HMAC-signed requests for the world bridge (standardwebhooks) | open |
-| Image signing (cosign) and SBOMs in publish | open |
+| Image signing (cosign) and SBOMs in publish | partial (0.3): SBOM and provenance written, untested; signing open |
 | Kubernetes install test passing in CI | built |
 
 ## Next: measure, cost, operate
@@ -344,7 +345,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Item | Status |
 | --- | --- |
 | Town: replace the simple scene with CC0 building, road and nature packs; more places | partial (0.3): buildings, roads and scenery; no new places |
-| Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial (0.3): town built; linking open |
+| Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial (0.3): town built; character show and say from the server written, untested; desktop local mode not linked |
 | Characters build inside a world, within limits, and changes can be undone | open |
 | In-game skill creator: players write and try skills for their character | open |
 | In-game workflow and agent creator (with the workflow engine below) | open |
@@ -406,7 +407,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Item | Status |
 | --- | --- |
 | VR through the 3D world | open |
-| Gamepad controls (needed for Xbox) | open |
+| Gamepad controls (needed for Xbox) | partial (0.3): shoulder buttons change screen; untested on a controller |
 | Account deletion and data export | built |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
@@ -421,7 +422,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Partners, names, pronouns and preferred name | open |
 | Your digital twin | open |
 | Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
-| Choose a voice | open |
+| Choose a voice | partial (0.3): replies read aloud with an installed voice; no picker yet |
 | Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | partial: tune, random and nurture work |
 | History: how personality changed over time, statistics, jobs and game history | open |
 
