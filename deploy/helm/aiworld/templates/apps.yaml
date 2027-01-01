@@ -32,6 +32,7 @@ spec:
             - { name: PublicUrl, value: {{ $v.publicUrl | quote }} }
             - { name: Logging__LogLevel__Default, value: {{ $v.dotnetLogLevel | quote }} }
             - { name: DevLogin, value: {{ $v.devLogin | quote }} }
+            - { name: AdminUrl, value: {{ $v.admin.host | empty | ternary "" (printf "https://%s" $v.admin.host) | quote }} }
             - { name: Tls__Cert, value: /certs/tls.crt }
             - { name: Tls__Key, value: /certs/tls.key }
             - { name: Tls__Ca, value: /certs/ca.crt }
@@ -85,6 +86,9 @@ spec:
             - { name: PublicUrl, value: {{ $v.publicUrl | quote }} }
             - { name: Logging__LogLevel__Default, value: {{ $v.dotnetLogLevel | quote }} }
             - { name: Identity__Url, value: "https://identity:8443" }
+            - { name: Admin__Host, value: {{ $v.admin.host | quote }} }
+            - { name: Admin__AccessTeam, value: {{ $v.admin.accessTeam | quote }} }
+            - { name: Admin__AccessAudience, value: {{ $v.admin.accessAudience | quote }} }
             - { name: Nakama__Grpc, value: "https://nakama:9443" }
             - { name: Tls__Cert, value: /certs/tls.crt }
             - { name: Tls__Key, value: /certs/tls.key }
@@ -141,9 +145,18 @@ spec:
                 --runtime.http_key $HTTP_KEY --console.password $CONSOLE_PASSWORD --console.signing_key $CONSOLE_KEY \
                 --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
                 --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo \
-                --runtime.env "ADMINS=$ADMINS"
+                --runtime.env "ADMINS=$ADMINS" \
+                --runtime.env "AI_URL=$AI_URL" --runtime.env "AI_MODEL=$AI_MODEL" --runtime.env "AI_INPUT_PER_M=$AI_INPUT_PER_M" --runtime.env "AI_OUTPUT_PER_M=$AI_OUTPUT_PER_M" --runtime.env "CLOUDFLARE_ZONE_ID=$CLOUDFLARE_ZONE_ID" --runtime.env "AI_API_KEY=$AI_API_KEY" --runtime.env "AI_KEY_SECRET=$AI_KEY_SECRET" --runtime.env "CLOUDFLARE_API_TOKEN=$CLOUDFLARE_API_TOKEN"
           env:
             - { name: ADMINS, value: {{ $v.adminSubjects | quote }} }
+            - { name: AI_URL, value: {{ $v.ai.url | quote }} }
+            - { name: AI_MODEL, value: {{ $v.ai.model | quote }} }
+            - { name: AI_INPUT_PER_M, value: {{ $v.ai.inputPerM | quote }} }
+            - { name: AI_OUTPUT_PER_M, value: {{ $v.ai.outputPerM | quote }} }
+            - { name: CLOUDFLARE_ZONE_ID, value: {{ $v.cloudflareZoneId | quote }} }
+            - { name: AI_KEY_SECRET, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: aiKey, optional: true } } }
+            - { name: AI_API_KEY, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: aiApiKey, optional: true } } }
+            - { name: CLOUDFLARE_API_TOKEN, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: cloudflareToken, optional: true } } }
             {{- range $name, $key := dict "DB_PASSWORD" "nakamaDb" "SERVER_KEY" "server" "SESSION_KEY" "session" "REFRESH_KEY" "refresh" "HTTP_KEY" "http" "CONSOLE_PASSWORD" "console" "CONSOLE_KEY" "consoleKey" }}
             {{- include "secretEnv" (dict "root" $ "name" $name "key" $key) | nindent 12 }}
             {{- end }}

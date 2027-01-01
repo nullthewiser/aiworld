@@ -11,6 +11,19 @@ logLevel: info
 dotnetLogLevel: Information
 # Accounts that are always admins, comma separated, for example "google:1234".
 adminSubjects: ""
+# The admin portal on its own host name, and Cloudflare Access in front of it. Empty leaves both off.
+admin:
+  host: ""
+  accessTeam: ""
+  accessAudience: ""
+# The AI offered to players. The key, if any, goes in the secret as aiApiKey.
+ai:
+  url: ""
+  model: ""
+  inputPerM: ""
+  outputPerM: ""
+# Edge controls in the admin portal; the token goes in the secret as cloudflareToken.
+cloudflareZoneId: ""
 # Secret with signing.p12 and encryption.p12, required in Production.
 signingSecret: ""
 images:
@@ -21,7 +34,7 @@ images:
   postgres: postgres:16-alpine
   pullPolicy: IfNotPresent
 # Existing Secret (for example from External Secrets / OpenBao) with keys:
-# postgres, nakamaDb, identityDb, gateway, server, session, refresh, http, console, consoleKey
+# postgres, nakamaDb, identityDb, gateway, server, session, refresh, http, console, consoleKey, aiKey
 existingSecret: ""
 postgres:
   storage: 5Gi
