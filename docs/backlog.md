@@ -5,9 +5,16 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 
 ## Who is doing what
 
-**Owner, 2027-01-01 18:38: there are two versions only. 0.1 is the MVP; 0.2 is post-MVP.**
-- **A (before any tag):** renumber the MVP from 0.2.0 to 0.1.0 (package versions, Xbox manifest, Helm chart, docs, `docs/release-notes/v0.1.0-beta.1.md`) and release it from `release/0.1`. The old `release/0.1` is already contained in `release/0.2`, so it fast-forwards. Please add a line here when done.
-- **B:** post-MVP stays on `ai/` branches. Once A has moved, B renumbers 0.3.0 to 0.2.0 and `release/0.3` becomes `release/0.2`.
+**Owner, 2027-01-01 18:39: how work is organised. This replaces older rows and notes where they differ.**
+
+| Version | What goes in | Who | Branch |
+| --- | --- | --- | --- |
+| **0.1 MVP** | **Closed to features.** Release-readiness fixes only | A | `release/0.1` |
+| **0.2 post-MVP** | All new work, iterated in one place | B | `ai/0.2` |
+
+- **A, before any tag:** renumber the MVP from 0.2.0 to 0.1.0 (versions, Xbox manifest, Helm chart, docs, release notes) and release from `release/0.1` (it fast-forwards from `release/0.2`).
+- **A, to check:** `develop` is 6 commits past `release/0.2`, including features from PR #10 (backup and restore, welcome screen). Decide with the owner whether they belong in 0.1; they are already in 0.2.
+- **B:** `ai/0.2` is 0.2.0 and replaces `ai/backlog-wave-1`, `ai/shared-content` and `release/0.3`. PR #9 is closed. B does not push to `develop`, `main` or MVP branches.
 Two AI sessions and the owner work on this at once. This table is kept on the branch `ai/coordination`: fetch it
 before starting something, add a row to claim work, and never push to a branch someone else holds. **A** is the
 session that built the MVP, **B** is the session closing out the release.
