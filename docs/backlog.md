@@ -290,6 +290,20 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | open |
 | Real-money earnings outside the platform (for example a sale on eBay) are only known if the player records them; mark them self-reported, never pay on them | open; needs legal and tax review |
 
+## Later: recognising supporters (after the MVP)
+One record per contribution, shown to the person, on leaderboards if they opt in, and in the admin portal.
+
+| Item | Status |
+| --- | --- |
+| Link a GitHub account; record merged pull requests, reviews and issues from GitHub's webhooks (commit text alone proves nothing) | open |
+| Record hosting support: linked worlds and servers, uptime and players served, as measured by the platform | open |
+| Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | open; see [lending compute](compute.md) |
+| Record donations and other help (moderation, art, translations, support) | open |
+| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | open |
+| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | open |
+| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | open |
+| Rewards that have real-money value need legal and tax review first | decision needed |
+
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
 addresses use ipaddr.js, one unused router package removed.
