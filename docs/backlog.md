@@ -26,6 +26,8 @@ session that built the MVP, **B** is the session closing out the release.
 | 0.3: free model packs in the Town, with streets and buildings (KayKit, CC0) | B | `ai/shared-content` (on `release/0.3`) | built; seen in local mode; town tests, lint, types pass; .NET and Lua not run |
 | 0.3: robot and human character models; `robot` species; animals still a plain shape (need a free pack) | B | `ai/shared-content` (includes `develop` `28d7e97`) | built; TypeScript tests 100%, seen in local mode; .NET, Lua, browser and mutation tests not run |
 | 0.3: Luanti starter town with the same four places | B | `ai/shared-content` | built; Lua tests 100%, built on a real 5.6.1 server; linking to accounts and AI still open |
+| 0.3 cut: pull request #9 (`feature/shared-content`) and `release/0.3` (`9845ea6`) | B | | every target built on `13920b2`; docs check and PR description fixed after; rerunning |
+| **0.3 backlog close-out (owner, 18:05): B works the open rows in waves.** Wave 1: all characters in the town, shadows, property tests | B | `ai/backlog-wave-1` | wave 1 written; town and rules tests, lint, types pass; full gate not run |
 | `ai/offline-choice` | B | | dropped: A's offline work in `release/0.2` replaces it. `release/0.3` now includes `release/0.2` (`089c218`) |
 | **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `release/0.2` (`fd1f65f`) | done: PR #4 merged into `develop`; CI and release build green, Windows installer installed and started on a build machine. Left: owner tags the beta and tries it on their PC |
 | Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `release/0.2` (`fd1f65f`) | done |
@@ -71,9 +73,9 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Install and run on the owner's Windows PC with Ollama | open (owner); gates the rest |
 | Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | open: owner to decide, off by default suggested |
 | Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | open |
-| Start the packaged Windows app in CI and check it answers | open |
+| Start the packaged Windows app in CI and check it answers | done in 0.2 |
 | Code signing, so Windows does not warn | open (needs the owner's certificate) |
-| Damaged or old save file: the app should say what to do and keep a copy | open |
+| Damaged or old save file: the app should say what to do and keep a copy | done in 0.2 |
 
 ## Next: needed before going live
 | Item | State |
@@ -341,8 +343,8 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 ## Later: world content, in-game skills and AI insight (after the MVP)
 | Item | Status |
 | --- | --- |
-| Town: replace the simple scene with CC0 building, road and nature packs; more places | open ([sources](build.md)) |
-| Luanti: a starter town with the same four places; link the adapter to accounts and AI | open |
+| Town: replace the simple scene with CC0 building, road and nature packs; more places | partial (0.3): buildings, roads and scenery; no new places |
+| Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial (0.3): town built; linking open |
 | Characters build inside a world, within limits, and changes can be undone | open |
 | In-game skill creator: players write and try skills for their character | open |
 | In-game workflow and agent creator (with the workflow engine below) | open |
