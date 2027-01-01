@@ -1,0 +1,14 @@
+name: artifact
+description: Upload build output on GitHub or Gitea
+inputs:
+  name: { required: true, description: artifact name }
+  path: { required: true, description: files to upload }
+runs:
+  using: composite
+  steps:
+    - if: github.server_url == 'https://github.com'
+      uses: actions/upload-artifact@v4
+      with: { name: "${{ inputs.name }}", path: "${{ inputs.path }}", retention-days: 30 }
+    - if: github.server_url != 'https://github.com'
+      uses: christopherhx/gitea-upload-artifact@v4
+      with: { name: "${{ inputs.name }}", path: "${{ inputs.path }}" }

@@ -1,0 +1,16 @@
+{
+  "name": "@creature/bridge",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "mocha \"test/*.test.ts\"",
+    "openapi": "node src/openapi.ts > openapi.json"
+  },
+  "dependencies": {
+    "@fastify/swagger": "^9.10.0",
+    "fastify": "^5.12.10"
+  }
+}

@@ -1,0 +1,14 @@
+services:
+  gitea:
+    image: gitea/gitea:1
+    ports: ["3000:3000", "2222:22"]
+    volumes: [gitea:/data]
+  runner:
+    image: gitea/act_runner:latest
+    profiles: [runner]
+    environment:
+      GITEA_INSTANCE_URL: ${GITEA_URL:-http://gitea:3000}
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${RUNNER_TOKEN:-}
+      GITEA_RUNNER_LABELS: "ubuntu-latest:docker://gitea/runner-images:ubuntu-latest"
+    volumes: [/var/run/docker.sock:/var/run/docker.sock, runner:/data]
+volumes: { gitea: {}, runner: {} }

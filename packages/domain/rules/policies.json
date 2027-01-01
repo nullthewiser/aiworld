@@ -1,0 +1,139 @@
+{
+  "$schema": "./policies.schema.json",
+  "settings": {
+    "visits": [
+      "nobody",
+      "friends",
+      "anyone"
+    ],
+    "gestures": [
+      false,
+      true
+    ],
+    "meet": [
+      false,
+      true
+    ]
+  },
+  "allow": {
+    "see": {
+      "or": [
+        {
+          "var": "isGuardian"
+        },
+        {
+          "and": [
+            {
+              "!": {
+                "var": "isBlocked"
+              }
+            },
+            {
+              "or": [
+                {
+                  "var": "isInvited"
+                },
+                {
+                  "or": [
+                    {
+                      "==": [
+                        {
+                          "var": "settings.visits"
+                        },
+                        "anyone"
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "==": [
+                            {
+                              "var": "settings.visits"
+                            },
+                            "friends"
+                          ]
+                        },
+                        {
+                          "var": "isFriend"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "visit": {
+      "and": [
+        {
+          "!": {
+            "var": "isBlocked"
+          }
+        },
+        {
+          "or": [
+            {
+              "==": [
+                {
+                  "var": "settings.visits"
+                },
+                "anyone"
+              ]
+            },
+            {
+              "and": [
+                {
+                  "==": [
+                    {
+                      "var": "settings.visits"
+                    },
+                    "friends"
+                  ]
+                },
+                {
+                  "var": "isFriend"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "gesture": {
+      "and": [
+        {
+          "!": {
+            "var": "isBlocked"
+          }
+        },
+        {
+          "var": "isFriend"
+        },
+        {
+          "var": "settings.gestures"
+        }
+      ]
+    },
+    "meet": {
+      "and": [
+        {
+          "!": {
+            "var": "isBlocked"
+          }
+        },
+        {
+          "var": "isFriend"
+        },
+        {
+          "var": "settings.meet"
+        },
+        {
+          "var": "otherSettings.meet"
+        }
+      ]
+    }
+  }
+}

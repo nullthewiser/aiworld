@@ -1,0 +1,467 @@
+{
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "stages": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "fromDay": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "name",
+     "fromDay"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "species": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "pet": {
+   "type": "object",
+   "properties": {
+    "startNeeds": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "startNurture": {
+     "type": "number"
+    },
+    "natureRange": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "natureWeight": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "lifespan": {
+     "type": "object",
+     "properties": {
+      "baseDays": {
+       "type": "number"
+      },
+      "confidenceDivisor": {
+       "type": "number"
+      },
+      "trustDivisor": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "baseDays",
+      "confidenceDivisor",
+      "trustDivisor"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "startNeeds",
+    "startNurture",
+    "natureRange",
+    "natureWeight",
+    "lifespan"
+   ],
+   "additionalProperties": false
+  },
+  "time": {
+   "type": "object",
+   "properties": {
+    "hourly": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "change": {
+        "type": "number"
+       },
+       "floor": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "change"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "trustLostPerMissedDay": {
+     "type": "number"
+    },
+    "trustFloor": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "hourly",
+    "trustLostPerMissedDay",
+    "trustFloor"
+   ],
+   "additionalProperties": false
+  },
+  "family": {
+   "type": "object",
+   "properties": {
+    "maxGuardians": {
+     "type": "number"
+    },
+    "minShare": {
+     "type": "number"
+    },
+    "maxShare": {
+     "type": "number"
+    },
+    "windowDays": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "maxGuardians",
+    "minShare",
+    "maxShare",
+    "windowDays"
+   ],
+   "additionalProperties": false
+  },
+  "actions": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "food": {
+        "type": "number"
+       },
+       "energy": {
+        "type": "number"
+       },
+       "joy": {
+        "type": "number"
+       }
+      }
+     },
+     "nurture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "trust": {
+        "type": "number"
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "kindness": {
+        "type": "number"
+       },
+       "sociability": {
+        "type": "number"
+       }
+      }
+     },
+     "dailyCap": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "harsh": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "needs",
+     "nurture",
+     "dailyCap"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "items": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "food": {
+        "type": "number"
+       },
+       "energy": {
+        "type": "number"
+       },
+       "joy": {
+        "type": "number"
+       }
+      }
+     },
+     "nurture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "trust": {
+        "type": "number"
+       },
+       "confidence": {
+        "type": "number"
+       },
+       "kindness": {
+        "type": "number"
+       },
+       "sociability": {
+        "type": "number"
+       }
+      }
+     },
+     "price": {
+      "type": "integer",
+      "minimum": 0
+     }
+    },
+    "required": [
+     "price"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "jobs": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "properties": {
+     "stages": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "pay": {
+      "type": "number"
+     },
+     "energy": {
+      "type": "number"
+     },
+     "cooldownHours": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "stages",
+     "pay",
+     "energy",
+     "cooldownHours"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "points": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "points": {
+      "type": "number"
+     },
+     "when": {}
+    },
+    "required": [
+     "points",
+     "when"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "achievements": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "when": {}
+    },
+    "required": [
+     "id",
+     "when"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "startingCoins": {
+   "type": "number"
+  },
+  "dailyVisitCoins": {
+   "type": "number"
+  },
+  "social": {
+   "type": "object",
+   "properties": {
+    "dailyEncounterLimit": {
+     "type": "number"
+    },
+    "visit": {
+     "type": "object",
+     "properties": {
+      "needs": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "food": {
+         "type": "number"
+        },
+        "energy": {
+         "type": "number"
+        },
+        "joy": {
+         "type": "number"
+        }
+       }
+      },
+      "nurture": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "trust": {
+         "type": "number"
+        },
+        "confidence": {
+         "type": "number"
+        },
+        "kindness": {
+         "type": "number"
+        },
+        "sociability": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    },
+    "gestures": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "properties": {
+       "needs": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "food": {
+          "type": "number"
+         },
+         "energy": {
+          "type": "number"
+         },
+         "joy": {
+          "type": "number"
+         }
+        }
+       },
+       "nurture": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "trust": {
+          "type": "number"
+         },
+         "confidence": {
+          "type": "number"
+         },
+         "kindness": {
+          "type": "number"
+         },
+         "sociability": {
+          "type": "number"
+         }
+        }
+       }
+      },
+      "required": [],
+      "additionalProperties": false
+     }
+    },
+    "meet": {
+     "type": "object",
+     "properties": {
+      "nurture": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "trust": {
+         "type": "number"
+        },
+        "confidence": {
+         "type": "number"
+        },
+        "kindness": {
+         "type": "number"
+        },
+        "sociability": {
+         "type": "number"
+        }
+       }
+      },
+      "kindnessPull": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "nurture",
+      "kindnessPull"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "required": [
+    "dailyEncounterLimit",
+    "visit",
+    "gestures",
+    "meet"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "$schema",
+  "stages",
+  "species",
+  "pet",
+  "time",
+  "family",
+  "actions",
+  "items",
+  "jobs",
+  "points",
+  "achievements",
+  "startingCoins",
+  "dailyVisitCoins",
+  "social"
+ ],
+ "additionalProperties": false
+}

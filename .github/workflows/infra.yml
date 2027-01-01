@@ -1,0 +1,15 @@
+name: infra
+on:
+  pull_request: { paths: ['infra/**'] }
+  push: { branches: [main, develop], paths: ['infra/**'] }
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix: { target: [local, aws, digitalocean, gcp] }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+      - run: tofu fmt -check && tofu init -backend=false && tofu validate
+        working-directory: infra/${{ matrix.target }}

@@ -1,0 +1,20 @@
+# Local development only: change every default password and key before exposing this.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: nakama, POSTGRES_PASSWORD: localdev }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"], interval: 3s, retries: 20 }
+  nakama:
+    image: registry.heroiclabs.com/heroiclabs/nakama:3.43.0
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:7350:7350", "127.0.0.1:7351:7351"]
+    volumes: ["../../apps/backend/dist:/nakama/data/modules:ro"]
+    environment: { NAKAMA_TELEMETRY: "0" }
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        /nakama/nakama migrate up --database.address postgres:localdev@db:5432/nakama
+        exec /nakama/nakama --database.address postgres:localdev@db:5432/nakama --runtime.js_entrypoint index.js --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800
+    healthcheck: { test: ["CMD", "/nakama/nakama", "healthcheck"], interval: 3s, retries: 30 }
+volumes: { db: {} }

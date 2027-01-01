@@ -1,0 +1,25 @@
+# Privacy and social
+
+## Defaults
+| Thing | Default | To open up |
+| --- | --- | --- |
+| Who can see or visit a character | nobody | every guardian agrees |
+| Gestures from friends | off | every guardian agrees |
+| Meeting other characters | off | both homes agree, and are friends |
+| Leaderboard | not listed | the player opts in |
+| Open chat | off | not offered until there is moderation |
+
+Closing a setting needs one guardian and applies at once. Blocking a person overrides every setting. Inviting a co-guardian requires being friends, and they must accept. Friends and blocking are Nakama's built-in features.
+
+## Outside services
+| Service | Gets | Default |
+| --- | --- | --- |
+| Open-Meteo (weather) | city name taken from the time zone, and your IP address | on; turn off in Settings |
+| OpenFreeMap (map tiles) | map area and IP address | only after "Show the real map" |
+
+Language, units and city are detected on the device. The exact location is never requested.
+
+Open-Meteo's free service is for non-commercial use. A paid or ad-funded release needs its paid plan or a self-hosted copy.
+
+## Not built
+Screens for friends, invitations and the privacy settings (the backend has them). Posting to social media. Chat with the character. When social posting is added: off by default, each account linked explicitly, and every post approved by a person.

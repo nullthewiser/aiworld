@@ -1,0 +1,140 @@
+name: release
+on:
+  push: { tags: ['v*'], branches: ['release/**'] }
+  workflow_dispatch:
+    inputs:
+      publish_steam: { type: boolean, default: false }
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: "false"
+  TURBO_TELEMETRY_DISABLED: "1"
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    container: ${{ vars.CI_E2E_IMAGE || 'node:24' }}
+    env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run regression
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - run: npm run backend
+      - run: npm run test:backend
+      - if: always()
+        run: docker compose -f infra/nakama/compose.yaml down -v
+  image:
+    needs: [regression, backend]
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          REGISTRY: ${{ vars.REGISTRY || 'ghcr.io' }}
+          TOKEN: ${{ secrets.REGISTRY_TOKEN || github.token }}
+        run: |
+          echo "$TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
+          IMAGE=$(echo "$REGISTRY/$GITHUB_REPOSITORY:$GITHUB_SHA" | tr A-Z a-z)
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+  desktop:
+    needs: regression
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run dist
+      - uses: ./.github/actions/artifact
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            apps/desktop/dist/*.AppImage
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.dmg
+      - if: matrix.os == 'windows-latest' && inputs.publish_steam
+        uses: game-ci/steam-deploy@v3
+        with:
+          username: ${{ secrets.STEAM_USERNAME }}
+          configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
+          appId: ${{ vars.STEAM_APP_ID }}
+          rootPath: apps/desktop/dist
+          depot1Path: win-unpacked
+  xbox:
+    needs: regression
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - uses: microsoft/setup-msbuild@v2
+      - run: npm ci
+      - run: npm run build
+      - run: msbuild apps/xbox/Creature.Xbox.csproj /restore /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=true /p:AppxPackageSigningEnabled=false
+      - uses: ./.github/actions/artifact
+        with: { name: xbox, path: "apps/xbox/**/*.msix" }
+  android:
+    needs: regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug
+        working-directory: apps/web
+      - uses: ./.github/actions/artifact
+        with: { name: android-debug, path: apps/web/android/app/build/outputs/apk/debug/*.apk }
+  ios:
+    needs: regression
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap add ios && npx cap sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+        working-directory: apps/web
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') && github.server_url == 'https://github.com'
+    needs: [image, desktop, xbox, android, ios]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mapfile -t files < <(find out -type f)
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_HOST != ''
+    needs: image
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+          REGISTRY: ${{ vars.REGISTRY || 'ghcr.io' }}
+        run: |
+          echo "$KEY" > key && chmod 600 key
+          IMAGE=$(echo "$REGISTRY/$GITHUB_REPOSITORY:$GITHUB_SHA" | tr A-Z a-z)
+          ssh -i key -o StrictHostKeyChecking=accept-new "$TARGET" \
+            "sudo docker pull $IMAGE && (sudo docker rm -f app || true) && sudo docker run -d --name app --restart always -p 80:8080 -v creature-data:/app/.data \$(test -f /home/deploy/creature.env && echo --env-file /home/deploy/creature.env) $IMAGE"

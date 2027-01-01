@@ -1,0 +1,22 @@
+name: runner-images
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['docker/**'] }
+  schedule: [{ cron: '0 6 * * 1' }]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: { image: [node, e2e, android] }
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          REGISTRY: ${{ vars.REGISTRY || 'ghcr.io' }}
+          TOKEN: ${{ secrets.REGISTRY_TOKEN || github.token }}
+        run: |
+          echo "$TOKEN" | docker login "$REGISTRY" -u "$GITHUB_ACTOR" --password-stdin
+          TAG=$(echo "$REGISTRY/$GITHUB_REPOSITORY/ci-${{ matrix.image }}:latest" | tr A-Z a-z)
+          docker build -f docker/${{ matrix.image }}.Dockerfile -t "$TAG" docker
+          docker push "$TAG"

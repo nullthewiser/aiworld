@@ -1,0 +1,37 @@
+# CI/CD
+
+| Pipeline | Trigger | Runs |
+| --- | --- | --- |
+| ci | pull request, `feature/**` | only what the change affects, plus a container smoke test |
+| ci | `develop`, `main` | all tests (unchanged results come from cache) |
+| release | `release/**`, `v*` tags | full regression with no cache, then all targets in parallel; tags also publish and deploy |
+| infra | changes in `infra/` | OpenTofu format and validate, per target |
+| runner-images | `docker/` changes, weekly | job container images |
+
+## Test pyramid
+| Layer | Where | Covers |
+| --- | --- | --- |
+| Unit | `packages/core/test` | simulation rules, level files |
+| Integration | `apps/server/test` | HTTP API |
+| Syntax check | desktop | `main.js` parses |
+| End to end | `apps/web/e2e` | page and 3D canvas in Chromium |
+| Smoke | `ci` container job | built image answers |
+
+No tests yet run on Android, iOS, Electron or Xbox; release only builds them.
+
+## Change detection
+Turborepo compares with the pull request base, or `develop`. A change to `levels/`, the lockfile or root config runs everything. Docs-only changes run no package tasks.
+
+## Job images
+After `runner-images` has run, set `CI_E2E_IMAGE` to the published `ci-e2e` name. Android on self-hosted runners can use `ci-android`.
+
+## Retention
+Artifacts are kept 30 days (public GitHub repos allow up to 90). Files attached to a release stay until deleted.
+
+## Gitea
+1. `docker compose -f infra/gitea/compose.yaml up -d` and finish setup at port 3000, using your machine's network address as the base URL.
+2. Copy a runner token, then `GITEA_URL=http://<address>:3000 RUNNER_TOKEN=... docker compose -f infra/gitea/compose.yaml --profile runner up -d`.
+3. macOS and Windows jobs need runners on those machines, labelled `macos-latest` and `windows-latest`.
+
+## Security
+Do not attach self-hosted runners to the public GitHub repo: a pull request from a fork can run code on them. The Gitea runner mounts the Docker socket, so use it only for trusted code.

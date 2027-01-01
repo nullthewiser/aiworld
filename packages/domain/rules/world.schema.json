@@ -1,0 +1,73 @@
+{
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "languages": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "fahrenheitRegions": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "weather": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "when": {},
+     "sky": {
+      "type": "string"
+     },
+     "ground": {
+      "type": "string"
+     },
+     "particles": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "when",
+     "sky",
+     "ground"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "night": {
+   "type": "object",
+   "properties": {
+    "sky": {
+     "type": "string"
+    },
+    "light": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "sky",
+    "light"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "$schema",
+  "languages",
+  "fahrenheitRegions",
+  "weather",
+  "night"
+ ],
+ "additionalProperties": false
+}

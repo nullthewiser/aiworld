@@ -1,0 +1,16 @@
+{
+  "name": "@creature/domain",
+  "version": "0.2.0",
+  "type": "module",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "test": "mocha \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "json-logic-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "ajv": "^8.21.0"
+  }
+}

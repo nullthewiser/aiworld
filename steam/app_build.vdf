@@ -1,0 +1,7 @@
+"AppBuild"
+{
+  "AppID" "YOUR_APP_ID"
+  "ContentRoot" "../apps/desktop/dist/win-unpacked"
+  "BuildOutput" "output"
+  "Depots" { "YOUR_DEPOT_ID" { "FileMapping" { "LocalPath" "*" "DepotPath" "." "Recursive" "1" } } }
+}

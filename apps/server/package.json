@@ -1,0 +1,16 @@
+{
+  "name": "@creature/server",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node main.ts",
+    "test": "mocha \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "fastify": "^5",
+    "@fastify/static": "^8",
+    "@creature/core": "*",
+    "@creature/ai": "*"
+  }
+}

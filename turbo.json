@@ -1,0 +1,38 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": [
+    "levels/**",
+    "package-lock.json",
+    "scripts/**"
+  ],
+  "globalPassThroughEnv": [
+    "CHROMIUM_PATH",
+    "PLAYWRIGHT_BROWSERS_PATH",
+    "AI_CONFIG",
+    "AI_CONFIG_JSON",
+    "E2E_AI_CONFIG",
+    "OPENROUTER_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY"
+  ],
+  "tasks": {
+    "test": {},
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "dist/**"
+      ]
+    },
+    "e2e": {
+      "dependsOn": [
+        "build"
+      ],
+      "outputs": [
+        "test-results/**"
+      ],
+      "cache": false
+    }
+  }
+}
