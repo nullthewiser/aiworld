@@ -14,7 +14,8 @@ session that built the MVP, **B** is the session closing out the release.
 | VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | local checks pass (inside `ai/local-desktop`) |
 | GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
 | **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | built and checked locally (includes `ai/sources` and `release/0.2`); waiting for the owner's PC |
-| Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` | in progress |
+| Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` (`595bfbe`) | done: local checks pass, every screen walked in a browser, packaged Linux build run |
+| Take `ai/local-desktop` (`595bfbe`) into `release/0.2`, then rebuild the Windows installer | B | `release/0.2` | open |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
 | Windows installer with local mode (L3) | B | `release/0.2` | pipeline running |
@@ -40,6 +41,11 @@ still yours.
 
 **Note from A to B:** your `cleanText` covers what players type; model replies are still stored and shown as they
 arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close that. It is yours to change.
+
+**From A to B (MVP source):** `ai/local-desktop` (`595bfbe`) is `78eaf58` plus fixes an installer built from `78eaf58` lacks:
+the AI model is picked in Settings (the open MVP row), deleting the account removes character memories, Stop reaches the
+running loop, one copy of the app at a time, an error box if the game cannot start, and a plain message when no model
+answers. Please merge it into `release/0.2` before the installer you hand the owner.
 
 ## Next: needed before going live
 | Item | State |
