@@ -30,6 +30,7 @@ spec:
             - { name: ASPNETCORE_ENVIRONMENT, value: {{ $v.environment }} }
             - { name: ASPNETCORE_HTTP_PORTS, value: "" }
             - { name: PublicUrl, value: {{ $v.publicUrl | quote }} }
+            - { name: Logging__LogLevel__Default, value: {{ $v.dotnetLogLevel | quote }} }
             - { name: DevLogin, value: {{ $v.devLogin | quote }} }
             - { name: Tls__Cert, value: /certs/tls.crt }
             - { name: Tls__Key, value: /certs/tls.key }
@@ -82,6 +83,7 @@ spec:
             - { name: ASPNETCORE_ENVIRONMENT, value: {{ $v.environment }} }
             - { name: ASPNETCORE_HTTP_PORTS, value: "" }
             - { name: PublicUrl, value: {{ $v.publicUrl | quote }} }
+            - { name: Logging__LogLevel__Default, value: {{ $v.dotnetLogLevel | quote }} }
             - { name: Identity__Url, value: "https://identity:8443" }
             - { name: Nakama__Grpc, value: "https://nakama:9443" }
             - { name: Tls__Cert, value: /certs/tls.crt }
@@ -133,7 +135,7 @@ spec:
             - |
               DB="nakama:$DB_PASSWORD@postgres:5432/nakama?sslmode=verify-full&sslrootcert=/db/ca.crt&sslcert=/db/tls.crt&sslkey=/db/tls.key"
               until /nakama/nakama migrate up --database.address "$DB"; do sleep 2; done
-              exec /nakama/nakama --database.address "$DB" --socket.server_key $SERVER_KEY --data_dir /tmp/nakama \
+              exec /nakama/nakama --database.address "$DB" --socket.server_key $SERVER_KEY --data_dir /tmp/nakama --logger.level {{ $v.logLevel }} \
                 --socket.address 127.0.0.1 --console.address 127.0.0.1 \
                 --session.encryption_key $SESSION_KEY --session.refresh_encryption_key $REFRESH_KEY \
                 --runtime.http_key $HTTP_KEY --console.password $CONSOLE_PASSWORD --console.signing_key $CONSOLE_KEY \

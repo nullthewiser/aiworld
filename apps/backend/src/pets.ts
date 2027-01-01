@@ -1,0 +1,45 @@
+// What a guardian does with their own pet.
+import * as game from '../../../packages/domain/src/index.ts';
+import { link, load, petIdsOf, petWrite, score, view, type Call } from './store.ts';
+
+type In<K extends keyof game.Rpc> = Partial<game.Rpc[K]['in']>;
+type Out<K extends keyof game.Rpc> = game.Rpc[K]['out'];
+
+export function create(call: Call, req: In<'pet_create'>): Out<'pet_create'> {
+  if (petIdsOf(call, call.userId).length >= 3) throw Error('at most three pets');
+  const pet = game.createPet(call.nk.uuidv4(), req.name ?? '', call.userId, call.now, req.design ?? {});
+  call.nk.storageWrite([petWrite(pet, '*'), link(call.userId, pet.id)]);
+  return view(pet, call);
+}
+
+export function care(call: Call, req: In<'pet_care'>): Out<'pet_care'> {
+  const { pet, version } = load(call, req.petId);
+  const result = game.care(pet, call.userId, String(req.action), call.now);
+  const wallet = result.coins ? [{ userId: call.userId, changeset: { coins: result.coins }, metadata: { reason: 'daily visit' } }] : null;
+  call.nk.multiUpdate(null, [petWrite(pet, version)], null, wallet, true);
+  score(call, result.points);
+  return { ...result, pet: view(pet, call) };
+}
+
+export function work(call: Call, req: In<'pet_work'>): Out<'pet_work'> {
+  const { pet, version } = load(call, req.petId);
+  const pay = game.work(pet, call.userId, String(req.job), call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return { pay, pet: view(pet, call) };
+}
+
+export function buy(call: Call, req: In<'shop_buy'>): Out<'shop_buy'> {
+  const { pet, version } = load(call, req.petId);
+  const price = game.buy(pet, call.userId, String(req.item), req.from === 'purse' ? 'purse' : 'wallet', call.now);
+  // All or nothing: if the wallet cannot cover it, the pet is not changed either.
+  const wallet = price ? [{ userId: call.userId, changeset: { coins: -price }, metadata: { item: req.item ?? '' } }] : null;
+  call.nk.multiUpdate(null, [petWrite(pet, version)], null, wallet, true);
+  return { price, pet: view(pet, call) };
+}
+
+export function setting(call: Call, req: In<'pet_setting'>): Out<'pet_setting'> {
+  const { pet, version } = load(call, req.petId);
+  const applied = game.setSetting(pet, call.userId, String(req.key), req.value);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return { applied, settings: pet.settings };
+}

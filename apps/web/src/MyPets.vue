@@ -1,0 +1,28 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import ChoiceSelect from './ChoiceSelect.vue';
+import NeedBars from './NeedBars.vue';
+import PetActions from './PetActions.vue';
+import PetSharing from './PetSharing.vue';
+import { store } from './store';
+
+const { t } = useI18n();
+const chosen = ref('');
+const pets = computed(() => store.me?.pets ?? []);
+const pet = computed(() => pets.value.find((p) => p.id === chosen.value) ?? pets.value[0]);
+const options = computed(() => pets.value.map((p) => ({ value: p.id, text: p.name })));
+</script>
+
+<template>
+  <p v-if="!pet">{{ t('noPets') }}</p>
+  <template v-else>
+    <ChoiceSelect v-if="pets.length > 1" :label="t('pets')" :model-value="pet.id" :options="options" @update:model-value="chosen = $event" />
+    <h2>{{ pet.name }}</h2>
+    <p>{{ t('stage.' + pet.stage) }} · {{ t('age', { n: pet.ageDays }) }} · {{ t('purse', { n: pet.purse ?? 0 }) }} · {{ t('parentFactor', { n: pet.parentFactor ?? 0 }) }}</p>
+    <p v-if="pet.retired">{{ t('retired') }}</p>
+    <NeedBars v-if="pet.needs" :needs="pet.needs" />
+    <PetActions v-if="!pet.retired" :pet="pet" />
+    <PetSharing :key="pet.id" :pet="pet" />
+  </template>
+</template>

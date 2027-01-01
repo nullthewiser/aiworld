@@ -1,0 +1,72 @@
+// Storage and social lookups. The rules live in packages/domain; this only reads and writes.
+import * as game from '../../../packages/domain/src/index.ts';
+
+const SYSTEM = '00000000-0000-0000-0000-000000000000';
+export const BOARD = 'care_points';
+
+/** Who is calling, and when. Passed in so tests can supply their own server and clock. */
+export interface Call { nk: nkruntime.Nakama; userId: string; username: string; now: number }
+export interface Loaded { pet: game.Pet; version: string }
+
+export function load({ nk }: Call, petId: unknown): Loaded {
+  if (typeof petId !== 'string' || !petId) throw Error('petId is required');
+  const found = nk.storageRead([{ collection: 'pets', key: petId, userId: SYSTEM }])[0];
+  if (!found) throw Error('no such pet');
+  return { pet: found.value as unknown as game.Pet, version: found.version };
+}
+
+// The version check makes two guardians acting at once safe: the second write fails and retries.
+export const petWrite = (pet: game.Pet, version: string): nkruntime.StorageWriteRequest =>
+  ({ collection: 'pets', key: pet.id, userId: SYSTEM, value: pet, version, permissionRead: 0, permissionWrite: 0 });
+export const link = (userId: string, petId: string): nkruntime.StorageWriteRequest =>
+  ({ collection: 'links', key: petId, userId, value: { petId }, permissionRead: 1, permissionWrite: 0 });
+
+export function petIdsOf({ nk }: Call, userId: string): string[] {
+  return (nk.storageList(userId, 'links', 10).objects ?? []).map((o) => o.key);
+}
+
+export function userId({ nk }: Call, username: unknown): string {
+  const found = typeof username === 'string' && username ? nk.usersGetUsername([username])[0] : undefined;
+  if (!found) throw Error('no such user');
+  return found.userId;
+}
+
+// Nakama's friend list is the source of truth for friends (state 0) and blocks (state 3).
+export function friendsOf({ nk }: Call, of: string, state?: number): nkruntime.Friend[] {
+  const all: nkruntime.Friend[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = nk.friendsList(of, 100, state, cursor);
+    all.push(...(page.friends ?? []));
+    cursor = page.cursor;
+  } while (cursor);
+  return all;
+}
+
+const listed = (call: Call, of: string, other: string, state: number) => friendsOf(call, of, state).some((f) => f.user?.userId === other);
+
+export function relation(call: Call, pet: game.Pet, other: string): game.Relation {
+  const blocked = pet.guardians.some((g) => listed(call, g.userId, other, 3) || listed(call, other, g.userId, 3));
+  return { blocked, friend: !blocked && pet.guardians.some((g) => listed(call, g.userId, other, 0)) };
+}
+
+export const isGuardian = (pet: game.Pet, id: string) => pet.guardians.some((g) => g.userId === id);
+
+export function view(pet: game.Pet, call: Call): game.PetView {
+  const { now } = call;
+  game.advance(pet, now);
+  const shared = { id: pet.id, name: pet.name, kind: pet.kind, species: pet.species, color: pet.color, stage: game.stage(pet, now), ageDays: game.ageDays(pet, now),
+    temperament: game.temperament(pet), retired: game.retired(pet, now), achievements: pet.achievements };
+  if (!isGuardian(pet, call.userId)) return shared;
+  return { ...shared, settings: pet.settings, proposals: pet.proposals, environment: pet.environment, needs: pet.needs, purse: pet.purse, jobReadyAt: pet.jobReadyAt,
+    arrangement: pet.arrangement, parentFactor: game.parentFactor(pet, now), guardians: pet.guardians.map((g) => ({ userId: g.userId, share: g.share })) };
+}
+
+export function score({ nk, userId: id, username }: Call, points: number): void {
+  if (points <= 0) return;
+  // Appearing on the leaderboard is opt-in.
+  if (optedIn(nk, id)) nk.leaderboardRecordWrite(BOARD, id, username, points);
+}
+
+export const optedIn = (nk: nkruntime.Nakama, id: string): boolean =>
+  nk.storageRead([{ collection: 'prefs', key: 'privacy', userId: id }])[0]?.value.leaderboard === true;

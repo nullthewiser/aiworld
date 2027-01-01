@@ -33,6 +33,8 @@ export default ts.config(
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true, allowBoolean: true }],
     },
   },
+  // Ionic components are web components: the native slot attribute is how Ionic documents placing content.
+  { files: ['**/*.vue'], rules: { 'vue/no-deprecated-slot-attribute': ['error', { ignore: ['/^ion-/', 'input', 'span'] }] } },
   // Custom architecture rule: game rules are pure (no I/O, no clock, no framework).
   {
     files: ['packages/domain/src/**'],

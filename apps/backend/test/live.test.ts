@@ -24,7 +24,7 @@ describe('backend (live)', function () {
   it('is private by default', async () => {
     await assert.rejects(rpc(bo, 'pet_get', { petId: id }));
     await assert.rejects(rpc(bo, 'pet_visit', { petId: id }));
-    await assert.rejects(rpc(ann, 'pet_invite', { petId: id, userId: bo.user_id, share: 0.4, arrangement: 'co-parents' }));
+    await assert.rejects(rpc(ann, 'pet_invite', { petId: id, username: bo.username, share: 0.4, arrangement: 'co-parents' }));
   });
   it('has open chat switched off', async () => {
     const socket = client.createSocket(false, false);
@@ -50,7 +50,7 @@ describe('backend (live)', function () {
     await assert.rejects(rpc(bo, 'pet_care', { petId: id, action: 'scold' }));
   });
   it('shares custody only after the other person accepts', async () => {
-    await rpc(ann, 'pet_invite', { petId: id, userId: bo.user_id, share: 0.4, arrangement: 'co-parents' });
+    await rpc(ann, 'pet_invite', { petId: id, username: bo.username, share: 0.4, arrangement: 'co-parents' });
     const pet = await rpc(bo, 'pet_accept', { petId: id });
     assert.deepEqual(pet.guardians.map((g: any) => g.share), [0.6, 0.4]);
   });

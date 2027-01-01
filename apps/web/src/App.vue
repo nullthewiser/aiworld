@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonProgressBar, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
-import { newState, tick, type Profile } from '@creature/core';
+import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
+import { newState, tick } from '@creature/core';
 import profile from '../../../packages/core/config/animal.json';
-import World from './World.vue';
-import Designer from './Designer.vue';
-import Settings from './Settings.vue';
+import GameWorld from './GameWorld.vue';
+import PetDesigner from './PetDesigner.vue';
+import AppSettings from './AppSettings.vue';
+import MyPets from './MyPets.vue';
+import FriendList from './FriendList.vue';
+import NeedBars from './NeedBars.vue';
+import { refresh, store } from './store';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
 
@@ -16,8 +20,11 @@ const { t } = useI18n();
 const page = ref('world');
 const showMap = ref(false);
 const weather = shallowRef<Weather>();
-watch(() => [settings.weather, settings.city], async () => { weather.value = settings.weather ? await loadWeather(settings.city) : undefined; }, { immediate: true });
-const degrees = (c: number) => settings.units === 'fahrenheit' ? Math.round(c * 9 / 5 + 32) + ' °F' : Math.round(c) + ' °C';
+async function updateWeather() {
+  weather.value = settings.weather ? await loadWeather(settings.city) : undefined;
+}
+watch(() => [settings.weather, settings.city], () => void updateWeather(), { immediate: true });
+const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c * 9 / 5 + 32)} °F` : `${Math.round(c)} °C`;
 
 const state = shallowRef(newState());
 let timer: ReturnType<typeof setInterval>;
@@ -25,40 +32,54 @@ let timer: ReturnType<typeof setInterval>;
 async function step() {
   try {
     const res = await fetch('api/state');
-    if (!res.ok) throw new Error();
-    state.value = await res.json();
+    if (!res.ok) throw new Error('no server');
+    state.value = await res.json() as typeof state.value;
   } catch {
-    state.value = tick(state.value, profile as Profile);
+    state.value = tick(state.value, profile);
   }
 }
-onMounted(() => { timer = setInterval(step, 2000); });
-onUnmounted(() => clearInterval(timer));
+onMounted(() => {
+  timer = setInterval(() => void step(), 2000);
+  void refresh();
+});
+watch(page, () => { store.status = ''; void refresh(); });
+const signIn = () => { location.assign('bff/login'); };
+
+// The player's own pet once they have one; a local demo animal until then.
+const own = computed(() => store.me?.pets[0]);
+const title = computed(() => own.value ?? profile);
+const screens = ['world', 'pets', 'friends', 'create', 'settings'];
+onUnmounted(() => { clearInterval(timer); });
 </script>
 
 <template>
   <ion-app>
-    <ion-header><ion-toolbar><ion-title>{{ profile.name }} the {{ profile.species }}</ion-title></ion-toolbar></ion-header>
+    <ion-header><ion-toolbar><ion-title>{{ title.name }} the {{ title.species }}</ion-title><span v-if="store.me" slot="end" class="ion-padding-end">{{ t('coins', { n: store.me.coins }) }}</span></ion-toolbar></ion-header>
     <ion-content class="ion-padding">
-      <ion-segment v-model="page">
-        <ion-segment-button v-for="name in ['world', 'create', 'settings']" :key="name" :value="name">{{ t(name) }}</ion-segment-button>
+      <ion-segment v-model="page" :scrollable="true">
+        <ion-segment-button v-for="name in screens" :key="name" :value="name">{{ t(name) }}</ion-segment-button>
       </ion-segment>
+      <p role="status">{{ store.status }}</p>
       <template v-if="page === 'world'">
-      <World :action="state.last" :scene="weather?.scene" />
+      <GameWorld :action="own ? undefined : state.last" :color="own?.color" :scene="weather?.scene" />
       <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
       <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
       <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>
-      <div v-for="(value, need) in state.needs" :key="need">
-        <p>{{ need }}: {{ value }}</p>
-        <ion-progress-bar :value="value / 100" :aria-label="need" />
-      </div>
-      <ion-list>
+      <NeedBars :needs="own?.needs ?? state.needs" />
+      <ion-list v-if="!own">
         <ion-item v-for="(entry, i) in [...state.journal].reverse()" :key="state.tick - i">
           <ion-label>{{ entry }}</ion-label>
         </ion-item>
       </ion-list>
       </template>
-      <Designer v-else-if="page === 'create'" />
-      <Settings v-else />
+      <template v-else-if="(page === 'pets' || page === 'friends') && !store.me">
+        <p>{{ store.signedOut ? t('needSignIn') : t('offline') }}</p>
+        <ion-button v-if="store.signedOut" @click="signIn">{{ t('signIn') }}</ion-button>
+      </template>
+      <MyPets v-else-if="page === 'pets'" />
+      <FriendList v-else-if="page === 'friends'" />
+      <PetDesigner v-else-if="page === 'create'" />
+      <AppSettings v-else />
     </ion-content>
   </ion-app>
 </template>

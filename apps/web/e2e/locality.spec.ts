@@ -10,10 +10,10 @@ test('picks language, city and weather from the device, and designs a character'
   await page.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: { current: { temperature_2m: -18, weather_code: 73, is_day: 1 } } }));
   await page.goto('/');
   await expect(page.getByText('Winnipeg · -18 °C')).toBeVisible();
-  await page.waitForTimeout(2000);
+  await expect(page.getByRole('img', { name: 'Town' })).toHaveAttribute('data-ready', 'true');
   await page.screenshot({ path: 'test-results/snow.png' });
   await page.getByText('Créer', { exact: true }).first().click();
-  await page.locator('ion-select').first().click();
+  await page.getByRole('button', { name: 'Animal / Personne, Animal' }).press('Enter');
   await page.getByRole('radio', { name: 'Personne' }).click();
   await page.getByRole('button', { name: 'OK' }).click();
   await expect(page.getByAltText('portrait')).toBeVisible();

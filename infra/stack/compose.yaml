@@ -53,6 +53,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       PublicUrl: http://localhost:8080
+      Logging__LogLevel__Default: ${LOG_LEVEL_DOTNET:-Information}
       GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
       Nakama__ServerKey: ${NAKAMA_SERVER_KEY:?run npm run stack}
       Nakama__Grpc: https://nakama:9443
@@ -74,6 +75,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       PublicUrl: http://localhost:8080
+      Logging__LogLevel__Default: ${LOG_LEVEL_DOTNET:-Information}
       DevLogin: ${DEV_LOGIN:-true}
       GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
       ConnectionStrings__Identity: Host=postgres;Database=identity;Username=identity;Password=${IDENTITY_DB_PASSWORD:?run npm run stack};SSL Mode=VerifyFull;Root Certificate=/db/ca.crt;SSL Certificate=/db/tls.crt;SSL Key=/db/tls.key
@@ -128,7 +130,7 @@ services:
     <<: *hardened
     image: heroiclabs/nakama:3.43.0
     user: "1000:1000"
-    environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
+    environment: { NAKAMA_TELEMETRY: "0", LOG_LEVEL: "${LOG_LEVEL:-info}", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
     entrypoint:
       - /bin/sh
       - -ec
@@ -136,7 +138,7 @@ services:
         DB="nakama:$$DB_PASSWORD@postgres:5432/nakama?sslmode=verify-full&sslrootcert=/db/ca.crt&sslcert=/db/tls.crt&sslkey=/db/tls.key"
         /nakama/nakama migrate up --database.address "$$DB"
         # Everything listens on loopback; the sidecar adds mutual TLS.
-        exec /nakama/nakama --database.address "$$DB" --socket.server_key $$SERVER_KEY \
+        exec /nakama/nakama --database.address "$$DB" --socket.server_key $$SERVER_KEY --logger.level $$LOG_LEVEL \
           --socket.address 127.0.0.1 --console.address 127.0.0.1 \
           --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
           --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo \

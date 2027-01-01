@@ -1,0 +1,15 @@
+export default {
+  world: 'World', create: 'Create', settings: 'Settings', map: 'Show the real map', animal: 'Animal', person: 'Person', name: 'Name', species: 'Species', color: 'Colour', random: 'Random', personality: 'Random personality', environment: 'Upbringing shapes personality', save: 'Create', saved: 'Created. Visits and messages are off until you turn them on.', offline: 'The game server is not reachable.', language: 'Language', units: 'Temperature', city: 'Weather city', weather: 'Use local weather', trust: 'Trust', confidence: 'Confidence', kindness: 'Kindness', sociability: 'Sociability',
+  pets: 'My pets', friends: 'Friends', coins: '{n} coins', purse: 'Purse: {n}', noPets: 'You have no pet yet. Create one to begin.', needSignIn: 'Sign in to see your pets.', signIn: 'Sign in',
+  age: '{n} days old', parentFactor: 'Care score: {n} of 1', retired: 'Retired to the memory garden',
+  need: { food: 'Food', energy: 'Energy', joy: 'Joy' },
+  stage: { baby: 'Baby', child: 'Child', teen: 'Teen', adult: 'Adult', elder: 'Elder' },
+  careTitle: 'Care', care: { visit: 'Check in', forage: 'Forage', play: 'Play', teach: 'Teach', comfort: 'Comfort', scold: 'Scold' }, enough: 'That is enough of that for today.',
+  jobsTitle: 'Jobs', job: { chores: 'Chores', delivery: 'Delivery', builder: 'Builder', stories: 'Storyteller' }, noJobs: 'Too young to work yet.', earned: 'Earned {n} coins.',
+  shopTitle: 'Shop', item: { treat: 'Treat', toy: 'Toy', book: 'Book' }, buy: '{item} for {n}', fromPurse: '{item} from purse',
+  privacyTitle: 'Privacy', visits: 'Who may visit', visitsLevel: { nobody: 'Nobody', friends: 'Friends', anyone: 'Anyone' }, gestures: 'Friends may send gestures', meet: 'May meet other pets', waiting: 'Waiting for the other guardians to agree.',
+  familyTitle: 'Family', invite: 'Invite to share', friend: 'Friend', share: 'Their share of care', arrangement: 'Arrangement', couple: 'Couple', coParents: 'Co-parents', send: 'Send invitation', sent: 'Invitation sent.', leave: 'Stop being a guardian',
+  code: 'Your friend code: {code}', addFriend: 'Add a friend by code', add: 'Add', requestSent: 'Request sent', wantsYou: 'Wants to be friends', accept: 'Accept', block: 'Block', blocked: 'Blocked', remove: 'Remove', noFriends: 'No friends yet.',
+  invitesTitle: 'Invitations', inviteFrom: '{from} invites you to help raise {pet}', seePets: 'See their pets', nothingOpen: 'Nothing is open to you.', visit: 'Visit', gesture: { wave: 'Wave', compliment: 'Compliment', encourage: 'Encourage' }, introduce: 'Introduce my {pet}', done: 'Done.', alreadyToday: 'Already done today.',
+  boardTitle: 'Leaderboard', showMe: 'Show me on the leaderboard',
+};

@@ -7,6 +7,7 @@ export const DAY = 86400000;
 export const HOUR = 3600000;
 export { game, policies };
 export * from './world.ts';
+export type * from './protocol.ts';
 
 export type ActionName = keyof typeof game.actions;
 export type Need = 'food' | 'energy' | 'joy';

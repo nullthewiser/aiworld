@@ -1,9 +1,9 @@
 # Backlog
 
-Everything asked for that is not finished. The first release is scoped in [mvp](mvp.md).
-Tags: **built** (works, checked), **partial**, **open**.
+Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
+→ **Later** (after launch). Tags: **built** (works, checked), **partial**, **open**.
 
-## Now (after MVP items)
+## Next: needed before going live
 | Item | State |
 | --- | --- |
 | Fix all lint findings (strict TypeScript rules) | open |
@@ -14,6 +14,21 @@ Tags: **built** (works, checked), **partial**, **open**.
 | HMAC-signed requests for the world bridge (standardwebhooks) | open |
 | Image signing (cosign) and SBOMs in publish | open |
 | Kubernetes install test passing in CI | partial: chart passes schema checks; cluster test failing |
+
+## Next: measure, cost, operate
+| Item | State |
+| --- | --- |
+| Developer setup script (PowerShell, with Pester tests) that installs the local tooling | open |
+| Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | open |
+| Capacity and cost projections per hosting vendor from measured numbers, published; cost alerts per vendor | open |
+| Logging: levels, tenant and correlation ids on every line, central collection, AI traffic through our proxy | partial: levels and per-call server logs |
+| Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | open |
+| PostHog and ClickHouse analytics | open |
+| API gateway and load balancer; graceful degradation, queuing, survival mode, DoS and slow-DoS protection | partial: rate limit per player |
+| Canary, blue-green and rolling deployments with alarms | open |
+| Offline mode with SQLite and batched sync; smaller payloads | open |
+| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | partial |
+| AI review in the pipeline | open, when there is budget |
 
 ## Events, notifications, integrations
 | Item | State |
@@ -73,7 +88,7 @@ Tags: **built** (works, checked), **partial**, **open**.
 ## Game and community
 | Item | State |
 | --- | --- |
-| Aging, nature and nurture, parent factor, co-parenting, invites, visits, wallet, jobs, leaderboard | built as rules and server calls; screens open |
+| Aging, nature and nurture, parent factor, co-parenting, invites, visits, wallet, jobs, leaderboard | built: rules, server calls and screens |
 | Open world: building, exploring, cities, community content and level editor | partial: town editor only |
 | Luanti adapter | built |
 | Hyperfy adapter | open |
@@ -82,3 +97,16 @@ Tags: **built** (works, checked), **partial**, **open**.
 | Link social accounts; donations; discreet advertising; paid hosted AI with budgets | open |
 | Compute sharing from players' devices (opt in) | open |
 | AI gateway (LiteLLM) and tracing (Langfuse) | open |
+
+## Later: scenes, creators and connection (post-MVP)
+| Item | State |
+| --- | --- |
+| Expressions and special animations, richer scenes, shadows | open |
+| Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
+| Alerts, updates and sharing of those scenes for owners and their network | open |
+| AI video journal and diary: the character may choose to take part; subscriptions | open |
+| Linked accounts for owners, parents and network; going live and sharing; donations and creator earnings | open |
+| AI to AI and people contact inside the world and over the internet (messages, calls), meeting up, random encounters | open |
+
+Before any of the social and creator items: opt-in consent from every guardian, age rules, moderation and
+reporting, licensing for audio and video, and safety rules for contact between strangers and meeting in person.
