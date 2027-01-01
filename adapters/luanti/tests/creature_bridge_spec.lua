@@ -4,7 +4,7 @@ local function engine(settings)
   e.nodes, e.defs, e.stored, e.later, e.town = {}, {}, {}, {}, {
     places = { { name = "lodge", x = 8, z = -6 }, { name = "grove", x = -8, z = -6 }, { name = "pond", x = -8, z = 8 },
       { name = "dam", x = 8, z = 8 }, { name = "cave", x = 0, z = 12 } },
-    scenery = { { model = "road_straight.gltf", x = 3, z = 1 }, { model = "bench.gltf", x = -4, z = -1 } },
+    scenery = { { model = "road_straight.glb", x = 3, z = 1 }, { model = "bench.glb", x = -4, z = -1 } },
   }
   local core = {
     get_modpath = function() return "creature_bridge" end,
