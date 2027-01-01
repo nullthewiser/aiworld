@@ -319,11 +319,10 @@ Design: [the world is the interface](world-design.md).
 
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
-addresses use ipaddr.js, one unused router package removed.
+addresses use ipaddr.js, one unused router package removed, each screen has a URL through vue-router.
 
 | Ours today | Replace with | When |
 | --- | --- | --- |
-| Screens switched by a segment button | Ionic router: links to a screen, Android back button | next |
 | Town scene built from code | CC0 glTF packs | with world content |
 | Hand-written calls to `/bff/keys` | client generated from the gateway's OpenAPI description | next |
 | AI provider fallback, budgets and spend file | evaluate a proxy such as LiteLLM for the server; keep ours on the player's machine | before paid AI is offered |
