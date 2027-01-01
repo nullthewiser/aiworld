@@ -14,6 +14,14 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry();
+var mtls = builder.AddMtls();
+// Only services holding a certificate we issued can connect, so their forwarded headers are trusted.
+builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
 var config = builder.Configuration;
 var publicUrl = (config["PublicUrl"] ?? "http://localhost:8080").TrimEnd('/');
 var dev = builder.Environment.IsDevelopment();
@@ -79,6 +87,7 @@ if (enabled.Length > 0)
 }
 
 var app = builder.Build();
+app.UseForwardedHeaders();
 app.UsePathBase("/auth");
 app.UseRouting();
 app.UseAuthentication();

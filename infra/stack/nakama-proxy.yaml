@@ -1,0 +1,21 @@
+# Sidecar inside Nakama's network namespace. Nakama itself only listens on 127.0.0.1.
+http:
+  routers:
+    grpc: { rule: "PathPrefix(`/`)", entryPoints: [mesh], service: grpc, tls: { options: mtls } }
+    identity: { rule: "PathPrefix(`/`)", entryPoints: [identity], service: identity, middlewares: [https] }
+    herald: { rule: "PathPrefix(`/`)", entryPoints: [herald], service: herald }
+  middlewares:
+    https: { headers: { customRequestHeaders: { X-Forwarded-Proto: https } } }
+  services:
+    grpc: { loadBalancer: { servers: [{ url: "h2c://127.0.0.1:7349" }] } }
+    identity: { loadBalancer: { servers: [{ url: "https://identity:8443" }], serversTransport: identity } }
+    herald: { loadBalancer: { servers: [{ url: "https://herald:8443" }], serversTransport: herald } }
+  serversTransports:
+    identity: { serverName: identity, rootCAs: [/certs/ca.crt], certificates: [{ certFile: /certs/tls.crt, keyFile: /certs/tls.key }] }
+    herald: { serverName: herald, rootCAs: [/certs/ca.crt], certificates: [{ certFile: /certs/tls.crt, keyFile: /certs/tls.key }] }
+tls:
+  certificates: [{ certFile: /certs/tls.crt, keyFile: /certs/tls.key }]
+  stores: { default: { defaultCertificate: { certFile: /certs/tls.crt, keyFile: /certs/tls.key } } }
+  options:
+    mtls: { minVersion: VersionTLS13, clientAuth: { caFiles: [/certs/ca.crt], clientAuthType: RequireAndVerifyClientCert } }
+    default: { minVersion: VersionTLS13, clientAuth: { caFiles: [/certs/ca.crt], clientAuthType: RequireAndVerifyClientCert } }

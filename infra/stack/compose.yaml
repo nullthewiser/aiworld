@@ -7,16 +7,45 @@ x-hardened: &hardened
   security_opt: ["no-new-privileges:true"]
   tmpfs: ["/tmp"]
   restart: unless-stopped
+x-traefik: &traefik traefik:v3
 services:
+  # Internal certificate authority: one certificate per service, renewed automatically.
+  certs:
+    image: smallstep/step-cli:latest
+    user: "0:0"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    restart: unless-stopped
+    environment: { HOME: /tmp, STEPPATH: /tmp/step }
+    entrypoint: ["sh", "/certs.sh"]
+    volumes:
+      - ./tls/certs.sh:/certs.sh:ro
+      - ca:/ca
+      - c-traefik:/certs/traefik
+      - c-gateway:/certs/gateway
+      - c-identity:/certs/identity
+      - c-nakama-proxy:/certs/nakama-proxy
+      - c-postgres:/certs/postgres
+      - c-db-nakama:/certs/db-nakama
+      - c-db-identity:/certs/db-identity
+      - c-db-postgres:/certs/db-postgres
+      - c-db-grafana:/certs/db-grafana
+      - c-herald:/certs/herald
+      - c-telemetry-proxy:/certs/telemetry-proxy
+    healthcheck: { test: ["CMD", "test", "-f", "/tmp/ready"], interval: 2s, retries: 30 }
   traefik:
     networks: [edge]
     <<: *hardened
-    image: traefik:v3
+    image: *traefik
     command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.web.address=:8080", "--entrypoints.secure.address=:8443", "--accesslog=true"]
-    volumes: ["./traefik.yaml:/etc/traefik/routes.yaml:ro"]
+    volumes: ["./traefik.yaml:/etc/traefik/routes.yaml:ro", "c-traefik:/certs:ro"]
     ports: ["127.0.0.1:8080:8080", "127.0.0.1:8443:8443"]
     user: "65532:65532"
-    depends_on: { gateway: { condition: service_started } }
+    depends_on: { gateway: { condition: service_started }, certs: { condition: service_healthy } }
   gateway:
     networks: [edge, app, telemetry]
     <<: *hardened
@@ -26,9 +55,18 @@ services:
       PublicUrl: http://localhost:8080
       GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
       Nakama__ServerKey: ${NAKAMA_SERVER_KEY:?run npm run stack}
+      Nakama__Grpc: https://nakama:9443
+      Identity__Url: https://identity:8443
+      ASPNETCORE_HTTP_PORTS: ""
+      Tls__Cert: /certs/tls.crt
+      Tls__Key: /certs/tls.key
+      Tls__Ca: /certs/ca.crt
+      Tls__Clients: traefik
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       OTEL_SERVICE_NAME: gateway
-    depends_on: { identity: { condition: service_started }, nakama: { condition: service_healthy } }
+    volumes: ["c-gateway:/certs:ro"]
+    depends_on: { identity: { condition: service_started }, nakama-proxy: { condition: service_started }, certs: { condition: service_healthy } }
   identity:
     networks: [app, data, telemetry]
     <<: *hardened
@@ -38,7 +76,13 @@ services:
       PublicUrl: http://localhost:8080
       DevLogin: ${DEV_LOGIN:-true}
       GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
-      ConnectionStrings__Identity: Host=postgres;Database=identity;Username=postgres;Password=${POSTGRES_PASSWORD:?run npm run stack}
+      ConnectionStrings__Identity: Host=postgres;Database=identity;Username=identity;Password=${IDENTITY_DB_PASSWORD:?run npm run stack};SSL Mode=VerifyFull;Root Certificate=/db/ca.crt;SSL Certificate=/db/tls.crt;SSL Key=/db/tls.key
+      ASPNETCORE_HTTP_PORTS: ""
+      Tls__Cert: /certs/tls.crt
+      Tls__Key: /certs/tls.key
+      Tls__Ca: /certs/ca.crt
+      Tls__Clients: gateway,nakama-proxy
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
       Providers__Microsoft__ClientId: ${MICROSOFT_CLIENT_ID:-}
       Providers__Microsoft__ClientSecret: ${MICROSOFT_CLIENT_SECRET:-}
       Providers__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
@@ -47,37 +91,82 @@ services:
       Providers__Facebook__ClientSecret: ${FACEBOOK_CLIENT_SECRET:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
       OTEL_SERVICE_NAME: identity
-    depends_on: { postgres: { condition: service_healthy } }
+    volumes: ["c-identity:/certs:ro", "c-db-identity:/db:ro"]
+    depends_on: { postgres: { condition: service_healthy }, certs: { condition: service_healthy } }
   postgres:
-    networks: [data, telemetry]
+    networks: [data]
     image: postgres:16-alpine
-    environment: { POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", POSTGRES_DB: nakama }
-    volumes: ["data:/var/lib/postgresql/data"]
-    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"], interval: 3s, retries: 30 }
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}"
+      NAKAMA_DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}"
+      IDENTITY_DB_PASSWORD: "${IDENTITY_DB_PASSWORD:?run npm run stack}"
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/certs/tls.crt
+      - -c
+      - ssl_key_file=/certs/tls.key
+      - -c
+      - ssl_ca_file=/certs/ca.crt
+      - -c
+      - ssl_min_protocol_version=TLSv1.3
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - c-postgres:/certs:ro
+      - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./postgres/roles.sh:/docker-entrypoint-initdb.d/roles.sh:ro
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"], interval: 3s, retries: 30 }
+    depends_on: { certs: { condition: service_healthy } }
   nakama:
-    networks: [app, data, telemetry]
+    networks: [app, data]
     <<: *hardened
     image: registry.heroiclabs.com/heroiclabs/nakama:3.43.0
     user: "1000:1000"
-    environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
+    environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
     entrypoint:
       - /bin/sh
       - -ec
       - |
-        DB="postgres:$$DB_PASSWORD@postgres:5432/nakama"
-        /nakama/nakama migrate up --database.address $$DB
-        exec /nakama/nakama --database.address $$DB --socket.server_key $$SERVER_KEY \
+        DB="nakama:$$DB_PASSWORD@postgres:5432/nakama?sslmode=verify-full&sslrootcert=/db/ca.crt&sslcert=/db/tls.crt&sslkey=/db/tls.key"
+        /nakama/nakama migrate up --database.address "$$DB"
+        # Everything listens on loopback; the sidecar adds mutual TLS.
+        exec /nakama/nakama --database.address "$$DB" --socket.server_key $$SERVER_KEY \
+          --socket.address 127.0.0.1 --console.address 127.0.0.1 \
           --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
-          --runtime.env IDENTITY_USERINFO=http://identity:8080/connect/userinfo \
+          --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo \
           --session.encryption_key $$SESSION_KEY --session.refresh_encryption_key $$REFRESH_KEY \
           --runtime.http_key $$HTTP_KEY --console.password $$CONSOLE_PASSWORD --console.signing_key $$CONSOLE_KEY \
           --data_dir /tmp/nakama --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800
-    volumes: ["../../apps/backend/dist:/nakama/modules:ro"]
+    volumes: ["../../apps/backend/dist:/nakama/modules:ro", "c-db-nakama:/db:ro"]
     healthcheck: { test: ["CMD", "/nakama/nakama", "healthcheck"], interval: 3s, retries: 30 }
     depends_on: { postgres: { condition: service_healthy } }
+  nakama-proxy:
+    <<: *hardened
+    image: *traefik
+    network_mode: "service:nakama"
+    user: "65532:65532"
+    command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.mesh.address=:9443", "--entrypoints.identity.address=127.0.0.1:9080", "--entrypoints.herald.address=127.0.0.1:9081"]
+    volumes: ["./nakama-proxy.yaml:/etc/traefik/routes.yaml:ro", "c-nakama-proxy:/certs:ro"]
+    depends_on: { nakama: { condition: service_healthy } }
   # Logs, traces and metrics in Grafana: npm run stack -- --telemetry
+  otel:
+    <<: *hardened
+    image: *traefik
+    profiles: [telemetry]
+    networks: [telemetry, otlp]
+    user: "65532:65532"
+    command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.otlp.address=:4318"]
+    volumes: ["./telemetry-proxy.yaml:/etc/traefik/routes.yaml:ro", "c-telemetry-proxy:/certs:ro"]
+    depends_on: { certs: { condition: service_healthy } }
   telemetry:
-    networks: [telemetry]
+    networks: [grafana, otlp, data]
+    security_opt: ["no-new-privileges:true"]
     profiles: [telemetry]
     image: grafana/otel-lgtm:latest
     ports: ["127.0.0.1:3001:3000"]
@@ -88,13 +177,16 @@ services:
     volumes:
       - ./grafana/provisioning/dashboards/aiworld.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/aiworld.yaml:ro
       - ./grafana/provisioning/datasources/aiworld.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/aiworld.yaml:ro
-      - ./grafana/dashboards:/otel-lgtm/aiworld-dashboards:ro  # A read-only database login for the player dashboards (counts only).
+      - ./grafana/dashboards:/otel-lgtm/aiworld-dashboards:ro
+      - c-db-grafana:/certs:ro
+  # A read-only database login for the player dashboards (counts only).
   grafana-db:
     networks: [data]
     profiles: [telemetry]
     image: postgres:16-alpine
-    environment: { PGPASSWORD: "${POSTGRES_PASSWORD:?}", RO: "${GRAFANA_DB_PASSWORD:?}" }
-    volumes: ["./grafana/readonly.sql:/readonly.sql:ro"]
+    environment:
+      { PGPASSWORD: "${POSTGRES_PASSWORD:?}", RO: "${GRAFANA_DB_PASSWORD:?}", PGSSLMODE: verify-full, PGSSLROOTCERT: /certs/ca.crt, PGSSLCERT: /certs/tls.crt, PGSSLKEY: /certs/tls.key }
+    volumes: ["./grafana/readonly.sql:/readonly.sql:ro", "c-db-postgres:/certs:ro"]
     command: ["sh", "-c", "psql -h postgres -U postgres -d nakama -v ON_ERROR_STOP=1 -v pw=\"$$RO\" -f /readonly.sql"]
     depends_on: { nakama: { condition: service_healthy } }
 networks:
@@ -102,5 +194,19 @@ networks:
   app:
   data: { internal: true }
   telemetry:
+  otlp: { internal: true }
+  grafana:
 volumes:
-  data:
+  pgdata:
+  ca:
+  c-traefik:
+  c-gateway:
+  c-identity:
+  c-nakama-proxy:
+  c-postgres:
+  c-db-nakama:
+  c-db-identity:
+  c-db-postgres:
+  c-db-grafana:
+  c-herald:
+  c-telemetry-proxy:

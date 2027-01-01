@@ -5,5 +5,6 @@ datasources:
     type: postgres
     url: postgres:5432
     user: grafana_ro
-    jsonData: { database: nakama, sslmode: disable }
+    jsonData:
+      { database: nakama, sslmode: verify-full, tlsConfigurationMethod: file-path, sslRootCertFile: /certs/ca.crt, sslCertFile: /certs/tls.crt, sslKeyFile: /certs/tls.key }
     secureJsonData: { password: $DB_PASSWORD }

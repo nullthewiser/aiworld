@@ -51,6 +51,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run stack
       - run: npm run test:stack
+      - run: npm run test:zero-trust
       - if: failure()
         run: docker compose -f infra/stack/compose.yaml --env-file infra/stack/.env logs --tail 100
       - if: always()

@@ -1,0 +1,40 @@
+# A public server: automatic, renewing certificates from Let's Encrypt.
+#   DOMAIN=play.example.org ACME_EMAIL=you@example.org npm run stack -- --public
+services:
+  traefik:
+    command:
+      - --providers.file.filename=/etc/traefik/routes.yaml
+      - --entrypoints.web.address=:8080
+      - --entrypoints.web.http.redirections.entrypoint.to=:443
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.secure.address=:8443
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL}
+      - --certificatesresolvers.le.acme.storage=/acme/acme.json
+      - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.le.acme.caserver=${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      - --accesslog=true
+    environment: { DOMAIN: "${DOMAIN:?set DOMAIN}" }
+    ports: !override ["80:8080", "443:8443"]
+    volumes: !override ["./traefik.prod.yaml:/etc/traefik/routes.yaml:ro", "c-traefik:/certs:ro", "acme:/acme"]
+    depends_on:
+      acme-init: { condition: service_completed_successfully }
+  # The certificate store must belong to Traefik's unprivileged user.
+  acme-init:
+    image: postgres:16-alpine
+    user: "0:0"
+    network_mode: none
+    entrypoint: ["chown", "-R", "65532:65532", "/acme"]
+    volumes: ["acme:/acme"]
+  gateway:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PublicUrl: https://${DOMAIN}
+  identity:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PublicUrl: https://${DOMAIN}
+      DevLogin: "false"
+      Certificates__Signing: /certs/signing.p12
+      Certificates__Encryption: /certs/encryption.p12
+volumes:
+  acme:
