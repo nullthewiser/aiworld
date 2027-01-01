@@ -1,0 +1,32 @@
+BeforeAll {
+    $script:tool = "$PSScriptRoot/../providers.ps1"
+}
+
+Describe 'provider addresses' {
+    BeforeEach {
+        $script:list = 'TestDrive:/providers.json'
+        Set-Content $list (@{
+                cloud    = @{ kind = 'cloud'; url = 'https://cloud.test/v1' }
+                platform = @{ kind = 'platform'; url = 'https://{region}.test/v1' }
+                own      = @{ kind = 'platform'; url = 'https://{resource}.test/v1' }
+                local    = @{ kind = 'local'; url = 'http://127.0.0.1:1/v1' }
+            } | ConvertTo-Json)
+        $global:asked = @()
+        $global:status = 401
+        Mock Invoke-WebRequest { $global:asked += "$Uri"; [pscustomobject]@{ StatusCode = $global:status } }
+    }
+
+    It 'accepts an address that refuses a call without a key, and asks only cloud ones' {
+        $said = & $tool -List $list
+        $asked | Sort-Object | Should -Be 'https://cloud.test/v1/chat/completions', 'https://us-east-1.test/v1/chat/completions'
+        ($said -like 'skipped*own*').Count | Should -Be 1
+    }
+    It 'fails on an address with no chat endpoint' {
+        $global:status = 404
+        { & $tool -List $list } | Should -Throw '*No chat endpoint*cloud*'
+    }
+    It 'fails on an address that does not answer' {
+        Mock Invoke-WebRequest { throw 'no such host' }
+        { & $tool -List $list } | Should -Throw '*No chat endpoint*'
+    }
+}

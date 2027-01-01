@@ -6,13 +6,13 @@ handing that app to people who are not us. Sizes are rough: S under a day, M a f
 ## Blockers
 | # | Gap | Why it matters | Who | Size |
 | --- | --- | --- | --- | --- |
-| 1 | Never installed or run on Windows | The target platform is untested | owner, then fixes | S to M |
+| 1 | No person has played it on a Windows PC (the release build installs and plays it on a build machine) | Looks, speed and a real model are unchecked there | owner, then fixes | S to M |
 | 2 | The installer on the beta must be the one built after the final merge | Older builds lack the provider list and the app name | owner: tag the merged commit | S |
 | 4 | Not code signed | Windows SmartScreen warns or blocks; many people stop there | owner buys certificate | S, plus lead time |
 | 5 | No published release: no beta tag, Pages off, no download page, checksums or support address | Nobody can get it or report a problem | owner | S |
 | 6 | Cloud providers, platforms and agents have never been called with a real account | Advertised choices may fail on first use | owner supplies keys, or ship them marked "untested" | M |
 
-If the macOS build cannot get a runner, the tagged release publishes nothing: re-run the failed job.
+A tagged release carries the desktop builds only, and goes out even if the macOS build fails.
 
 ## Should fix before launch
 | # | Gap | Why it matters | Size |
