@@ -100,7 +100,7 @@ const page = useScreen(useRouter(), () => ({ screens: screens.value, known: know
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
         <LocalWelcome v-if="page === 'world' && beginning" />
         <template v-else-if="page === 'world'">
-        <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :scene="weather?.scene" />
+        <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :species="title.species" :scene="weather?.scene" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
         <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
         <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>

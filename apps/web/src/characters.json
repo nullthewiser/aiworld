@@ -1,0 +1,4 @@
+{
+  "person": { "model": "person.glb", "size": 1, "idle": "Idle", "walk": "Walking_A" },
+  "robot": { "model": "robot.glb", "size": 0.5, "idle": "Idle", "walk": "Walking" }
+}

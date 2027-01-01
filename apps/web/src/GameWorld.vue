@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import type { Scene } from '@creature/domain';
+import looks from './characters.json';
 import level from '../../../levels/town.json';
+import type { Look } from './actor';
 import { createTown, type Place, type Prop, type Town } from './town';
 
-const props = defineProps<{ place?: string; scene?: Scene; color?: string }>();
+const props = defineProps<{ place?: string; scene?: Scene; color?: string; species?: string }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
 const { places, scenery = [] } = structuredClone(level) as { places: Place[]; scenery?: Prop[] };
@@ -24,6 +26,7 @@ onMounted(async () => {
   const element = host.value;
   town = await createTown(element, { places, scenery, models, editing, target: () => props.place, drawn: () => { element.dataset.ready = 'true'; } });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
+  watch(() => props.species, (species) => { void town?.setLook((looks as Record<string, Look>)[species ?? '']); }, { immediate: true });
   watch(() => props.color, (color) => { town?.setColor(color ?? '#6b4226'); }, { immediate: true });
 });
 onUnmounted(() => town?.dispose());

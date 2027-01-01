@@ -119,3 +119,19 @@ describe('town models', () => {
     town.dispose();
   });
 });
+
+describe('town characters', () => {
+  it('gives the character the body asked for and animates it as it walks', async () => {
+    const gpu = stand();
+    const made = new THREE.Group();
+    made.name = 'body';
+    const chosen: { place?: string } = {};
+    const town = await createTown(host(), { places: structuredClone(level.places), models: 'm/', load: (url) => Promise.resolve(url === 'm/robot.glb' ? made : new THREE.Group()), editing: false, target: () => chosen.place, drawn: () => undefined }, () => gpu.renderer);
+    await town.setLook({ model: 'robot.glb', size: 1, idle: 'Idle', walk: 'Walk' });
+    chosen.place = 'pond';
+    gpu.frames(5);
+    assert.equal(gpu.seen.scene?.getObjectByName('body'), made);
+    assert.ok(made.rotation.y !== 0, 'turned towards the pond');
+    town.dispose();
+  });
+});

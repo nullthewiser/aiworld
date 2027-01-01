@@ -30,6 +30,11 @@ Check each item's licence before adding it. Keep share-alike content in its own 
 
 No code changes. A model that is missing or broken leaves the plain shape in place.
 
+## Give a species a body
+Add the model to `apps/web/public/models/` and a line to `apps/web/src/characters.json`:
+`"fox": { "model": "fox.glb", "size": 1, "idle": "Idle", "walk": "Walk" }`. The last two are the names of animations
+inside the file. A species with no line is shown as a ball.
+
 ## Editors
 | Tool | Use it for |
 | --- | --- |
