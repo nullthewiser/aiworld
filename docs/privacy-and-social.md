@@ -29,4 +29,4 @@ Language, units and city are detected on the device. The exact location is never
 Open-Meteo's free service is for non-commercial use. A paid or ad-funded release needs its paid plan or a self-hosted copy.
 
 ## Not built
-Screens for friends, invitations and the privacy settings (the backend has them). Posting to social media. Chat with the character. When social posting is added: off by default, each account linked explicitly, and every post approved by a person.
+Posting to social media. Chat with the character. When social posting is added: off by default, each account linked explicitly, and every post approved by a person.
