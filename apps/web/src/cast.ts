@@ -1,0 +1,70 @@
+// The characters in the town: a physics ball each, which walks to its place and wears a body.
+import * as THREE from 'three';
+import RAPIER from '@dimforge/rapier3d-compat';
+import { actor, type Look } from './actor.ts';
+
+export interface Character { id: string; place?: string; color?: string; look?: Look }
+interface Spot { name: string; x: number; z: number }
+
+const FUR = '#6b4226';
+
+function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) => Promise<THREE.Object3D | undefined>, turn: number) {
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.8), new THREE.MeshStandardMaterial({ color: FUR }));
+  ball.name = 'character';
+  ball.castShadow = true;
+  scene.add(ball);
+  // Side by side, so a household does not start on top of itself.
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(turn * 2, 3, 0));
+  world.createCollider(RAPIER.ColliderDesc.ball(0.8), body);
+  const skin = actor(ball, load);
+  let target: string | undefined;
+  let worn: Look | undefined;
+
+  const become = async (c: Character) => {
+    target = c.place;
+    ball.material.color.set(c.color ?? FUR);
+    if (c.look?.model === worn?.model) return;
+    worn = c.look;
+    await skin.wear(c.look);
+  };
+  const walk = (places: Spot[]) => {
+    const to = places.find((p) => p.name === target);
+    if (!to) return;
+    const at = body.translation();
+    const dx = to.x - at.x, dz = to.z - at.z;
+    const length = Math.hypot(dx, dz);
+    const speed = length > 2.5 ? 6 / length : 0;
+    body.setLinvel({ x: dx * speed, y: body.linvel().y, z: dz * speed }, true);
+  };
+  const draw = () => {
+    ball.position.copy(body.translation());
+    const speed = body.linvel();
+    skin.move(speed.x, speed.z);
+  };
+  const leave = () => {
+    scene.remove(ball);
+    world.removeRigidBody(body);
+  };
+  return { become, walk, draw, leave };
+}
+
+export function cast(scene: THREE.Scene, world: RAPIER.World, load: (name: string) => Promise<THREE.Object3D | undefined>) {
+  const members = new Map<string, ReturnType<typeof member>>();
+
+  /** Who is in the town now. Anyone not listed leaves. */
+  const set = async (characters: Character[]) => {
+    for (const [id, m] of members) {
+      if (characters.some((c) => c.id === id)) continue;
+      m.leave();
+      members.delete(id);
+    }
+    await Promise.all(characters.map((c, i) => {
+      const m = members.get(c.id) ?? member(scene, world, load, i);
+      members.set(c.id, m);
+      return m.become(c);
+    }));
+  };
+  const walk = (places: Spot[]) => { for (const m of members.values()) m.walk(places); };
+  const draw = () => { for (const m of members.values()) m.draw(); };
+  return { set, walk, draw };
+}

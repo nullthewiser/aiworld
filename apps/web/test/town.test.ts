@@ -42,20 +42,20 @@ describe('town', () => {
 
   it('walks the animal to where its action happens and changes with the weather', async () => {
     const gpu = stand();
-    const chosen: { place?: string } = {};
     let drawn = 0;
-    const town = await createTown(host(), { places: structuredClone(level.places), editing: false, target: () => chosen.place, drawn: () => { drawn++; } }, () => gpu.renderer);
+    const town = await createTown(host(), { places: structuredClone(level.places), editing: false, drawn: () => { drawn++; } }, () => gpu.renderer);
+    await town.setCast([{ id: 'a' }]);
     gpu.frames(1);
     const { scene } = gpu.seen;
     assert.ok(scene);
     const animal = shape(scene, 'SphereGeometry');
     const start = animal.position.clone();
-    chosen.place = 'pond';
+    await town.setCast([{ id: 'a', place: 'pond' }]);
     gpu.frames(120);
     assert.ok(Math.hypot(animal.position.x - start.x, animal.position.z - start.z) > 2, 'it walked');
     assert.equal(drawn, 121);
 
-    town.setColor('#123456');
+    await town.setCast([{ id: 'a', color: '#123456' }]);
     assert.equal(animal.material.color.getHexString(), '123456');
     for (const [code, temperature, day] of [[0, 20, true], [73, -10, true], [63, 10, false], [0, 10, false]] as const) {
       town.setScene(sceneFor(code, temperature, day));
@@ -68,7 +68,7 @@ describe('town', () => {
   it('lets a landmark be dragged when editing', async () => {
     const gpu = stand();
     const places = structuredClone(level.places);
-    const town = await createTown(host(), { places, editing: true, target: () => undefined, drawn: () => undefined }, () => gpu.renderer);
+    const town = await createTown(host(), { places, editing: true, drawn: () => undefined }, () => gpu.renderer);
     gpu.frames(1);
     const { scene, camera } = gpu.seen;
     assert.ok(scene && camera);
@@ -99,7 +99,7 @@ describe('town models', () => {
     };
     const places = [{ name: 'lodge', x: 4, z: 5, color: '#fff', model: 'house', size: 2 }, { name: 'pond', x: 0, z: 0, color: '#fff', model: 'gone' }, { name: 'dam', x: 1, z: 1, color: '#fff', model: 'house' }];
     const scenery = [{ model: 'house', x: 1, z: 2, turn: 90, size: 3 }, { model: 'house', x: -1, z: -2 }, { model: 'gone', x: 0, z: 0 }];
-    const town = await createTown(host(), { places, scenery, models: 'm/', load, editing: false, target: () => undefined, drawn: () => undefined }, () => gpu.renderer);
+    const town = await createTown(host(), { places, scenery, models: 'm/', load, editing: false, drawn: () => undefined }, () => gpu.renderer);
     gpu.frames(1);
     const { scene } = gpu.seen;
     assert.ok(scene);
@@ -113,7 +113,7 @@ describe('town models', () => {
   it('reads glTF files when no other loader is given', async () => {
     const gpu = stand();
     const file = encodeURIComponent(JSON.stringify({ asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'made' }] }));
-    const town = await createTown(host(), { places: [], scenery: [{ model: file, x: 0, z: 0 }], models: 'data:model/gltf+json,', editing: false, target: () => undefined, drawn: () => undefined }, () => gpu.renderer);
+    const town = await createTown(host(), { places: [], scenery: [{ model: file, x: 0, z: 0 }], models: 'data:model/gltf+json,', editing: false, drawn: () => undefined }, () => gpu.renderer);
     gpu.frames(1);
     assert.ok(gpu.seen.scene?.getObjectByName('made'));
     town.dispose();
@@ -121,17 +121,41 @@ describe('town models', () => {
 });
 
 describe('town characters', () => {
-  it('gives the character the body asked for and animates it as it walks', async () => {
+  const look = { model: 'robot.glb', size: 1, idle: 'Idle', walk: 'Walk' };
+  const open = async (loaded: THREE.Group[]) => {
     const gpu = stand();
-    const made = new THREE.Group();
-    made.name = 'body';
-    const chosen: { place?: string } = {};
-    const town = await createTown(host(), { places: structuredClone(level.places), models: 'm/', load: (url) => Promise.resolve(url === 'm/robot.glb' ? made : new THREE.Group()), editing: false, target: () => chosen.place, drawn: () => undefined }, () => gpu.renderer);
-    await town.setLook({ model: 'robot.glb', size: 1, idle: 'Idle', walk: 'Walk' });
-    chosen.place = 'pond';
-    gpu.frames(5);
-    assert.equal(gpu.seen.scene?.getObjectByName('body'), made);
-    assert.ok(made.rotation.y !== 0, 'turned towards the pond');
+    const load = (url: string) => {
+      const made = new THREE.Group();
+      if (url === 'm/robot.glb') loaded.push(made);
+      return Promise.resolve(made);
+    };
+    const town = await createTown(host(), { places: structuredClone(level.places), models: 'm/', load, editing: false, drawn: () => undefined }, () => gpu.renderer);
+    const present = () => { gpu.frames(1); return gpu.seen.scene?.children.filter((c) => c.name === 'character') ?? []; };
+    return { gpu, town, present };
+  };
+
+  it('walks each of them to their own place in the body asked for', async () => {
+    const loaded: THREE.Group[] = [];
+    const { gpu, town, present } = await open(loaded);
+    await town.setCast([{ id: 'a', place: 'grove', look }, { id: 'b', place: 'dam' }]);
+    gpu.frames(200);
+    const [a, b] = present();
+    assert.ok(a && b);
+    assert.ok(a.position.x < -4 && a.position.z < -2, 'went to the grove');
+    assert.ok(b.position.x > 4 && b.position.z > 4, 'went to the dam');
+    assert.deepEqual(a.children, loaded);
+    assert.equal(a.children[0]?.castShadow, true);
+    town.dispose();
+  });
+  it('loads a body once and lets characters leave', async () => {
+    const loaded: THREE.Group[] = [];
+    const { town, present } = await open(loaded);
+    await town.setCast([{ id: 'a', look }, { id: 'b' }]);
+    await town.setCast([{ id: 'a', look, place: 'pond' }]);
+    assert.equal(loaded.length, 1);
+    assert.equal(present().length, 1);
+    await town.setCast([]);
+    assert.equal(present().length, 0);
     town.dispose();
   });
 });

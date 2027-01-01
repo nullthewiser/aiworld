@@ -6,7 +6,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
-import { actor, type Look } from './actor.ts';
+import { cast, type Character } from './cast.ts';
 
 export interface Place { name: string; x: number; z: number; color: string; model?: string; size?: number }
 /** A ready-made model that only decorates. `turn` is in degrees. */
@@ -14,9 +14,8 @@ export interface Prop { model: string; x: number; z: number; turn?: number; size
 export type LoadModel = (url: string) => Promise<THREE.Object3D>;
 export interface Town {
   setScene: (scene: Scene) => void;
-  setColor: (color: string) => void;
-  /** Gives the character a body; without one it is a plain ball. */
-  setLook: (look: Look | undefined) => Promise<void>;
+  /** Who is in the town, where each is going and what each looks like. */
+  setCast: (characters: Character[]) => Promise<void>;
   dispose: () => void;
 }
 export interface TownOptions {
@@ -26,12 +25,10 @@ export interface TownOptions {
   models?: string;
   load?: LoadModel;
   editing: boolean;
-  target: () => string | undefined;
   drawn: () => void;
 }
 
 const HEIGHT = 300;
-const FUR = '#6b4226';
 type Solid = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 
 function solid(scene: THREE.Scene, geometry: THREE.BufferGeometry, color: string): Solid {
@@ -57,7 +54,8 @@ async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions)
   const copy = async (name: string | undefined) => {
     const first = read.get(name) ?? model(name, options);
     read.set(name, first);
-    return (await first)?.clone();
+    const made = (await first)?.clone();
+    return made && shadowed(made);
   };
   await Promise.all(options.places.map(async (place, i) => {
     const marker = markers[i], made = await copy(place.model);
@@ -134,17 +132,22 @@ function controls(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasEl
 function physicsWorld() {
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.createCollider(RAPIER.ColliderDesc.cuboid(15, 0.5, 15).setTranslation(0, -0.5, 0));
-  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 3, 0));
-  world.createCollider(RAPIER.ColliderDesc.ball(0.8), body);
-  return { world, body };
+  return world;
 }
 
-function walk(body: RAPIER.RigidBody, target: Place) {
-  const at = body.translation();
-  const dx = target.x - at.x, dz = target.z - at.z;
-  const length = Math.hypot(dx, dz);
-  const speed = length > 2.5 ? 6 / length : 0;
-  body.setLinvel({ x: dx * speed, y: body.linvel().y, z: dz * speed }, true);
+// A low sun, so buildings and characters stand on the ground instead of floating over it.
+function sun(scene: THREE.Scene) {
+  const light = new THREE.DirectionalLight(0xffffff, 1.5);
+  light.position.set(10, 20, 8);
+  light.castShadow = true;
+  Object.assign(light.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20 });
+  light.shadow.mapSize.set(2048, 2048);
+  scene.add(light);
+}
+
+function shadowed(made: THREE.Object3D) {
+  made.traverse((part) => { part.castShadow = true; part.receiveShadow = true; });
+  return made;
 }
 
 /** What draws the picture. The browser's graphics card by default; tests pass a stand-in. */
@@ -160,42 +163,47 @@ function stage(host: HTMLElement, renderer: Renderer) {
   return { camera, renderer, scene: new THREE.Scene() };
 }
 
-export async function createTown(host: HTMLElement, options: TownOptions, draw: () => Renderer = () => new THREE.WebGLRenderer({ antialias: true })): Promise<Town> {
+function webgl(): Renderer {
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.shadowMap.enabled = true;
+  return renderer;
+}
+
+export async function createTown(host: HTMLElement, options: TownOptions, draw: () => Renderer = webgl): Promise<Town> {
   await RAPIER.init();
   const { camera, renderer, scene } = stage(host, draw());
   const light = new THREE.HemisphereLight(0xffffff, 0x445533, 2);
   scene.add(light);
   const ground = solid(scene, new THREE.BoxGeometry(30, 1, 30), '#79a35b');
   ground.position.y = -0.5;
+  ground.receiveShadow = true;
+  sun(scene);
   const markers = options.places.map((p) => {
     const m = solid(scene, new THREE.ConeGeometry(2, 2, 6), p.color);
     m.position.set(p.x, 1, p.z);
     return m;
   });
   await dress(scene, markers, options);
-  const { world, body } = physicsWorld();
-  const animal = solid(scene, new THREE.SphereGeometry(0.8), FUR);
+  const world = physicsWorld();
   const weather = weatherLayer(scene, ground, light);
-  const body3d = actor(animal, (name) => model(name, options));
+  const characters = cast(scene, world, async (name) => {
+    const made = await model(name, options);
+    return made && shadowed(made);
+  });
   const disposeControls = controls(scene, camera, renderer.domElement, markers, options);
 
   renderer.setAnimationLoop(() => {
-    const name = options.target();
-    const target = options.places.find((p) => p.name === name);
-    if (target) walk(body, target);
+    characters.walk(options.places);
     world.step();
     weather.animate();
-    animal.position.copy(body.translation());
-    const speed = body.linvel();
-    body3d.move(speed.x, speed.z);
+    characters.draw();
     renderer.render(scene, camera);
     options.drawn();
   });
 
   return {
     setScene: weather.set,
-    setColor: (color) => { animal.material.color.set(color); },
-    setLook: body3d.wear,
+    setCast: characters.set,
     dispose: () => {
       renderer.setAnimationLoop(null);
       renderer.dispose();

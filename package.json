@@ -54,6 +54,7 @@
     "eslint-plugin-playwright": "^2.12.3",
     "eslint-plugin-vue": "^10.14.0",
     "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "fast-check": "^5.0.1",
     "globals": "^17.15.1",
     "happy-dom": "^21.0.4",
     "jscpd": "^5.5.0",

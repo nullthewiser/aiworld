@@ -71,6 +71,12 @@ const signIn = () => { location.assign('bff/login'); };
 // The player's own pet once they have one; a local demo animal until then.
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
+// Everyone of yours is in the town together; before that, the demo animal.
+const inTown = computed(() => {
+  const pets = store.me?.pets ?? [];
+  if (pets.length) return pets.map((p) => ({ id: p.id, place: p.at, color: p.color, species: p.species }));
+  return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
+});
 // On your own computer nobody else's animal is shown: until you have a character, say how to begin.
 const beginning = computed(() => store.local && !own.value);
 const heading = computed(() => (beginning.value ? 'AIWorld' : `${title.value.name} the ${title.value.species}`));
@@ -100,7 +106,7 @@ const page = useScreen(useRouter(), () => ({ screens: screens.value, known: know
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
         <LocalWelcome v-if="page === 'world' && beginning" />
         <template v-else-if="page === 'world'">
-        <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :species="title.species" :scene="weather?.scene" />
+        <GameWorld :characters="inTown" :scene="weather?.scene" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
         <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
         <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>
