@@ -1,0 +1,53 @@
+# Zero-trust networking: nothing may connect, in or out, unless listed here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Release.Name }}-deny }
+spec: { podSelector: {}, policyTypes: [Ingress, Egress] }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Release.Name }}-dns }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }]
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
+{{- /* caller -> [target, port] */}}
+{{- range $link := list (list "edge" "gateway" 8443) (list "gateway" "identity" 8443) (list "gateway" "nakama" 9443) (list "nakama" "identity" 8443) (list "nakama" "postgres" 5432) (list "identity" "postgres" 5432) }}
+{{- $from := index $link 0 }}{{- $to := index $link 1 }}{{- $port := index $link 2 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ $.Release.Name }}-{{ $from }}-to-{{ $to }} }
+spec:
+  podSelector: { matchLabels: { app: {{ $to }} } }
+  ingress: [{ from: [{ podSelector: { matchLabels: { app: {{ $from }} } } }], ports: [{ port: {{ $port }} }] }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ $.Release.Name }}-{{ $from }}-from-{{ $to }} }
+spec:
+  podSelector: { matchLabels: { app: {{ $from }} } }
+  policyTypes: [Egress]
+  egress: [{ to: [{ podSelector: { matchLabels: { app: {{ $to }} } } }], ports: [{ port: {{ $port }} }] }]
+{{- end }}
+---
+# The public entry point accepts anyone, and reaches Let's Encrypt.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Release.Name }}-edge-public }
+spec:
+  podSelector: { matchLabels: { app: edge } }
+  policyTypes: [Ingress, Egress]
+  ingress: [{ ports: [{ port: 8080 }, { port: 8443 }] }]
+  egress: [{ to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16] } }], ports: [{ port: 443 }] }]
+---
+# Social sign-in providers.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: {{ .Release.Name }}-identity-providers }
+spec:
+  podSelector: { matchLabels: { app: identity } }
+  policyTypes: [Egress]
+  egress: [{ to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16] } }], ports: [{ port: 443 }] }]

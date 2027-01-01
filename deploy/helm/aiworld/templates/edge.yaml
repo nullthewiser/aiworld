@@ -1,0 +1,67 @@
+# The only public entry point: the same Traefik configuration as the local stack.
+{{- $r := .Release.Name }}
+{{- $e := .Values.edge }}
+apiVersion: v1
+kind: Service
+metadata: { name: edge }
+spec:
+  type: {{ $e.serviceType }}
+  selector: { app: edge }
+  ports:
+    - { name: http, port: {{ ternary 80 8080 (ne $e.domain "") }}, targetPort: 8080 }
+    - { name: https, port: {{ ternary 443 8443 (ne $e.domain "") }}, targetPort: 8443 }
+---
+{{- if $e.domain }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: {{ $r }}-acme }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 64Mi } } }
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: edge }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: edge } }
+  template:
+    metadata: { labels: { app: edge } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { fsGroup: 65532 }
+      containers:
+        - name: traefik
+          image: {{ .Values.images.traefik }}
+          securityContext:
+            runAsUser: 65532
+            {{- include "hardened" . | nindent 12 }}
+          args:
+            - --entrypoints.web.address=:8080
+            - --entrypoints.secure.address=:8443
+            - --accesslog=true
+            {{- if $e.domain }}
+            - --providers.file.filename=/etc/traefik/traefik.prod.yaml
+            - --entrypoints.web.http.redirections.entrypoint.to=:443
+            - --entrypoints.web.http.redirections.entrypoint.scheme=https
+            - --certificatesresolvers.le.acme.email={{ required "edge.acmeEmail is required with edge.domain" $e.acmeEmail }}
+            - --certificatesresolvers.le.acme.storage=/acme/acme.json
+            - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+            {{- else }}
+            - --providers.file.filename=/etc/traefik/traefik.yaml
+            {{- end }}
+          env: [{ name: DOMAIN, value: {{ $e.domain | quote }} }]
+          ports: [{ containerPort: 8080 }, { containerPort: 8443 }]
+          readinessProbe: { tcpSocket: { port: 8080 } }
+          volumeMounts:
+            - { name: config, mountPath: /etc/traefik, readOnly: true }
+            - { name: certs, mountPath: /certs, readOnly: true }
+            {{- if $e.domain }}
+            - { name: acme, mountPath: /acme }
+            {{- end }}
+      volumes:
+        - { name: config, configMap: { name: {{ $r }}-config } }
+        {{- include "certVolume" (dict "name" "certs" "release" $r "cert" "traefik") | nindent 8 }}
+        {{- if $e.domain }}
+        - { name: acme, persistentVolumeClaim: { claimName: {{ $r }}-acme } }
+        {{- end }}

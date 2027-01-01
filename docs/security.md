@@ -1,24 +1,59 @@
 # Security
 
+The platform follows a zero-trust model: a network position grants nothing. Every internal
+connection is encrypted and both ends prove who they are.
+
+## Who may talk to whom
+```mermaid
+flowchart LR
+  B[Browser / app] -- "HTTPS (REST)" --> E[Traefik edge]
+  E -- mTLS --> G[Gateway / BFF]
+  G -- "mTLS (REST, OpenID Connect)" --> I[Identity]
+  G -- "mTLS (gRPC)" --> P[Nakama sidecar]
+  P -- loopback --> N[Nakama]
+  N -- "loopback to sidecar, then mTLS" --> I
+  N -- "TLS + client certificate" --> D[(PostgreSQL)]
+  I -- "TLS + client certificate" --> D
+```
+
+## Certificates (automatic)
+```mermaid
+flowchart TB
+  subgraph Internal
+    CA[Internal CA<br/>smallstep in Compose, cert-manager in Kubernetes] --> L[One certificate per service<br/>90 days, renewed 30 days early]
+  end
+  subgraph Public
+    LE[Let's Encrypt] -- ACME HTTP-01 --> T[Traefik edge]
+  end
+```
+Both the CA and Let's Encrypt are free. Services re-read renewed server certificates. Nakama reads its
+database certificate at start, so restart it at least once every 60 days (any deployment does).
+
 ## In place
 | Area | Measure |
 | --- | --- |
-| Browser | HttpOnly session cookie only (no tokens in scripts), CSRF header, security headers, rate limit |
+| Browser | HttpOnly session cookie only (no tokens in scripts), CSRF header, security headers, HSTS in production, rate limit |
 | Sign-in | OpenID Connect with PKCE; signed and encrypted tokens; Nakama accepts custom sign-in only after the identity server confirms the token |
-| Containers | our services are distroless and non-root; read-only file systems, no Linux capabilities, no privilege escalation (PostgreSQL and Grafana are the stock images) |
-| Network | only Traefik and Grafana publish ports, on this machine only; the database network has no outside route |
-| Secrets | random per machine in `infra/stack/.env`; no default Nakama keys |
-| Transport | HTTPS on port 8443 (TLS 1.2+), offering the hybrid post-quantum key exchange X25519MLKEM768 |
-| Session signing | Nakama session tokens are HMAC-signed JWTs with random 256-bit keys |
+| Service to service | mutual TLS on every hop; each .NET service lists which certificate names may call it |
+| Game server | listens on loopback only; only its sidecar can reach it; gRPC from the gateway |
+| Database | TLS 1.3, client certificate named after the role, password, one database and role per service |
+| Containers | non-root, read-only file systems, no Linux capabilities, no privilege escalation (PostgreSQL and Grafana are stock images) |
+| Network | Compose: separate networks, only Traefik and Grafana publish ports. Kubernetes: default-deny ingress and egress policies |
+| Transport | the public edge prefers the hybrid post-quantum key exchange X25519MLKEM768 |
+| Secrets | random per installation; Helm accepts an existing Secret (External Secrets, OpenBao) |
 
-## Rootless Docker
-Nothing in the stack needs root on the host. On Linux use Docker's rootless mode; on Windows, Docker Desktop runs containers inside its own virtual machine.
-
-## Not in place
-- Traffic between containers is not encrypted or mutually authenticated, so this is not full zero trust.
-- Token signatures are classical. The libraries used do not yet offer post-quantum signatures.
-- The world bridge uses secret bearer tokens, not HMAC-signed requests.
-- No secrets manager, certificate rotation, image signing or external security review.
+Check it: `npm run stack` then `npm run test:zero-trust` (connections without the right identity must fail).
 
 ## Going public
-Use a real certificate (Traefik's ACME resolver with your domain), run the services with `ASPNETCORE_ENVIRONMENT=Production` and persistent signing certificates, turn the test sign-in off, and keep Terraform state remote (`infra/*/backend.tf.example`).
+`DOMAIN=play.example.org ACME_EMAIL=you@example.org npm run stack -- --public` turns on production
+settings, Let's Encrypt and persistent token-signing certificates. Point the domain at the server and
+open ports 80 and 443 first. Keep Terraform state remote (`infra/*/backend.tf.example`).
+
+## Limits that remain
+- Token signatures and internal certificates use classical algorithms; the libraries used do not yet offer
+  post-quantum signatures. Post-quantum key exchange covers the public edge, not every internal hop.
+- The database accepts any role that holds its own certificate and password; Nakama's sidecar accepts any
+  certificate from the internal CA, and Nakama then requires its server key or a session.
+- PostgreSQL, Grafana and the telemetry bundle are stock images that are less locked down than our own.
+- The OTLP collector is plain inside its own private network, behind the mutual-TLS proxy.
+- No external security review or penetration test has been done.
