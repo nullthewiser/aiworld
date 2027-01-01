@@ -6,7 +6,7 @@ Bronze rule for everyone, human or AI: prove it works, and never silence a check
 
 ```mermaid
 flowchart LR
-  ai["ai/* (local only, no CI)"] -- "promote.ps1 after local checks" --> feature["feature/*, fix/*"]
+  ai["ai/* (scratch, no CI)"] -- "promote.ps1 after local checks" --> feature["feature/*, fix/*"]
   feature -- PR --> develop
   develop --> release["release/x.y"]
   release -- PR --> main
@@ -17,6 +17,9 @@ flowchart LR
 - `main` is what is released. `develop` is the next release and the default base for pull requests.
 - `ai/*` triggers no pipeline. Agents iterate there, including docs, diagrams and skills.
   `pwsh scripts/promote.ps1` runs the checks and only then publishes the work as `feature/*`.
+- `release/x.y` is cut from `develop` and then takes only release fixes, by pull request, which also go back to
+  `develop`. Nobody pushes straight to `develop`, `release/*` or `main`.
+- The full rules, including versions and working alongside other agents, are in [AGENTS.md](AGENTS.md#ways-of-working).
 
 ## Before a pull request
 
