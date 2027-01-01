@@ -105,6 +105,8 @@ test('starts with a welcome of your own, not a demo animal', async ({ page }) =>
   await page.goto(at.url);
   await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
   await expect(page.getByText('Birch the beaver')).toHaveCount(0);
+  // The stand-in model answers, so nothing asks you to fetch one.
+  await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Create your character' }).click();
   await expect(page.getByLabel('Name')).toBeVisible();
 });
@@ -127,4 +129,39 @@ test('says what is private, and gives a report to send when asking for help', as
   await expect.poll(() => about.getByRole('textbox', { name: 'Diagnostics' }).inputValue()).toContain('AI: ');
   await about.getByRole('button', { name: 'Show third-party licences' }).click();
   await expect.poll(() => about.getByRole('textbox', { name: 'Third-party licences' }).inputValue()).toContain('MIT');
+});
+
+test('saves a backup, and brings the character back after it is deleted', async ({ page }) => {
+  await page.goto(at.url);
+  await show(page, 'Create');
+  await page.getByLabel('Name').fill('Willow');
+  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await show(page, 'Settings');
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save a backup' }).click();
+  const copy = await (await saved).path();
+  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
+  await page.getByLabel('Friend code').fill(code);
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
+  await page.reload();
+  await show(page, 'Settings');
+  await page.getByRole('checkbox', { name: 'Replace the game on this computer' }).click();
+  await page.getByLabel('Restore a backup').setInputFiles(copy);
+  await expect(page.getByText('The backup has been restored.')).toBeVisible();
+  await show(page, 'My pets');
+  await expect(page.getByText('Willow').first()).toBeVisible();
+});
+
+test('offers to fetch an AI when none answers, and notices once one does', async ({ page }) => {
+  let running = false;
+  await page.route('**/bff/ai', async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ json: { ...(await answer.json() as object), running } });
+  });
+  await page.goto(at.url);
+  await expect(page.getByRole('link', { name: 'Download Ollama' })).toBeVisible();
+  running = true;
+  await page.getByRole('button', { name: 'Check again' }).click();
+  await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
 });

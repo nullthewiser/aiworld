@@ -2,7 +2,7 @@ import './dom.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'mocha';
 
-const { deleteAccount, downloadData } = await import('../src/account.ts');
+const { deleteAccount, downloadData, loadBackup, saveBackup } = await import('../src/account.ts');
 const { store } = await import('../src/store.ts');
 type Api = typeof import('../src/api.ts');
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -40,6 +40,23 @@ describe('your account', () => {
       });
       assert.deepEqual(removed, expected);
     }
+  });
+  it('saves a backup and restores one, saying how it went', async () => {
+    status = 200;
+    const saved: string[] = [];
+    await saveBackup('kept', (name, text) => { saved.push(name, text); });
+    assert.deepEqual([...saved, store.status], ['aiworld-backup.json', '{"exportedAt":1}', 'kept']);
+    await loadBackup(String(saved[1]), 'back');
+    assert.equal(store.status, 'back');
+    status = 400;
+    await loadBackup('{}', 'back');
+    assert.equal(store.status, 'no');
+    const real = globalThis.fetch;
+    globalThis.fetch = () => Promise.reject(new Error('gone'));
+    await saveBackup('kept', () => assert.fail('nothing to save'));
+    globalThis.fetch = real;
+    assert.equal(store.offline, true);
+    store.offline = false;
   });
   it('says why when refused', async () => {
     status = 400;

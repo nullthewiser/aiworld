@@ -6,6 +6,7 @@ import AccountData from './AccountData.vue';
 import ApiKeys from './ApiKeys.vue';
 import LocalAbout from './LocalAbout.vue';
 import LocalAi from './LocalAi.vue';
+import LocalBackup from './LocalBackup.vue';
 import ServerSettings from './ServerSettings.vue';
 import { allowed, notifier } from './notices';
 import { store } from './store';
@@ -42,6 +43,7 @@ async function notify(on: boolean) {
   <ion-item v-if="canNotify"><ion-toggle :checked="settings.notify" @ion-change="notify($event.detail.checked)">{{ t('notify') }}</ion-toggle></ion-item>
   <LocalAi />
   <ServerSettings />
+  <LocalBackup v-if="store.local" />
   <LocalAbout v-if="store.local" />
   <ApiKeys />
   <AccountData />

@@ -76,6 +76,15 @@ describe('what only your own computer offers', () => {
     assert.equal(await api.licences(), 'A\n');
     assert.equal(await gateway({ 'bff/user': signedIn }).api.diagnostics(), undefined);
   });
+  it('takes and restores a backup, passing on why one is refused', async () => {
+    const local = () => json({ local: true });
+    const { api, asked } = gateway({ 'bff/user': local, 'bff/backup': () => new Response('{"a":1}'), 'bff/restore': () => new Response(null, { status: 204 }) });
+    assert.equal(await api.takeBackup(), '{"a":1}');
+    await api.restoreBackup('{"b":2}');
+    assert.equal(asked.at(-1)?.init?.body, '{"b":2}');
+    const refused = gateway({ 'bff/restore': () => new Response('{"message":"not ours"}', { status: 400 }) });
+    await assert.rejects(refused.api.restoreBackup('{}'), { message: 'not ours' });
+  });
   it('tells the game on this computer to stay offline, and no other server', async () => {
     const local = () => json({ local: true });
     const { api, asked } = gateway({ 'bff/user': local, 'bff/offline': () => new Response(null, { status: 204 }) });

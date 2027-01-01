@@ -1,6 +1,6 @@
 // Saving a copy of your data and deleting the account.
 import * as api from './api.ts';
-import { explain, store } from './store.ts';
+import { explain, refresh, store } from './store.ts';
 
 export type Save = (name: string, text: string) => void;
 
@@ -39,6 +39,28 @@ export async function deleteAccount(confirm: string, done: string, keys: Keys = 
     await api.signOut();
     store.me = undefined;
     store.signedOut = true;
+    store.status = done;
+  } catch (e) {
+    explain(e);
+  }
+}
+
+// The whole game on this computer, to keep safe or move to another one.
+export async function saveBackup(done: string, to: Save = save): Promise<void> {
+  store.status = '';
+  try {
+    to('aiworld-backup.json', await api.takeBackup());
+    store.status = done;
+  } catch (e) {
+    explain(e);
+  }
+}
+
+export async function loadBackup(text: string, done: string): Promise<void> {
+  store.status = '';
+  try {
+    await api.restoreBackup(text);
+    await refresh();
     store.status = done;
   } catch (e) {
     explain(e);
