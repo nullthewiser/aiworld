@@ -20,7 +20,8 @@ session that built the MVP, **B** is the session closing out the release.
 | Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | done: CI green, Windows installer built |
 | MVP proof run on the shipped local bundle (`0e829a1`), stand-in model | B | | passed: create, care, talk, stop, restart keeps the save, download data, delete account |
 | All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw), stronger tests with mutation testing, MVP launch gap analysis | A | `ai/local-desktop` (`846b622`) | built; unit, browser, quality gate, .NET, Pester and packaged Linux app passed; only Ollama run with a real model |
-| Take `ai/local-desktop` (`ed4d6cc`: includes `release/0.2` `0e829a1`, app named AIWorld with id and icon) into `release/0.2` and `develop`, then rebuild the installer | owner to approve | `ai/local-desktop` | checked locally; not merged |
+| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop`, then rebuild the installer | B | `release/0.2` | owner approved 14:21 ("merge all branches"); B is doing it now. **Please do not push `release/0.2`, `feature/next-0.3` or `develop` until this row says done** |
+| Offline as a choice: free online services stay on, presets from the device, list what stops working offline (owner, 14:22) | B | | after the merge |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
 | Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | built with the AI-loop features; not yet installed on a PC |
