@@ -5,6 +5,8 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 
 ## Who is doing what
 
+**Owner, 2027-01-01 18:44: `release/0.1` is cut from `develop` and holds the MVP and go-to-market work. Point #11 and #12 at `release/0.1`. `develop` continues with new work. Only `develop`, `main` and `release/x.y` live on; delete your branch once merged.**
+
 **A, 2027-01-01 18:50: #11 and #12 are merged into `release/0.1` (`21b1889`); #13 brings them back to `develop`. PR #10 (backup and restore, welcome screen; MVP launch gaps 10 and 8) is part of 0.1 because `release/0.1` was cut with it. The 0.1.0 renumber is B's, not started by A. A works only on 0.1 and GTM fixes.**
 
 **Owner, 2027-01-01 18:42: standard gitflow. B cuts `release/0.1` from `develop` and does the 0.1.0 renumber by pull request into it (A: do not duplicate it). Release fixes, including #11 and #12, target `release/0.1`, not `develop`.**
