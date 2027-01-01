@@ -2,6 +2,7 @@
 // Certificates are PEM files issued by the internal CA and re-read when they change.
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 
 namespace Aiworld.Platform;
@@ -59,6 +60,7 @@ public sealed class Mtls
                 && Trusted(server),
         },
         PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+        UseProxy = false, // internal traffic never leaves through a proxy
         AllowAutoRedirect = false,
         UseCookies = false,
     };
@@ -66,20 +68,25 @@ public sealed class Mtls
 
 public static class MtlsHosting
 {
-    /// <summary>Server side: HTTPS on 8443, only for clients with a certificate named in Tls:Clients.</summary>
+    /// <summary>Server side: HTTPS on Tls:Port (8443), only for clients with a certificate named in Tls:Clients.</summary>
     public static Mtls? AddMtls(this WebApplicationBuilder builder)
     {
         var mtls = Mtls.From(builder.Configuration);
         if (mtls is null) return null;
         var allowed = (builder.Configuration["Tls:Clients"] ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
         builder.Services.AddSingleton(mtls);
-        builder.WebHost.ConfigureKestrel(k => k.ListenAnyIP(8443, listen => listen.UseHttps(new HttpsConnectionAdapterOptions
-        {
-            ServerCertificateSelector = (_, _) => mtls.Certificate(),
-            ClientCertificateMode = ClientCertificateMode.RequireCertificate,
-            ClientCertificateValidation = (cert, _, _) =>
-                allowed.Contains(cert.GetNameInfo(X509NameType.SimpleName, false)) && mtls.Trusted(cert),
-        })));
+        var https = Https(mtls, allowed);
+        void Listen(ListenOptions listen) => listen.UseHttps(https);
+        var port = builder.Configuration.GetValue("Tls:Port", 8443);
+        builder.WebHost.ConfigureKestrel(k => k.ListenAnyIP(port, Listen));
         return mtls;
     }
+
+    private static HttpsConnectionAdapterOptions Https(Mtls mtls, HashSet<string> allowed) => new()
+    {
+        ServerCertificateSelector = (_, _) => mtls.Certificate(),
+        ClientCertificateMode = ClientCertificateMode.RequireCertificate,
+        ClientCertificateValidation = (cert, _, _) =>
+            allowed.Contains(cert.GetNameInfo(X509NameType.SimpleName, false)) && mtls.Trusted(cert),
+    };
 }

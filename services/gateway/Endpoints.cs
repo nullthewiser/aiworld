@@ -17,7 +17,7 @@ static partial class Endpoints
     public static void MapBff(this WebApplication app, GatewayOptions options)
     {
         app.MapGet("/bff/login", () => Results.Challenge(new AuthenticationProperties { RedirectUri = "/" }, [OpenIdConnectDefaults.AuthenticationScheme]));
-        app.MapGet("/bff/user", (HttpContext http) => Results.Json(new { signedIn = http.User.Identity?.IsAuthenticated == true, name = http.User.Identity?.Name, staffHere = AdminPortal.StaffHere(options, http.Request) }));
+        app.MapGet("/bff/user", (HttpContext http) => Results.Json(new { signedIn = http.User.Identity!.IsAuthenticated, name = http.User.Identity.Name, staffHere = AdminPortal.StaffHere(options, http.Request) }));
         app.MapPost("/bff/logout", LogoutAsync);
         app.MapPost("/bff/rpc/{id}", (string id, HttpContext http, NakamaApi.NakamaClient nakama, Sessions sessions) => RpcAsync(id, http, new Upstream(nakama, sessions, options.Required("Nakama:ServerKey"))))
             .RequireAuthorization(p => p.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme).RequireAuthenticatedUser())

@@ -52,14 +52,17 @@ static class AdminPortal
         Host(options) is not { } host || string.Equals(request.Host.Host, host, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsStaffCall(PathString path) =>
-        path.Value is { } value && (value.StartsWith("/bff/rpc/admin_", StringComparison.OrdinalIgnoreCase) || value.StartsWith("/api/rpc/admin_", StringComparison.OrdinalIgnoreCase));
+        path.ToString() is var value && (value.StartsWith("/bff/rpc/admin_", StringComparison.OrdinalIgnoreCase) || value.StartsWith("/api/rpc/admin_", StringComparison.OrdinalIgnoreCase));
 
-    private static string? Host(GatewayOptions options) => options.Config["Admin:Host"] is { Length: > 0 } host ? host : null;
+    private static string? Host(GatewayOptions options) => Setting(options, "Admin:Host");
 
-    private static string? AccessTeam(GatewayOptions options) => options.Config["Admin:AccessTeam"] is { Length: > 0 } team ? team : null;
+    private static string? AccessTeam(GatewayOptions options) => Setting(options, "Admin:AccessTeam");
+
+    // Compose passes unset variables as empty strings.
+    private static string? Setting(GatewayOptions options, string key) => options.Config[key] is { Length: > 0 } value ? value : null;
 
     // Access publishes bare signing keys rather than a full OpenID discovery document.
-    private sealed class KeySet : IConfigurationRetriever<OpenIdConnectConfiguration>
+    internal sealed class KeySet : IConfigurationRetriever<OpenIdConnectConfiguration>
     {
         public async Task<OpenIdConnectConfiguration> GetConfigurationAsync(string address, IDocumentRetriever retriever, CancellationToken cancel)
         {

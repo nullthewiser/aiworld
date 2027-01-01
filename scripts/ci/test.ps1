@@ -9,6 +9,7 @@ param([double] $Minimum = 100)
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path "$PSScriptRoot/../..")
 Import-Module "$PSScriptRoot/Coverage.psm1" -Force
+Import-Module "$PSScriptRoot/Container.psm1" -Force
 $failures = [System.Collections.Generic.List[string]]::new()
 New-Item -ItemType Directory -Force reports/tests, reports/coverage | Out-Null
 
@@ -34,6 +35,17 @@ $result = Invoke-Pester -Configuration $pester
 if ($result.FailedCount) { $failures.Add("$($result.FailedCount) Pester tests failed.") }
 $covered = [math]::Round($result.CodeCoverage.CoveragePercent, 2)
 if ($covered -lt $Minimum) { $failures.Add("PowerShell module coverage $covered% is below $Minimum%.") }
+
+# Each .NET test project enforces 100% line and branch coverage itself; the SDK comes from its container.
+foreach ($project in Get-ChildItem -Path services/*/tests, apps/*/tests -Filter *.csproj -Recurse -Depth 0 | Sort-Object FullName) {
+    $folder = [IO.Path]::GetRelativePath($PWD, $project.DirectoryName).Replace('\', '/')
+    Invoke-Container -Image mcr.microsoft.com/dotnet/sdk:10.0 -Command 'dotnet', 'test', $folder, '--nologo', '--logger', "junit;LogFilePath=/src/reports/tests/$($project.BaseName).xml" -Option '-v', 'aiworld-nuget:/root/.nuget'
+    if ($LASTEXITCODE -ne 0) { $failures.Add(".NET tests or coverage failed in $folder.") }
+}
+
+Build-TestImage -Tag aiworld-lua-test -Dockerfile docker/lua-test.Dockerfile
+if ($LASTEXITCODE -eq 0) { Invoke-Container -Image aiworld-lua-test -Command 'sh', 'adapters/luanti/tests/run.sh' -Option '--user', 'root' }
+if ($LASTEXITCODE -ne 0) { $failures.Add('Lua tests or coverage failed in adapters/luanti.') }
 
 foreach ($p in Get-UntestedProject -Root $PWD) { $failures.Add($p) }
 

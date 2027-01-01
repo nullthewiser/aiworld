@@ -20,11 +20,11 @@ static class Backends
         {
             // Scripts are limited by address, so made-up tokens cannot multiply the allowance.
             o.AddPolicy("script", http => RateLimitPartition.GetFixedWindowLimiter(
-                http.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                Address(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
             o.RejectionStatusCode = 429;
             o.AddPolicy("player", http => RateLimitPartition.GetFixedWindowLimiter(
-                http.User.Identity?.Name ?? http.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                http.User.Identity!.Name ?? Address(http),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
         });
         // Calls to the identity service on a player's behalf (API keys).
@@ -41,6 +41,8 @@ static class Backends
             o.ForwardLimit = options.Config.GetValue("Proxies:Hops", 1);
         });
     }
+
+    private static string Address(HttpContext http) => http.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 
     private static void AddIdentityProxy(IServiceCollection services, Uri identity, Mtls? mtls) =>
         services.AddReverseProxy()

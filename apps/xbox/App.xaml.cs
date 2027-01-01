@@ -1,4 +1,3 @@
-using System;
 using Microsoft.UI.Xaml.Controls;
 using Windows.ApplicationModel.Activation;
 using Windows.UI.Xaml;
@@ -16,7 +15,7 @@ public sealed partial class App : Application
         Window.Current.Activate();
         await view.EnsureCoreWebView2Async();
         view.CoreWebView2.SetVirtualHostNameToFolderMapping(
-            "app.local", "web", Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
-        view.Source = new Uri("https://app.local/index.html");
+            Shell.Host, Shell.Folder, Microsoft.Web.WebView2.Core.CoreWebView2HostResourceAccessKind.Allow);
+        view.Source = Shell.Start;
     }
 }

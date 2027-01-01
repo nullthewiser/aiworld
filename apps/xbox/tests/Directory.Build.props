@@ -1,0 +1,4 @@
+<Project>
+  <!-- The same analyzers, test tools and coverage gate as the services. -->
+  <Import Project="../../../services/Directory.Build.props" />
+</Project>

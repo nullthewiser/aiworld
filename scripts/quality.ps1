@@ -12,12 +12,7 @@ param([Parameter(ValueFromRemainingArguments)] [string[]] $Check)
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path "$PSScriptRoot/..")
 
-# Set DOCKER_RUN_ARGS to add proxy or CA options on restricted networks.
-function Invoke-Container {
-    param([string] $Image, [string[]] $Command)
-    $extra = @($env:DOCKER_RUN_ARGS -split ' ' | Where-Object { $_ })
-    docker run --rm -v "${PWD}:/src" -w /src @extra $Image @Command
-}
+Import-Module "$PSScriptRoot/ci/Container.psm1" -Force
 
 $checks = [ordered]@{
     suppressions = { node scripts/no-suppressions.mjs }

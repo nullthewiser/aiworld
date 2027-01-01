@@ -67,7 +67,7 @@ static partial class LoginEndpoints
             return Results.Unauthorized();
         }
         await CompleteAsync(http, logger, key, $"{key}:{id}", principal.GetClaim(Claims.Name) ?? "Player");
-        return Results.Redirect(People.Local(result.Properties?.RedirectUri));
+        return Results.Redirect(People.Local(result.Properties!.RedirectUri));
     }
 
     private static async Task CompleteAsync(HttpContext http, ILogger logger, string provider, string subject, string name)

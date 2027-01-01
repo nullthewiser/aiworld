@@ -12,3 +12,4 @@ ai.config.json
 
 **/bin
 **/obj
+services/*/tests
