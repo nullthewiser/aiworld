@@ -35,7 +35,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | Item | State |
 | --- | --- |
 | Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: talk messages and replies are cleaned and length-limited |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | open |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
 | Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
 

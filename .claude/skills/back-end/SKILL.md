@@ -8,5 +8,5 @@ description: Add or change a game server call, a rule or a service. Use for apps
 2. The server decides. Check who is calling and validate every field before doing anything.
 3. The game server runtime is not Node: no newer-than-ES2018 features and no regular expression `replace`.
 4. Add the call to `packages/domain/src/protocol.ts` so clients stay typed.
-5. Clean any text from a person or a model with `cleanText` before storing or showing it.
+5. Treat text from a person or a model as untrusted: check it, strip secrets and limit its length before use.
 6. Finish with `npm test` and `npm run test:backend`.
