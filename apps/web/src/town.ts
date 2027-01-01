@@ -7,7 +7,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
 
-export interface Place { name: string; x: number; z: number; color: string; model?: string }
+export interface Place { name: string; x: number; z: number; color: string; model?: string; size?: number }
 /** A ready-made model that only decorates. `turn` is in degrees. */
 export interface Prop { model: string; x: number; z: number; turn?: number; size?: number }
 export type LoadModel = (url: string) => Promise<THREE.Object3D>;
@@ -45,15 +45,23 @@ async function model(name: string | undefined, { models, load = gltf }: TownOpti
 }
 
 async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions) {
+  // Each file is read once; every use of it is a copy.
+  const read = new Map<string | undefined, Promise<THREE.Object3D | undefined>>();
+  const copy = async (name: string | undefined) => {
+    const first = read.get(name) ?? model(name, options);
+    read.set(name, first);
+    return (await first)?.clone();
+  };
   await Promise.all(options.places.map(async (place, i) => {
-    const marker = markers[i], made = await model(place.model, options);
+    const marker = markers[i], made = await copy(place.model);
     if (!marker || !made) return;
     made.position.y = -marker.position.y;
+    made.scale.setScalar(place.size ?? 1);
     marker.add(made);
     marker.material.visible = false;
   }));
   await Promise.all((options.scenery ?? []).map(async (prop) => {
-    const made = await model(prop.model, options);
+    const made = await copy(prop.model);
     if (!made) return;
     made.position.set(prop.x, 0, prop.z);
     made.rotation.y = THREE.MathUtils.degToRad(prop.turn ?? 0);
