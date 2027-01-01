@@ -92,10 +92,9 @@ export function stage(pet: Pet, now: number): string {
 const ownActions = mind.actions as Record<string, { needs: Partial<Record<Need, number>> }>;
 
 /** Pays what the action under way has earned by `until`, once. The journey there earns nothing. */
-export function earn(pet: Pet, until: number): void {
-  const { activity, doing = '', busyUntil = 0 } = pet;
-  if (!activity) return;
-  const whole = busyUntil - activity.workFrom;
+export function earn(pet: Pet, activity: Activity, until: number): void {
+  const doing = String(pet.doing);
+  const whole = Number(pet.busyUntil) - activity.workFrom;
   const done = clamp(until - activity.workFrom, 0, whole);
   const changes = must(ownActions[doing]).needs;
   for (const key in changes) {
@@ -113,7 +112,7 @@ export function advance(pet: Pet, now: number): void {
   const ends = pet.busyUntil ?? 0;
   if (pet.activity && now >= ends) {
     elapse(pet, ends);
-    earn(pet, ends);
+    earn(pet, pet.activity, ends);
   }
   elapse(pet, now);
 }

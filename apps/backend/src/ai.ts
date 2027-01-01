@@ -73,5 +73,5 @@ export function talk(call: Call, req: { petId?: unknown; message?: unknown }): g
   const said = typeof req.message === 'string' && req.message.length <= game.ai.maxMessage ? game.cleanText(req.message) : '';
   if (!said) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
   game.advance(pet, call.now);
-  return ask(call, providerFor(call), persona(pet, call.now), game.withoutSecrets(req.message.trim()));
+  return ask(call, providerFor(call), persona(pet, call.now), game.withoutSecrets(said));
 }

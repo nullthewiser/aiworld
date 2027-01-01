@@ -51,6 +51,14 @@ describe('screens', () => {
     app.scope.stop();
   });
 
+  it('do not count a change of query as moving', async () => {
+    const app = await start('/settings', { screens: player, known: true });
+    await app.router.push('/settings?from=here');
+    await settled();
+    assert.deepEqual(app.moved, []);
+    app.scope.stop();
+  });
+
   it('fall back to the world for an unknown address', async () => {
     const app = await start('/nowhere/at/all', { screens: player, known: true });
     assert.equal(app.path(), '/');

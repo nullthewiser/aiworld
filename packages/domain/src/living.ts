@@ -48,7 +48,7 @@ export function stopDoing(pet: Pet, userId: string, now: number): void {
   guardian(pet, userId);
   const { activity } = pet;
   if (!activity) throw new RuleError('nothing to stop');
-  earn(pet, now);
+  earn(pet, activity, now);
   if (now < activity.workFrom) pet.at = activity.from;
   delete pet.doing;
   delete pet.busyUntil;

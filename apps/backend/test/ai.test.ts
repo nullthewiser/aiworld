@@ -34,6 +34,8 @@ describe('talking', () => {
   it('is for guardians, with sensible messages', () => {
     assert.throws(() => ai.talk(server.call(bo), { petId, message: 'hi' }), /guardian/);
     assert.throws(() => ai.talk(a(), { petId, message: ' ' }), /say something/);
+    assert.throws(() => ai.talk(a(), { petId, message: 5 }), /say something/);
+    assert.throws(() => ai.talk(a(), { petId, message: 'x'.repeat(10_000) }), /say something/);
   });
   it('stops at the daily allowance', () => {
     server.answer = { code: 200, body: JSON.stringify({ choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: 20000, completion_tokens: 1 } }) };

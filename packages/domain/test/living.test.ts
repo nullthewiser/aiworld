@@ -37,13 +37,13 @@ describe('living in the town', () => {
 const SECOND = 1000;
 const eatFor = mind.actions.eat.seconds * SECOND;
 
-describe('stopping part-way', () => {
-  const hungry = () => {
-    const p = pet();
-    p.needs = { food: 50, energy: 50, joy: 50 };
-    return p;
-  };
+const hungry = () => {
+  const p = pet();
+  p.needs = { food: 50, energy: 50, joy: 50 };
+  return p;
+};
 
+describe('stopping part-way', () => {
   it('pays nothing at the start, and all of it once at the end', () => {
     const p = hungry();
     liveOn(p, 'ann', 'eat', 0);
@@ -77,6 +77,9 @@ describe('stopping part-way', () => {
     assert.deepEqual([p.at, p.needs.energy], ['lodge', 50 + mind.actions.rest.needs.energy / 2]);
   });
 
+});
+
+describe('what stopping costs and caps', () => {
   it('never pays more for stopping and starting again than for finishing', () => {
     const p = hungry();
     p.at = 'grove';

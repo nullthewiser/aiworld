@@ -7,10 +7,14 @@ import { SYSTEM, load, petIdsOf, petWrite, userId, type Call } from './store.ts'
 const OWNED = ['links', 'invites', 'prefs', 'ai_usage', 'ai_link', 'ai_cache', 'flags'] as const;
 
 const owned = ({ nk, userId: id }: Call, collection: string) =>
-  (nk.storageList(id, collection, 100).objects ?? []).map((o) => ({ key: o.key, value: o.value as Record<string, unknown> }));
+  (nk.storageList(id, collection, 100).objects ?? []).map((o) => ({ key: o.key, value: o.value }));
 
 // The sealed provider key is a secret, not information about the player.
-const withoutSealed = (value: Record<string, unknown>) => Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'sealed'));
+function withoutSealed(value: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value)) if (key !== 'sealed') out[key] = value[key];
+  return out;
+}
 
 // A shared character holds other people's care history too; only the caller's part is theirs.
 function petData(call: Call, petId: string): object {
@@ -20,7 +24,8 @@ function petData(call: Call, petId: string): object {
 }
 
 export function exportData(call: Call): game.AccountExport {
-  const stored = Object.fromEntries(OWNED.map((c) => [c, owned(call, c).map((o) => ({ key: o.key, value: withoutSealed(o.value) }))]));
+  const stored: game.AccountExport['stored'] = {};
+  for (const c of OWNED) stored[c] = owned(call, c).map((o) => ({ key: o.key, value: withoutSealed(o.value) }));
   return {
     exportedAt: call.now,
     account: JSON.parse(call.nk.accountExportId(call.userId)) as object,
@@ -34,7 +39,9 @@ function release(call: Call, petId: string): void {
   const { pet, version } = load(call, petId);
   if (pet.guardians.length > 1) {
     game.leave(pet, call.userId);
-    delete pet.seen['visit:' + call.userId];
+    const seen: Record<string, number> = {};
+    for (const key of Object.keys(pet.seen)) if (key !== 'visit:' + call.userId) seen[key] = Number(pet.seen[key]);
+    pet.seen = seen;
     call.nk.storageWrite([petWrite(pet, version)]);
     return;
   }
@@ -58,7 +65,7 @@ export function erase(call: Call, req: { confirm?: unknown }): object {
   if (roleOf(call, call.userId) !== 'player') throw Error('give up your staff role first');
   withdraw(call);
   for (const petId of petIdsOf(call, call.userId)) release(call, petId);
-  call.nk.storageDelete(OWNED.flatMap((collection) => owned(call, collection).map((o) => ({ collection, key: o.key, userId: call.userId }))));
+  for (const collection of OWNED) call.nk.storageDelete(owned(call, collection).map((o) => ({ collection, key: o.key, userId: call.userId })));
   // Removes the wallet, friends and leaderboard entry with the account.
   call.nk.accountDeleteId(call.userId, false);
   return {};

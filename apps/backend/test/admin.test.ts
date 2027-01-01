@@ -54,6 +54,7 @@ describe('reports', () => {
     assert.throws(() => admin.report(as(bo), { username: 'bo', kind: 'spam', note: 'x' }));
     assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'nope', note: 'x' }));
     assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'spam', note: ' ' }));
+    assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'spam', note: 5 }), /a note is required/);
     assert.throws(() => admin.closeReport(as(mod), { reportId: 'none', resolution: 'x' }), { message: 'no such report' });
   });
 });

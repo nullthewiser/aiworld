@@ -39,8 +39,8 @@ export async function buildApp(tokens: Record<string, string>, adminToken: strin
   const security = [{ token: [] }];
   const worldOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     const { world } = (req as FastifyRequest<InWorld>).params;
-    const expected = Object.hasOwn(tokens, world) ? tokens[world] : '';
-    if (!matches(bearer(req.headers.authorization), expected ?? '')) return reply.code(401).send({ error: 'unauthorised' });
+    const expected = String(Object.hasOwn(tokens, world) ? tokens[world] : '');
+    if (!matches(bearer(req.headers.authorization), expected)) return reply.code(401).send({ error: 'unauthorised' });
   };
   const adminOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!matches(bearer(req.headers.authorization), adminToken)) return reply.code(401).send({ error: 'unauthorised' });
