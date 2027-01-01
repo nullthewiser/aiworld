@@ -1,0 +1,7 @@
+{
+  "local": { "about": "The whole stack on this computer (Docker)", "kind": "script", "needs": ["node"], "run": ["node", "scripts/stack.mjs"] },
+  "kubernetes": { "about": "The whole stack on any Kubernetes cluster, with Helm", "kind": "helm", "needs": ["helm"], "chart": "deploy/helm/aiworld" },
+  "digitalocean": { "about": "The single app on one small server (cheapest)", "kind": "terraform", "needs": ["tofu"], "folder": "infra/digitalocean" },
+  "aws": { "about": "The single app in a private container behind CloudFront and a load balancer", "kind": "terraform", "needs": ["tofu"], "folder": "infra/aws" },
+  "gcp": { "about": "The single app on a private server behind Google's load balancer", "kind": "terraform", "needs": ["tofu"], "folder": "infra/gcp" }
+}

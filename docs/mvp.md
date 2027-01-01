@@ -17,14 +17,11 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 | 8 | Notifications in browser and desktop: invitations, friend requests, a character in need | done while the app is open (turn on in Settings); push when closed is post-MVP; **open: on your PC** |
 | 9 | Android app side-loaded, pointing at your PC over your network | built: a server setting in the apps and `npm run stack -- --lan`; **open: on your phone** |
 | 11 | Marketing site: what it is, download, worlds, support, contact, legal | built; needs Pages on and a merge to `main`; donation link and support email not set up |
-| 10 | Quality gate green | tests, coverage and all checks pass except one: **open**, two scanner findings on the AWS and Google VM templates (see below) |
+| 10 | Quality gate green | done: the AWS and Google targets now sit behind load balancers, and the scanner passes with nothing suppressed |
 
 ## What is left
 - **Your PC:** first run of items 1, 4, 7 and 8.
 - **Your phone:** item 9, below.
-- **10:** a single cheap VM needs a public address and outbound access, which the scanner reports on AWS
-  (AWS-0104) and Google Cloud (GCP-0031). Clearing them means a load balancer and NAT (a monthly cost) or
-  dropping those two templates; that is the owner's call. Nothing is suppressed.
 
 ## Try it (Windows)
 Install Docker Desktop, Git and Node 24, then:

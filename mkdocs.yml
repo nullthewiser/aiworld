@@ -38,6 +38,7 @@ nav:
       - Getting started: getting-started.md
       - Prerequisites: prerequisites.md
       - Local stack: stack.md
+      - Deployment targets: deploy.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md
       - Admin portal and Cloudflare: cloudflare.md
