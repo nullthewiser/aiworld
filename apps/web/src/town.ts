@@ -1,18 +1,31 @@
 // The 3D town: three.js draws it, Rapier moves the animal. No Vue here.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
 
-export interface Place { name: string; x: number; z: number; color: string }
+export interface Place { name: string; x: number; z: number; color: string; model?: string }
+/** A ready-made model that only decorates. `turn` is in degrees. */
+export interface Prop { model: string; x: number; z: number; turn?: number; size?: number }
+export type LoadModel = (url: string) => Promise<THREE.Object3D>;
 export interface Town {
   setScene: (scene: Scene) => void;
   setColor: (color: string) => void;
   dispose: () => void;
 }
-export interface TownOptions { places: Place[]; editing: boolean; target: () => string | undefined; drawn: () => void }
+export interface TownOptions {
+  places: Place[];
+  scenery?: Prop[];
+  /** Folder the model files are served from, ending in a slash. Without it no models are loaded. */
+  models?: string;
+  load?: LoadModel;
+  editing: boolean;
+  target: () => string | undefined;
+  drawn: () => void;
+}
 
 const HEIGHT = 300;
 const FUR = '#6b4226';
@@ -22,6 +35,31 @@ function solid(scene: THREE.Scene, geometry: THREE.BufferGeometry, color: string
   const m = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color }));
   scene.add(m);
   return m;
+}
+
+const gltf: LoadModel = async (url) => (await new GLTFLoader().loadAsync(url)).scene;
+
+// A missing or broken model leaves the plain shape in place, so content can never stop the town.
+async function model(name: string | undefined, { models, load = gltf }: TownOptions): Promise<THREE.Object3D | undefined> {
+  return name && models ? load(models + name).catch(() => undefined) : undefined;
+}
+
+async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions) {
+  await Promise.all(options.places.map(async (place, i) => {
+    const marker = markers[i], made = await model(place.model, options);
+    if (!marker || !made) return;
+    made.position.y = -marker.position.y;
+    marker.add(made);
+    marker.material.visible = false;
+  }));
+  await Promise.all((options.scenery ?? []).map(async (prop) => {
+    const made = await model(prop.model, options);
+    if (!made) return;
+    made.position.set(prop.x, 0, prop.z);
+    made.rotation.y = THREE.MathUtils.degToRad(prop.turn ?? 0);
+    made.scale.setScalar(prop.size ?? 1);
+    scene.add(made);
+  }));
 }
 
 // Sky shader from three.js; colours and particles come from rules/world.json.
@@ -71,7 +109,7 @@ function controls(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasEl
       const box = canvas.getBoundingClientRect();
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera);
-      const hit = ray.intersectObjects(markers)[0];
+      const hit = ray.intersectObjects(markers, false)[0];
       if (hit) gizmo.attach(hit.object);
     });
   }
@@ -119,6 +157,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     m.position.set(p.x, 1, p.z);
     return m;
   });
+  await dress(scene, markers, options);
   const { world, body } = physicsWorld();
   const animal = solid(scene, new THREE.SphereGeometry(0.8), FUR);
   const weather = weatherLayer(scene, ground, light);

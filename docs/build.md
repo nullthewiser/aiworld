@@ -22,6 +22,14 @@ Check each item's licence before adding it. Keep share-alike content in its own 
 | [luanti-towns](https://github.com/tbook/luanti-towns) | generates medieval towns in VoxeLibre; young project, overwrites the site it builds on | GPL-3.0 code, CC BY-SA 4.0 buildings |
 | [Arnis](https://github.com/louis-e/arnis) | turns a real place from OpenStreetMap into a Luanti world | Apache-2.0 tool; map data has its own terms |
 
+## Add a ready-made model
+1. Put the `.glb`, or the `.gltf` with its `.bin` and textures, in `apps/web/public/models/`, with its source and
+   licence in a `LICENSE` file there.
+2. In `levels/town.json`, add `"model": "house.glb"` to a place, or add to a `scenery` list:
+   `{ "model": "tree.glb", "x": 3, "z": -2, "turn": 90, "size": 1 }`.
+
+No code changes. A model that is missing or broken leaves the plain shape in place.
+
 ## Editors
 | Tool | Use it for |
 | --- | --- |

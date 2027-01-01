@@ -2,17 +2,19 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import type { Scene } from '@creature/domain';
 import level from '../../../levels/town.json';
-import { createTown, type Town } from './town';
+import { createTown, type Place, type Prop, type Town } from './town';
 
 const props = defineProps<{ place?: string; scene?: Scene; color?: string }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
-const places = structuredClone(level.places);
+const { places, scenery = [] } = structuredClone(level) as { places: Place[]; scenery?: Prop[] };
+// Files in public/models are served as they are, so a .gltf finds its textures beside it.
+const models = `${import.meta.env.BASE_URL}models/`;
 let town: Town | undefined;
 
 function save() {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 2)], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ places, scenery }, null, 2)], { type: 'application/json' }));
   a.download = 'town.json';
   a.click();
 }
@@ -20,7 +22,7 @@ function save() {
 onMounted(async () => {
   if (!host.value) return;
   const element = host.value;
-  town = await createTown(element, { places, editing, target: () => props.place, drawn: () => { element.dataset.ready = 'true'; } });
+  town = await createTown(element, { places, scenery, models, editing, target: () => props.place, drawn: () => { element.dataset.ready = 'true'; } });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
   watch(() => props.color, (color) => { town?.setColor(color ?? '#6b4226'); }, { immediate: true });
 });
