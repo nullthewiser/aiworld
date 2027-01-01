@@ -18,6 +18,7 @@ session that built the MVP, **B** is the session closing out the release.
 | Take `ai/local-desktop` (`595bfbe`) into `release/0.2`, then rebuild the Windows installer | B | `release/0.2` (`ae04cc0`) | merged, local checks pass, plus a test for the backup script (CI failed at 99.68%); installer building. `66f2d10` not taken: untested |
 | Open AI-loop features for the desktop MVP: senses (weather, nearby, your messages), memory in the app, change action | A | `ai/local-desktop` (`e6f35af`) | built and validated: unit (100%), browser, quality gate, .NET, Pester, packaged app with real Ollama |
 | Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` | open |
+| All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw) and MVP launch gap analysis | A | `ai/local-desktop` | in progress |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
 | Windows installer with local mode (L3) | B | `release/0.2` (`ae04cc0`) | built (release run `desktop-windows-latest`); lacks the AI-loop features; not yet installed. The run's macOS job was cancelled |
