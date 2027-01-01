@@ -1,0 +1,34 @@
+# Publishes container images to the GitHub registry and library packages as downloadable files.
+name: publish
+on:
+  push: { branches: [main], tags: ['v*'] }
+  workflow_dispatch:
+jobs:
+  images:
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gateway, file: docker/gateway.Dockerfile }
+          - { name: identity, file: docker/identity.Dockerfile }
+          - { name: nakama, file: docker/nakama.Dockerfile }
+    steps:
+      - uses: actions/checkout@v7
+      - env: { TOKEN: "${{ github.token }}" }
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY/${{ matrix.name }}" | tr A-Z a-z)
+          docker build -f ${{ matrix.file }} -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
+  libraries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: mkdir out && npm pack -w packages/domain -w packages/ai -w packages/core --pack-destination out
+      - uses: ./.github/actions/artifact
+        with: { name: libraries, path: out/*.tgz }

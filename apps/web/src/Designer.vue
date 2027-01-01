@@ -5,7 +5,7 @@ import { createAvatar } from '@dicebear/core';
 import * as openPeeps from '@dicebear/open-peeps';
 import { IonButton, IonInput, IonItem, IonRange, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { game, type Design } from '@creature/domain';
-import { createPet } from './api';
+import { createPet, Refused, SignInNeeded } from './api';
 
 const { t } = useI18n();
 const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
@@ -21,9 +21,9 @@ async function save() {
   try {
     await createPet(form.name, design);
     status.value = t('saved');
-  } catch (e: any) {
-    // Nakama returns rule errors as a Response; anything else means it is unreachable.
-    status.value = e?.json ? (await e.json()).message : t('offline');
+  } catch (e) {
+    if (e instanceof SignInNeeded) location.assign('bff/login');
+    else status.value = e instanceof Refused ? e.message : t('offline');
   }
 }
 </script>

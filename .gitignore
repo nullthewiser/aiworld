@@ -11,3 +11,6 @@ test-results
 playwright-report
 ai.config.json
 .data
+bin/
+obj/
+infra/stack/.env

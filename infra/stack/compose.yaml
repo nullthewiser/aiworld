@@ -1,0 +1,64 @@
+# The whole local stack:  npm run stack  (see docs/stack.md)
+name: aiworld
+services:
+  traefik:
+    image: traefik:v3
+    command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.web.address=:80", "--accesslog=true"]
+    volumes: ["./traefik.yaml:/etc/traefik/routes.yaml:ro"]
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: { gateway: { condition: service_started } }
+  gateway:
+    build: { context: ../.., dockerfile: docker/gateway.Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      PublicUrl: http://localhost:8080
+      GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
+      Nakama__ServerKey: ${NAKAMA_SERVER_KEY:?run npm run stack}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
+      OTEL_SERVICE_NAME: gateway
+    depends_on: { identity: { condition: service_started }, nakama: { condition: service_healthy } }
+  identity:
+    build: { context: ../.., dockerfile: docker/identity.Dockerfile }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      PublicUrl: http://localhost:8080
+      DevLogin: ${DEV_LOGIN:-true}
+      GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
+      ConnectionStrings__Identity: Host=postgres;Database=identity;Username=postgres;Password=${POSTGRES_PASSWORD:?run npm run stack}
+      Providers__Microsoft__ClientId: ${MICROSOFT_CLIENT_ID:-}
+      Providers__Microsoft__ClientSecret: ${MICROSOFT_CLIENT_SECRET:-}
+      Providers__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Providers__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Providers__Facebook__ClientId: ${FACEBOOK_CLIENT_ID:-}
+      Providers__Facebook__ClientSecret: ${FACEBOOK_CLIENT_SECRET:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_ENDPOINT:-}
+      OTEL_SERVICE_NAME: identity
+    depends_on: { postgres: { condition: service_healthy } }
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", POSTGRES_DB: nakama }
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"], interval: 3s, retries: 30 }
+  nakama:
+    image: registry.heroiclabs.com/heroiclabs/nakama:3.43.0
+    environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}" }
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        DB="postgres:$$DB_PASSWORD@postgres:5432/nakama"
+        /nakama/nakama migrate up --database.address $$DB
+        exec /nakama/nakama --database.address $$DB --socket.server_key $$SERVER_KEY \
+          --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
+          --runtime.env IDENTITY_USERINFO=http://identity:8080/connect/userinfo \
+          --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800
+    volumes: ["../../apps/backend/dist:/nakama/modules:ro"]
+    healthcheck: { test: ["CMD", "/nakama/nakama", "healthcheck"], interval: 3s, retries: 30 }
+    depends_on: { postgres: { condition: service_healthy } }
+  # Logs, traces and metrics in Grafana: npm run stack -- --telemetry
+  telemetry:
+    profiles: [telemetry]
+    image: grafana/otel-lgtm:latest
+    ports: ["127.0.0.1:3001:3000"]
+volumes:
+  data:

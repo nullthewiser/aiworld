@@ -1,0 +1,5 @@
+http:
+  routers:
+    app: { rule: "PathPrefix(`/`)", service: gateway, entryPoints: [web] }
+  services:
+    gateway: { loadBalancer: { servers: [{ url: "http://gateway:8080" }], passHostHeader: true } }

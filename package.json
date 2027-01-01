@@ -24,7 +24,9 @@
     "ai:check": "node scripts/ai-check.mjs",
     "test:e2e:ai": "node scripts/e2e-ai.mjs",
     "test:backend": "mocha apps/backend/test/live.test.ts",
-    "backend": "npm run build -w apps/backend && docker compose -f infra/nakama/compose.yaml up -d --wait"
+    "backend": "npm run build -w apps/backend && docker compose -f infra/nakama/compose.yaml up -d --wait",
+    "stack": "node scripts/stack.mjs",
+    "test:stack": "node scripts/stack-e2e.mjs"
   },
   "devDependencies": {
     "mocha": "^11",

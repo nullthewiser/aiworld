@@ -75,3 +75,10 @@ describe('blocking (live)', function () {
     await assert.rejects(rpc(other, 'pet_get', { petId: pet.id }));
   });
 });
+
+describe('custom sign-in (live)', () => {
+  it('is refused without a token from the identity server', async () => {
+    await assert.rejects(client.authenticateCustom('dev:someone-else', true));
+    await assert.rejects(client.authenticateCustom('dev:someone-else', true, undefined, { token: 'made-up' }));
+  });
+});

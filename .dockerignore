@@ -9,3 +9,6 @@
 **/test-results
 ai.config.json
 .data
+
+**/bin
+**/obj

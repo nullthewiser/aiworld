@@ -154,6 +154,21 @@ function noChat(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.
   return;
 }
 
+// Custom sign-in is only for the gateway: the identity server must confirm the token.
+function beforeCustom(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, data: nkruntime.AuthenticateCustomRequest): nkruntime.AuthenticateCustomRequest {
+  const url = ctx.env['IDENTITY_USERINFO'];
+  const token = data.account && data.account.vars ? data.account.vars['token'] : '';
+  if (!url || !token) throw Error('sign in through the gateway');
+  const res = nk.httpRequest(url, 'get', { Authorization: 'Bearer ' + token });
+  if (res.code !== 200) throw Error('sign-in was not accepted');
+  const sub = String(JSON.parse(res.body).sub || '');
+  if (!/^[a-z]+:[^\s]{1,100}$/.test(sub)) throw Error('sign-in was not accepted');
+  data.account!.id = sub;
+  data.account!.vars = {}; // keep the token out of the Nakama session
+  data.username = undefined;
+  return data;
+}
+
 // New accounts get starting coins, once.
 function afterAuth(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, out: nkruntime.Session) {
   if (out.created) nk.walletUpdate(ctx.userId!, { coins: game.game.startingCoins }, { reason: 'welcome' }, true);
@@ -175,6 +190,8 @@ function InitModule(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
   initializer.registerRpc('pet_meet', petMeet);
   initializer.registerRpc('prefs_set', prefsSet);
   initializer.registerRtBefore('ChannelJoin', noChat);
+  initializer.registerBeforeAuthenticateCustom(beforeCustom);
+  initializer.registerAfterAuthenticateCustom(afterAuth);
   initializer.registerAfterAuthenticateDevice(afterAuth);
   initializer.registerAfterAuthenticateGoogle(afterAuth);
   initializer.registerAfterAuthenticateApple(afterAuth);
