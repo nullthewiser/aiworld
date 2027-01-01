@@ -66,6 +66,7 @@
   },
   "packageManager": "npm@10.9.9",
   "overrides": {
+    "qs": "^6.16.1",
     "tar": "^8.2.4",
     "minimatch@^7": "^11.0.33",
     "minimatch@^8": "^11.0.33",
