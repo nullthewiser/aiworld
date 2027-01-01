@@ -17,7 +17,7 @@ If the macOS build cannot get a runner, the tagged release publishes nothing: re
 ## Should fix before launch
 | # | Gap | Why it matters | Size |
 | --- | --- | --- | --- |
-| 8 | Help getting an AI is one paragraph on the welcome screen | Installing Ollama is still up to the player | M |
+| 8 | The welcome screen links to Ollama and shows the command, but installing it is still up to the player | Some people stop here | M |
 | 11 | No automatic updates: people download again (saves now carry a format version, and a bad one is kept aside) | Fixes do not reach people | M |
 | 12 | Weather stays on by default and sends a city to Open-Meteo; **Work offline** in Settings turns it and the map off | Owner may prefer off by default | S |
 | 14 | The privacy text in the app and on the legal page has had no legal review | Expected for public release | owner, then S |

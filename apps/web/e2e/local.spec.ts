@@ -105,6 +105,8 @@ test('starts with a welcome of your own, not a demo animal', async ({ page }) =>
   await page.goto(at.url);
   await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
   await expect(page.getByText('Birch the beaver')).toHaveCount(0);
+  // The stand-in model answers, so nothing asks you to fetch one.
+  await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Create your character' }).click();
   await expect(page.getByLabel('Name')).toBeVisible();
 });
@@ -149,4 +151,17 @@ test('saves a backup, and brings the character back after it is deleted', async 
   await expect(page.getByText('The backup has been restored.')).toBeVisible();
   await show(page, 'My pets');
   await expect(page.getByText('Willow').first()).toBeVisible();
+});
+
+test('offers to fetch an AI when none answers, and notices once one does', async ({ page }) => {
+  let running = false;
+  await page.route('**/bff/ai', async (route) => {
+    const answer = await route.fetch();
+    await route.fulfill({ json: { ...(await answer.json() as object), running } });
+  });
+  await page.goto(at.url);
+  await expect(page.getByRole('link', { name: 'Download Ollama' })).toBeVisible();
+  running = true;
+  await page.getByRole('button', { name: 'Check again' }).click();
+  await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
 });
