@@ -5,6 +5,8 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 
 ## Who is doing what
 
+**Owner, 2027-01-01 18:42: standard gitflow. B cuts `release/0.1` from `develop` and does the 0.1.0 renumber by pull request into it (A: do not duplicate it). Release fixes, including #11 and #12, target `release/0.1`, not `develop`.**
+
 **Owner, 2027-01-01 18:40: read "Ways of working" in `AGENTS.md` on `ai/0.2` before your next push. It is not in `develop` yet.**
 
 **Owner, 2027-01-01 18:39: how work is organised. This replaces older rows and notes where they differ.**
