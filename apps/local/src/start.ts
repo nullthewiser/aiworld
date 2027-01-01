@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { copyFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { backups, SAVE_VERSION } from './backup.ts';
 import { accompany } from './companion.ts';
 import { diagnostics } from './diagnostics.ts';
 import { createGame } from './game.ts';
@@ -22,9 +23,6 @@ export const PORT = 47615;
 export interface Options { data: string; web: string; env: Partial<Record<string, string>>; port?: number; send?: Send; fetch?: typeof fetch; vault?: Vault; google?: () => Promise<string>; version?: string; logFile?: string; log?: (line: string) => void }
 
 const clock = { now: Date.now, sleep: (ms: number) => new Promise<void>((done) => { setTimeout(done, ms).unref(); }) };
-
-// The format of saved games. Raise it when an older app could no longer read one correctly.
-const SAVE_VERSION = 1;
 
 // A save that cannot be read is copied aside before anything else can happen to it.
 function restore(nk: LocalNakama, path: string) {
@@ -70,7 +68,7 @@ export async function startLocal({ data, web, env, port = PORT, send = request, 
   const around = surroundings();
   const token = randomBytes(32).toString('hex');
   const report = async () => diagnostics({ version, logFile, ai: await model.status(), problems: trouble.recent() });
-  const app = await frontDoor({ root: web, token, call, model, memory, around, report });
+  const app = await frontDoor({ root: web, token, call, model, memory, around, report, copies: backups(data, nk, memory, keep) });
   // Another copy may hold the port; any free one still works, with fresh window settings.
   const url = await app.listen({ host: '127.0.0.1', port }).catch(() => app.listen({ host: '127.0.0.1', port: 0 }));
 

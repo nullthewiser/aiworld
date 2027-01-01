@@ -16,6 +16,11 @@ your character thinks with a model on your PC.
 
 The rest of the app keeps working while a reply is being written.
 
+## Moving to another computer
+**Settings**, **Backup** saves your characters and memories to one file, without your AI key, and restores it on
+another computer. Restoring replaces the game there; what it held is kept as `before-restore.json` in the app's
+user data folder.
+
 ## When something goes wrong
 **Settings**, **Privacy and help**, **Show diagnostics** gives a report to paste into an issue. The log file is in
 the `logs` folder of the app's user data folder.

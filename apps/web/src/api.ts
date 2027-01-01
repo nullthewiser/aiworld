@@ -60,12 +60,18 @@ function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
     return parts.join('\n');
   }
 
+  const takeBackup = async (): Promise<string> => (await fetch('bff/backup')).text();
+  async function restoreBackup(text: string): Promise<void> {
+    const answer = await fetch('bff/restore', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: text });
+    if (!answer.ok) throw new Refused(((await answer.json()) as { message: string }).message);
+  }
+
   /** The game on this computer enforces it for AI providers; a shared server has no such choice. */
   async function tellOffline(offline: boolean): Promise<void> {
     if (await here()) await fetch('bff/offline', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ offline }) });
   }
 
-  return { isLocal: here, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences };
+  return { isLocal: here, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup };
 }
 
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
@@ -142,6 +148,6 @@ export function createApi(client: Server, web: Web) {
   return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });
