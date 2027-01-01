@@ -5,6 +5,7 @@ import ChoiceSelect from './ChoiceSelect.vue';
 import NeedBars from './NeedBars.vue';
 import PetActions from './PetActions.vue';
 import PetSharing from './PetSharing.vue';
+import TalkBox from './TalkBox.vue';
 import { store } from './store';
 
 const { t } = useI18n();
@@ -23,6 +24,7 @@ const options = computed(() => pets.value.map((p) => ({ value: p.id, text: p.nam
     <p v-if="pet.retired">{{ t('retired') }}</p>
     <NeedBars v-if="pet.needs" :needs="pet.needs" />
     <PetActions v-if="!pet.retired" :pet="pet" />
-    <PetSharing :key="pet.id" :pet="pet" />
+    <TalkBox :key="pet.id" :pet-id="pet.id" :name="pet.name" />
+    <PetSharing :key="pet.id + 'share'" :pet="pet" />
   </template>
 </template>

@@ -1,0 +1,79 @@
+import { describe, it, beforeEach } from 'mocha';
+import assert from 'node:assert/strict';
+import * as ai from '../src/ai.ts';
+import * as pets from '../src/pets.ts';
+import { FakeServer } from './fake.ts';
+
+let server: FakeServer, ann: string, bo: string, petId: string;
+const a = () => server.call(ann);
+const mine = { provider: 'openai', model: 'small-model', key: 'sk-not-a-real-key', inputPerM: 1, outputPerM: 2, dailyUsd: 0.0001 };
+
+beforeEach(() => {
+  server = new FakeServer();
+  ann = server.player('ann');
+  bo = server.player('bo');
+  petId = pets.create(a(), { name: 'Birch' }).id;
+  Object.assign(server.env, { AI_URL: 'http://model/v1/', AI_MODEL: 'local', AI_KEY_SECRET: 'k'.repeat(64) });
+});
+
+describe('talking', () => {
+  it('uses the platform AI, counts tokens and reuses the same answer', () => {
+    assert.deepEqual(ai.talk(a(), { petId, message: 'hi' }), { reply: 'Hello!', source: 'platform', cached: false });
+    assert.deepEqual(ai.talk(a(), { petId, message: 'hi' }), { reply: 'Hello!', source: 'platform', cached: true });
+    assert.equal(server.asked.length, 1);
+    assert.equal(server.asked[0]?.url, 'http://model/v1/chat/completions');
+    const totals = ai.overview(a()).days[0]?.platform;
+    assert.equal(totals?.inputTokens, 100);
+    assert.equal(totals?.savedTokens, 120);
+  });
+  it('never sends a pasted key to the model', () => {
+    ai.talk(a(), { petId, message: 'my key is aws_0123456789ABCDEF and sk-9876543210abcdef ok' });
+    assert.ok(!server.asked[0]?.body.includes('0123456789'));
+    assert.ok(!server.asked[0]?.body.includes('9876543210'));
+  });
+  it('is for guardians, with sensible messages', () => {
+    assert.throws(() => ai.talk(server.call(bo), { petId, message: 'hi' }), /guardian/);
+    assert.throws(() => ai.talk(a(), { petId, message: ' ' }), /say something/);
+  });
+  it('stops at the daily allowance', () => {
+    server.answer = { code: 200, body: JSON.stringify({ choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: 20000, completion_tokens: 1 } }) };
+    ai.talk(a(), { petId, message: 'one' });
+    assert.throws(() => ai.talk(a(), { petId, message: 'two' }), /allowance/);
+  });
+  it('hides the provider’s error text, and copes without usage figures', () => {
+    server.answer = { code: 401, body: 'account 12345 is unpaid' };
+    assert.throws(() => ai.talk(a(), { petId, message: 'hi' }), { message: 'the AI provider refused the request (401)' });
+    server.answer = { code: 200, body: '{}' };
+    assert.throws(() => ai.talk(a(), { petId, message: 'hi' }), /no reply/);
+    server.answer = { code: 200, body: JSON.stringify({ choices: [{ message: { content: 'ok' } }] }) };
+    assert.ok(ai.talk(a(), { petId, message: 'hi' }));
+    assert.ok((ai.overview(a()).days[0]?.platform?.inputTokens ?? 0) > 0);
+  });
+  it('explains when there is no AI at all', () => {
+    delete server.env.AI_URL;
+    assert.throws(() => ai.talk(a(), { petId, message: 'hi' }), /link your own/);
+    assert.equal(ai.overview(a()).platform, false);
+  });
+});
+
+describe('your own provider', () => {
+  it('is used, priced with your rates, limited and never shows the key', () => {
+    ai.link(a(), mine);
+    assert.deepEqual(ai.overview(a()).link, { provider: 'openai', model: 'small-model', inputPerM: 1, outputPerM: 2, dailyUsd: 0.0001 });
+    assert.equal(ai.talk(a(), { petId, message: 'hi' }).source, 'own');
+    assert.equal(server.asked[0]?.url, 'https://api.openai.com/v1/chat/completions');
+    assert.equal(server.asked[0]?.headers.Authorization, 'Bearer ' + mine.key);
+    assert.equal(ai.overview(a()).days[0]?.own?.usd, 0.00014);
+    assert.throws(() => ai.talk(a(), { petId, message: 'again' }), /daily AI limit/);
+    ai.unlink(a());
+    assert.equal(ai.overview(a()).link, undefined);
+  });
+  it('only accepts listed providers and complete details', () => {
+    assert.throws(() => ai.link(a(), { ...mine, provider: 'http://169.254.169.254' }), /listed providers/);
+    assert.throws(() => ai.link(a(), { ...mine, model: 'a b' }), /model/);
+    assert.throws(() => ai.link(a(), { ...mine, key: 'x' }), /API key/);
+    assert.throws(() => ai.link(a(), { ...mine, dailyUsd: -1 }), /daily limit/);
+    delete server.env.AI_KEY_SECRET;
+    assert.throws(() => ai.link(a(), mine), /not set up/);
+  });
+});

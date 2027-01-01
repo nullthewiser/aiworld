@@ -11,6 +11,7 @@ import AppSettings from './AppSettings.vue';
 import MyPets from './MyPets.vue';
 import FriendList from './FriendList.vue';
 import StaffPanel from './StaffPanel.vue';
+import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
 import { refresh, store } from './store';
 import { settings } from './settings';
@@ -51,7 +52,7 @@ const signIn = () => { location.assign('bff/login'); };
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // The server checks every staff action; this only decides what to show.
-const screens = computed(() => ['world', 'pets', 'friends', 'create', 'settings', ...(store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
+const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create', 'settings', ...(store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
 onUnmounted(() => { clearInterval(timer); });
 </script>
 
@@ -77,12 +78,13 @@ onUnmounted(() => { clearInterval(timer); });
         </ion-item>
       </ion-list>
       </template>
-      <template v-else-if="(page === 'pets' || page === 'friends') && !store.me">
+      <template v-else-if="(page === 'pets' || page === 'friends' || page === 'profile') && !store.me">
         <p>{{ store.signedOut ? t('needSignIn') : t('offline') }}</p>
         <ion-button v-if="store.signedOut" @click="signIn">{{ t('signIn') }}</ion-button>
       </template>
       <MyPets v-else-if="page === 'pets'" />
       <FriendList v-else-if="page === 'friends'" />
+      <ProfileScreen v-else-if="page === 'profile'" />
       <PetDesigner v-else-if="page === 'create'" />
       <StaffPanel v-else-if="page === 'staffScreen'" />
       <AppSettings v-else />

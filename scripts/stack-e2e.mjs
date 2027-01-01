@@ -59,7 +59,8 @@ try {
   assert.equal((await bo.rpc('pet_accept', { petId: id })).guardians.length, 2);
   await ann.rpc('prefs_set', { leaderboard: true });
   await ann.rpc('pet_care', { petId: id, action: 'teach' });
-  assert.ok((await ann.rpc('me')).board.some((row) => row.username === annCode));
+  const seen = (await ann.rpc('me')).board;
+  assert.ok(seen.some((row) => row.username === annCode), annCode + ' not in ' + JSON.stringify(seen));
 
   // Scripts: a key gets its owner's token, for everyday things only.
   const csrf = { 'X-CSRF': '1' };
@@ -79,6 +80,23 @@ try {
   assert.equal((await ann.rpc('me')).board.find((row) => row.username === annCode).scripted, true, 'others can tell');
   assert.equal((await ann.page.request.delete(base + '/bff/keys/' + key.id, { headers: csrf })).status(), 204);
   assert.equal((await token()).ok, false, 'a removed key gets nothing');
+
+  // AI: the platform's model when one is configured, and a linked key that is stored but never returned.
+  const ai = await ann.rpc('ai_overview');
+  if (ai.platform) {
+    const first = await ann.rpc('pet_talk', { petId: id, message: 'hello ' + run });
+    assert.equal(first.cached, false);
+    assert.equal((await ann.rpc('pet_talk', { petId: id, message: 'hello ' + run })).cached, true);
+    assert.ok((await ann.rpc('ai_overview')).days[0].platform.savedTokens > 0);
+    await ann.rpc('pet_talk', { petId: id, message: 'keep sk-0123456789abcdef safe ' + run });
+  }
+  if (ai.canLink) {
+    await ann.rpc('ai_link', { provider: 'openai', model: 'e2e', key: 'sk-e2e-not-a-real-key', inputPerM: 1, outputPerM: 2, dailyUsd: 1 });
+    const linked = await ann.rpc('ai_overview');
+    assert.equal(linked.link.model, 'e2e');
+    assert.equal(JSON.stringify(linked).includes('not-a-real-key'), false, 'the key is never returned');
+    await ann.rpc('ai_unlink');
+  }
 
   // Staff: reports reach the admin, and nobody else.
   await ann.rpc('report_player', { username: boCode, kind: 'spam', note: 'e2e ' + run });

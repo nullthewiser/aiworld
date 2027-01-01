@@ -7,6 +7,7 @@ export const DAY = 86400000;
 export const HOUR = 3600000;
 export { game, policies };
 export * from './access.ts';
+export * from './ai.ts';
 export * from './world.ts';
 export type * from './protocol.ts';
 

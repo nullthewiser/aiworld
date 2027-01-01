@@ -1,5 +1,5 @@
 // An in-memory stand-in for the parts of Nakama the module uses.
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { Call } from '../src/store.ts';
 
 interface Stored { value: Record<string, unknown>; version: string }
@@ -21,9 +21,23 @@ export class FakeServer {
 
   readonly banned = new Set<string>();
   readonly admins: string[] = [];
+  readonly env: Record<string, string> = {};
+  /** What the pretend model provider was asked, and what it answers. */
+  readonly asked: { url: string; headers: Record<string, string>; body: string }[] = [];
+  answer: { code: number; body: string } = { code: 200, body: JSON.stringify({ choices: [{ message: { content: ' Hello! ' } }], usage: { prompt_tokens: 100, completion_tokens: 20 } }) };
+
+  httpRequest(url: string, _method: string, headers: Record<string, string>, body: string) {
+    this.asked.push({ url, headers, body });
+    return this.answer;
+  }
+
+  sha256Hash = (text: string) => createHash('sha256').update(text).digest('hex');
+  // Reversible stand-ins; the real server uses AES.
+  aes256Encrypt = (text: string, key: string) => Buffer.from(key + text).toString('base64');
+  aes256Decrypt = (text: string, key: string) => Buffer.from(text, 'base64').toString().slice(key.length);
 
   call(userId: string, now = Date.UTC(2027, 0, 1), programmatic = false): Call {
-    return { nk: this as unknown as nkruntime.Nakama, userId, username: this.names.get(userId) ?? '', now, programmatic, admins: this.admins };
+    return { nk: this as unknown as nkruntime.Nakama, userId, username: this.names.get(userId) ?? '', now, programmatic, admins: this.admins, env: this.env };
   }
 
   uuidv4 = () => randomUUID();
@@ -123,7 +137,8 @@ export class FakeServer {
     this.scores.delete(userId);
   }
 
-  leaderboardRecordsList() {
-    return { records: [...this.scores].map(([id, score]) => ({ ownerId: id, username: this.names.get(id) ?? '', score })) };
+  leaderboardRecordsList(_board: string, owners: string[] = [], limit = 10) {
+    const all = [...this.scores].map(([id, score]) => ({ ownerId: id, username: this.names.get(id) ?? '', score })).sort((a, b) => b.score - a.score);
+    return { records: all.slice(0, limit), ownerRecords: all.filter((r) => owners.includes(r.ownerId)) };
   }
 }

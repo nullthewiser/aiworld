@@ -26,6 +26,13 @@ export interface PlayerView { userId: string; username: string; role: Role; susp
 export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[] }
 type Nothing = Record<string, never>;
 
+export interface AiTotals { calls: number; cached: number; inputTokens: number; outputTokens: number; usd: number; savedTokens: number; savedUsd: number }
+export type AiSource = 'platform' | 'own';
+export type AiDay = Partial<Record<AiSource, AiTotals>> & { day: string };
+export interface AiLink { provider: string; model: string; inputPerM: number; outputPerM: number; dailyUsd: number }
+export interface AiOverview { platform: boolean; canLink: boolean; platformDailyTokens: number; link?: AiLink; days: AiDay[] }
+export interface AiReply { reply: string; source: AiSource; cached: boolean }
+
 interface PetRef { petId: string }
 export interface Rpc {
   me: { in: Record<string, never>; out: Me };
@@ -46,6 +53,10 @@ export interface Rpc {
   friend_block: { in: { username: string }; out: Record<string, never> };
   friend_remove: { in: { username: string }; out: Record<string, never> };
   prefs_set: { in: { leaderboard: boolean }; out: { leaderboard: boolean } };
+  ai_overview: { in: Nothing; out: AiOverview };
+  ai_link: { in: AiLink & { key: string }; out: Nothing };
+  ai_unlink: { in: Nothing; out: Nothing };
+  pet_talk: { in: PetRef & { message: string }; out: AiReply };
   report_player: { in: { username: string; kind: string; note: string }; out: Nothing };
   admin_overview: { in: Nothing; out: Overview };
   admin_player: { in: { username: string }; out: PlayerView };

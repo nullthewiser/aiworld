@@ -12,6 +12,8 @@ const me = { userId: 'u1', username: 'ann-code', coins: 50, leaderboard: false, 
   role: 'player', programmatic: false, suspendedUntil: 0, site: { announcement: '', readOnly: false } };
 const overview = { site: { announcement: '', readOnly: false }, reports: [{ id: 'r1', by: 'ann-code', against: 'bo-code', kind: 'spam', note: 'too many waves', at: 0, byScript: true, open: true }], staff: [], banRequests: [], audit: [{ at: 0, by: 'root', action: 'role moderator', target: 'mo' }] };
 
+const aiOverview = { platform: true, canLink: true, platformDailyTokens: 20000, days: [{ day: '2027-01-01', platform: { calls: 2, cached: 1, inputTokens: 200, outputTokens: 40, usd: 0.001, savedTokens: 120, savedUsd: 0.0005 } }] };
+
 async function gateway(page: Page, signedIn = true, role = 'player') {
   const calls: { id: string; body: unknown }[] = [];
   const keys: object[] = [];
@@ -29,7 +31,7 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
     if (!signedIn) return route.fulfill({ status: 401, json: {} });
     if (id !== 'me') calls.push({ id, body: route.request().postDataJSON() as unknown });
     if (id === 'shop_buy') return route.fulfill({ status: 400, json: { message: 'Error: not enough coins at shopBuy (index.js:1)' } });
-    const answers: Record<string, object> = { me: { ...me, role }, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
+    const answers: Record<string, object> = { me: { ...me, role }, pet_talk: { reply: 'Hello friend', source: 'platform', cached: false }, ai_overview: aiOverview, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
     return route.fulfill({ json: answers[id] ?? { counted: true, pay: 5, applied: true } });
   });
   return calls;
@@ -109,4 +111,27 @@ test('only staff see the staff screen, where reports are handled', async ({ page
   await expect(page.getByRole('status')).toHaveText('Done.');
   expect(calls.map((c) => c.id).filter((id) => id !== 'admin_overview' && id !== 'admin_player')).toEqual(['admin_report_close', 'admin_suspend']);
   await accessible(page);
+});
+
+test('the character can be talked to', async ({ page }) => {
+  const calls = await gateway(page);
+  await open(page, 'My pets');
+  await page.getByRole('textbox', { name: 'Say something to Willow' }).fill('hi');
+  await page.getByRole('button', { name: 'Say', exact: true }).click();
+  await expect(page.getByText('Willow: Hello friend')).toBeVisible();
+  expect(calls.map((c) => c.id)).toEqual(['pet_talk']);
+  await accessible(page);
+});
+
+test('the profile shows characters, AI spend and savings, and links a provider', async ({ page }) => {
+  const calls = await gateway(page);
+  await open(page, 'Profile');
+  await expect(page.getByText('Spent US$0.0010 on 240 tokens.')).toBeVisible();
+  await expect(page.getByText('Reused answers saved US$0.0005 and 120 tokens.')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Model name' }).fill('small');
+  await page.getByLabel('Provider API key').fill('sk-test-key-123456');
+  await accessible(page);
+  await page.getByRole('button', { name: 'Link', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Done.');
+  expect(calls.filter((c) => c.id === 'ai_link')).toHaveLength(1);
 });

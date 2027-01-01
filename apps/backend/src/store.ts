@@ -11,6 +11,8 @@ export interface Call {
   programmatic: boolean;
   /** Account ids that are always admins. */
   admins: string[];
+  /** Server settings, such as where the platform’s AI is. */
+  env: Record<string, string | undefined>;
 }
 export interface Loaded { pet: game.Pet; version: string }
 
