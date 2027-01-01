@@ -52,7 +52,7 @@ describe('ai settings', () => {
     process.env.AI_CONFIG = 'off';
     assert.equal(routerFromEnv(), null);
     process.env.AI_CONFIG = join(tmpdir(), 'no-such-ai.json');
-    assert.throws(() => routerFromEnv());
+    assert.throws(() => routerFromEnv(), { code: 'ENOENT' });
   });
 });
 
@@ -96,7 +96,7 @@ describe('budgets and failures', () => {
   it('refuses to start over a damaged spend file', () => {
     const file = usageFile();
     writeFileSync(file, '{ damaged');
-    assert.throws(() => createRouter({ providers: [provider('a')] }, { usageFile: file }));
+    assert.throws(() => createRouter({ providers: [provider('a')] }, { usageFile: file }), SyntaxError);
   });
 });
 

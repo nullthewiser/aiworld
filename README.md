@@ -20,6 +20,9 @@ Layout: `packages/core` (rules), `apps/web` (Vue + Ionic), `apps/desktop` (Elect
 The web app shows the server's animal, or simulates one locally when no server answers.
 Installers are built by electron-builder (`npm run dist`). See `docs/`.
 
+The aim is a lived-in world, not a terminal: characters travel, study, work and build, and nothing is instant. See
+[the world is the interface](docs/world-design.md).
+
 ## Documentation
 
 - **Run it:** [MVP status and try-it steps](docs/mvp.md) · [local stack](docs/stack.md)
@@ -36,7 +39,7 @@ Free for noncommercial use. Commercial use needs a paid licence: see COMMERCIAL.
 
 - Local: `docker compose up --build`, then http://localhost:8080
 - Local Terraform or OpenTofu: `terraform -chdir=infra/local init` then `apply` (port 8081)
-- Cloud: `terraform -chdir=infra/<aws|digitalocean|gcp> apply -var image=... -var ssh_public_key=...` (aws and gcp also `-var admin_cidr=<your address>/32`, the only place SSH is open from; gcp also `-var project=...`). The image must be publicly pullable.
+- Cloud and cluster: `pwsh scripts/deploy.ps1` lists the targets; see [deployment targets](docs/deploy.md)
 - AWS emulator (Moto): `docker compose --profile cloud up`. The app does not use AWS services yet.
 - CD: tags deploy when `DEPLOY_HOST`, `DEPLOY_USER=deploy` and `DEPLOY_SSH_KEY` are set.
 - Self-hosting with Gitea: see `docs/ci-cd.md`.

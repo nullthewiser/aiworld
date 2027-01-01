@@ -1,0 +1,21 @@
+# The same gate as GitHub and Gitea: the work is in the PowerShell scripts, this only calls them.
+trigger:
+  branches:
+    include: [main, develop, 'feature/*', 'release/*', 'hotfix/*']
+pr:
+  branches: { include: ['*'] }
+pool: { vmImage: ubuntu-latest }
+variables: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+steps:
+  - task: NodeTool@0
+    inputs: { versionSpec: '24.x' }
+  - task: UseDotNet@2
+    inputs: { version: '10.x' }
+  - pwsh: Install-Module Pester -MinimumVersion 5.5 -Force; Install-Module PSScriptAnalyzer -Force
+    displayName: PowerShell modules
+  - script: npm ci
+  - pwsh: ./scripts/quality.ps1
+  - pwsh: ./scripts/ci/test.ps1
+  - task: PublishTestResults@2
+    condition: always()
+    inputs: { testResultsFormat: JUnit, testResultsFiles: 'reports/tests/*.xml' }

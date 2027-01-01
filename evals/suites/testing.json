@@ -1,0 +1,8 @@
+{
+  "files": [".claude/skills/testing/SKILL.md"],
+  "cases": [
+    { "task": "A purchase call returns the new balance and your test checks it. What else must the test check?", "expect": ["stored"] },
+    { "task": "A limit is 300 characters. Which lengths do you test?", "expect": ["300", "301"] },
+    { "task": "Your new test passes the first time. What do you do to show it can fail?", "expect": ["break"] }
+  ]
+}

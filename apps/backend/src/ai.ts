@@ -2,13 +2,13 @@
 import * as game from '../../../packages/domain/src/index.ts';
 import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } from './provider.ts';
 import { record } from './staff.ts';
-import { isGuardian, load, type Call } from './store.ts';
+import { isGuardian, load, type Call, petWrite } from './store.ts';
 import { add, history, today } from './usage.ts';
 
 export function overview(call: Call): game.AiOverview {
   const stored = linkOf(call);
   const link = stored && { provider: stored.provider, model: stored.model, inputPerM: stored.inputPerM, outputPerM: stored.outputPerM, dailyUsd: stored.dailyUsd };
-  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: game.ai.platformDailyTokens, link, days: history(call, game.ai.historyDays) };
+  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: dailyTokens(call), link, days: history(call, game.ai.historyDays) };
 }
 
 const price = (value: unknown, what: string): number => {
@@ -41,9 +41,13 @@ function persona(pet: game.Pet, now: number): string {
     'Reply in character in at most two short sentences, suitable for all ages, in the language you are spoken to. You cannot do anything except talk.';
 }
 
+// A server may set its own allowance; 0 means no limit (a model on your own computer).
+const dailyTokens = ({ env }: Call): number => Number(env.AI_DAILY_TOKENS ?? game.ai.platformDailyTokens);
+
 function withinBudget(call: Call, to: Provider): void {
   const used = today(call, to.source);
-  if (to.source === 'platform' && used.inputTokens + used.outputTokens >= game.ai.platformDailyTokens) throw Error('today’s free AI allowance is used up');
+  const allowance = dailyTokens(call);
+  if (to.source === 'platform' && allowance > 0 && used.inputTokens + used.outputTokens >= allowance) throw Error('today’s free AI allowance is used up');
   if (to.source === 'own' && to.dailyUsd > 0 && used.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
 }
 
@@ -60,16 +64,21 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
   }
   withinBudget(call, to);
   const answer = complete(call, to, system, message);
+  const text = game.withoutSecrets(game.cleanText(answer.text));
   const usd = cost(to, answer.inputTokens, answer.outputTokens);
   add(call, to.source, { calls: 1, inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, usd });
-  nk.storageWrite([record('ai_cache', key, { text: answer.text, tokens: answer.inputTokens + answer.outputTokens, usd }, userId)]);
-  return { reply: answer.text, source: to.source, cached: false };
+  nk.storageWrite([record('ai_cache', key, { text, tokens: answer.inputTokens + answer.outputTokens, usd }, userId)]);
+  return { reply: text, source: to.source, cached: false };
 }
 
 export function talk(call: Call, req: { petId?: unknown; message?: unknown }): game.AiReply {
-  const { pet } = load(call, req.petId);
+  const { pet, version } = load(call, req.petId);
   if (!isGuardian(pet, call.userId)) throw Error('only a guardian can talk to them');
-  if (typeof req.message !== 'string' || !req.message.trim() || req.message.length > game.ai.maxMessage) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
+  const said = typeof req.message === 'string' && req.message.length <= game.ai.maxMessage ? game.cleanText(req.message) : '';
+  if (!said) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
   game.advance(pet, call.now);
-  return ask(call, providerFor(call), persona(pet, call.now), game.withoutSecrets(req.message.trim()));
+  const words = game.withoutSecrets(said);
+  game.hear(pet, call.userId, words, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return ask(call, providerFor(call), persona(pet, call.now), words);
 }

@@ -1,0 +1,62 @@
+// The small front door the screens already know: the same paths the gateway serves, for this computer only.
+import { timingSafeEqual } from 'node:crypto';
+import Fastify from 'fastify';
+import files from '@fastify/static';
+import type { memories } from './memories.ts';
+import type { ModelChoice } from './model.ts';
+import type { Surroundings } from './surroundings.ts';
+
+export const COOKIE = 'aiworld_local';
+
+export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test'>; memory: ReturnType<typeof memories>; around: Surroundings }
+
+const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+export async function frontDoor(door: FrontDoor) {
+  const { root, token } = door;
+  const app = Fastify();
+  await app.register(files, { root });
+  app.addHook('onRequest', async (req, reply) => {
+    // Only this address: a web page elsewhere cannot point a name at us and be answered.
+    if (req.hostname !== '127.0.0.1') return reply.code(421).send();
+    if (!req.url.startsWith('/bff/')) return;
+    // Other programs and pages on this computer do not have the window's cookie.
+    const cookies = (req.headers.cookie ?? '').split('; ');
+    if (!cookies.some((c) => same(c, `${COOKIE}=${token}`))) return reply.code(401).send({ message: 'open this from the app' });
+    if (req.method !== 'GET' && req.headers['x-csrf'] !== '1') return reply.code(403).send({ message: 'refused' });
+  });
+  app.get('/bff/user', () => ({ signedIn: true, name: 'you', staffHere: false, local: true }));
+  // The screens shared with the online game: nobody signs in or out here, and there are no API keys.
+  app.get('/bff/login', (_req, reply) => reply.redirect('/'));
+  app.post('/bff/logout', (_req, reply) => reply.code(204).send());
+  app.get('/bff/keys', () => []);
+  app.get<{ Params: { petId: string } }>('/bff/memories/:petId', (req, reply) => {
+    // The id names a file, so only ids are accepted.
+    if (!/^[\w-]+$/.test(req.params.petId)) return reply.code(400).send({ message: 'no such pet' });
+    return door.memory.of(req.params.petId).load();
+  });
+  app.post<{ Body: { name?: unknown; temperature?: unknown } | undefined }>('/bff/weather', (req, reply) => {
+    door.around.tell(req.body);
+    return reply.code(204).send();
+  });
+  app.get('/bff/ai', () => door.model.status());
+  app.post('/bff/ai/test', () => door.model.test());
+  app.post<{ Body: object | undefined }>('/bff/ai', async (req, reply) => {
+    try {
+      await door.model.choose(req.body ?? {});
+      return await reply.code(204).send();
+    } catch (error) {
+      return reply.code(400).send({ message: (error as Error).message });
+    }
+  });
+  app.post<{ Params: { id: string }; Body: object }>('/bff/rpc/:id', async (req, reply) => {
+    // Talking may need a fresh sign-in token first.
+    if (req.params.id === 'pet_talk') await door.model.ready();
+    try {
+      return await reply.type('application/json').send(door.call(req.params.id, req.body as object));
+    } catch (error) {
+      return reply.code(400).send({ message: (error as Error).message });
+    }
+  });
+  return app;
+}

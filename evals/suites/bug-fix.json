@@ -1,0 +1,7 @@
+{
+  "files": [".claude/skills/bug-fix/SKILL.md"],
+  "cases": [
+    { "task": "The cause of a bug is known. What do you write first?", "expect": ["test", "fail"] },
+    { "task": "May you add a retry or a sleep to hide the problem? Start with yes or no.", "expect": ["no"] }
+  ]
+}

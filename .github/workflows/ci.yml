@@ -42,10 +42,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
-      - run: npm run backend
       - run: npm run test:backend
-      - if: always()
-        run: docker compose -f infra/nakama/compose.yaml down -v
   stack:
     if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
@@ -88,7 +85,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { check: [suppressions, types, lint, powershell, duplication, audit, dotnet, secrets, sast, trivy, osv] }
+      matrix: { check: [suppressions, evals, types, lint, powershell, duplication, audit, dotnet, secrets, sast, trivy, osv] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -120,7 +117,7 @@ jobs:
       - name: Build the app image and smoke test it
         run: |
           docker build -t creature:ci .
-          docker run -d --name smoke creature:ci
+          docker run -d --name smoke --read-only -v smoke-data:/app/.data creature:ci
           for i in $(seq 1 30); do
             docker exec smoke node -e "fetch('http://localhost:8080/api/state').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" && exit 0
             sleep 1
@@ -128,10 +125,31 @@ jobs:
           docker logs smoke; exit 1
       - if: always()
         run: docker rm -f smoke || true
+  # The Windows side: pipeline scripts and unit tests as a Windows PC runs them, .NET tests in a Windows
+  # container, and the Xbox package. Gitea needs a Windows runner: set the WINDOWS_RUNNER variable to its label.
+  windows:
+    if: ${{ !startsWith(github.head_ref, 'ai/') && (github.server_url == 'https://github.com' || vars.WINDOWS_RUNNER != '') }}
+    runs-on: ${{ vars.WINDOWS_RUNNER || 'windows-2025' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with: { dotnet-version: 10.0.x }
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - run: npm test
+      - run: ./scripts/ci/windows.ps1
+        shell: pwsh
+      - run: npm run build
+      - run: msbuild apps/xbox/Creature.Xbox.csproj /restore /p:Configuration=Release /p:Platform=x64 /p:GenerateAppxPackageOnBuild=true /p:AppxPackageSigningEnabled=false
+      - uses: ./.github/actions/artifact
+        with: { name: xbox, path: "apps/xbox/**/*.msix" }
   # The one check branch rules require: green only when every job above succeeded.
   gate:
     if: always()
-    needs: [affected, backend, stack, kubernetes, quality, tests, container]
+    needs: [affected, backend, stack, kubernetes, quality, tests, container, windows]
     runs-on: ubuntu-latest
     steps:
       - shell: pwsh

@@ -35,7 +35,7 @@ describe('roles', () => {
   it('let a volunteer read reports and nothing more', () => {
     admin.setRole(as(root), { username: 'bo', role: 'volunteer' });
     assert.deepEqual(admin.overview(as(bo)).audit, []);
-    assert.throws(() => admin.player(as(bo), { username: 'mod' }));
+    assert.throws(() => admin.player(as(bo), { username: 'mod' }), { message: 'your role does not allow this' });
   });
 });
 
@@ -51,9 +51,10 @@ describe('reports', () => {
     assert.ok(admin.overview(as(mod)).audit.some((e) => e.by === 'mod' && e.action === 'report closed'));
   });
   it('are checked', () => {
-    assert.throws(() => admin.report(as(bo), { username: 'bo', kind: 'spam', note: 'x' }));
-    assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'nope', note: 'x' }));
-    assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'spam', note: ' ' }));
+    assert.throws(() => admin.report(as(bo), { username: 'bo', kind: 'spam', note: 'x' }), { message: 'you cannot report yourself' });
+    assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'nope', note: 'x' }), { message: 'unknown kind of report' });
+    assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'spam', note: ' ' }), { message: 'a note is required, up to 500 characters' });
+    assert.throws(() => admin.report(as(bo), { username: 'mod', kind: 'spam', note: 5 }), /a note is required/);
     assert.throws(() => admin.closeReport(as(mod), { reportId: 'none', resolution: 'x' }), { message: 'no such report' });
   });
 });
@@ -90,7 +91,7 @@ describe('site switches', () => {
     assert.equal(me(as(bo)).site.announcement, 'Back soon');
     assert.throws(() => { gate(as(bo), 'pet_care'); }, { message: 'the world is read-only for now' });
     gate(as(mod), 'pet_care');
-    assert.throws(() => admin.setSite(as(root), { announcement: 1, readOnly: true }));
+    assert.throws(() => admin.setSite(as(root), { announcement: 1, readOnly: true }), { message: 'an announcement up to 200 characters, and read-only yes or no' });
   });
 });
 

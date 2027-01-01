@@ -4,6 +4,7 @@ site_url: https://nullthewiser.github.io/aiworld/
 repo_url: https://github.com/nullthewiser/aiworld
 theme:
   name: material
+  custom_dir: docs/overrides
   font: false
   features: [navigation.tabs, content.code.copy]
   palette:
@@ -25,6 +26,7 @@ markdown_extensions:
       custom_fences:
         - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
 exclude_docs: |
+  overrides/
   requirements.txt
   assets/fonts/*.txt
 nav:
@@ -38,6 +40,17 @@ nav:
       - Getting started: getting-started.md
       - Prerequisites: prerequisites.md
       - Local stack: stack.md
+      - Deployment targets: deploy.md
+      - Testing with AI: ai-testing.md
+      - AI security and design: ai-security.md
+      - The world is the interface: world-design.md
+      - Guidelines: guidelines.md
+      - Portability and consoles: portability.md
+      - Backup and restore: backup.md
+      - Local mode: local-mode.md
+      - AI providers: providers.md
+      - Launch gaps: launch-gaps.md
+      - Build the world: build.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md
       - Admin portal and Cloudflare: cloudflare.md

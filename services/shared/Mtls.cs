@@ -27,7 +27,9 @@ public sealed class Mtls
         {
             var stamp = File.GetLastWriteTimeUtc(_cert);
             if (_cached is { } c && c.Stamp == stamp) return c.Leaf;
-            var leaf = X509Certificate2.CreateFromPemFile(_cert, _key);
+            // Windows cannot use a key read straight from PEM for TLS, so it is loaded again as PKCS#12.
+            using var pem = X509Certificate2.CreateFromPemFile(_cert, _key);
+            var leaf = X509CertificateLoader.LoadPkcs12(pem.Export(X509ContentType.Pkcs12), null);
             _cached = (stamp, leaf);
             return leaf;
         }

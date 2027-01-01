@@ -10,7 +10,7 @@ description: Audit a branch before opening a pull request here. Use when asked t
    - Correctness: error paths, concurrency (storage version checks), input validation at every boundary.
    - Security: authorisation on each RPC and route, privacy defaults stay closed, no secrets, no new trust in the client.
    - Design: duplicated logic, I/O inside `packages/domain`, missing injection seam, hand-rolled code a library covers.
-   - Tests: failure and negative cases exist; no timed waits; locate by role, label or text.
+   - Tests: they would fail if the code were wrong (`testing` skill); failure and negative cases exist; no timed waits; locate by role, label or text.
    - Accessibility for UI; logging and traces for new server paths; docs and diagrams still true.
 4. Fix findings, then rerun step 2. A finding is closed only as fixed, or explained with a reason.
 5. Fill `.github/PULL_REQUEST_TEMPLATE.md` with real output. Never tick what you did not run.

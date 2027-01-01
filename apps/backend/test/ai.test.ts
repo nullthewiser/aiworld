@@ -1,4 +1,6 @@
 import { describe, it, beforeEach } from 'mocha';
+import * as domain from '../../../packages/domain/src/index.ts';
+import { complete } from '../src/provider.ts';
 import assert from 'node:assert/strict';
 import * as ai from '../src/ai.ts';
 import * as pets from '../src/pets.ts';
@@ -34,6 +36,8 @@ describe('talking', () => {
   it('is for guardians, with sensible messages', () => {
     assert.throws(() => ai.talk(server.call(bo), { petId, message: 'hi' }), /guardian/);
     assert.throws(() => ai.talk(a(), { petId, message: ' ' }), /say something/);
+    assert.throws(() => ai.talk(a(), { petId, message: 5 }), /say something/);
+    assert.throws(() => ai.talk(a(), { petId, message: 'x'.repeat(10_000) }), /say something/);
   });
   it('stops at the daily allowance', () => {
     server.answer = { code: 200, body: JSON.stringify({ choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: 20000, completion_tokens: 1 } }) };
@@ -75,5 +79,22 @@ describe('your own provider', () => {
     assert.throws(() => ai.link(a(), { ...mine, dailyUsd: -1 }), /daily limit/);
     delete server.env.AI_KEY_SECRET;
     assert.throws(() => ai.link(a(), mine), /not set up/);
+  });
+});
+
+describe('the provider list', () => {
+  it('offers a shared server only fixed public addresses', () => {
+    for (const url of Object.values(domain.ai.providers)) assert.ok(url.startsWith('https://') && !url.includes('{'));
+    assert.ok(!domain.isProvider('ollama') && !domain.isProvider('bedrock') && domain.isProvider('anthropic'));
+    assert.deepEqual(domain.addressParts(String(domain.catalogue.vertex?.url)), ['project', 'location']);
+  });
+  it('names the reply limit as the provider wants', () => {
+    const server = new FakeServer();
+    const call = server.call(server.player('cy'));
+    const to = { source: 'own' as const, url: 'https://x/v1', model: 'm', key: '', inputPerM: 0, outputPerM: 0, dailyUsd: 0 };
+    complete(call, { ...to, tokenField: 'max_completion_tokens' }, 's', 'm');
+    complete(call, to, 's', 'm');
+    assert.ok(server.asked[0]?.body.includes('max_completion_tokens'));
+    assert.ok(server.asked[1]?.body.includes('"max_tokens"'));
   });
 });

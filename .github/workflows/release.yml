@@ -25,10 +25,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
-      - run: npm run backend
       - run: npm run test:backend
-      - if: always()
-        run: docker compose -f infra/nakama/compose.yaml down -v
   image:
     needs: [regression, backend]
     runs-on: ubuntu-latest
@@ -54,6 +51,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      # A tag names the version, so a beta says that it is one; branches keep the version in package.json.
+      - if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: npm version $env:GITHUB_REF_NAME.TrimStart('v') --no-git-tag-version --workspaces-update=false -w @creature/desktop
       - run: npm run dist
       - uses: ./.github/actions/artifact
         with:
@@ -98,6 +99,7 @@ jobs:
       - run: npm run build
       - run: npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug
         working-directory: apps/web
+      - run: mv apps/web/android/app/build/outputs/apk/debug/app-debug.apk apps/web/android/app/build/outputs/apk/debug/AIWorld-android-debug.apk
       - uses: ./.github/actions/artifact
         with: { name: android-debug, path: apps/web/android/app/build/outputs/apk/debug/*.apk }
   ios:
@@ -124,12 +126,15 @@ jobs:
         shell: pwsh
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with: { subject-path: "out/**" }
-      - env: { GH_TOKEN: "${{ github.token }}" }
+      # A version with a suffix, such as v0.2.0-beta.1, is a pre-release and never becomes "latest".
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ contains(github.ref_name, '-') && '--prerelease' || '--latest' }}
         run: |
           mapfile -t files < <(find out -type f)
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag "$KIND"
   deploy:
-    if: startsWith(github.ref, 'refs/tags/v') && vars.DEPLOY_HOST != ''
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && vars.DEPLOY_HOST != ''
     needs: image
     runs-on: ubuntu-latest
     environment: production

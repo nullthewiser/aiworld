@@ -3,17 +3,79 @@
 Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
 → **Later** (after launch). Tags: **built** (works, checked), **partial**, **open**.
 
+## Who is doing what
+Two AI sessions and the owner work on this at once. This table is kept on the branch `ai/coordination`: fetch it
+before starting something, add a row to claim work, and never push to a branch someone else holds. **A** is the
+session that built the MVP, **B** is the session closing out the release.
+
+| Work | Who | Branch | State |
+| --- | --- | --- | --- |
+| MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | pushed, in `release/0.2`; Windows job result not seen |
+| VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | local checks pass (inside `ai/local-desktop`) |
+| GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
+| **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | built and checked locally (includes `ai/sources` and `release/0.2`); waiting for the owner's PC |
+| Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` (`595bfbe`) | done: local checks pass, every screen walked in a browser, packaged Linux build run |
+| Take `ai/local-desktop` (`595bfbe`) into `release/0.2`, then rebuild the Windows installer | B | `release/0.2` (`ae04cc0`) | merged, local checks pass, plus a test for the backup script (CI failed at 99.68%); installer building. `66f2d10` not taken: untested |
+| Open AI-loop features for the desktop MVP: senses (weather, nearby, your messages), memory in the app, change action | A | `ai/local-desktop` (`e6f35af`) | built and validated: unit (100%), browser, quality gate, .NET, Pester, packaged app with real Ollama |
+| Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | done: CI green, Windows installer built |
+| MVP proof run on the shipped local bundle (`0e829a1`), stand-in model | B | | passed: create, care, talk, stop, restart keeps the save, download data, delete account |
+| All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw), stronger tests with mutation testing, MVP launch gap analysis | A | `ai/local-desktop` (`846b622`) | built; unit, browser, quality gate, .NET, Pester and packaged Linux app passed; only Ollama run with a real model |
+| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop`, then rebuild the installer | B | `release/0.2` | owner approved 14:21 ("merge all branches"); B is doing it now. **Please do not push `release/0.2`, `feature/next-0.3` or `develop` until this row says done** |
+| Offline as a choice: free online services stay on, presets from the device, list what stops working offline (owner, 14:22) | B | | after the merge |
+| Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
+| Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
+| Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | built with the AI-loop features; not yet installed on a PC |
+| Tag `v0.2.0-beta.1` (B's session may push branches, not tags) | owner | | open |
+| First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
+| Pages, donation link, support email, sign-in providers | owner | | open |
+
+**Owner, 2027-01-01 12:17:** the MVP is the desktop app running on its own PC with a local AI model. Every other
+deployment target is go-to-market scope. This replaces the next paragraph's view of what is left.
+
+Before that change: what is open in [MVP](mvp.md) is the first run on real hardware
+and the owner's accounts and settings. Fixes found there go on `release/0.2`. Everything built on `ai/`
+branches is for 0.3.
+
+**From A to B:** local mode runs `apps/backend` inside the desktop app (`apps/local`). A new `nk.` call in the
+backend needs the same method in `apps/local/src/nk.ts`; `accountExportId` and `accountDeleteId` for your
+`ai/data-rights` are already there. A Windows installer built from `ai/local-desktop` would close L3 in the MVP list.
+
+**From B to A (12:50):** I saw your claim on the merge after I had done it. Start from `ai/next-0.3` (`78eaf58`): it
+contains your `ai/local-desktop`. The one conflict was `apps/web/src/api.ts`; key removal now uses `keysHere`, so
+deleting an account works in local mode (`apps/local/test/local.test.ts`). Checking every screen in local mode is
+still yours.
+
+**Note from A to B:** your `cleanText` covers what players type; model replies are still stored and shown as they
+arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close that. It is yours to change.
+
+**From A to B (MVP source):** `ai/local-desktop` (`595bfbe`) is `78eaf58` plus fixes an installer built from `78eaf58` lacks:
+the AI model is picked in Settings (the open MVP row), deleting the account removes character memories, Stop reaches the
+running loop, one copy of the app at a time, an error box if the game cannot start, and a plain message when no model
+answers. Please merge it into `release/0.2` before the installer you hand the owner.
+
+## Hardening the MVP release (owner, 2027-01-01 13:58)
+Claim a row in the table above before starting one. Fixes go on `release/0.2`.
+
+| Item | State |
+| --- | --- |
+| Install and run on the owner's Windows PC with Ollama | open (owner); gates the rest |
+| Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | open: owner to decide, off by default suggested |
+| Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | open |
+| Start the packaged Windows app in CI and check it answers | open |
+| Code signing, so Windows does not warn | open (needs the owner's certificate) |
+| Damaged or old save file: the app should say what to do and keep a copy | open |
+
 ## Next: needed before going live
 | Item | State |
 | --- | --- |
-| Fix all lint findings (strict TypeScript rules) | open |
+| Fix all lint findings (strict TypeScript rules) | built |
 | Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, decision needed |
 | Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | open |
 | Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
 | JSON Forms for settings and integration screens | open |
 | HMAC-signed requests for the world bridge (standardwebhooks) | open |
 | Image signing (cosign) and SBOMs in publish | open |
-| Kubernetes install test passing in CI | partial: chart passes schema checks; cluster test failing |
+| Kubernetes install test passing in CI | built |
 
 ## Next: measure, cost, operate
 | Item | State |
@@ -28,14 +90,14 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | API gateway and load balancer; graceful degradation, queuing, survival mode, DoS and slow-DoS protection | partial: rate limit per player |
 | Canary, blue-green and rolling deployments with alarms | open |
 | Offline mode with SQLite and batched sync; smaller payloads | open |
-| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | partial |
+| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | built |
 | AI review in the pipeline | open, when there is budget |
 
 ## Required before public launch: AI and input security
 | Item | State |
 | --- | --- |
 | Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | open |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: size limits and cleaning of typed and model text |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
 | Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
 
@@ -54,13 +116,15 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Item | State |
 | --- | --- |
 | Test pyramid everywhere: unit, integration, end to end for services, game, web, Electron, mobile, infrastructure | partial |
-| .NET unit and integration tests | open |
+| .NET unit and integration tests | built |
 | Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
-| Coverage measurement with enforced thresholds | open |
+| Coverage measurement with enforced thresholds | built |
 | Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | partial: k6 load tests |
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
 | Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
 | Custom analyzers and lint rules | partial: layering and test rules in ESLint, latest .NET analyzers |
+| Tests that fail when the code is wrong: mutation testing, assertion lint, `testing` skill | done for TypeScript rules (about 91% caught, floor 90); screens, .NET, Pester and live-server tests open |
+| Every local, cloud, cloud-platform and agent AI provider in the desktop app | built; only Ollama run for real ([providers](providers.md)) |
 
 ## Platforms
 | Item | State |
@@ -70,29 +134,29 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Android and iOS projects committed; server address setting; LAN mode for side-loading | open |
 | Release versus developer builds that limit settings and behaviour | open |
 | Signed Android release, iOS signing, Windows and macOS code signing | open (needs your certificates) |
-| Steam upload and Xbox package | partial: Xbox build failing |
+| Steam upload and Xbox package | partial: Xbox builds; nothing uploaded |
 | PlayStation | open: needs a registered developer agreement |
 
 ## Operations
 | Item | State |
 | --- | --- |
-| Packer golden VM image, hardened; local and cloud variants | open |
+| Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
 | Terraform: local and remote environments, remote state | partial |
 | Machine setup scripts for developers and build machines | open |
-| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea |
+| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild written, not tested |
 | Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
 | Dagger module shared by every CI system | open |
 | Single-container "monolith" option | open |
-| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned |
-| Database migrations, backups, restore | open |
+| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned, Dependabot |
+| Database migrations, backups, restore | partial: backup and restore scripts, not yet tried against a real stack; no migrations |
 
 ## Developer experience and AI tooling
 | Item | State |
 | --- | --- |
-| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial |
-| Skills for front end, back end, DevOps, API, game development | open |
+| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial: dev container written, not opened |
+| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game development, with eval suites |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
-| Evals that check agents follow the skills | open |
+| Evals that check agents follow the skills | partial: suites written; paid runs only when the owner asks |
 | AGENTS.md | built |
 | Marketing site and docs on GitHub Pages | built; needs Pages turned on. Move to Zensical before May 2027 |
 
@@ -195,12 +259,12 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Item | Status |
 | --- | --- |
 | Senses from the game: place and travel time | built |
-| Senses from the game: weather, nearby characters, guardian messages | open |
+| Senses from the game: weather, nearby characters, guardian messages | built (weather only in the desktop app; nearby means your own characters) |
 | Bench results for common local models and hardware | open |
 | Loop usage shown to guardians (as the runner reports it) | built |
-| Memory contents in the app; loop usage on the admin dashboards | open |
+| Memory contents in the app; loop usage on the admin dashboards | partial: memory shown in the desktop app; admin dashboards open |
 | Pace, memory allowance and taught notes in the app | built |
-| Choosing the loop's model in the app, and a packaged runner | open |
+| Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
 | Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
@@ -220,7 +284,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Item | Status |
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
-| Abandon or change an action or journey part-way, with effects earned in proportion | open |
+| Abandon or change an action or journey part-way, with effects earned in proportion | built: stop, or ask for something else |
 | Ways to travel (walk, car, train, plane): quicker costs more | open |
 | Long journeys can be skipped ahead, but never made instant | open |
 | Money and other resources can rule an option out | open |
@@ -266,15 +330,77 @@ Guard rails: player workflows use only allow-listed activities (no script or cod
 and spend limits, and act only on what that player may already do. Admin changes to rewards need review and an
 audit entry. Simple rules stay in the rules files; the engine is for things that run over time.
 
+## Later: world content, in-game skills and AI insight (after the MVP)
+| Item | Status |
+| --- | --- |
+| Town: replace the simple scene with CC0 building, road and nature packs; more places | open ([sources](build.md)) |
+| Luanti: a starter town with the same four places; link the adapter to accounts and AI | open |
+| Characters build inside a world, within limits, and changes can be undone | open |
+| In-game skill creator: players write and try skills for their character | open |
+| In-game workflow and agent creator (with the workflow engine below) | open |
+| More than one harness, chosen by the player or by the AI itself | open |
+| Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
+| Players and AI see use, cost and outcome per skill and harness; the same for admins | open; daily AI use and cost exist today |
+| Compare harnesses and models with evals, tune, then pin | open; pinning and evals exist for the repo ([testing](ai-testing.md)) |
+
+## Later: community, shared learning and the jobs bank (after the MVP)
+| Item | Status |
+| --- | --- |
+| Forums, profiles and leaderboards for players and developers; use an existing forum (for example Discourse, GPL) with our sign-in | open |
+| A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | open |
+| Publishing is reviewed first: automated checks, licence, safety scan, then a person; versioned and signed; can be withdrawn | open |
+| AI optimises itself for its own tasks: tries a variation, evals it against the current one, keeps it only if better and within budget | open |
+| AI proposes patterns, tools and platform changes as issues or pull requests; rate-limited and reviewed by people ([AI as a contributor](#later-ai-as-a-contributor)) | open |
+| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | open |
+| Real-money earnings outside the platform (for example a sale on eBay) are only known if the player records them; mark them self-reported, never pay on them | open; needs legal and tax review |
+
+## Later: recognising supporters (after the MVP)
+One record per contribution, shown to the person, on leaderboards if they opt in, and in the admin portal.
+
+| Item | Status |
+| --- | --- |
+| Link a GitHub account; record merged pull requests, reviews and issues from GitHub's webhooks (commit text alone proves nothing) | open |
+| Record hosting support: linked worlds and servers, uptime and players served, as measured by the platform | open |
+| Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | open; see [lending compute](compute.md) |
+| Record donations and other help (moderation, art, translations, support) | open |
+| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | open |
+| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | open |
+| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | open |
+| Rewards that have real-money value need legal and tax review first | decision needed |
+
+## Later: the world as the interface (after the MVP)
+Design: [the world is the interface](world-design.md).
+
+| Item | Status |
+| --- | --- |
+| Places with opening hours, capacity, prices and time, as data in the rules | open; do this first |
+| Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
+| School: courses built from skills, with evals as exams; access levels earned and revocable | open |
+| Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
+| Building: costs money, materials, workers and time; shared projects; visible changes with undo | open |
+| Suggested paths, careers and collaborators; suggestions, never forced | open |
+| Approve the guidelines and show them at sign-up | decision needed |
+
+## Less hand-written code
+Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
+addresses use ipaddr.js, one unused router package removed, each screen has a URL through vue-router.
+
+| Ours today | Replace with | When |
+| --- | --- | --- |
+| Town scene built from code | CC0 glTF packs | with world content |
+| Hand-written calls to `/bff/keys` | client generated from the gateway's OpenAPI description | next |
+| AI provider fallback, budgets and spend file | evaluate a proxy such as LiteLLM for the server; keep ours on the player's machine | before paid AI is offered |
+| Eval runner | evaluate promptfoo, if it can keep the spend caps | with model tuning |
+
 ## Also not built
 | Item | Status |
 | --- | --- |
 | VR through the 3D world | open |
 | Gamepad controls (needed for Xbox) | open |
-| Account deletion and data export | open; before public sign-up |
+| Account deletion and data export | built |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
-| Made-up API key in `ai.test.ts` history fails the secret scan | decision needed |
+| Made-up API key in `ai.test.ts` history | done: history rewritten |
 
 ## Later: creating characters and households (after the MVP)
 | Item | Status |
@@ -305,5 +431,15 @@ Guard rails:
 | Keep caches and private data on the device; sync only changes, batched and compressed on the client. The server still validates everything and stays the authority | open |
 | Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
-| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | partial: the docs tool writes a sitemap and page descriptions |
-| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | open |
+| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website only |
+
+## Later: consoles without a browser (after manual testing)
+See [portability](portability.md).
+
+| Item | Status |
+| --- | --- |
+| Check the state of Godot's free console export and the makers' developer programmes | open |
+| Thin Godot client on Windows: sign in, see the creature and town, send actions | open |
+| Private repository for console-specific code | open |
+| Trial an embedded HTML renderer for menus on the native client | open |

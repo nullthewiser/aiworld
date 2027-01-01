@@ -2,7 +2,7 @@
 import * as game from '../../../packages/domain/src/index.ts';
 import type { Call } from './store.ts';
 
-export interface Provider { source: game.AiSource; url: string; model: string; key: string; inputPerM: number; outputPerM: number; dailyUsd: number }
+export interface Provider { source: game.AiSource; url: string; model: string; key: string; inputPerM: number; outputPerM: number; dailyUsd: number; tokenField?: string | undefined }
 export interface Answer { text: string; inputTokens: number; outputTokens: number }
 
 export const secretKey = (call: Call): string | undefined => {
@@ -15,7 +15,7 @@ export const linkOf = ({ nk, userId }: Call): (game.AiLink & { sealed: string })
 
 const platform = ({ env }: Call): Provider | undefined =>
   env.AI_URL && env.AI_MODEL
-    ? { source: 'platform', url: env.AI_URL, model: env.AI_MODEL, key: env.AI_API_KEY ?? '', inputPerM: Number(env.AI_INPUT_PER_M) || 0, outputPerM: Number(env.AI_OUTPUT_PER_M) || 0, dailyUsd: 0 }
+    ? { source: 'platform', url: env.AI_URL, model: env.AI_MODEL, key: env.AI_API_KEY ?? '', inputPerM: Number(env.AI_INPUT_PER_M) || 0, outputPerM: Number(env.AI_OUTPUT_PER_M) || 0, dailyUsd: 0, tokenField: env.AI_TOKEN_FIELD }
     : undefined;
 
 /** The player's own provider when linked, otherwise the platform's. */
@@ -23,7 +23,7 @@ export function providerFor(call: Call): Provider {
   const link = linkOf(call);
   const secret = secretKey(call);
   if (link && secret && game.isProvider(link.provider))
-    return { source: 'own', url: game.ai.providers[link.provider], model: link.model, key: call.nk.aes256Decrypt(link.sealed, secret), inputPerM: link.inputPerM, outputPerM: link.outputPerM, dailyUsd: link.dailyUsd };
+    return { source: 'own', url: String(game.ai.providers[link.provider]), tokenField: game.catalogue[link.provider]?.tokenField, model: link.model, key: call.nk.aes256Decrypt(link.sealed, secret), inputPerM: link.inputPerM, outputPerM: link.outputPerM, dailyUsd: link.dailyUsd };
   const ours = platform(call);
   if (!ours) throw Error('no AI is set up; link your own in Settings');
   return ours;
@@ -33,11 +33,13 @@ export const hasPlatform = (call: Call): boolean => platform(call) !== undefined
 
 interface Completion { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } }
 
-export function complete({ nk }: Call, to: Provider, system: string, message: string): Answer {
+export function complete({ nk, env }: Call, to: Provider, system: string, message: string): Answer {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (to.key) headers.Authorization = 'Bearer ' + to.key;
-  const body = JSON.stringify({ model: to.model, max_tokens: game.ai.maxReplyTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: message }] });
-  const res = nk.httpRequest((to.url.endsWith('/') ? to.url.slice(0, -1) : to.url) + '/chat/completions', 'post', headers, body, game.ai.timeoutMs);
+  // Some providers name the reply limit differently.
+  const body = JSON.stringify({ model: to.model, [to.tokenField ?? 'max_tokens']: game.ai.maxReplyTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: message }] });
+  const res = nk.httpRequest((to.url.endsWith('/') ? to.url.slice(0, -1) : to.url) + '/chat/completions', 'post', headers, body, Number(env.AI_TIMEOUT_MS ?? game.ai.timeoutMs));
+  if (res.code === 503) throw Error('the AI model is not answering; is it running?');
   // The provider's own error text is not passed on: it can repeat account details.
   if (res.code !== 200) throw Error(`the AI provider refused the request (${res.code})`);
   return read(res.body, system.length + message.length);

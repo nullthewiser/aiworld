@@ -1,0 +1,19 @@
+# AWS CodeBuild: the same gate as GitHub and Gitea. Use a standard Linux image with privileged mode on (for Docker).
+version: 0.2
+env:
+  shell: bash
+  variables: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+phases:
+  install:
+    runtime-versions: { nodejs: 24, dotnet: 10.0 }
+    commands:
+      - command -v pwsh || dotnet tool install --global PowerShell
+      - export PATH="$PATH:$HOME/.dotnet/tools"
+      - pwsh -NoProfile -Command "Install-Module Pester -MinimumVersion 5.5 -Force; Install-Module PSScriptAnalyzer -Force"
+  build:
+    commands:
+      - npm ci
+      - pwsh scripts/quality.ps1
+      - pwsh scripts/ci/test.ps1
+reports:
+  tests: { files: ['reports/tests/*.xml'], file-format: JUNITXML }

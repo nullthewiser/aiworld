@@ -1,0 +1,101 @@
+// Every screen of the game on your own computer: the real rules behind the real screens, with a stand-in model.
+import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+let server: ChildProcess;
+let model: ChildProcess;
+let at: { url: string; token: string };
+
+async function start(script: string, env: Record<string, string>): Promise<[ChildProcess, string]> {
+  const child = spawn(process.execPath, [fileURLToPath(new URL(script, import.meta.url))], { env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const [line] = await once(child.stdout, 'data') as [Buffer];
+  return [child, line.toString().trim()];
+}
+
+test.beforeEach(async ({ context }) => {
+  const [standIn, url] = await start('../../../scripts/fake-llm.mjs', { PORT: '0', REPLY: 'Hello from the local model' });
+  model = standIn;
+  const [game, line] = await start('local-server.mjs', { AI_URL: url });
+  server = game;
+  at = JSON.parse(line) as typeof at;
+  await context.addCookies([{ name: 'aiworld_local', value: at.token, url: at.url }]);
+  // Nothing outside this computer: no weather, no map.
+  await context.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+});
+
+test.afterEach(() => { server.kill(); model.kill(); });
+
+const show = (page: Page, name: string) => page.getByRole('tablist').getByText(name, { exact: true }).click();
+
+function problems(page: Page): string[] {
+  const seen: string[] = [];
+  page.on('pageerror', (e) => seen.push(e.message));
+  // Until there is a character the app looks for a shared world, which this computer does not have.
+  page.on('response', (r) => { if (r.status() >= 400 && !r.url().endsWith('/api/state')) seen.push(`${String(r.status())} ${r.url()}`); });
+  return seen;
+}
+
+async function create(page: Page) {
+  await page.goto(at.url);
+  await show(page, 'Create');
+  await page.getByLabel('Name').fill('Willow');
+  await page.getByRole('button', { name: 'Create' }).click();
+  await show(page, 'My pets');
+  await expect(page.getByRole('heading', { name: 'Willow' })).toBeVisible();
+}
+
+test('plays alone: create, care, shop, talk and set their loop', async ({ page }) => {
+  const seen = problems(page);
+  await create(page);
+  await page.getByRole('button', { name: 'Check in' }).click();
+  await page.getByLabel('Say something to Willow').fill('hello');
+  await page.getByRole('button', { name: 'Say' }).click();
+  await expect(page.getByText('Willow: Hello from the local model')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What they remember' })).toBeVisible();
+  await page.getByRole('button', { name: 'Explore' }).click();
+  await expect(page.getByText('Right now: exploring.')).toBeVisible();
+  await page.getByRole('button', { name: 'Eat', exact: true }).click();
+  await expect(page.getByText('Right now: eating.')).toBeVisible();
+  await page.getByRole('button', { name: 'Save loop settings' }).click();
+  await page.getByRole('button', { name: 'Treat for 10' }).click();
+  await expect(page.getByRole('banner')).toContainText('45 coins');
+  await show(page, 'World');
+  await expect(page.getByRole('img', { name: 'Town' })).toBeVisible();
+  expect(seen).toEqual([]);
+});
+
+test('has friends, profile and settings without accounts or keys', async ({ page }) => {
+  const seen = problems(page);
+  await create(page);
+  await show(page, 'Friends');
+  await expect(page.getByText('No friends yet.')).toBeVisible();
+  await show(page, 'Profile');
+  await expect(page.getByRole('heading', { name: 'Characters' })).toBeVisible();
+  await expect(page.getByText('The free AI gives you')).toHaveCount(0);
+  await show(page, 'Settings');
+  await page.getByRole('button', { name: 'Test', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('It answered: Hello from the local model');
+  // Change provider, save, and it is still there afterwards.
+  await page.getByRole('button', { name: 'Save' }).or(page.getByRole('button', { name: 'Use this AI' })).first().click();
+  await expect(page.getByRole('status')).toHaveText('Done.');
+  await expect(page.getByText('API keys')).toHaveCount(0);
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download my data' }).click();
+  await saved;
+  expect(seen).toEqual([]);
+});
+
+test('deletes everything on request and starts over', async ({ page }) => {
+  await create(page);
+  await show(page, 'Settings');
+  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
+  await page.getByLabel('Friend code').fill(code);
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
+  await page.reload();
+  await show(page, 'My pets');
+  await expect(page.getByText('You have no pet yet.')).toBeVisible();
+});

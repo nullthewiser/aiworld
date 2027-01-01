@@ -17,3 +17,8 @@ infra/stack/.env
 backend.hcl
 reports/
 site/
+# Database backups hold player data.
+backups/
+# Built from apps/local for the desktop app.
+apps/desktop/local/
+.stryker-tmp/

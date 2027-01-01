@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="AIWorld">
+  <rect width="1024" height="1024" rx="224" fill="#14424f"/>
+  <circle cx="748" cy="262" r="92" fill="#f2c14e"/>
+  <path d="M96 800c90-210 240-316 416-316s326 106 416 316c-62 98-160 144-416 144S158 898 96 800z" fill="#4f9d69"/>
+  <path d="M338 560c-34-108-16-196 34-214s104 48 128 134zM686 560c34-108 16-196-34-214s-104 48-128 134z" fill="#f4efe3"/>
+  <ellipse cx="512" cy="636" rx="212" ry="178" fill="#f4efe3"/>
+  <circle cx="434" cy="612" r="30" fill="#14424f"/>
+  <circle cx="590" cy="612" r="30" fill="#14424f"/>
+  <path d="M470 694q42 38 84 0" fill="none" stroke="#14424f" stroke-width="22" stroke-linecap="round"/>
+</svg>

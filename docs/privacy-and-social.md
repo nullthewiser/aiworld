@@ -11,6 +11,13 @@
 
 Closing a setting needs one guardian and applies at once. Blocking a person overrides every setting. Inviting a co-guardian requires being friends, and they must accept. Friends and blocking are Nakama's built-in features.
 
+## Your data
+**Settings, Your data** downloads a JSON copy of what the game holds about you, or deletes your account after you
+type your friend code. Characters only you look after are removed; shared ones stay with the other guardians.
+Reports, sanctions and the audit log are kept, and an account under moderation or holding a staff role cannot be
+deleted. The AI provider key is never exported. Deleting also removes your API keys and signs you out. The sign-in service keeps its own record of your sign-in, which
+this does not yet remove.
+
 ## Outside services
 | Service | Gets | Default |
 | --- | --- | --- |
@@ -22,4 +29,4 @@ Language, units and city are detected on the device. The exact location is never
 Open-Meteo's free service is for non-commercial use. A paid or ad-funded release needs its paid plan or a self-hosted copy.
 
 ## Not built
-Screens for friends, invitations and the privacy settings (the backend has them). Posting to social media. Chat with the character. When social posting is added: off by default, each account linked explicitly, and every post approved by a person.
+Posting to social media. Chat with the character. When social posting is added: off by default, each account linked explicitly, and every post approved by a person.

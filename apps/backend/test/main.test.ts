@@ -25,7 +25,7 @@ describe('game module', () => {
   it('creates the leaderboard and registers every call', () => {
     const { rpcs, boards } = start();
     assert.deepEqual(boards, ['care_points']);
-    assert.equal(rpcs.size, 36);
+    assert.equal(rpcs.size, 39);
   });
   it('sends every call through the same checks', () => {
     const { server, rpcs } = start();
@@ -42,6 +42,6 @@ describe('game module', () => {
     assert.equal(hooks.get('ChannelJoin')?.(), undefined);
     const ann = server.player('ann');
     for (const [name, run] of hooks) if (name.startsWith('registerAfter')) run({ userId: ann, username: 'ann', env: {} }, quiet, server, { created: false });
-    assert.throws(() => { hooks.get('registerBeforeAuthenticateCustom')?.({ env: {} }, quiet, server, { account: { id: 'x', vars: {} } }); });
+    assert.throws(() => { hooks.get('registerBeforeAuthenticateCustom')?.({ env: {} }, quiet, server, { account: { id: 'x', vars: {} } }); }, { message: 'sign in through the gateway' });
   });
 });

@@ -1,27 +1,33 @@
 {
   "name": "@creature/desktop",
+  "productName": "AIWorld",
   "version": "0.2.0",
   "type": "module",
   "private": true,
   "main": "main.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --publish never",
+    "build:local": "vite build ../web && esbuild ../local/src/main.ts ../local/src/http-worker.ts --bundle --platform=node --format=esm --target=node24 --outdir=local --out-extension:.js=.mjs --banner:js=\"import{createRequire as bannerRequire}from'node:module';const require=bannerRequire(import.meta.url),__filename=require('node:url').fileURLToPath(import.meta.url),__dirname=require('node:path').dirname(__filename);\"",
+    "start": "npm run build:local && electron .",
+    "dist": "npm run build:local && electron-builder --publish never",
     "test": "mocha test/*.test.js"
   },
   "devDependencies": {
     "electron": "45.8.3",
     "electron-builder": "^26",
-    "@creature/web": "*"
+    "@creature/web": "*",
+    "@creature/local": "*",
+    "esbuild": "^0.28.2"
   },
-  "description": "Creature desktop app",
-  "author": "Community AI Creature",
+  "description": "AIWorld: a creature that lives on your computer",
+  "author": "nullthewiser",
   "build": {
-    "appId": "com.example.creature",
-    "productName": "Creature",
+    "appId": "io.github.nullthewiser.aiworld",
+    "productName": "AIWorld",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "files": [
       "main.js",
-      "package.json"
+      "package.json",
+      "local/**"
     ],
     "extraResources": [
       {
@@ -31,7 +37,7 @@
     ],
     "linux": {
       "target": "AppImage",
-      "executableName": "creature"
+      "executableName": "aiworld"
     }
   }
 }

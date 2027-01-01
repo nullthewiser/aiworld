@@ -1,7 +1,10 @@
-// Runs against a real Nakama server: npm run test:backend
-import { describe, it, before } from 'mocha';
+// Runs against a real Nakama server, which it starts itself with Testcontainers: npm run test:backend (needs Docker).
+// Set NAKAMA_URL to use a server that is already running instead.
+import { describe, it, before, after } from 'mocha';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { DockerComposeEnvironment, Wait, type StartedDockerComposeEnvironment } from 'testcontainers';
 import { Client, type Session } from '@heroiclabs/nakama-js';
 import type { Rpc } from '@creature/domain';
 
@@ -15,6 +18,17 @@ const sent = (value: string | undefined): string => {
   return value;
 };
 const coins = async (s: Session) => (JSON.parse((await client.getAccount(s)).wallet ?? '{}') as { coins: number }).coins;
+
+// One server for the whole file, removed when the last test is done.
+let started: StartedDockerComposeEnvironment | undefined;
+before(async function () {
+  this.timeout(300_000); // the first run pulls the images
+  if (process.env.NAKAMA_URL) return;
+  const folder = fileURLToPath(new URL('../../../infra/nakama', import.meta.url));
+  started = await new DockerComposeEnvironment(folder, 'compose.yaml')
+    .withWaitStrategy('db-1', Wait.forHealthCheck()).withWaitStrategy('nakama-1', Wait.forHealthCheck()).up();
+});
+after(async () => { await started?.down({ removeVolumes: true }); });
 
 describe('backend (live)', function () {
   this.timeout(30_000);

@@ -34,7 +34,7 @@ describe('the one path every call takes', () => {
     const { said, logger: log } = logger();
     const ctx = { userId: ann, env: {} } as unknown as nkruntime.Context;
     const run = () => handle('me', { ctx, logger: log, nk: server as unknown as nkruntime.Nakama }, '', () => { throw 'plain words' as unknown as Error; });
-    assert.throws(run);
+    assert.throws(run, (error) => error === 'plain words');
     assert.deepEqual(said, ['plain words']);
   });
   it('marks accounts that play through a key', () => {

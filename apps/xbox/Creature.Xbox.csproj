@@ -4,6 +4,8 @@
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>Creature.Xbox</RootNamespace>
+    <!-- Lets dependency scanners restore this project on Linux; it still only builds on Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseUwp>true</UseUwp>
     <EnableMsixTooling>true</EnableMsixTooling>
     <PublishAot>true</PublishAot>

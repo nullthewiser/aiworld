@@ -30,8 +30,18 @@ export function work(call: Call, req: In<'pet_work'>): Out<'pet_work'> {
 
 export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   const { pet, version } = load(call, req.petId);
+  const instead = req.instead === true;
+  if (instead && pet.activity && call.now < Number(pet.busyUntil)) game.stopDoing(pet, call.userId, call.now);
   game.liveOn(pet, call.userId, String(req.doing), call.now);
-  game.tally(pet, req.used, call.now);
+  // Only their own loop counts as use; being asked by a person does not.
+  if (!instead) game.tally(pet, req.used, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
+export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
+  const { pet, version } = load(call, req.petId);
+  game.stopDoing(pet, call.userId, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
   return view(pet, call);
 }

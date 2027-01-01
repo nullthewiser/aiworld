@@ -9,6 +9,10 @@ export interface PetView {
   // Present for guardians only.
   settings?: Settings; proposals?: ProposalView[]; environment?: boolean; needs?: Record<Need, number>;
   doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[];
+  /** What you said to them lately. */
+  heard?: string[];
+  /** Your other characters and where they are; only when one is asked for. */
+  nearby?: { name: string; at?: string }[];
   purse?: number; jobReadyAt?: number; arrangement?: Arrangement; parentFactor?: number; guardians?: GuardianView[];
 }
 export interface InviteView { petId: string; petName: string; from: string }
@@ -36,13 +40,18 @@ export interface AiLink { provider: string; model: string; inputPerM: number; ou
 export interface AiOverview { platform: boolean; canLink: boolean; platformDailyTokens: number; link?: AiLink; days: AiDay[] }
 export interface AiReply { reply: string; source: AiSource; cached: boolean }
 
+/** Everything held about one player, as they may take it away. */
+export interface AccountExport { exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
+
 interface PetRef { petId: string }
 export interface Rpc {
   me: { in: Record<string, never>; out: Me };
   pet_create: { in: { name: string; design: Design }; out: PetView };
   pet_get: { in: PetRef; out: PetView };
-  pet_live: { in: PetRef & { doing: string; used?: Used }; out: PetView };
+  /** instead: a guardian asks for something else, dropping what is under way. */
+  pet_live: { in: PetRef & { doing: string; used?: Used; instead?: boolean }; out: PetView };
   pet_mind: { in: PetRef & Pace; out: PetView };
+  pet_stop: { in: PetRef; out: PetView };
   pet_care: { in: PetRef & { action: string }; out: { counted: boolean; points: number; coins: number; pet: PetView } };
   pet_visit: { in: PetRef; out: { counted: boolean; pet: PetView } };
   pet_invite: { in: PetRef & { username: string; share: number; arrangement: Arrangement }; out: Record<string, never> };
@@ -61,6 +70,8 @@ export interface Rpc {
   ai_overview: { in: Nothing; out: AiOverview };
   ai_link: { in: AiLink & { key: string }; out: Nothing };
   ai_unlink: { in: Nothing; out: Nothing };
+  account_export: { in: Nothing; out: AccountExport };
+  account_delete: { in: { confirm: string }; out: Nothing };
   pet_talk: { in: PetRef & { message: string }; out: AiReply };
   admin_edge: { in: Nothing; out: Edge };
   admin_edge_set: { in: { underAttack?: boolean; purge?: boolean }; out: Edge };

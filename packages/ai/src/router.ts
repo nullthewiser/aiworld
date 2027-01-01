@@ -12,6 +12,8 @@ export interface Provider {
   dailyUsd?: number;
   monthlyUsd?: number;
   dailyCalls?: number;
+  /** Some providers name the reply limit differently. */
+  tokenField?: string | undefined;
 }
 export interface AiConfig {
   strategy?: 'order' | 'cheapest';
@@ -42,9 +44,14 @@ function cooldownMs(status: number | undefined, message: string): number {
   return 30_000;
 }
 
+function renamed(body: Record<string, unknown>, tokenField = 'max_tokens'): Record<string, unknown> {
+  const { max_tokens: limit, ...rest } = body;
+  return { ...rest, [tokenField]: limit };
+}
+
 // One call to one provider, counted against its budget.
-async function complete(p: Provider, prompt: string, timeoutMs: number, books: ReturnType<typeof ledger>): Promise<Omit<Answer, 'provider'>> {
-  const client = createOpenAICompatible({ name: p.name, baseURL: p.baseURL, apiKey: p.apiKeyEnv ? process.env[p.apiKeyEnv] : undefined });
+async function complete(p: Provider, prompt: string, timeoutMs: number, books: ReturnType<typeof ledger>, apiKey: string | undefined): Promise<Omit<Answer, 'provider'>> {
+  const client = createOpenAICompatible({ name: p.name, baseURL: p.baseURL, apiKey, transformRequestBody: (body) => renamed(body, p.tokenField) });
   const s = books.spend(p.name);
   s.dayCalls++;
   books.save();
@@ -58,7 +65,7 @@ async function complete(p: Provider, prompt: string, timeoutMs: number, books: R
   return { text: result.text, inputTokens: input, outputTokens: output, usd: cost };
 }
 
-export function createRouter(config: AiConfig, options: { usageFile?: string; now?: () => Date } = {}) {
+export function createRouter(config: AiConfig, options: { usageFile?: string; now?: () => Date; key?: (name: string) => string | undefined } = {}) {
   validate(config);
   const now = options.now ?? (() => new Date());
   const { spend, save } = ledger(now, options.usageFile);
@@ -99,7 +106,7 @@ export function createRouter(config: AiConfig, options: { usageFile?: string; no
       for (const p of order()) {
         if (blocked(p)) continue;
         try {
-          const answer = await complete(p, prompt, config.timeoutMs ?? 60_000, { spend, save });
+          const answer = await complete(p, prompt, config.timeoutMs ?? 60_000, { spend, save }, options.key?.(p.name) ?? (p.apiKeyEnv ? process.env[p.apiKeyEnv] : undefined));
           cooling.delete(p.name);
           return { ...answer, provider: p.name };
         } catch (error) {

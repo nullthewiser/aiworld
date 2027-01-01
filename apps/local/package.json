@@ -1,0 +1,24 @@
+{
+  "name": "@creature/local",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "test": "mocha \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@creature/ai": "*",
+    "@creature/backend": "*",
+    "@creature/domain": "*",
+    "@fastify/static": "^11.0.0",
+    "fastify": "^5.12.10",
+    "google-auth-library": "^11.4.1",
+    "ipaddr.js": "^2.5.0",
+    "write-file-atomic": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/write-file-atomic": "^4.0.3",
+    "nakama-runtime": "https://github.com/heroiclabs/nakama-common/archive/cc0243df52a54b5a62f0d6d48b690fe89142c3ac.tar.gz"
+  }
+}

@@ -1,6 +1,7 @@
 // The one way screens talk to the game server. Behind the gateway the browser holds only a cookie;
 // without it (desktop, mobile, dev) it signs in with a device id.
 import { Client, type Session } from '@heroiclabs/nakama-js';
+import type { AiChoice, AiStatus } from '@creature/domain';
 import type { Rpc } from '@creature/domain';
 
 /** The server answered with a rule or sign-in error. */
@@ -22,8 +23,35 @@ export function server(env: Env, hostname: string): Client {
   return new Client(env.VITE_NAKAMA_KEY ?? 'defaultkey', env.VITE_NAKAMA_HOST ?? local, env.VITE_NAKAMA_PORT ?? '7350', env.VITE_NAKAMA_SSL === 'true');
 }
 
+interface Web { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }
+
+/** A thing a character remembers, as the screens show it. */
+export interface Remembered { at: number; text: string }
+
+/** What only the game on your own computer has. */
+function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
+  async function localAi(): Promise<AiStatus | undefined> {
+    return await here() ? await (await fetch('bff/ai')).json() as AiStatus : undefined;
+  }
+  async function send(path: string, body: object): Promise<Response> {
+    const res = await fetch(path, { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Refused((await res.json() as { message: string }).message);
+    return res;
+  }
+  const chooseModel = async (choice: AiChoice): Promise<void> => { await send('bff/ai', choice); };
+  const testModel = async () => await (await send('bff/ai/test', {})).json() as { ok: boolean; reply: string };
+  /** Nothing on a shared server: memories stay with whoever runs the loop. */
+  async function memoriesOf(petId: string): Promise<Remembered[] | undefined> {
+    return await here() ? await (await fetch('bff/memories/' + encodeURIComponent(petId))).json() as Remembered[] : undefined;
+  }
+  async function tellWeather(seen: { name: string; temperature: number } | undefined): Promise<void> {
+    if (await here()) await fetch('bff/weather', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(seen ?? {}) });
+  }
+  return { localAi, chooseModel, testModel, memoriesOf, tellWeather };
+}
+
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
-export function createApi(client: Server, web: { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }) {
+export function createApi(client: Server, web: Web) {
   let behindGateway: Promise<boolean> | undefined;
   const hasGateway = () => (behindGateway ??= web.fetch('bff/user')
     .then((res) => res.ok && (res.headers.get('content-type')?.includes('json') ?? false))
@@ -34,6 +62,13 @@ export function createApi(client: Server, web: { fetch: typeof fetch; storage: P
     if (!await hasGateway()) return true;
     const user = await (await web.fetch('bff/user')).json() as { staffHere?: boolean };
     return user.staffHere !== false;
+  }
+
+  /** API keys let scripts reach a shared server; the game on your own computer has none to give. */
+  async function keysHere(): Promise<boolean> {
+    if (!await hasGateway()) return false;
+    const user = await (await web.fetch('bff/user')).json() as { local?: boolean };
+    return user.local !== true;
   }
 
   async function viaGateway(id: string, input: object): Promise<unknown> {
@@ -80,9 +115,15 @@ export function createApi(client: Server, web: { fetch: typeof fetch; storage: P
   const createKey = async (name: string, days: number): Promise<ApiKey & { secret: string }> => await keys('POST', '', { name, days }) as ApiKey & { secret: string };
   const deleteKey = async (id: string): Promise<void> => { await keys('DELETE', '/' + encodeURIComponent(id)); };
 
-  return { call, hasGateway, staffHere, listKeys, createKey, deleteKey };
+  /** Ends the browser session; the apps that talk to the game server directly forget theirs. */
+  async function signOut(): Promise<void> {
+    session = undefined;
+    if (await hasGateway()) await web.fetch('bff/logout', { method: 'POST', headers: { 'X-CSRF': '1' } });
+  }
+
+  return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { call, hasGateway, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { localAi, chooseModel, testModel, memoriesOf, tellWeather, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

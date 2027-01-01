@@ -6,7 +6,7 @@ import { describe, it } from 'mocha';
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
 const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
-export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell');
+export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog'), safeStorage = now('safeStorage');
 `;
 registerHooks({
   resolve: (specifier, context, next) => (specifier === 'electron' ? { url: 'electron:fake', shortCircuit: true } : next(specifier, context)),
@@ -14,26 +14,43 @@ registerHooks({
 });
 
 /** Starts the app once with the given settings and returns everything it did. */
-async function start({ tag, argv = [], env, packaged = false, platform = process.platform }) {
-  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {} };
+async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
+  const crash = { code: second === 'crash' ? 1 : 0 };
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined };
   class BrowserWindow {
     static all = [];
     static getAllWindows() { return BrowserWindow.all; }
+    focus() { done.focused.push(true); }
     constructor(options) {
       done.options = options;
       const on = {};
-      this.webContents = { setWindowOpenHandler: (f) => { on.open = f; }, on: (name, f) => { on[name] = f; } };
+      this.webContents = { getURL: () => this.url, setWindowOpenHandler: (f) => { on.open = f; }, on: (name, f) => { on[name] = f; } };
       this.on = on;
       done.windows.push(this);
       BrowserWindow.all.push(this);
     }
-    loadURL(url) { done.loaded.push(url); }
-    loadFile(file) { done.loaded.push(file); }
+    loadURL(url) { this.url = url; done.loaded.push(url); }
+    loadFile(file) { this.url = 'file://' + file; done.loaded.push(file); }
   }
   globalThis.electron = {
     BrowserWindow,
-    app: { isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
-    session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; } } },
+    // The background process either reports where the local game is listening, or stops.
+    utilityProcess: {
+      fork: (script, args, options) => {
+        done.forked.push(options.env);
+        return {
+          postMessage: (message) => { done.answers.push(message); },
+          on: (name, f) => { if (name === 'message') done.say = f; if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); },
+        };
+      },
+    },
+    safeStorage: {
+      isEncryptionAvailable: () => true, getSelectedStorageBackend: () => globalThis.backend,
+      encryptString: (text) => Buffer.from('x' + text), decryptString: (data) => { if (data[0] !== 120) throw new Error('not ours'); return data.toString().slice(1); },
+    },
+    dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
+    app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
+    session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
     shell: { openExternal: (url) => { done.opened.push(url); } },
   };
   const before = { argv: process.argv, url: process.env.AIWORLD_URL, resources: process.resourcesPath, platform: process.platform };
@@ -43,7 +60,7 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
   Object.defineProperty(process, 'platform', { value: platform });
   try {
     await import('../main.js?' + tag);
-    await Promise.resolve();
+    await new Promise((resolve) => { setImmediate(resolve); });
     done.app['window-all-closed']();
   } finally {
     process.argv = before.argv;
@@ -76,9 +93,16 @@ describe('desktop window', () => {
     assert.equal(ask('http://home.local:8080/', 'midi'), false);
     assert.equal(ask('https://elsewhere.example/', 'media'), false);
   });
+  it('follows the server picked inside the bundled app, which then gets the same permissions', async () => {
+    const app = await start({ tag: 'pick' });
+    let stopped = false, answer;
+    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
+    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
+    assert.deepEqual([stopped, answer], [false, true]);
+  });
   it('opens the bundled app without a server, and again on activate when all windows are gone', async () => {
     const app = await start({ tag: 'offline', platform: 'darwin' });
-    assert.ok(app.loaded[0].endsWith('web/dist/index.html'));
+    assert.ok(app.loaded[0].replaceAll('\\', '/').endsWith('web/dist/index.html'));
     assert.equal(app.quit, 0);
     app.app.activate();
     assert.equal(app.windows.length, 1);
@@ -87,5 +111,47 @@ describe('desktop window', () => {
     assert.equal(app.windows.length, 2);
     const packaged = await start({ tag: 'packaged', packaged: true });
     assert.deepEqual(packaged.loaded, ['/res/web/index.html']);
+  });
+  it('runs the game on this computer, and only its own window holds the key', async () => {
+    const app = await start({ tag: 'local', local: { url: 'http://127.0.0.1:47615/', token: 't' } });
+    assert.deepEqual(app.loaded, ['http://127.0.0.1:47615/']);
+    assert.equal(app.forked[0].AIWORLD_DATA, '/data');
+    assert.deepEqual(app.cookies, [{ url: 'http://127.0.0.1:47615/', name: 'aiworld_local', value: 't', httpOnly: true, sameSite: 'strict' }]);
+    let stopped = false, answer;
+    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
+    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
+    assert.deepEqual([stopped, answer], [false, true]);
+  });
+});
+
+describe('desktop app on this computer', () => {
+  it('keeps to one copy, bringing the first window forward', async () => {
+    const first = await start({ tag: 'first' });
+    first.app['second-instance']();
+    assert.equal(first.focused.length, 1);
+    first.all.length = 0;
+    first.app['second-instance']();
+    const extra = await start({ tag: 'extra', second: true });
+    // Quits at once, and again when the stand-in closes its (no) windows.
+    assert.deepEqual([extra.quit, extra.windows.length], [2, 0]);
+  });
+  it('says so when the local game cannot start, and shows the offline build', async () => {
+    const app = await start({ tag: 'crash', second: 'crash' });
+    assert.match(app.errors[0], /saved game has not been changed/);
+    assert.ok(app.loaded[0].replaceAll('\\', '/').endsWith('web/dist/index.html'));
+  });
+});
+
+describe('keys kept by the desktop app', () => {
+  it('seals and opens them with the system store, and not at all without a real one', async () => {
+    const app = await start({ tag: 'vault', local: { url: 'http://127.0.0.1:1/', token: 't' } });
+    const ask = async (what, text) => { await app.say({ vault: what, id: 1, text }); return app.answers.at(-1).text; };
+    globalThis.backend = 'gnome_libsecret';
+    const sealed = await ask('seal', 'k');
+    assert.notEqual(sealed, 'k');
+    assert.equal(await ask('open', sealed), 'k');
+    assert.equal(await ask('open', Buffer.from('other').toString('base64')), undefined);
+    globalThis.backend = 'basic_text';
+    assert.equal(await ask('seal', 'k'), undefined);
   });
 });

@@ -46,6 +46,41 @@ describe('web api behind the gateway', () => {
     const broken = createApi(noServer, { fetch: () => Promise.reject(new Error('offline')), storage: memory() });
     assert.equal(await broken.hasGateway(), false);
   });
+  it('offers no API keys for a game on your own computer', async () => {
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.keysHere(), true);
+    assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.keysHere(), false);
+    assert.equal(await gateway({}).api.keysHere(), false);
+  });
+  it('shows and changes the model on your own computer', async () => {
+    const local = () => json({ local: true });
+    const status = { model: 'a', models: ['a'], running: true };
+    const { api, asked } = gateway({ 'bff/user': local, 'bff/ai': () => json(status) });
+    assert.deepEqual(await api.localAi(), status);
+    const choice = { provider: 'ollama', model: 'a' };
+    await api.chooseModel(choice);
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify(choice));
+    await assert.rejects(gateway({ 'bff/ai': () => json({ message: 'no such model' }, 400) }).api.chooseModel({ provider: 'ollama', model: 'b' }), { message: 'no such model' });
+    assert.deepEqual(await gateway({ 'bff/ai/test': () => json({ ok: true, reply: 'hi' }) }).api.testModel(), { ok: true, reply: 'hi' });
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.localAi(), undefined);
+    assert.equal(await gateway({}).api.localAi(), undefined);
+  });
+});
+
+describe('what only your own computer offers', () => {
+  it('reads memories and passes the weather on, only on your own computer', async () => {
+    const local = () => json({ local: true });
+    const kept = [{ at: 1, text: 'I chose to eat.' }];
+    const { api, asked } = gateway({ 'bff/user': local, 'bff/memories/a%2Fb': () => json(kept), 'bff/weather': () => new Response(null, { status: 204 }) });
+    assert.deepEqual(await api.memoriesOf('a/b'), kept);
+    await api.tellWeather({ name: 'snow', temperature: -1 });
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ name: 'snow', temperature: -1 }));
+    await api.tellWeather(undefined);
+    assert.equal(asked.at(-1)?.init?.body, '{}');
+    const shared = gateway({ 'bff/user': signedIn });
+    assert.equal(await shared.api.memoriesOf('a'), undefined);
+    await shared.api.tellWeather(undefined);
+    assert.ok(!shared.asked.some((a) => a.url.includes('weather')));
+  });
   it('manages API keys', async () => {
     const { api, asked } = gateway({ 'bff/keys': () => json([{ id: 'a' }]), 'bff/keys/a%2Fb': () => new Response(null, { status: 204 }) });
     assert.deepEqual(await api.listKeys(), [{ id: 'a' }]);

@@ -14,7 +14,7 @@ For live reload, keep `npm run server` running and start `npm run dev` in a seco
 
 ## Backend (accounts, points, economy)
     npm run backend        # builds the module, starts PostgreSQL and Nakama in Docker
-    npm run test:backend
+    npm run test:backend   # starts and removes its own copy with Testcontainers; stop `npm run backend` first
 
 The web app's Create tab uses this backend. For another server set `VITE_NAKAMA_HOST`, `VITE_NAKAMA_PORT`, `VITE_NAKAMA_KEY` and `VITE_NAKAMA_SSL=true` before building.
 

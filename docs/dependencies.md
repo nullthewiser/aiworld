@@ -15,12 +15,12 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `@fastify/static` | 8.3.0 | MIT | apps/server | runtime |
 | `@heroiclabs/nakama-js` | 2.8.0 | Apache-2.0 | apps/backend, apps/web | runtime |
 | `@ionic/vue` | 9.1.2 | MIT | apps/web | runtime |
-| `@ionic/vue-router` | 9.1.2 | MIT | apps/web | runtime |
 | `@playwright/test` | 1.66.1 | Apache-2.0 | apps/web | dev |
 | `@rollup/plugin-commonjs` | 29.1.2 | MIT | apps/backend | dev |
 | `@rollup/plugin-json` | 6.2.0 | MIT | apps/backend | dev |
 | `@rollup/plugin-node-resolve` | 16.1.0 | MIT | apps/backend | dev |
 | `@rollup/plugin-typescript` | 12.4.0 | MIT | apps/backend | dev |
+| `@vueuse/core` | 15.1.0 | MIT | apps/web | runtime |
 | `@types/json-logic-js` | 2.0.8 | MIT | apps/backend | dev |
 | `@vitejs/plugin-vue` | 6.1.2 | MIT | apps/web | dev |
 | `ai` | 7.1.23 | Apache-2.0 | packages/ai | runtime |
@@ -33,14 +33,16 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `mocha` | 11.8.2 | MIT | root | dev |
 | `nakama-runtime` | 1.50.0 | Apache-2.0 | apps/backend | dev |
 | `rollup` | 5.2.1 | MIT | apps/backend | dev |
+| `ipaddr.js` | 2.5.0 | MIT | apps/web | runtime |
+| `testcontainers` | 12.2.4 | MIT | apps/backend tests | dev |
 | `three` | 0.188.0 | MIT | apps/web | runtime |
 | `tslib` | 2.9.1 | 0BSD | apps/backend | dev |
 | `turbo` | 2.11.19 | MIT | root | dev |
 | `typescript` | 5.9.3 | Apache-2.0 | root | dev |
 | `vite` | 8.4.6 | MIT | apps/web | dev |
 | `vue` | 3.5.49 | MIT | apps/web | runtime |
+| `vue-router` | 5.7.7 | MIT | apps/web (Ionic needs it) | runtime |
 | `vue-i18n` | 11.7.3 | MIT | apps/web | runtime |
-| `vue-router` | 5.7.7 | MIT | apps/web | runtime |
 
 ## Not from npm
 | Item | Used for |
@@ -57,3 +59,6 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `gitea/gitea`, `gitea/act_runner` images | self-hosting |
 
 Check licences again before selling commercial licences, and pin third-party actions to a commit.
+
+## .NET tests
+`Testcontainers.PostgreSql` 4.17.0 (MIT) starts a real PostgreSQL for the identity tests, so `test.ps1` needs Docker.

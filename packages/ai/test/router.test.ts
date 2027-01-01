@@ -66,3 +66,18 @@ describe('ai router', () => {
     assert.equal((await decide(null, newState(), profile)).by, 'rules');
   });
 });
+
+describe('ai router options', () => {
+  it('takes a key from the caller and names the reply limit as the provider wants', async () => {
+    const a = await fake();
+    const router = createRouter({ providers: [provider('a', a.url, { tokenField: 'max_completion_tokens' })] }, { key: () => 'held' });
+    await router.ask('hi');
+    const [sent] = a.seen;
+    assert.ok(sent);
+    const body = sent.body;
+    assert.equal(sent.auth, 'Bearer held');
+    assert.equal(body.max_completion_tokens, 500);
+    assert.ok(!('max_tokens' in body));
+    for (const s of open.splice(0)) s.close();
+  });
+});

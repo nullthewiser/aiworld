@@ -8,6 +8,13 @@
 | infra | changes in `infra/` | OpenTofu format and validate, per target |
 | runner-images | `docker/` changes, weekly | job container images |
 
+## Cutting a release
+1. Branch `release/x.y` from `develop`. Each push runs the full regression and builds every target.
+2. When it is green, tag it: `git tag v0.2.0-beta.1 && git push origin v0.2.0-beta.1`. A suffix makes it a
+   pre-release: it is not "latest", container images keep their own tag, and it is never deployed.
+3. Fix problems found in testing on the release branch and tag `beta.2`, and so on.
+4. Merge the release branch into `main`, tag `v0.2.0` there, and merge `main` back into `develop`.
+
 ## Test pyramid
 | Layer | Where | Covers |
 | --- | --- | --- |
@@ -35,3 +42,17 @@ Artifacts are kept 30 days (public GitHub repos allow up to 90). Files attached 
 
 ## Security
 Do not attach self-hosted runners to the public GitHub repo: a pull request from a fork can run code on them. The Gitea runner mounts the Docker socket, so use it only for trusted code.
+
+## Windows
+The `windows` job runs the unit and pipeline tests on Windows, the .NET tests inside a Windows container
+(`pwsh scripts/ci/windows.ps1`, with Docker Desktop switched to Windows containers), and builds the Xbox package.
+Gitea needs its own Windows runner: set the `WINDOWS_RUNNER` variable to its label, or the job is skipped.
+
+## Testcontainers
+The identity tests start a real PostgreSQL and `npm run test:backend` starts the game server and its database, each
+with [Testcontainers](https://testcontainers.com/). Both need Docker, and remove what they start.
+
+## GitLab, Azure DevOps and AWS CodeBuild
+`.gitlab-ci.yml`, `azure-pipelines.yml` and `buildspec.yml` run the quality gate and unit tests through the same
+PowerShell scripts. They are narrower than the GitHub and Gitea pipeline (no stack, Kubernetes, Windows or
+release jobs), and **none has been run** on its service yet.

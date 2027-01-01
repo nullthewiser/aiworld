@@ -1,0 +1,8 @@
+{
+  "maxUsd": 0.1,
+  "maxCalls": 60,
+  "models": [
+    { "name": "ollama", "baseURL": "http://localhost:11434/v1", "model": "llama3.2", "inputPerM": 0, "outputPerM": 0 },
+    { "name": "haiku", "baseURL": "https://api.anthropic.com/v1", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "inputPerM": 0.1, "outputPerM": 0.5 }
+  ]
+}

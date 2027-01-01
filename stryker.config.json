@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "mocha",
+  "mochaOptions": { "spec": ["packages/*/test/**/*.test.ts", "apps/backend/test/**/*.test.ts", "apps/local/test/**/*.test.ts", "apps/web/test/**/*.test.ts"] },
+  "mutate": [
+    "apps/local/src/{model,address,surroundings,memories,companion,web,ai,vault}.ts",
+    "apps/backend/src/{pets,ai,social,account,provider}.ts",
+    "packages/domain/src/{living,ai}.ts",
+    "packages/ai/src/{mind,router}.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "ignorePatterns": ["site", "reports", ".data", "apps/desktop/local", "apps/desktop/dist", "apps/web/test-results", ".turbo", "**/bin", "**/obj"],
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+  "thresholds": { "high": 90, "low": 75, "break": 90 },
+  "concurrency": 4,
+  "timeoutMS": 20000
+}

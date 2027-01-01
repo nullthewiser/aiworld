@@ -1,0 +1,21 @@
+# The same gate as GitHub and Gitea: the work is in the PowerShell scripts, this only calls them.
+# Needs a runner that allows Docker in Docker (privileged). Do not offer it to untrusted forks.
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^ai\//
+      when: never
+    - when: always
+gate:
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  services: [docker:dind]
+  variables: { DOCKER_HOST: "tcp://docker:2375", DOCKER_TLS_CERTDIR: "", ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+  before_script:
+    - bash scripts/ci/install-tools.sh
+  script:
+    - npm ci
+    - pwsh scripts/quality.ps1
+    - pwsh scripts/ci/test.ps1
+  artifacts:
+    when: always
+    paths: [reports/]
+    reports: { junit: reports/tests/*.xml }

@@ -1,12 +1,13 @@
-import { app, BrowserWindow, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, safeStorage, session, shell, utilityProcess } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Point the app at a server with --url=... or AIWORLD_URL; without one it runs the bundled, offline build.
+// Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
+// using a local AI model. If that cannot start, the bundled offline build is shown.
 const server = process.argv.find((a) => a.startsWith('--url='))?.slice('--url='.length) ?? process.env.AIWORLD_URL;
 const bundled = app.isPackaged
   ? `${process.resourcesPath}/web/index.html`
   : fileURLToPath(new URL('../web/dist/index.html', import.meta.url));
-const home = new URL(server ?? pathToFileURL(bundled).href);
+let home = new URL(server ?? pathToFileURL(bundled).href);
 
 // Camera, microphone, location and notifications are granted to our own pages only.
 const allowed = new Set(['geolocation', 'media', 'notifications']);
@@ -15,6 +16,42 @@ const ours = (url) => {
   return u.protocol === home.protocol && u.host === home.host;
 };
 
+// API keys are encrypted by the system (Windows DPAPI, macOS Keychain, a Linux keyring), or not stored at all.
+function vault({ vault: what, text }) {
+  const safe = safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text';
+  if (!safe) return undefined;
+  try {
+    return what === 'seal' ? safeStorage.encryptString(text).toString('base64') : safeStorage.decryptString(Buffer.from(text, 'base64'));
+  } catch {
+    // Sealed on another computer or by another user: the key has to be typed again.
+    return undefined;
+  }
+}
+
+/** The game in its own process, so a slow model never freezes the window. */
+let local;
+function startLocal() {
+  const script = fileURLToPath(new URL('./local/main.mjs', import.meta.url));
+  const web = fileURLToPath(new URL('./', pathToFileURL(bundled)));
+  const child = utilityProcess.fork(script, [], { env: { ...process.env, AIWORLD_DATA: app.getPath('userData'), AIWORLD_WEB: web } });
+  return new Promise((resolve) => {
+    child.on('message', async (message) => {
+      if (message.vault) return child.postMessage({ id: message.id, text: vault(message) });
+      const { url, token } = message;
+      // Only this window holds the key to the local game.
+      await session.defaultSession.cookies.set({ url, name: 'aiworld_local', value: token, httpOnly: true, sameSite: 'strict' });
+      resolve(url);
+    });
+    child.on('exit', (code) => {
+      // Say so, rather than quietly showing the demo as if the saved game were gone.
+      if (code) dialog.showErrorBox('AIWorld', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}.`);
+      resolve(undefined);
+    });
+  });
+}
+
+const onThisComputer = (url) => new URL(url).protocol === 'file:' || new URL(url).hostname === '127.0.0.1';
+
 function open() {
   const window = new BrowserWindow({ width: 420, height: 760, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
   // Other sites open in the real browser; the window itself only follows our server and sign-in over HTTPS.
@@ -22,14 +59,26 @@ function open() {
     if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };
   });
+  // The bundled app checks the server address the player picked, and that server then becomes ours.
   window.webContents.on('will-navigate', (event, url) => {
-    if (!ours(url) && !url.startsWith('https://')) event.preventDefault();
+    if (onThisComputer(window.webContents.getURL())) home = new URL(url);
+    else if (!ours(url) && !url.startsWith('https://')) event.preventDefault();
   });
-  return server ? window.loadURL(home.href) : window.loadFile(bundled);
+  const page = server ? home.href : local;
+  return page ? window.loadURL(page) : window.loadFile(bundled);
 }
 
-app.whenReady().then(() => {
+// One copy at a time: two would overwrite each other's saved game.
+const only = app.requestSingleInstanceLock();
+if (!only) app.quit();
+app.on('second-instance', () => BrowserWindow.getAllWindows()[0]?.focus());
+
+if (only) app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && ours(contents.getURL())));
+  if (!server) {
+    local = await startLocal();
+    if (local) home = new URL(local);
+  }
   open();
   app.on('activate', () => BrowserWindow.getAllWindows().length || open());
 });

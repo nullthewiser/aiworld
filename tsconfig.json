@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "include": ["apps/*/src/**/*", "apps/*/test/**/*", "apps/*/e2e/**/*", "apps/*/e2e-ai/**/*", "apps/server/*.ts", "apps/desktop/*.ts", "packages/*/src/**/*", "packages/*/test/**/*", "apps/web/*.ts"],
-  "exclude": ["**/node_modules", "**/dist", "apps/backend/**"]
+  "exclude": ["**/node_modules", "**/dist", "apps/backend/**", "apps/local/**"]
 }

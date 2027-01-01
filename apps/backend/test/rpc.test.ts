@@ -1,5 +1,7 @@
 import { describe, it, beforeEach } from 'mocha';
 import assert from 'node:assert/strict';
+import * as ai from '../src/ai.ts';
+import { erase, exportData } from '../src/account.ts';
 import * as family from '../src/family.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
@@ -47,12 +49,12 @@ describe('own pet', () => {
   it('charges the wallet all or nothing, or the purse', () => {
     pets.buy(a(), { petId: id, item: 'toy' });
     pets.buy(a(), { petId: id, item: 'toy' });
-    assert.throws(() => pets.buy(a(), { petId: id, item: 'toy' }));
+    assert.throws(() => pets.buy(a(), { petId: id, item: 'toy' }), { message: 'not enough coins' });
     assert.equal(me(a()).coins, 0);
-    assert.throws(() => pets.buy(a(), { petId: id, item: 'treat', from: 'purse' }));
+    assert.throws(() => pets.buy(a(), { petId: id, item: 'treat', from: 'purse' }), { message: 'not enough coins in the purse' });
   });
   it('works only at the right life stage', () => {
-    assert.throws(() => pets.work(a(), { petId: id, job: 'chores' }));
+    assert.throws(() => pets.work(a(), { petId: id, job: 'chores' }), { message: 'wrong life stage for this job' });
     const later = server.call(ann, Date.UTC(2027, 0, 5));
     assert.equal(pets.work(later, { petId: id, job: 'chores' }).pay, 5);
   });
@@ -77,7 +79,7 @@ describe('a character’s own loop', () => {
 
 describe('other people', () => {
   it('see nothing until friends and visits are on', () => {
-    assert.throws(() => social.get(b(), { petId: id }));
+    assert.throws(() => social.get(b(), { petId: id }), { message: 'no such pet' });
     assert.deepEqual(social.petsOf(b(), { username: 'ann' }).pets, []);
     befriend();
     assert.equal(pets.setting(a(), { petId: id, key: 'visits', value: 'friends' }).applied, true);
@@ -90,20 +92,20 @@ describe('other people', () => {
   it('can gesture and meet when both homes allow it', () => {
     befriend();
     const other = pets.create(b(), { name: 'Moss' }).id;
-    assert.throws(() => social.gesture(b(), { petId: id, gesture: 'wave' }));
+    assert.throws(() => social.gesture(b(), { petId: id, gesture: 'wave' }), { message: 'gestures are not open to you' });
     pets.setting(a(), { petId: id, key: 'gestures', value: true });
     assert.equal(social.gesture(b(), { petId: id, gesture: 'wave' }).counted, true);
     pets.setting(a(), { petId: id, key: 'meet', value: true });
     pets.setting(b(), { petId: other, key: 'meet', value: true });
     assert.equal(social.meet(a(), { petId: id, otherPetId: other }).counted, true);
     assert.equal(social.meet(a(), { petId: id, otherPetId: other }).counted, false);
-    assert.throws(() => social.meet(b(), { petId: id, otherPetId: other }));
+    assert.throws(() => social.meet(b(), { petId: id, otherPetId: other }), { message: 'you are not a guardian' });
   });
   it('are shut out when blocked, and can be removed', () => {
     befriend();
     pets.setting(a(), { petId: id, key: 'visits', value: 'anyone' });
     social.blockFriend(a(), { username: 'bo' });
-    assert.throws(() => social.get(b(), { petId: id }));
+    assert.throws(() => social.get(b(), { petId: id }), { message: 'no such pet' });
     social.removeFriend(a(), { username: 'bo' });
     assert.equal(social.get(b(), { petId: id }).name, 'Birch');
   });
@@ -116,7 +118,7 @@ describe('other people', () => {
 
 describe('sharing a pet', () => {
   it('needs friendship, an invitation and acceptance, and can be left', () => {
-    assert.throws(() => family.invite(a(), { petId: id, username: 'bo', share: 0.4 }));
+    assert.throws(() => family.invite(a(), { petId: id, username: 'bo', share: 0.4 }), { message: 'add each other as friends first' });
     befriend();
     family.invite(a(), { petId: id, username: 'bo', share: 0.4, arrangement: 'co-parents' });
     assert.deepEqual(me(b()).invites, [{ petId: id, petName: 'Birch', from: 'ann' }]);
@@ -130,6 +132,23 @@ describe('sharing a pet', () => {
     family.invite(a(), { petId: id, username: 'bo', share: 0.4 });
     social.blockFriend(a(), { username: 'bo' });
     assert.throws(() => family.accept(b(), { petId: id }), { message: 'no invitation' });
+  });
+});
+
+describe('stopping a character', () => {
+  const at = (seconds: number, who = ann) => server.call(who, Date.UTC(2027, 0, 1, 0, 0, seconds));
+
+  it('keeps the share of the effects the time earned, once', () => {
+    const before = pets.live(a(), { petId: id, doing: 'eat' }).needs?.food ?? 0;
+    const after = pets.stop(at(100), { petId: id });
+    assert.equal(after.needs?.food, before + 5);
+    assert.deepEqual([after.doing, after.busyUntil], [undefined, undefined]);
+    assert.throws(() => pets.stop(at(101), { petId: id }), { message: 'nothing to stop' });
+  });
+  it('is refused to someone who is not a guardian, and saves nothing', () => {
+    pets.live(a(), { petId: id, doing: 'eat' });
+    assert.throws(() => pets.stop(at(100, bo), { petId: id }), { message: 'you are not a guardian' });
+    assert.equal(pets.stop(at(100), { petId: id }).doing, undefined);
   });
 });
 
@@ -153,7 +172,7 @@ describe('the call wrapper', () => {
     assert.throws(() => handle('x', host(''), '', () => 1), { message: 'sign in first' });
     assert.equal(handle('x', host(ann), '{"secret":1}', (_call, req) => req), '{"secret":1}');
     assert.equal(handle('x', host(ann), '', () => 1), '1');
-    assert.throws(() => handle('x', host(ann), '', () => { throw new Error('no'); }));
+    assert.throws(() => handle('x', host(ann), '', () => { throw new Error('no'); }), { message: 'no' });
     assert.deepEqual(lines.map((l) => l.split(' ')[0]), ['debug', 'debug', 'warn']);
     assert.equal(lines.join().includes('secret'), false);
   });
@@ -170,10 +189,10 @@ describe('sign-in hooks', () => {
     assert.deepEqual(out.account.vars, {});
   });
   it('rejects a missing, refused or malformed token', () => {
-    assert.throws(() => confirmToken(ctx, answering(200, '{}'), data()));
-    assert.throws(() => confirmToken(ctx, answering(401, ''), data('t')));
-    assert.throws(() => confirmToken(ctx, answering(200, '{"sub":"no spaces allowed"}'), data('t')));
-    assert.throws(() => confirmToken(ctx, answering(200, '{}'), data('t')));
+    assert.throws(() => confirmToken(ctx, answering(200, '{}'), data()), { message: 'sign in through the gateway' });
+    assert.throws(() => confirmToken(ctx, answering(401, ''), data('t')), { message: 'sign-in was not accepted' });
+    assert.throws(() => confirmToken(ctx, answering(200, '{"sub":"no spaces allowed"}'), data('t')), { message: 'sign-in was not accepted' });
+    assert.throws(() => confirmToken(ctx, answering(200, '{}'), data('t')), { message: 'sign-in was not accepted' });
   });
   it('welcomes only new accounts', () => {
     const given: string[] = [];
@@ -181,5 +200,42 @@ describe('sign-in hooks', () => {
     welcome(ctx, nk, false);
     welcome(ctx, nk, true);
     assert.deepEqual(given, ['u']);
+  });
+});
+
+describe('what a character is told and what they notice', () => {
+  const talk = (call: typeof a, message: string) => ai.talk(call(), { petId: id, message });
+  const heard = (call: typeof a) => social.get(call(), { petId: id }).heard;
+  it('keeps your last few words for a day, for you only', () => {
+    server.env.AI_URL = 'http://m/v1';
+    server.env.AI_MODEL = 'm';
+    for (const words of ['one', 'two', 'three', 'four']) talk(a, words);
+    assert.deepEqual(heard(a), ['two', 'three', 'four']);
+    befriend();
+    family.invite(a(), { petId: id, username: 'bo', share: 0.5, arrangement: 'couple' });
+    family.accept(b(), { petId: id });
+    assert.deepEqual(heard(b), []);
+    talk(b, 'mine');
+    assert.deepEqual(heard(b), ['mine']);
+    const later = { ...a(), now: Date.now() + 25 * 3_600_000 };
+    assert.deepEqual(social.get(later, { petId: id }).heard, []);
+    assert.deepEqual(exportData(b()).pets.map((p) => (p as { heard: { text: string }[] }).heard.map((h) => h.text)), [['mine']]);
+    erase(b(), { confirm: 'bo' });
+    assert.ok(!JSON.stringify(social.get(a(), { petId: id })).includes('mine'));
+  });
+  it('tells you where your other characters are, and strangers nothing', () => {
+    const other = pets.create(a(), { name: 'Moss' }).id;
+    pets.live(a(), { petId: other, doing: 'play' });
+    assert.deepEqual(social.get(a(), { petId: id }).nearby, [{ name: 'Moss', at: 'pond' }]);
+  });
+  it('drops what they were doing when a guardian asks for something else, without counting it as their use', () => {
+    // Nothing under way yet: it simply starts.
+    assert.equal(pets.live(a(), { petId: pets.create(a(), { name: 'Fern' }).id, doing: 'wait', instead: true }).doing, 'wait');
+    pets.live(a(), { petId: id, doing: 'explore' });
+    assert.throws(() => pets.live(a(), { petId: id, doing: 'eat' }), { message: 'still busy' });
+    const changed = pets.live(a(), { petId: id, doing: 'eat', instead: true });
+    assert.equal(changed.doing, 'eat');
+    assert.equal(changed.loop?.[0]?.actions, 1);
+    assert.equal(pets.live({ ...a(), now: Date.now() + 3_600_000 }, { petId: id, doing: 'rest', instead: true }).doing, 'rest');
   });
 });
