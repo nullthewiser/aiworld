@@ -48,6 +48,8 @@ describe('web api behind the gateway', () => {
   });
   it('offers no API keys for a game on your own computer', async () => {
     assert.equal(await gateway({ 'bff/user': signedIn }).api.keysHere(), true);
+    assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.isLocal(), true);
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.isLocal(), false);
     assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.keysHere(), false);
     assert.equal(await gateway({}).api.keysHere(), false);
   });

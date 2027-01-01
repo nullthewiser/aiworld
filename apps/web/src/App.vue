@@ -14,8 +14,9 @@ import FriendList from './FriendList.vue';
 import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
+import LocalWelcome from './LocalWelcome.vue';
 import { refresh, store } from './store';
-import { staffHere, tellWeather } from './api';
+import { isLocal, staffHere, tellWeather } from './api';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
 import { announce, news, notifier } from './notices';
@@ -30,12 +31,12 @@ const portal = ref(false);
 const known = ref(false);
 const weather = shallowRef<Weather>();
 async function updateWeather() {
-  weather.value = settings.weather ? await loadWeather(settings.city) : undefined;
+  weather.value = settings.weather && !settings.offline ? await loadWeather(settings.city) : undefined;
   // On your own computer, your character notices it too.
   const seen = weather.value;
   await tellWeather(seen && { name: seen.scene.name, temperature: seen.temperature });
 }
-watch(() => [settings.weather, settings.city], () => void updateWeather(), { immediate: true });
+watch(() => [settings.weather, settings.offline, settings.city], () => void updateWeather(), { immediate: true });
 const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c * 9 / 5 + 32)} °F` : `${Math.round(c)} °C`;
 
 // While the app is open, look again every minute and tell the player what is new.
@@ -60,6 +61,7 @@ async function step() {
 useIntervalFn(() => { if (!store.me?.pets.length) void step(); }, 2000);
 onMounted(() => {
   void resume(settings.server, browser);
+  void isLocal().then((local) => { store.local = local; });
   void Promise.allSettled([refresh(), staffHere().then((here) => { portal.value = here; })]).then(() => { known.value = true; });
 });
 const signIn = () => { location.assign('bff/login'); };
@@ -67,6 +69,9 @@ const signIn = () => { location.assign('bff/login'); };
 // The player's own pet once they have one; a local demo animal until then.
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
+// On your own computer nobody else's animal is shown: until you have a character, say how to begin.
+const beginning = computed(() => store.local && !own.value);
+const heading = computed(() => (beginning.value ? 'AIWorld' : `${title.value.name} the ${title.value.species}`));
 const screens = computed(() => screensFor(store.me, portal.value));
 const region = useTemplateRef<HTMLElement>('region');
 const page = useScreen(useRouter(), () => ({ screens: screens.value, known: known.value }), {
@@ -82,7 +87,7 @@ const page = useScreen(useRouter(), () => ({ screens: screens.value, known: know
 
 <template>
   <ion-app>
-    <ion-header><ion-toolbar><ion-title>{{ title.name }} the {{ title.species }}</ion-title><span v-if="store.me" slot="end" class="ion-padding-end">{{ t('coins', { n: store.me.coins }) }}</span></ion-toolbar></ion-header>
+    <ion-header><ion-toolbar><ion-title>{{ heading }}</ion-title><span v-if="store.me" slot="end" class="ion-padding-end">{{ t('coins', { n: store.me.coins }) }}</span></ion-toolbar></ion-header>
     <ion-content class="ion-padding">
       <ion-segment v-model="page" :scrollable="true">
         <ion-segment-button v-for="name in screens" :key="name" :value="name">{{ t(name) }}</ion-segment-button>
@@ -91,7 +96,8 @@ const page = useScreen(useRouter(), () => ({ screens: screens.value, known: know
       <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
-        <template v-if="page === 'world'">
+        <LocalWelcome v-if="page === 'world' && beginning" />
+        <template v-else-if="page === 'world'">
         <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :scene="weather?.scene" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
         <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />

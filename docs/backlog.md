@@ -59,11 +59,11 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Item | State |
 | --- | --- |
 | Install and run on the owner's Windows PC with Ollama | open (owner); gates the rest |
-| Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | open: owner to decide, off by default suggested |
-| Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | open |
-| Start the packaged Windows app in CI and check it answers | open |
+| Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | done: **Stay offline** in Settings; weather stays on by default |
+| Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | done: `apps/web/e2e/local.spec.ts` |
+| Start the packaged Windows app in CI and check it answers | done: the release build installs it and runs `--smoke` |
 | Code signing, so Windows does not warn | open (needs the owner's certificate) |
-| Damaged or old save file: the app should say what to do and keep a copy | open |
+| Damaged or old save file: the app should say what to do and keep a copy | done: kept aside with a message; saves carry a format version |
 
 ## Next: needed before going live
 | Item | State |

@@ -3,7 +3,7 @@ import { reactive } from 'vue';
 import type { Me, Rpc } from '@creature/domain';
 import { call, Refused, SignInNeeded } from './api.ts';
 
-export const store = reactive({ me: undefined as Me | undefined, status: '', signedOut: false, offline: false });
+export const store = reactive({ me: undefined as Me | undefined, status: '', signedOut: false, offline: false, local: false });
 
 export function explain(e: unknown): void {
   if (e instanceof SignInNeeded) store.signedOut = true;

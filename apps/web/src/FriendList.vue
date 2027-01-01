@@ -21,6 +21,8 @@ const board = (leaderboard: boolean) => { if (leaderboard !== store.me?.leaderbo
 </script>
 
 <template>
+  <p v-if="store.local">{{ t('alone') }}</p>
+  <template v-else>
   <p>{{ t('code', { code: store.me?.username ?? '' }) }}</p>
   <ion-item>
     <ion-input v-model="name" :label="t('addFriend')" />
@@ -53,4 +55,5 @@ const board = (leaderboard: boolean) => { if (leaderboard !== store.me?.leaderbo
   <ol>
     <li v-for="row in store.me?.board" :key="row.username">{{ row.username }}: {{ row.score }}<span v-if="row.scripted"> · {{ t('scripted') }}</span></li>
   </ol>
+  </template>
 </template>

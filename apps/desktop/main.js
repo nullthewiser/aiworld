@@ -3,6 +3,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
 // using a local AI model. If that cannot start, the bundled offline build is shown.
+// --smoke starts the game on this computer and quits: 0 when it answered. The release build checks itself with it.
+const smoke = process.argv.includes('--smoke');
 const server = process.argv.find((a) => a.startsWith('--url='))?.slice('--url='.length) ?? process.env.AIWORLD_URL;
 const bundled = app.isPackaged
   ? `${process.resourcesPath}/web/index.html`
@@ -44,7 +46,7 @@ function startLocal() {
     });
     child.on('exit', (code) => {
       // Say so, rather than quietly showing the demo as if the saved game were gone.
-      if (code) dialog.showErrorBox('AIWorld', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}.`);
+      if (code && !smoke) dialog.showErrorBox('AIWorld', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}. If game.json is damaged, a copy ending in .kept is beside it; move game.json away to start again.`);
       resolve(undefined);
     });
   });
@@ -79,6 +81,7 @@ if (only) app.whenReady().then(async () => {
     local = await startLocal();
     if (local) home = new URL(local);
   }
+  if (smoke) return app.exit(local ? 0 : 1);
   open();
   app.on('activate', () => BrowserWindow.getAllWindows().length || open());
 });
