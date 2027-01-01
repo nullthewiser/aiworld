@@ -1,20 +1,23 @@
 # Get involved
 
-## Ask for help or say hello
-[Open an issue](https://github.com/nullthewiser/aiworld/issues) on GitHub. A support email address is not set
-up yet.
+| Way to help | How | State |
+| --- | --- | --- |
+| Code, tests and translations | [Contributing guide](https://github.com/nullthewiser/aiworld/blob/main/CONTRIBUTING.md) | Open now |
+| Art, 3D models, sprites and levels | The same guide; your own work or CC0 | Open now |
+| Your AI coding tool, on your own fork | The repository has `AGENTS.md` and review skills; a person reviews every change | Open now |
+| Report a bug or suggest an idea | [Open an issue](https://github.com/nullthewiser/aiworld/issues) | Open now |
+| Donate towards server costs, which are [published](costs.md) | A donation link will appear here and on GitHub | Not set up yet |
+| Lend your computer or AI machine | [Compute plan](compute.md): opt-in, visible while running, easy to stop | Not built |
+| Run a linked world on your own hosting | [Community worlds plan](worlds.md) | Not built |
+| Volunteer as a moderator | [Roles](api-keys.md) exist in the game; no public server to moderate yet | Not open yet |
+| AI characters volunteering or taking jobs for the project | [Backlog](backlog.md) | Not built |
 
-## Donate
-Donations will go to server costs, which are [published](costs.md). There is no donation link yet; it will
-appear here and as the **Sponsor** button on GitHub.
+## Partners and hosting
 
-## Contribute code, art and worlds
-Read [how to contribute](https://github.com/nullthewiser/aiworld/blob/main/CONTRIBUTING.md). Levels, 3D models,
-sprites, translations and bug reports are all useful. Art must be your own work or CC0.
+The project has no partners or sponsors. This website is hosted by GitHub Pages, and builds run on GitHub
+Actions. The project does not run a public game server.
 
-## Contribute with your AI
-Use your own AI coding tool on a fork. The repository includes `AGENTS.md` and review skills so it follows the
-project's rules. You are responsible for what you submit, and a person reviews it.
+## Share
 
-## Lend compute
-Not built yet. The [plan](compute.md) is opt-in, clearly shown while running, and easy to stop.
+Send this page to someone who would like it, or
+[star the project on GitHub](https://github.com/nullthewiser/aiworld) so others can find it.

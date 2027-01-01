@@ -1,0 +1,55 @@
+/* Fonts are served from this site (SIL Open Font License, see assets/fonts). */
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 700; font-display: swap; src: url('../assets/fonts/bricolage-grotesque-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; font-display: swap; src: url('../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; font-display: swap; src: url('../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --md-text-font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --md-code-font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --ink: #14213d;
+  --meadow: #2f6b45;
+  --sun: #f2b134;
+  --fox: #c2502f;
+}
+[data-md-color-scheme='default'] {
+  --md-primary-fg-color: #14213d;
+  --md-typeset-a-color: #1f5f8b;
+  --md-default-fg-color: #14213d;
+}
+[data-md-color-scheme='slate'] {
+  --md-primary-fg-color: #14213d;
+  --md-typeset-a-color: #8fc7f0;
+}
+.md-typeset h1, .md-typeset h2 { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 700; color: var(--md-default-fg-color); letter-spacing: -0.01em; }
+.md-typeset h2 { margin-top: 2.4em; }
+
+/* The sky over the hero follows the visitor's clock, as the town follows the weather. */
+.hero { --sky: #a9d4f5; --far: #7fae7a; --near: #2f6b45; --hero-ink: #14213d; position: relative; overflow: hidden; border-radius: 0.6rem; background: var(--sky); color: var(--hero-ink); }
+.hero[data-time='dusk'] { --sky: #f6c28b; --far: #7d8a63; --near: #2c5138; }
+.hero[data-time='night'] { --sky: #14213d; --far: #23463a; --near: #183327; --hero-ink: #f5f8fc; }
+.hero__words { padding: 2rem 1.6rem 0; max-width: 34rem; position: relative; }
+.md-typeset .hero h1 { color: var(--hero-ink); font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 0 0 0.6rem; }
+.md-typeset .hero p { font-size: 0.95rem; }
+.md-typeset .hero .md-button { background: var(--sun); border-color: var(--sun); color: var(--ink); margin-right: 0.4rem; }
+.md-typeset .hero .md-button + .md-button { background: #fff; color: var(--ink); }
+.md-typeset .hero .md-button:hover, .md-typeset .hero .md-button:focus-visible { background: var(--ink); border-color: var(--sun); color: #fff; }
+.hero__scene { display: block; width: 100%; height: 12rem; margin-top: -1rem; }
+.hero__orb { fill: var(--sun); }
+.hero[data-time='night'] .hero__orb { fill: #e8edf7; }
+.hero__far { fill: var(--far); }
+.hero__near { fill: var(--near); }
+
+.phones { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: flex-start; }
+.phones figure { margin: 0; flex: 1 1 11rem; max-width: 15rem; }
+.phones img { border: 0.35rem solid var(--ink); border-radius: 1.1rem; display: block; }
+.md-typeset .phones figcaption { margin: 0.4rem 0 0; font-style: normal; max-width: none; text-align: left; }
+
+.contact { display: grid; gap: 0.4rem; max-width: 30rem; }
+.contact input, .contact textarea { font: inherit; color: inherit; background: var(--md-default-bg-color); border: 1px solid var(--md-default-fg-color--light); border-radius: 0.2rem; padding: 0.5rem; }
+.contact button { justify-self: start; cursor: pointer; }
+.checksum { display: block; font-size: 0.65rem; overflow-wrap: anywhere; }
+
+/* WCAG: links in running text are underlined, and the footer line has enough contrast. */
+.md-content .md-typeset :is(p, li, td) > a:not(.md-button) { text-decoration: underline; }
+.md-copyright, .md-copyright a { color: var(--md-footer-fg-color); }
+.md-footer-meta .md-copyright__highlight { color: var(--md-footer-fg-color); }

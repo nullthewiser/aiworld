@@ -4,6 +4,7 @@ site_url: https://nullthewiser.github.io/aiworld/
 repo_url: https://github.com/nullthewiser/aiworld
 theme:
   name: material
+  font: false
   features: [navigation.tabs, content.code.copy]
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -12,20 +13,27 @@ theme:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       toggle: { icon: material/weather-sunny, name: Light mode }
-extra_javascript: [javascripts/releases.js]
+extra_css: [stylesheets/site.css]
+extra_javascript: [javascripts/releases.js, javascripts/site.js]
 markdown_extensions:
   - tables
   - admonition
   - attr_list
+  - md_in_html
+  - pymdownx.tabbed: { alternate_style: true }
   - pymdownx.superfences:
       custom_fences:
         - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
 exclude_docs: |
   requirements.txt
+  assets/fonts/*.txt
 nav:
   - Home: index.md
   - Download: download.md
+  - Worlds: editions.md
   - Get involved: support.md
+  - Contact: contact.md
+  - Legal: legal.md
   - Play and run:
       - Getting started: getting-started.md
       - Prerequisites: prerequisites.md

@@ -9,6 +9,29 @@
     Installers are built by GitHub Actions from the public source, but are not signed with a publisher
     certificate. Windows and macOS will warn you. If you would rather not run them, build from source.
 
+## Check that a file is ours
+
+The only official downloads are on the
+[releases page of `nullthewiser/aiworld`](https://github.com/nullthewiser/aiworld/releases).
+Each release carries a `SHA256SUMS` file. Compare your download with it:
+
+=== "Windows (PowerShell)"
+
+        Get-FileHash .\the-file-you-downloaded -Algorithm SHA256
+
+=== "Linux"
+
+        sha256sum --check --ignore-missing SHA256SUMS
+
+=== "macOS"
+
+        shasum -a 256 the-file-you-downloaded
+
+A matching checksum shows the file was not damaged or swapped after the release was made. To also check that
+GitHub Actions built it from this repository, use the [GitHub CLI](https://cli.github.com/):
+
+    gh attestation verify the-file-you-downloaded --repo nullthewiser/aiworld
+
 ## Run it from source
 
     git clone https://github.com/nullthewiser/aiworld
