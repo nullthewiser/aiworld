@@ -1,6 +1,6 @@
 # Local mode: the desktop app on your own computer
 
-No Docker or account, and no internet with a model on your PC (turn on **Work offline** in Settings; there is then no weather or map,
+No Docker or account, and no internet needed with a model on your PC (turn on **Work offline** in Settings; there is then no weather or map,
 and cloud AI and world servers cannot be used). The desktop app runs the same game rules as the server, saves on your PC, and
 your character thinks with a model on your PC.
 
@@ -14,7 +14,11 @@ your character thinks with a model on your PC.
 | Another AI or model | **Settings**, **AI** ([every provider](providers.md)) |
 | A shared server instead | **Settings**, **World server**, or start with `--url=` |
 
-While a slow model is writing a reply, other screens wait for it.
+The rest of the app keeps working while a reply is being written.
+
+## When something goes wrong
+**Settings**, **Privacy and help**, **Show diagnostics** gives a report to paste into an issue. The log file is in
+the `logs` folder of the app's user data folder.
 
 Without Ollama running, everything works except talking, and the character acts from habit.
 

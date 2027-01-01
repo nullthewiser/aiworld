@@ -117,3 +117,14 @@ test('can be told to stay offline, and says what stops working', async ({ page }
   await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled();
   await expect(page.getByRole('switch', { name: 'Use local weather' })).toBeDisabled();
 });
+
+test('says what is private, and gives a report to send when asking for help', async ({ page }) => {
+  await page.goto(at.url);
+  await show(page, 'Settings');
+  const about = page.getByRole('region', { name: 'Privacy and help' });
+  await expect(about).toContainText('nothing is tracked');
+  await about.getByRole('button', { name: 'Show diagnostics' }).click();
+  await expect.poll(() => about.getByRole('textbox', { name: 'Diagnostics' }).inputValue()).toContain('AI: ');
+  await about.getByRole('button', { name: 'Show third-party licences' }).click();
+  await expect.poll(() => about.getByRole('textbox', { name: 'Third-party licences' }).inputValue()).toContain('MIT');
+});

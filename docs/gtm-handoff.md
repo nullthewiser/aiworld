@@ -1,0 +1,48 @@
+# Go-to-market handoff: 0.2.0 beta
+
+For whoever takes the desktop beta to people outside the project. Facts as of 2027-01-01.
+
+## What is being released
+The **AIWorld** desktop app (`io.github.nullthewiser.aiworld`): a creature that lives on your computer and talks
+through an AI model you choose. Windows is the target. Linux and macOS builds come out of the same pipeline but
+nobody has tried them.
+
+## What you may say, and what not yet
+
+| Safe to say | Do not say yet | Why |
+| --- | --- | --- |
+| Runs on your computer; no account, no tracking | "Private" or "nothing leaves your computer", without conditions | weather, map and cloud AI send data; see the app's privacy text |
+| Works with Ollama and other local model apps | "Works with every provider" | cloud providers, platforms and agents have never been called with real accounts |
+| Source-available, free for noncommercial use | "Open source" | PolyForm Noncommercial is not an open-source licence |
+| Beta for Windows | "Tested on Windows" | it installs and starts on a build machine; no person has played it on a PC |
+| English, French, Spanish | "Safe for children" | AI replies are not moderated and there is no age rule |
+
+## Cut the release (owner)
+1. Install the installer from the latest green `release` run on `release/0.2` and play it with Ollama.
+2. Fix what that shows.
+3. Tag the tested commit: `git tag v0.2.0-beta.1 <commit> && git push origin v0.2.0-beta.1`. The pipeline builds,
+   writes checksums and publishes a pre-release with [these notes](release-notes/v0.2.0-beta.1.md).
+4. Download it from the releases page, check it against `SHA256SUMS`, and install it once more.
+5. To publish the website, turn on Pages and merge to `main`.
+
+## Decisions only the owner can make
+
+| Decision | What turns on it |
+| --- | --- |
+| Is this a commercial product? | [Open-Meteo's free service](https://open-meteo.com/en/terms) is for noncommercial use only; commercial use needs a paid plan or weather off by default |
+| The name | "AIWORLD" is a [registered US trademark](https://trademarkdir.com/trademark/aiworld-87120001) for AI conferences. This is not a clearance search; get advice before promoting the name |
+| Age guidance and reporting | needed before inviting families or children |
+| Code signing | without a certificate Windows SmartScreen warns, and many people stop there |
+| Support address and donation link | until then, reports arrive as public GitHub issues |
+| Cloud providers | test them with your keys, or keep describing them as untested |
+
+## Legal review wanted
+The privacy text in the app and on the [legal page](legal.md) was written by the project, not a lawyer.
+
+## Support
+Ask for the report from **Settings**, **Privacy and help**, **Show diagnostics**. It has versions, the provider and
+model, and recent problems, and no keys, memories or words said. The log file is at
+`%APPDATA%\AIWorld\logs\main.log` on Windows; look through it before sharing.
+
+## Open work
+[Launch gaps](launch-gaps.md) lists what is missing, and the [backlog](backlog.md) what comes after.

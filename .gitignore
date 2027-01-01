@@ -22,3 +22,4 @@ backups/
 # Built from apps/local for the desktop app.
 apps/desktop/local/
 .stryker-tmp/
+apps/desktop/local-bundle.json

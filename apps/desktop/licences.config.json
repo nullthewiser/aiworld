@@ -1,0 +1,6 @@
+{
+  "inputs": ["package.json", "../local/package.json", "../../packages/ai/package.json", "../../packages/domain/package.json"],
+  "output": "../web/dist/licences-computer.txt",
+  "exclude": ["@creature/ai", "@creature/backend", "@creature/core", "@creature/domain", "@creature/web", "@creature/local"],
+  "overwrite": true
+}

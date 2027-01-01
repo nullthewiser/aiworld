@@ -4,9 +4,11 @@ import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic
 import { offlineStops, world } from '@creature/domain';
 import AccountData from './AccountData.vue';
 import ApiKeys from './ApiKeys.vue';
+import LocalAbout from './LocalAbout.vue';
 import LocalAi from './LocalAi.vue';
 import ServerSettings from './ServerSettings.vue';
 import { allowed, notifier } from './notices';
+import { store } from './store';
 import { settings } from './settings';
 
 const { t } = useI18n();
@@ -40,6 +42,7 @@ async function notify(on: boolean) {
   <ion-item v-if="canNotify"><ion-toggle :checked="settings.notify" @ion-change="notify($event.detail.checked)">{{ t('notify') }}</ion-toggle></ion-item>
   <LocalAi />
   <ServerSettings />
+  <LocalAbout v-if="store.local" />
   <ApiKeys />
   <AccountData />
 </template>

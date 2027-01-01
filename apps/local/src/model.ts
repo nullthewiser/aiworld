@@ -10,6 +10,8 @@ export interface Settings {
   file: string; env: Partial<Record<string, string>>; game: Record<string, string>; fetch: typeof fetch; vault: Vault;
   /** A short-lived token from your Google sign-in, for Vertex AI. */
   google: () => Promise<string>;
+  /** Told why when the model does not answer. */
+  failed?: (why: string) => void;
 }
 interface Kept { provider: string; url: string; fields: Record<string, string>; model: string; dailyRequests: number; sealed?: string | undefined; offline?: boolean | undefined }
 
@@ -43,6 +45,11 @@ function checked(wanted: Partial<AiChoice>, now: Kept): Kept {
   const refused = refusal(provider, model, dailyRequests, wanted.acceptAgent === true);
   if (refused) throw new Error(refused);
   return { provider, url, fields, model, dailyRequests };
+}
+
+function gaveUp(router: ReturnType<typeof createRouter>, { failed }: Settings): null {
+  failed?.(`the AI model did not answer: ${String(router.status()[0]?.blockedBy)}`);
+  return null;
 }
 
 export async function modelChoice(settings: Settings) {
@@ -79,7 +86,7 @@ export async function modelChoice(settings: Settings) {
   async function ask(prompt: string) {
     if (blocked()) return null;
     await ready();
-    return router.ask(prompt);
+    return router.ask(prompt).then((answer) => answer ?? gaveUp(router, settings));
   }
 
   async function choose(wanted: Partial<AiChoice>): Promise<void> {
