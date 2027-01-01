@@ -39,3 +39,34 @@ On the host, create `/home/deploy/creature.env` (readable only by the deploy use
 
 ## Not built
 Linking accounts per user in the app. That needs social login and encrypted key storage; today the server owner configures providers.
+
+## Talking to your character (the game server)
+
+Guardians can say something to their character from **My pets**. The model receives the character's description and
+your message, and can only answer with text: no tools, no account data. Things that look like API keys are removed
+first. **Profile** shows calls, tokens, cost and what reuse saved, per day.
+
+**Platform AI** (the free allowance, 20,000 tokens a player a day). Set these for the stack, for example with
+Ollama on the same machine:
+
+    AI_URL=http://host.docker.internal:11434/v1
+    AI_MODEL=llama3.2
+    # Only for paid services:
+    AI_API_KEY=...
+    AI_INPUT_PER_M=...
+    AI_OUTPUT_PER_M=...
+
+`AI_URL`, `AI_MODEL` and `AI_KEY_SECRET` go in `infra/stack/.env` or your shell before `npm run stack`.
+`AI_KEY_SECRET` is generated for you.
+
+**Your own provider.** Link OpenAI, OpenRouter, Mistral or Groq from **Profile**. Players choose from that list
+(`packages/domain/rules/ai.json`) rather than typing an address, so the server cannot be made to call anything
+else. Your key is encrypted and never returned. Costs use the prices you enter.
+
+**Savings** currently come only from reusing an identical answer on the same day. Running AI on your own devices is
+[planned](compute.md).
+
+Grafana has an **AI use and savings** dashboard (`npm run stack -- --telemetry`). Players appear as short codes.
+
+Limits to know: a slow model holds a game-server worker for up to 20 seconds; two calls at the same instant can
+both pass the daily limit.

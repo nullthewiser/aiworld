@@ -15,7 +15,7 @@ export function handle(name: string, { ctx, logger, nk }: Host, payload: string,
   try {
     const req = (payload ? JSON.parse(payload) : {}) as object;
     const admins = (ctx.env.ADMINS ?? '').split(',').filter(Boolean);
-    const call: Call = { nk, userId: ctx.userId, username: ctx.username ?? '', now: started, programmatic, admins };
+    const call: Call = { nk, userId: ctx.userId, username: ctx.username ?? '', now: started, programmatic, admins, env: ctx.env };
     gate(call, name);
     if (programmatic) markScripted(call);
     const out = op(call, req);

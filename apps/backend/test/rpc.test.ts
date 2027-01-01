@@ -120,6 +120,17 @@ describe('sharing a pet', () => {
   });
 });
 
+describe('leaderboard', () => {
+  it('shows your own row below the top ten', () => {
+    for (let i = 0; i < 12; i++) server.leaderboardRecordWrite('', server.player('p' + i), '', 100 + i);
+    social.setPrefs(a(), { leaderboard: true });
+    pets.care(a(), { petId: id, action: 'play' });
+    const board = me(a()).board;
+    assert.equal(board.length, 11);
+    assert.equal(board[10]?.username, 'ann');
+  });
+});
+
 describe('the call wrapper', () => {
   const lines: string[] = [];
   const logger = { withFields: () => logger, debug: (m: string) => lines.push('debug ' + m), warn: (m: string) => lines.push('warn ' + m) };

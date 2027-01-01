@@ -6,8 +6,11 @@ import { BOARD, friendsOf, load, optedIn, petIdsOf, view, type Call } from './st
 const invitesFor = ({ nk, userId }: Call): game.InviteView[] =>
   (nk.storageList(userId, 'invites', 20).objects ?? []).map((o) => o.value as unknown as game.InviteView);
 
-function board({ nk }: Call): game.ScoreView[] {
-  const records = nk.leaderboardRecordsList(BOARD, undefined, 10).records ?? [];
+// The top ten, plus your own row when you are further down.
+function board({ nk, userId }: Call): game.ScoreView[] {
+  const list = nk.leaderboardRecordsList(BOARD, [userId], 10);
+  const top = list.records ?? [];
+  const records = top.concat((list.ownerRecords ?? []).filter((own) => !top.some((r) => r.ownerId === own.ownerId)));
   const flags = records.length ? nk.storageRead(records.map((r) => ({ collection: 'flags', key: 'script', userId: r.ownerId }))) : [];
   return records.map((r) => ({ username: r.username, score: r.score, scripted: flags.some((f) => f.userId === r.ownerId) }));
 }

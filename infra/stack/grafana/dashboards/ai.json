@@ -1,0 +1,180 @@
+{
+ "uid": "ai",
+ "title": "AI use and savings",
+ "schemaVersion": 39,
+ "time": {
+  "from": "now-30d",
+  "to": "now"
+ },
+ "refresh": "1m",
+ "panels": [
+  {
+   "id": 1,
+   "title": "Tokens used",
+   "type": "stat",
+   "datasource": {
+    "type": "postgres",
+    "uid": "players"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "players"
+     },
+     "rawSql": "SELECT coalesce(sum(input_tokens+output_tokens),0) AS tokens FROM ai_usage WHERE $__timeFilter(day::timestamp)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   }
+  },
+  {
+   "id": 2,
+   "title": "Tokens saved by reuse",
+   "type": "stat",
+   "datasource": {
+    "type": "postgres",
+    "uid": "players"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "players"
+     },
+     "rawSql": "SELECT coalesce(sum(saved_tokens),0) AS tokens FROM ai_usage WHERE $__timeFilter(day::timestamp)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   }
+  },
+  {
+   "id": 3,
+   "title": "Spend (US$, at configured rates)",
+   "type": "stat",
+   "datasource": {
+    "type": "postgres",
+    "uid": "players"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "players"
+     },
+     "rawSql": "SELECT coalesce(sum(usd),0) AS usd FROM ai_usage WHERE $__timeFilter(day::timestamp)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   }
+  },
+  {
+   "id": 4,
+   "title": "Players using AI",
+   "type": "stat",
+   "datasource": {
+    "type": "postgres",
+    "uid": "players"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "players"
+     },
+     "rawSql": "SELECT count(DISTINCT player) AS players FROM ai_usage WHERE $__timeFilter(day::timestamp)",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   }
+  },
+  {
+   "id": 5,
+   "title": "Tokens per day: platform and players' own",
+   "type": "timeseries",
+   "datasource": {
+    "type": "postgres",
+    "uid": "players"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "players"
+     },
+     "rawSql": "SELECT day::timestamp AS time, source AS metric, sum(input_tokens+output_tokens) AS tokens FROM ai_usage WHERE $__timeFilter(day::timestamp) GROUP BY 1,2 ORDER BY 1",
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 24,
+    "h": 8
+   }
+  },
+  {
+   "id": 6,
+   "title": "Use per player",
+   "type": "table",
+   "datasource": {
+    "type": "postgres",
+    "uid": "players"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "players"
+     },
+     "rawSql": "SELECT player, source, sum(calls) AS calls, sum(cached) AS reused, sum(input_tokens+output_tokens) AS tokens, sum(usd) AS usd, sum(saved_usd) AS saved_usd FROM ai_usage WHERE $__timeFilter(day::timestamp) GROUP BY 1,2 ORDER BY tokens DESC LIMIT 100",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 24,
+    "h": 12
+   }
+  }
+ ]
+}

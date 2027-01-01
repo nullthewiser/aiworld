@@ -1,0 +1,75 @@
+// Talking with your character. The model gets text only: no tools, no account data, no keys.
+import * as game from '../../../packages/domain/src/index.ts';
+import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } from './provider.ts';
+import { record } from './staff.ts';
+import { isGuardian, load, type Call } from './store.ts';
+import { add, history, today } from './usage.ts';
+
+export function overview(call: Call): game.AiOverview {
+  const stored = linkOf(call);
+  const link = stored && { provider: stored.provider, model: stored.model, inputPerM: stored.inputPerM, outputPerM: stored.outputPerM, dailyUsd: stored.dailyUsd };
+  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: game.ai.platformDailyTokens, link, days: history(call, game.ai.historyDays) };
+}
+
+const price = (value: unknown, what: string): number => {
+  if (typeof value !== 'number' || !(value >= 0) || value > 10000) throw Error(`${what} must be a number from 0`);
+  return value;
+};
+
+export function link(call: Call, req: Partial<game.AiLink & { key: string }>): object {
+  const secret = secretKey(call);
+  if (!secret) throw Error('linking is not set up on this server');
+  if (!game.isProvider(req.provider)) throw Error('choose one of the listed providers');
+  if (typeof req.model !== 'string' || !/^[\w./:-]{1,100}$/.test(req.model)) throw Error('a model name is required');
+  if (typeof req.key !== 'string' || req.key.length < 8 || req.key.length > 300) throw Error('paste the provider’s API key');
+  const value = { provider: req.provider, model: req.model, sealed: call.nk.aes256Encrypt(req.key, secret),
+    inputPerM: price(req.inputPerM, 'the input price'), outputPerM: price(req.outputPerM, 'the output price'), dailyUsd: price(req.dailyUsd, 'the daily limit') };
+  call.nk.storageWrite([record('ai_link', 'provider', value, call.userId)]);
+  return {};
+}
+
+export function unlink({ nk, userId }: Call): object {
+  nk.storageDelete([{ collection: 'ai_link', key: 'provider', userId }]);
+  return {};
+}
+
+function persona(pet: game.Pet, now: number): string {
+  const low = (Object.keys(pet.needs) as game.Need[]).filter((n) => pet.needs[n] < 30);
+  const temper = game.temperament(pet);
+  const traits = (Object.keys(temper) as game.Trait[]).map((t) => `${t} ${Math.round(temper[t])}/100`).join(', ');
+  return `You are ${pet.name}, a ${game.stage(pet, now)} ${pet.species} in a friendly game. Your temperament: ${traits}. ${low.length ? `You are low on ${low.join(' and ')}.` : 'You feel fine.'} ` +
+    'Reply in character in at most two short sentences, suitable for all ages, in the language you are spoken to. You cannot do anything except talk.';
+}
+
+function withinBudget(call: Call, to: Provider): void {
+  const used = today(call, to.source);
+  if (to.source === 'platform' && used.inputTokens + used.outputTokens >= game.ai.platformDailyTokens) throw Error('today’s free AI allowance is used up');
+  if (to.source === 'own' && to.dailyUsd > 0 && used.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
+}
+
+const cost = (to: Provider, input: number, output: number) => (input * to.inputPerM + output * to.outputPerM) / 1e6;
+
+// Asking the same thing of the same character again today costs nothing.
+function ask(call: Call, to: Provider, system: string, message: string): game.AiReply {
+  const { nk, userId, now } = call;
+  const key = nk.sha256Hash([to.source, to.model, system, message, new Date(now).toISOString().slice(0, 10)].join('\n'));
+  const hit = nk.storageRead([{ collection: 'ai_cache', key, userId }])[0]?.value as { text: string; tokens: number; usd: number } | undefined;
+  if (hit) {
+    add(call, to.source, { cached: 1, savedTokens: hit.tokens, savedUsd: hit.usd });
+    return { reply: hit.text, source: to.source, cached: true };
+  }
+  withinBudget(call, to);
+  const answer = complete(call, to, system, message);
+  const usd = cost(to, answer.inputTokens, answer.outputTokens);
+  add(call, to.source, { calls: 1, inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, usd });
+  nk.storageWrite([record('ai_cache', key, { text: answer.text, tokens: answer.inputTokens + answer.outputTokens, usd }, userId)]);
+  return { reply: answer.text, source: to.source, cached: false };
+}
+
+export function talk(call: Call, req: { petId?: unknown; message?: unknown }): game.AiReply {
+  const { pet } = load(call, req.petId);
+  if (!isGuardian(pet, call.userId)) throw Error('only a guardian can talk to them');
+  if (typeof req.message !== 'string' || !req.message.trim() || req.message.length > game.ai.maxMessage) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
+  game.advance(pet, call.now);
+  return ask(call, providerFor(call), persona(pet, call.now), game.withoutSecrets(req.message.trim()));
+}

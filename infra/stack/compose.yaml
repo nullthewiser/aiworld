@@ -133,10 +133,12 @@ services:
     depends_on: { certs: { condition: service_healthy } }
   nakama:
     networks: [app, data]
+    # So a model running on this machine (Ollama) can be the platform AI.
+    extra_hosts: ["host.docker.internal:host-gateway"]
     <<: *hardened
     image: heroiclabs/nakama:3.43.0
     user: "1000:1000"
-    environment: { NAKAMA_TELEMETRY: "0", ADMINS: "${ADMIN_SUBJECTS-dev:admin}", LOG_LEVEL: "${LOG_LEVEL:-info}", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
+    environment: { NAKAMA_TELEMETRY: "0", ADMINS: "${ADMIN_SUBJECTS-dev:admin}", AI_URL: "${AI_URL:-}", AI_MODEL: "${AI_MODEL:-}", AI_API_KEY: "${AI_API_KEY:-}", AI_INPUT_PER_M: "${AI_INPUT_PER_M:-}", AI_OUTPUT_PER_M: "${AI_OUTPUT_PER_M:-}", AI_KEY_SECRET: "${AI_KEY_SECRET:-}", LOG_LEVEL: "${LOG_LEVEL:-info}", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
     entrypoint:
       - /bin/sh
       - -ec
@@ -148,6 +150,7 @@ services:
           --socket.address 127.0.0.1 --console.address 127.0.0.1 \
           --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
           --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo --runtime.env "ADMINS=$$ADMINS" \
+          --runtime.env "AI_URL=$$AI_URL" --runtime.env "AI_MODEL=$$AI_MODEL" --runtime.env "AI_API_KEY=$$AI_API_KEY" --runtime.env "AI_INPUT_PER_M=$$AI_INPUT_PER_M" --runtime.env "AI_OUTPUT_PER_M=$$AI_OUTPUT_PER_M" --runtime.env "AI_KEY_SECRET=$$AI_KEY_SECRET" \
           --session.encryption_key $$SESSION_KEY --session.refresh_encryption_key $$REFRESH_KEY \
           --runtime.http_key $$HTTP_KEY --console.password $$CONSOLE_PASSWORD --console.signing_key $$CONSOLE_KEY \
           --data_dir /tmp/nakama --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800

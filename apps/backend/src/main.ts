@@ -1,6 +1,7 @@
 // Nakama runtime module: the only thing allowed to change game state.
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
 import * as admin from './admin.ts';
+import * as ai from './ai.ts';
 import * as family from './family.ts';
 import * as pets from './pets.ts';
 import * as social from './social.ts';
@@ -94,6 +95,18 @@ function rpcAdminReportClose(ctx: nkruntime.Context, logger: nkruntime.Logger, n
 function rpcAdminSite(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('admin_site', { ctx, logger, nk }, payload, admin.setSite);
 }
+function rpcAiOverview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('ai_overview', { ctx, logger, nk }, payload, ai.overview);
+}
+function rpcAiLink(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('ai_link', { ctx, logger, nk }, payload, ai.link);
+}
+function rpcAiUnlink(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('ai_unlink', { ctx, logger, nk }, payload, ai.unlink);
+}
+function rpcPetTalk(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_talk', { ctx, logger, nk }, payload, ai.talk);
+}
 
 // Nakama's open chat would bypass the consent rules, so it stays off until moderated.
 function noChat(): undefined {
@@ -129,6 +142,10 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('friend_block', rpcFriendBlock);
   initializer.registerRpc('friend_remove', rpcFriendRemove);
   initializer.registerRpc('prefs_set', rpcPrefsSet);
+  initializer.registerRpc('ai_overview', rpcAiOverview);
+  initializer.registerRpc('ai_link', rpcAiLink);
+  initializer.registerRpc('ai_unlink', rpcAiUnlink);
+  initializer.registerRpc('pet_talk', rpcPetTalk);
   initializer.registerRpc('report_player', rpcReportPlayer);
   initializer.registerRpc('admin_overview', rpcAdminOverview);
   initializer.registerRpc('admin_player', rpcAdminPlayer);

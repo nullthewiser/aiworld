@@ -5,7 +5,7 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
 const env = 'infra/stack/.env';
 const args = process.argv.slice(2);
-const names = ['POSTGRES_PASSWORD', 'NAKAMA_DB_PASSWORD', 'IDENTITY_DB_PASSWORD', 'GATEWAY_SECRET', 'NAKAMA_SERVER_KEY', 'NAKAMA_SESSION_KEY', 'NAKAMA_REFRESH_KEY', 'NAKAMA_HTTP_KEY', 'NAKAMA_CONSOLE_PASSWORD', 'NAKAMA_CONSOLE_KEY', 'GRAFANA_PASSWORD', 'GRAFANA_DB_PASSWORD'];
+const names = ['POSTGRES_PASSWORD', 'NAKAMA_DB_PASSWORD', 'IDENTITY_DB_PASSWORD', 'GATEWAY_SECRET', 'NAKAMA_SERVER_KEY', 'NAKAMA_SESSION_KEY', 'NAKAMA_REFRESH_KEY', 'NAKAMA_HTTP_KEY', 'NAKAMA_CONSOLE_PASSWORD', 'NAKAMA_CONSOLE_KEY', 'GRAFANA_PASSWORD', 'GRAFANA_DB_PASSWORD', 'AI_KEY_SECRET'];
 // Adds any secret the file does not have yet.
 const current = existsSync(env) ? readFileSync(env, 'utf8') : '';
 const missing = names.filter((n) => !current.includes(n + '=')).map((n) => `${n}=${randomBytes(32).toString('hex')}\n`).join('');
