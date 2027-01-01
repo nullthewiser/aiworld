@@ -13,6 +13,7 @@ session that built the MVP, **B** is the session closing out the release.
 | MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | pushed, in `release/0.2`; Windows job result not seen |
 | VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | written, not tested |
 | GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
+| **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | writing |
 | Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
 | Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
 | Stop or change an action part-way | B | `ai/change-action` | writing |
@@ -21,7 +22,10 @@ session that built the MVP, **B** is the session closing out the release.
 | First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
 | Pages, donation link, support email, sign-in providers | owner | | open |
 
-The MVP needs no more source that we know of: what is open in [MVP](mvp.md) is the first run on real hardware
+**Owner, 2027-01-01 12:17:** the MVP is the desktop app running on its own PC with a local AI model. Every other
+deployment target is go-to-market scope. This replaces the next paragraph's view of what is left.
+
+Before that change: what is open in [MVP](mvp.md) is the first run on real hardware
 and the owner's accounts and settings. Fixes found there go on `release/0.2`. Everything built on `ai/`
 branches is for 0.3.
 
