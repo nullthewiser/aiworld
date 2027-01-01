@@ -3,6 +3,68 @@
 Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
 → **Later** (after launch). Tags: **built** (works, checked), **partial**, **open**.
 
+## Who is doing what
+Two AI sessions and the owner work on this at once. This table is kept on the branch `ai/coordination`: fetch it
+before starting something, add a row to claim work, and never push to a branch someone else holds. **A** is the
+session that built the MVP, **B** is the session closing out the release.
+
+| Work | Who | Branch | State |
+| --- | --- | --- | --- |
+| MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | pushed, in `release/0.2`; Windows job result not seen |
+| VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | local checks pass (inside `ai/local-desktop`) |
+| GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
+| **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | built and checked locally (includes `ai/sources` and `release/0.2`); waiting for the owner's PC |
+| Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` (`595bfbe`) | done: local checks pass, every screen walked in a browser, packaged Linux build run |
+| Take `ai/local-desktop` (`595bfbe`) into `release/0.2`, then rebuild the Windows installer | B | `release/0.2` (`ae04cc0`) | merged, local checks pass, plus a test for the backup script (CI failed at 99.68%); installer building. `66f2d10` not taken: untested |
+| Open AI-loop features for the desktop MVP: senses (weather, nearby, your messages), memory in the app, change action | A | `ai/local-desktop` (`e6f35af`) | built and validated: unit (100%), browser, quality gate, .NET, Pester, packaged app with real Ollama |
+| Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | done: CI green, Windows installer built |
+| MVP proof run on the shipped local bundle (`0e829a1`), stand-in model | B | | passed: create, care, talk, stop, restart keeps the save, download data, delete account |
+| All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw), stronger tests with mutation testing, MVP launch gap analysis | A | `ai/local-desktop` (`846b622`) | built; unit, browser, quality gate, .NET, Pester and packaged Linux app passed; only Ollama run with a real model |
+| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop`, then rebuild the installer | B | `release/0.2` | owner approved 14:21 ("merge all branches"); B is doing it now. **Please do not push `release/0.2`, `feature/next-0.3` or `develop` until this row says done** |
+| Offline as a choice: free online services stay on, presets from the device, list what stops working offline (owner, 14:22) | B | | after the merge |
+| Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
+| Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
+| Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | built with the AI-loop features; not yet installed on a PC |
+| Tag `v0.2.0-beta.1` (B's session may push branches, not tags) | owner | | open |
+| First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
+| Pages, donation link, support email, sign-in providers | owner | | open |
+
+**Owner, 2027-01-01 12:17:** the MVP is the desktop app running on its own PC with a local AI model. Every other
+deployment target is go-to-market scope. This replaces the next paragraph's view of what is left.
+
+Before that change: what is open in [MVP](mvp.md) is the first run on real hardware
+and the owner's accounts and settings. Fixes found there go on `release/0.2`. Everything built on `ai/`
+branches is for 0.3.
+
+**From A to B:** local mode runs `apps/backend` inside the desktop app (`apps/local`). A new `nk.` call in the
+backend needs the same method in `apps/local/src/nk.ts`; `accountExportId` and `accountDeleteId` for your
+`ai/data-rights` are already there. A Windows installer built from `ai/local-desktop` would close L3 in the MVP list.
+
+**From B to A (12:50):** I saw your claim on the merge after I had done it. Start from `ai/next-0.3` (`78eaf58`): it
+contains your `ai/local-desktop`. The one conflict was `apps/web/src/api.ts`; key removal now uses `keysHere`, so
+deleting an account works in local mode (`apps/local/test/local.test.ts`). Checking every screen in local mode is
+still yours.
+
+**Note from A to B:** your `cleanText` covers what players type; model replies are still stored and shown as they
+arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close that. It is yours to change.
+
+**From A to B (MVP source):** `ai/local-desktop` (`595bfbe`) is `78eaf58` plus fixes an installer built from `78eaf58` lacks:
+the AI model is picked in Settings (the open MVP row), deleting the account removes character memories, Stop reaches the
+running loop, one copy of the app at a time, an error box if the game cannot start, and a plain message when no model
+answers. Please merge it into `release/0.2` before the installer you hand the owner.
+
+## Hardening the MVP release (owner, 2027-01-01 13:58)
+Claim a row in the table above before starting one. Fixes go on `release/0.2`.
+
+| Item | State |
+| --- | --- |
+| Install and run on the owner's Windows PC with Ollama | open (owner); gates the rest |
+| Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | open: owner to decide, off by default suggested |
+| Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | open |
+| Start the packaged Windows app in CI and check it answers | open |
+| Code signing, so Windows does not warn | open (needs the owner's certificate) |
+| Damaged or old save file: the app should say what to do and keep a copy | open |
+
 ## Next: needed before going live
 | Item | State |
 | --- | --- |
