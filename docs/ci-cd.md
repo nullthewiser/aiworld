@@ -51,3 +51,8 @@ Gitea needs its own Windows runner: set the `WINDOWS_RUNNER` variable to its lab
 ## Testcontainers
 The identity tests start a real PostgreSQL and `npm run test:backend` starts the game server and its database, each
 with [Testcontainers](https://testcontainers.com/). Both need Docker, and remove what they start.
+
+## GitLab, Azure DevOps and AWS CodeBuild
+`.gitlab-ci.yml`, `azure-pipelines.yml` and `buildspec.yml` run the quality gate and unit tests through the same
+PowerShell scripts. They are narrower than the GitHub and Gitea pipeline (no stack, Kubernetes, Windows or
+release jobs), and **none has been run** on its service yet.

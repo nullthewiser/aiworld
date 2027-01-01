@@ -79,7 +79,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
 | Terraform: local and remote environments, remote state | partial |
 | Machine setup scripts for developers and build machines | open |
-| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea |
+| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild pipelines written, never run |
 | Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
 | Dagger module shared by every CI system | open |
 | Single-container "monolith" option | open |

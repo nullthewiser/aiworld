@@ -1,6 +1,7 @@
 // The one contract every world adapter speaks. OpenAPI is generated from these schemas.
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import swagger from '@fastify/swagger';
+import { createHash, timingSafeEqual } from 'node:crypto';
 
 export type Command =
   | { type: 'show'; characterId: string; name: string; near: string }
@@ -22,6 +23,10 @@ const event = {
   properties: { type: { enum: ['joined', 'left'] }, player: id },
 } as const;
 
+// Comparing digests takes the same time however much of a guess is right.
+const digest = (text: string) => createHash('sha256').update(text).digest();
+const matches = (given: string, expected: string) => expected !== '' && timingSafeEqual(digest(given), digest(expected));
+
 // tokens: world name -> secret. adminToken may queue commands (the AI worker will hold it).
 export async function buildApp(tokens: Record<string, string>, adminToken: string) {
   const app = Fastify({ ajv: { customOptions: { removeAdditional: false, coerceTypes: false } } });
@@ -35,10 +40,10 @@ export async function buildApp(tokens: Record<string, string>, adminToken: strin
   const worldOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     const { world } = (req as FastifyRequest<InWorld>).params;
     const expected = Object.hasOwn(tokens, world) ? tokens[world] : '';
-    if (!expected || bearer(req.headers.authorization) !== expected) return reply.code(401).send({ error: 'unauthorised' });
+    if (!matches(bearer(req.headers.authorization), expected ?? '')) return reply.code(401).send({ error: 'unauthorised' });
   };
   const adminOnly = async (req: FastifyRequest, reply: FastifyReply) => {
-    if (!adminToken || bearer(req.headers.authorization) !== adminToken) return reply.code(401).send({ error: 'unauthorised' });
+    if (!matches(bearer(req.headers.authorization), adminToken)) return reply.code(401).send({ error: 'unauthorised' });
   };
 
   app.post<Event>('/v1/worlds/:world/events', { schema: { operationId: 'sendEvent', security, params, body: event }, preValidation: worldOnly }, async (req, reply) => {
