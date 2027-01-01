@@ -7,7 +7,7 @@ handing that app to people who are not us. Sizes are rough: S under a day, M a f
 | # | Gap | Why it matters | Who | Size |
 | --- | --- | --- | --- | --- |
 | 1 | Never installed or run on Windows | The target platform is untested | owner, then fixes | S to M |
-| 2 | The built installer predates the AI-loop features and the provider list | People would get an older app | session B: rebuild | S |
+| 2 | The built installer has the AI-loop features but predates the provider list | People would get an older app | session B: rebuild | S |
 | 3 | App identity is a placeholder (`com.example.creature`, default Electron icon), and saves go to `%APPDATA%\\@creature\\desktop` | Changing either after release orphans saved games and shortcuts | owner picks name, domain, icon | S |
 | 4 | Not code signed | Windows SmartScreen warns or blocks; many people stop there | owner buys certificate | S, plus lead time |
 | 5 | No published release: no beta tag, Pages off, no download page, checksums or support address | Nobody can get it or report a problem | owner | S |
