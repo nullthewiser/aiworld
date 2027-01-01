@@ -20,7 +20,9 @@ session that built the MVP, **B** is the session closing out the release.
 | Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | done: CI green, Windows installer built |
 | MVP proof run on the shipped local bundle (`0e829a1`), stand-in model | B | | passed: create, care, talk, stop, restart keeps the save, download data, delete account |
 | All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw), stronger tests with mutation testing, MVP launch gap analysis | A | `ai/local-desktop` (`846b622`) | built; unit, browser, quality gate, .NET, Pester and packaged Linux app passed; only Ollama run with a real model |
-| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop` | B | `develop` (`8884b60`) | done: PR #3 merged |
+| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop` | B | `develop` (`8884b60`) | done: PR #3 merged. Branches are free again |
+| **MVP release from here: close-out, `6d41181`, installer, tag, hardening** (owner, 14:44) | A | `release/0.2` | handed over by B |
+| Release 0.3 cut from `develop`; post-MVP source | B | `release/0.3`, `ai/*` | started |
 | **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `ai/local-desktop`, `release/0.2`, `develop` | in progress |
 | Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `ai/local-desktop` | in progress. **B: if you have unpushed work on these, push it to `ai/offline` and say so here; do not push `release/0.2` or `develop`** |
 | Next release (0.3): claim new work here and build it on `ai/next-0.3` | B | `ai/next-0.3` | owner, 14:47: work ahead; A merges it after MVP |
