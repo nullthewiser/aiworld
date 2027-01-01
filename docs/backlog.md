@@ -14,6 +14,7 @@ session that built the MVP, **B** is the session closing out the release.
 | VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | local checks pass (inside `ai/local-desktop`) |
 | GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
 | **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | built and checked locally (includes `ai/sources` and `release/0.2`); waiting for the owner's PC |
+| Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` | in progress |
 | Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
 | Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
 | Stop or change an action part-way | B | `ai/change-action` | writing |
