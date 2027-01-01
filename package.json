@@ -1,0 +1,35 @@
+{
+  "name": "community-ai-creature",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "turbo run test",
+    "dev": "npm run dev -w @creature/web",
+    "build": "npm run build -w @creature/web",
+    "desktop": "npm run build && npm start -w @creature/desktop",
+    "server": "node apps/server/main.ts",
+    "dist": "npm run build && npm run dist -w @creature/desktop",
+    "test:e2e": "turbo run e2e",
+    "affected": "turbo run test build e2e --affected",
+    "regression": "turbo run test build e2e --force",
+    "ai:check": "node scripts/ai-check.mjs",
+    "test:e2e:ai": "node scripts/e2e-ai.mjs",
+    "test:backend": "mocha apps/backend/test/live.test.ts",
+    "backend": "npm run build -w apps/backend && docker compose -f infra/nakama/compose.yaml up -d --wait"
+  },
+  "devDependencies": {
+    "mocha": "^11",
+    "typescript": "~5.9",
+    "turbo": "^2"
+  },
+  "packageManager": "npm@10.9.9"
+}

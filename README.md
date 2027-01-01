@@ -1,0 +1,37 @@
+# Community AI Creature (working name)
+
+One TypeScript simulation, shown on web, mobile (Capacitor) and desktop (Electron).
+
+Needs Node 24 or newer (Capacitor 9).
+
+    npm install
+    npm test          # Mocha
+    npm run dev       # web
+    npm run desktop   # Electron
+
+Mobile (needs Android Studio, or Xcode on a Mac):
+
+    cd apps/web && npx cap add android && npm run sync && npx cap open android
+
+Layout: `packages/core` (rules), `apps/web` (Vue + Ionic), `apps/desktop` (Electron).
+The web app shows the server's animal, or simulates one locally when no server answers.
+Installers are built by electron-builder (`npm run dist`). See `docs/`.
+
+## Documentation
+
+Start with [getting started](docs/getting-started.md). Also: [architecture](docs/architecture.md), [changing the rules](docs/rules.md), [privacy](docs/privacy-and-social.md), [prerequisites](docs/prerequisites.md), [AI setup](docs/ai.md), [dependencies](docs/dependencies.md), [CI/CD](docs/ci-cd.md), [platforms](docs/platforms.md), [gaps](docs/gap-audit.md).
+
+## Licence
+
+Free for noncommercial use. Commercial use needs a paid licence: see COMMERCIAL.md.
+
+## Run and deploy
+
+- Local: `docker compose up --build`, then http://localhost:8080
+- Local Terraform or OpenTofu: `terraform -chdir=infra/local init` then `apply` (port 8081)
+- Cloud: `terraform -chdir=infra/<aws|digitalocean|gcp> apply -var image=... -var ssh_public_key=...` (gcp also `-var project=...`). The image must be publicly pullable.
+- AWS emulator (Moto): `docker compose --profile cloud up`. The app does not use AWS services yet.
+- CD: tags deploy when `DEPLOY_HOST`, `DEPLOY_USER=deploy` and `DEPLOY_SSH_KEY` are set.
+- Self-hosting with Gitea: see `docs/ci-cd.md`.
+- Mobile and desktop builds are unsigned. Store releases need signing certificates.
+- Not included yet: HTTPS, saved state, remote Terraform state.

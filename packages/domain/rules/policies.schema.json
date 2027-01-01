@@ -1,0 +1,45 @@
+{
+ "type": "object",
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "settings": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "minItems": 2
+   }
+  },
+  "allow": {
+   "type": "object",
+   "properties": {
+    "see": {
+     "type": "object"
+    },
+    "visit": {
+     "type": "object"
+    },
+    "gesture": {
+     "type": "object"
+    },
+    "meet": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "see",
+    "visit",
+    "gesture",
+    "meet"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "required": [
+  "$schema",
+  "settings",
+  "allow"
+ ],
+ "additionalProperties": false
+}

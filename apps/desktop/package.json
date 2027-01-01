@@ -1,0 +1,36 @@
+{
+  "name": "@creature/desktop",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never",
+    "test": "node --check main.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "^26",
+    "@creature/web": "*"
+  },
+  "description": "Creature desktop app",
+  "author": "Community AI Creature",
+  "build": {
+    "appId": "com.example.creature",
+    "productName": "Creature",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "linux": {
+      "target": "AppImage"
+    }
+  }
+}

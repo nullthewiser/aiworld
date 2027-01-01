@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.git
+**/.terraform
+**/*.tfstate*
+**/*.tfvars
+.env
+**/.turbo
+**/test-results
+ai.config.json
+.data

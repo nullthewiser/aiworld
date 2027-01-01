@@ -1,0 +1,37 @@
+{
+  "name": "@creature/web",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "sync": "vite build && cap sync",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9",
+    "@capacitor/core": "^9",
+    "@capacitor/ios": "^9",
+    "@creature/core": "*",
+    "@creature/domain": "^0.2.0",
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/open-peeps": "^9.4.3",
+    "@dimforge/rapier3d-compat": "^0",
+    "@heroiclabs/nakama-js": "^2.8.0",
+    "@ionic/vue": "^9",
+    "@ionic/vue-router": "^9",
+    "maplibre-gl": "^5.24.2",
+    "three": "^0",
+    "vue": "^3.5",
+    "vue-i18n": "^11.7.3",
+    "vue-router": "^5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9",
+    "@creature/server": "*",
+    "@playwright/test": "^1",
+    "@vitejs/plugin-vue": "^6",
+    "vite": "^8"
+  }
+}

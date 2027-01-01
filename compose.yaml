@@ -1,0 +1,8 @@
+services:
+  app:
+    build: .
+    ports: ["8080:8080"]
+  aws-emulator:            # docker compose --profile cloud up
+    image: motoserver/moto:latest
+    profiles: [cloud]
+    ports: ["5000:5000"]

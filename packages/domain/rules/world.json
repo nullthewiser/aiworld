@@ -1,0 +1,121 @@
+{
+  "$schema": "./world.schema.json",
+  "languages": [
+    "en",
+    "fr",
+    "es"
+  ],
+  "fahrenheitRegions": [
+    "US",
+    "BS",
+    "BZ",
+    "KY",
+    "PW"
+  ],
+  "weather": [
+    {
+      "name": "snow",
+      "when": {
+        "or": [
+          {
+            "in": [
+              {
+                "var": "code"
+              },
+              [
+                71,
+                73,
+                75,
+                77,
+                85,
+                86
+              ]
+            ]
+          }
+        ]
+      },
+      "sky": "#c9d3de",
+      "ground": "#eef2f5",
+      "particles": "#ffffff"
+    },
+    {
+      "name": "rain",
+      "when": {
+        "or": [
+          {
+            "and": [
+              {
+                ">=": [
+                  {
+                    "var": "code"
+                  },
+                  51
+                ]
+              },
+              {
+                "<=": [
+                  {
+                    "var": "code"
+                  },
+                  67
+                ]
+              }
+            ]
+          },
+          {
+            ">=": [
+              {
+                "var": "code"
+              },
+              80
+            ]
+          }
+        ]
+      },
+      "sky": "#7d8a99",
+      "ground": "#55784a",
+      "particles": "#6f93c9"
+    },
+    {
+      "name": "cloudy",
+      "when": {
+        "in": [
+          {
+            "var": "code"
+          },
+          [
+            2,
+            3,
+            45,
+            48
+          ]
+        ]
+      },
+      "sky": "#aab7c4",
+      "ground": "#6f9456"
+    },
+    {
+      "name": "frozen",
+      "when": {
+        "<=": [
+          {
+            "var": "temperature"
+          },
+          -5
+        ]
+      },
+      "sky": "#b8d4ee",
+      "ground": "#dfe7ec"
+    },
+    {
+      "name": "clear",
+      "when": true,
+      "sky": "#87b8ea",
+      "ground": "#79a35b"
+    }
+  ],
+  "night": {
+    "sky": "#101830",
+    "light": 0.6
+  }
+}

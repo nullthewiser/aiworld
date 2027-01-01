@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n';
+import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
+import { world } from '@creature/domain';
+import { settings } from './settings';
+
+const { t } = useI18n();
+</script>
+
+<template>
+  <ion-item>
+    <ion-select v-model="settings.language" :label="t('language')">
+      <ion-select-option v-for="l in world.languages" :key="l" :value="l">{{ l }}</ion-select-option>
+    </ion-select>
+  </ion-item>
+  <ion-item><ion-toggle v-model="settings.weather">{{ t('weather') }}</ion-toggle></ion-item>
+  <ion-item><ion-input v-model="settings.city" :label="t('city')" /></ion-item>
+  <ion-item>
+    <ion-select v-model="settings.units" :label="t('units')">
+      <ion-select-option value="celsius">°C</ion-select-option>
+      <ion-select-option value="fahrenheit">°F</ion-select-option>
+    </ion-select>
+  </ion-item>
+</template>

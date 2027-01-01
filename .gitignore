@@ -1,0 +1,13 @@
+node_modules
+dist
+.terraform
+*.tfstate*
+*.tfvars
+.env
+android
+ios
+.turbo
+test-results
+playwright-report
+ai.config.json
+.data

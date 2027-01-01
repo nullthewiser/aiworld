@@ -1,0 +1,8 @@
+{ "version": "0.2.0",
+  "configurations": [
+    { "name": "Server", "type": "node", "request": "launch", "program": "${workspaceFolder}/apps/server/main.ts" },
+    { "name": "Tests", "type": "node", "request": "launch", "program": "${workspaceFolder}/node_modules/mocha/bin/mocha.js", "args": ["packages/**/test/*.test.ts", "apps/server/test/*.test.ts"], "cwd": "${workspaceFolder}" },
+    { "name": "Web", "type": "chrome", "request": "launch", "url": "http://localhost:5173", "preLaunchTask": "dev server", "webRoot": "${workspaceFolder}/apps/web" },
+    { "name": "Desktop", "type": "node", "request": "launch", "runtimeExecutable": "npm", "runtimeArgs": ["run", "desktop"], "cwd": "${workspaceFolder}" }
+  ],
+  "compounds": [ { "name": "Server + Web", "configurations": ["Server", "Web"] } ] }

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="packages/core/core.esproj" />
+  <Project Path="apps/web/web.esproj" />
+  <Project Path="apps/server/server.esproj" />
+  <Project Path="apps/desktop/desktop.esproj" />
+</Solution>

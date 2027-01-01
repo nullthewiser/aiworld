@@ -1,0 +1,308 @@
+{
+  "$schema": "./game.schema.json",
+  "stages": [
+    {
+      "name": "baby",
+      "fromDay": 0
+    },
+    {
+      "name": "child",
+      "fromDay": 3
+    },
+    {
+      "name": "teen",
+      "fromDay": 10
+    },
+    {
+      "name": "adult",
+      "fromDay": 18
+    },
+    {
+      "name": "elder",
+      "fromDay": 50
+    }
+  ],
+  "species": [
+    "beaver",
+    "fox",
+    "owl",
+    "turtle"
+  ],
+  "pet": {
+    "startNeeds": {
+      "food": 70,
+      "energy": 70,
+      "joy": 60
+    },
+    "startNurture": 50,
+    "natureRange": [
+      20,
+      80
+    ],
+    "natureWeight": 0.5,
+    "lifespan": {
+      "baseDays": 70,
+      "confidenceDivisor": 5,
+      "trustDivisor": 5
+    }
+  },
+  "time": {
+    "hourly": {
+      "food": {
+        "change": -3,
+        "floor": 20
+      },
+      "joy": {
+        "change": -2,
+        "floor": 20
+      },
+      "energy": {
+        "change": 5
+      }
+    },
+    "trustLostPerMissedDay": 1,
+    "trustFloor": 30
+  },
+  "family": {
+    "maxGuardians": 4,
+    "minShare": 0.1,
+    "maxShare": 0.9,
+    "windowDays": 7
+  },
+  "actions": {
+    "visit": {
+      "needs": {},
+      "nurture": {},
+      "dailyCap": 1
+    },
+    "forage": {
+      "needs": {
+        "food": 25
+      },
+      "nurture": {
+        "trust": 1
+      },
+      "dailyCap": 3
+    },
+    "play": {
+      "needs": {
+        "joy": 25,
+        "energy": -10
+      },
+      "nurture": {
+        "trust": 2,
+        "sociability": 1
+      },
+      "dailyCap": 3
+    },
+    "teach": {
+      "needs": {
+        "energy": -10
+      },
+      "nurture": {
+        "confidence": 3
+      },
+      "dailyCap": 2
+    },
+    "comfort": {
+      "needs": {
+        "joy": 10
+      },
+      "nurture": {
+        "trust": 2,
+        "kindness": 2
+      },
+      "dailyCap": 3
+    },
+    "scold": {
+      "needs": {
+        "joy": -15
+      },
+      "nurture": {
+        "trust": -4,
+        "confidence": -2
+      },
+      "dailyCap": 3,
+      "harsh": true
+    }
+  },
+  "items": {
+    "treat": {
+      "price": 10,
+      "needs": {
+        "food": 30,
+        "joy": 10
+      }
+    },
+    "toy": {
+      "price": 25,
+      "needs": {
+        "joy": 40
+      }
+    },
+    "book": {
+      "price": 20,
+      "nurture": {
+        "confidence": 3
+      }
+    }
+  },
+  "jobs": {
+    "chores": {
+      "stages": [
+        "child",
+        "teen"
+      ],
+      "pay": 5,
+      "energy": 10,
+      "cooldownHours": 4
+    },
+    "delivery": {
+      "stages": [
+        "teen",
+        "adult"
+      ],
+      "pay": 12,
+      "energy": 20,
+      "cooldownHours": 6
+    },
+    "builder": {
+      "stages": [
+        "adult"
+      ],
+      "pay": 25,
+      "energy": 30,
+      "cooldownHours": 8
+    },
+    "stories": {
+      "stages": [
+        "elder"
+      ],
+      "pay": 10,
+      "energy": 10,
+      "cooldownHours": 8
+    }
+  },
+  "points": [
+    {
+      "points": 1,
+      "when": {
+        "==": [
+          {
+            "var": "action"
+          },
+          "visit"
+        ]
+      }
+    },
+    {
+      "points": 2,
+      "when": {
+        "in": [
+          {
+            "var": "action"
+          },
+          [
+            "forage",
+            "play",
+            "comfort"
+          ]
+        ]
+      }
+    },
+    {
+      "points": 3,
+      "when": {
+        "==": [
+          {
+            "var": "action"
+          },
+          "teach"
+        ]
+      }
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first-steps",
+      "when": {
+        "==": [
+          {
+            "var": "stage"
+          },
+          "child"
+        ]
+      }
+    },
+    {
+      "id": "steady-home",
+      "when": {
+        "and": [
+          {
+            ">=": [
+              {
+                "var": "ageDays"
+              },
+              7
+            ]
+          },
+          {
+            ">=": [
+              {
+                "var": "parentFactor"
+              },
+              0.8
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "saver",
+      "when": {
+        ">=": [
+          {
+            "var": "purse"
+          },
+          100
+        ]
+      }
+    }
+  ],
+  "startingCoins": 50,
+  "dailyVisitCoins": 5,
+  "social": {
+    "dailyEncounterLimit": 20,
+    "visit": {
+      "needs": {
+        "joy": 5
+      },
+      "nurture": {
+        "sociability": 1
+      }
+    },
+    "gestures": {
+      "wave": {
+        "nurture": {
+          "sociability": 1
+        }
+      },
+      "compliment": {
+        "nurture": {
+          "confidence": 1
+        }
+      },
+      "encourage": {
+        "nurture": {
+          "trust": 1
+        }
+      }
+    },
+    "meet": {
+      "nurture": {
+        "sociability": 1
+      },
+      "kindnessPull": 1
+    }
+  }
+}

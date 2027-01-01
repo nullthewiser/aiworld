@@ -1,0 +1,13 @@
+import { createApp } from 'vue';
+import { IonicVue } from '@ionic/vue';
+import '@ionic/vue/css/core.css';
+import '@ionic/vue/css/typography.css';
+import { createI18n } from 'vue-i18n';
+import { watchEffect } from 'vue';
+import App from './App.vue';
+import { messages } from './messages';
+import { settings } from './settings';
+
+const i18n = createI18n({ legacy: false, locale: settings.language, fallbackLocale: 'en', messages });
+watchEffect(() => { i18n.global.locale.value = settings.language as 'en'; document.documentElement.lang = settings.language; });
+createApp(App).use(IonicVue).use(i18n).mount('#app');

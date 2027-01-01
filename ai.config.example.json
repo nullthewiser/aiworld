@@ -1,0 +1,9 @@
+{
+  "strategy": "order",
+  "budget": { "dailyUsd": 1, "monthlyUsd": 10 },
+  "providers": [
+    { "name": "ollama", "baseURL": "http://localhost:11434/v1", "model": "llama3.2", "inputPerM": 0, "outputPerM": 0 },
+    { "name": "openrouter", "baseURL": "https://openrouter.ai/api/v1", "model": "your-model", "apiKeyEnv": "OPENROUTER_API_KEY", "inputPerM": 1, "outputPerM": 1, "dailyUsd": 0.5 },
+    { "name": "anthropic", "baseURL": "https://api.anthropic.com/v1", "model": "claude-haiku-5-5", "apiKeyEnv": "ANTHROPIC_API_KEY", "inputPerM": 1, "outputPerM": 5, "dailyUsd": 0.5 }
+  ]
+}

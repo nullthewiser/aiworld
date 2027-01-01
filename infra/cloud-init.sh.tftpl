@@ -1,0 +1,7 @@
+#!/bin/sh
+apt-get update && apt-get install -y docker.io
+id deploy || useradd -m -s /bin/sh deploy
+mkdir -p /home/deploy/.ssh && echo "${ssh_public_key}" > /home/deploy/.ssh/authorized_keys
+chown -R deploy /home/deploy/.ssh
+echo "deploy ALL=(root) NOPASSWD: /usr/bin/docker" > /etc/sudoers.d/deploy
+docker run -d --name app --restart always -p 80:8080 ${image}

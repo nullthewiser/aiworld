@@ -1,0 +1,9 @@
+# docker compose -f compose.yaml -f compose.ai.yaml up --build
+services:
+  app:
+    environment:
+      # Ollama on your machine, reached from inside the container
+      AI_CONFIG_JSON: '{"providers":[{"name":"ollama","baseURL":"http://host.docker.internal:11434/v1","model":"llama3.2","inputPerM":0,"outputPerM":0}]}'
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["ai-data:/app/.data"]
+volumes: { ai-data: {} }
