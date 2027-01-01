@@ -13,6 +13,10 @@ Describe 'database backup and restore' {
         $script:calls.Count | Should -Be 4
         $script:calls[0] | Should -Be 'exec -T postgres pg_dump -U postgres -Fc -f /tmp/nakama.dump nakama'
     }
+    It 'stamps the folder with the time now when none is given' {
+        $folder = Backup-StackDatabase -Docker $script:docker -Root $TestDrive
+        Split-Path $folder -Leaf | Should -Match '^\d{8}-\d{6}$'
+    }
     It 'changes nothing when a dump is missing' {
         $folder = New-Item -ItemType Directory (Join-Path $TestDrive 'half')
         Set-Content (Join-Path $folder 'nakama.dump') 'x'
