@@ -69,7 +69,8 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
 export function talk(call: Call, req: { petId?: unknown; message?: unknown }): game.AiReply {
   const { pet } = load(call, req.petId);
   if (!isGuardian(pet, call.userId)) throw Error('only a guardian can talk to them');
-  if (typeof req.message !== 'string' || !req.message.trim() || req.message.length > game.ai.maxMessage) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
+  const said = typeof req.message === 'string' && req.message.length <= game.ai.maxMessage ? game.cleanText(req.message) : '';
+  if (!said) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
   game.advance(pet, call.now);
   return ask(call, providerFor(call), persona(pet, call.now), game.withoutSecrets(req.message.trim()));
 }
