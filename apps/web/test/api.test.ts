@@ -46,6 +46,11 @@ describe('web api behind the gateway', () => {
     const broken = createApi(noServer, { fetch: () => Promise.reject(new Error('offline')), storage: memory() });
     assert.equal(await broken.hasGateway(), false);
   });
+  it('offers no API keys for a game on your own computer', async () => {
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.keysHere(), true);
+    assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.keysHere(), false);
+    assert.equal(await gateway({}).api.keysHere(), false);
+  });
   it('manages API keys', async () => {
     const { api, asked } = gateway({ 'bff/keys': () => json([{ id: 'a' }]), 'bff/keys/a%2Fb': () => new Response(null, { status: 204 }) });
     assert.deepEqual(await api.listKeys(), [{ id: 'a' }]);

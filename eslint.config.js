@@ -7,7 +7,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/test-results/**', 'reports/**', '**/android/**', '**/ios/**', 'deploy/**', 'site/**'] },
+  { ignores: ['**/dist/**', 'apps/desktop/local/**', '**/node_modules/**', '**/test-results/**', 'reports/**', '**/android/**', '**/ios/**', 'deploy/**', 'site/**'] },
   { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   ts.configs.strictTypeChecked,

@@ -34,7 +34,7 @@ describe('your account', () => {
     for (const [gateway, expected] of [[true, ['k']], [false, []]] as const) {
       const removed: string[] = [];
       await deleteAccount('ann', 'gone', {
-        hasGateway: () => Promise.resolve(gateway),
+        keysHere: () => Promise.resolve(gateway),
         listKeys: () => Promise.resolve([{ id: 'k' }] as Awaited<ReturnType<Api['listKeys']>>),
         deleteKey: (id) => { removed.push(id); return Promise.resolve(); },
       });

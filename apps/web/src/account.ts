@@ -23,10 +23,10 @@ export async function downloadData(done: string, to: Save = save): Promise<void>
 }
 
 // Keys live with the sign-in service, so they are removed first, while we are still signed in.
-type Keys = Pick<typeof api, 'hasGateway' | 'listKeys' | 'deleteKey'>;
+type Keys = Pick<typeof api, 'keysHere' | 'listKeys' | 'deleteKey'>;
 
 async function removeKeys(keys: Keys): Promise<void> {
-  if (!await keys.hasGateway()) return;
+  if (!await keys.keysHere()) return;
   for (const key of await keys.listKeys()) await keys.deleteKey(key.id);
 }
 

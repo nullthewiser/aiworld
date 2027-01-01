@@ -1,7 +1,8 @@
-import { app, BrowserWindow, session, shell } from 'electron';
+import { app, BrowserWindow, session, shell, utilityProcess } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Point the app at a server with --url=... or AIWORLD_URL; without one it runs the bundled, offline build.
+// Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
+// using a local AI model. If that cannot start, the bundled offline build is shown.
 const server = process.argv.find((a) => a.startsWith('--url='))?.slice('--url='.length) ?? process.env.AIWORLD_URL;
 const bundled = app.isPackaged
   ? `${process.resourcesPath}/web/index.html`
@@ -15,6 +16,24 @@ const ours = (url) => {
   return u.protocol === home.protocol && u.host === home.host;
 };
 
+/** The game in its own process, so a slow model never freezes the window. */
+let local;
+function startLocal() {
+  const script = fileURLToPath(new URL('./local/main.mjs', import.meta.url));
+  const web = fileURLToPath(new URL('./', pathToFileURL(bundled)));
+  const child = utilityProcess.fork(script, [], { env: { ...process.env, AIWORLD_DATA: app.getPath('userData'), AIWORLD_WEB: web } });
+  return new Promise((resolve) => {
+    child.on('message', async ({ url, token }) => {
+      // Only this window holds the key to the local game.
+      await session.defaultSession.cookies.set({ url, name: 'aiworld_local', value: token, httpOnly: true, sameSite: 'strict' });
+      resolve(url);
+    });
+    child.on('exit', () => resolve(undefined));
+  });
+}
+
+const onThisComputer = (url) => new URL(url).protocol === 'file:' || new URL(url).hostname === '127.0.0.1';
+
 function open() {
   const window = new BrowserWindow({ width: 420, height: 760, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
   // Other sites open in the real browser; the window itself only follows our server and sign-in over HTTPS.
@@ -24,14 +43,19 @@ function open() {
   });
   // The bundled app checks the server address the player picked, and that server then becomes ours.
   window.webContents.on('will-navigate', (event, url) => {
-    if (window.webContents.getURL().startsWith('file:')) home = new URL(url);
+    if (onThisComputer(window.webContents.getURL())) home = new URL(url);
     else if (!ours(url) && !url.startsWith('https://')) event.preventDefault();
   });
-  return server ? window.loadURL(home.href) : window.loadFile(bundled);
+  const page = server ? home.href : local;
+  return page ? window.loadURL(page) : window.loadFile(bundled);
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && ours(contents.getURL())));
+  if (!server) {
+    local = await startLocal();
+    if (local) home = new URL(local);
+  }
   open();
   app.on('activate', () => BrowserWindow.getAllWindows().length || open());
 });

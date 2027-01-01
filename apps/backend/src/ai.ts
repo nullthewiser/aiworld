@@ -8,7 +8,7 @@ import { add, history, today } from './usage.ts';
 export function overview(call: Call): game.AiOverview {
   const stored = linkOf(call);
   const link = stored && { provider: stored.provider, model: stored.model, inputPerM: stored.inputPerM, outputPerM: stored.outputPerM, dailyUsd: stored.dailyUsd };
-  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: game.ai.platformDailyTokens, link, days: history(call, game.ai.historyDays) };
+  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: dailyTokens(call), link, days: history(call, game.ai.historyDays) };
 }
 
 const price = (value: unknown, what: string): number => {
@@ -41,9 +41,13 @@ function persona(pet: game.Pet, now: number): string {
     'Reply in character in at most two short sentences, suitable for all ages, in the language you are spoken to. You cannot do anything except talk.';
 }
 
+// A server may set its own allowance; 0 means no limit (a model on your own computer).
+const dailyTokens = ({ env }: Call): number => Number(env.AI_DAILY_TOKENS ?? game.ai.platformDailyTokens);
+
 function withinBudget(call: Call, to: Provider): void {
   const used = today(call, to.source);
-  if (to.source === 'platform' && used.inputTokens + used.outputTokens >= game.ai.platformDailyTokens) throw Error('today’s free AI allowance is used up');
+  const allowance = dailyTokens(call);
+  if (to.source === 'platform' && allowance > 0 && used.inputTokens + used.outputTokens >= allowance) throw Error('today’s free AI allowance is used up');
   if (to.source === 'own' && to.dailyUsd > 0 && used.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
 }
 

@@ -32,7 +32,7 @@ onMounted(load);
     <ul><li v-for="(value, trait) in pet.temperament" :key="trait">{{ t(String(trait)) }}: {{ n(Math.round(value)) }}</li></ul>
   </div>
   <template v-if="overview">
-    <p v-if="overview.platform">{{ t('aiFree', { n: n(overview.platformDailyTokens) }) }}</p>
+    <p v-if="overview.platform && overview.platformDailyTokens">{{ t('aiFree', { n: n(overview.platformDailyTokens) }) }}</p>
     <AiUsage :days="overview.days" />
     <AiLinkForm v-if="overview.canLink" :key="overview.link?.model ?? ''" :link="overview.link" @changed="load" />
   </template>

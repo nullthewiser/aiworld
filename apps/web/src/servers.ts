@@ -22,7 +22,8 @@ export function serverAddress(typed: string): string | undefined {
 
 /** True for the copy that ships inside the desktop and phone apps, which can be pointed anywhere. */
 export function bundled(location: Pick<Location, 'protocol' | 'origin'>): boolean {
-  return location.protocol === 'file:' || location.origin === 'https://localhost' || location.origin === 'capacitor://localhost';
+  // 127.0.0.1 is the desktop app's own game on this computer.
+  return location.protocol === 'file:' || location.origin.startsWith('http://127.0.0.1:') || location.origin === 'https://localhost' || location.origin === 'capacitor://localhost';
 }
 
 export interface Browser { location: Pick<Location, 'protocol' | 'origin' | 'assign'>; fetch: typeof fetch }

@@ -36,6 +36,13 @@ export function createApi(client: Server, web: { fetch: typeof fetch; storage: P
     return user.staffHere !== false;
   }
 
+  /** API keys let scripts reach a shared server; the game on your own computer has none to give. */
+  async function keysHere(): Promise<boolean> {
+    if (!await hasGateway()) return false;
+    const user = await (await web.fetch('bff/user')).json() as { local?: boolean };
+    return user.local !== true;
+  }
+
   async function viaGateway(id: string, input: object): Promise<unknown> {
     const res = await web.fetch('bff/rpc/' + id, { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
     if (res.status === 401) throw new SignInNeeded();
@@ -86,9 +93,9 @@ export function createApi(client: Server, web: { fetch: typeof fetch; storage: P
     if (await hasGateway()) await web.fetch('bff/logout', { method: 'POST', headers: { 'X-CSRF': '1' } });
   }
 
-  return { signOut, call, hasGateway, staffHere, listKeys, createKey, deleteKey };
+  return { signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { signOut, call, hasGateway, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

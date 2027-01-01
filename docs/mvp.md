@@ -1,6 +1,15 @@
 # MVP
 
-**Goal:** you clone the repository on your Windows PC, run one command, sign in, create a character and look
+**MVP (owner, 2027-01-01): the desktop app running on your own computer with a local AI model** ([local mode](local-mode.md)).
+Every other deployment target is go-to-market scope. The list below records what exists for all of them.
+
+| # | Local mode | Status |
+| --- | --- | --- |
+| L1 | Desktop app runs the game itself: no Docker or account; saves on your computer | done on Linux (virtual display, stand-in model); **open: on your PC** |
+| L2 | Talk to your character with Ollama; it acts on its own while the app is open | done with a stand-in model; **open: with Ollama on your PC** |
+| L3 | Windows installer with local mode inside | **open: not built or installed yet** |
+
+**Before that change, the goal was:** you clone the repository on your Windows PC, run one command, sign in, create a character and look
 after it, in a web browser and in the desktop app.
 
 Status: **done** = run and checked in CI or a build machine, not yet on your PC; **open** = still to do.

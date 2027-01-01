@@ -6,7 +6,7 @@ import { describe, it } from 'mocha';
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
 const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
-export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell');
+export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess');
 `;
 registerHooks({
   resolve: (specifier, context, next) => (specifier === 'electron' ? { url: 'electron:fake', shortCircuit: true } : next(specifier, context)),
@@ -14,8 +14,8 @@ registerHooks({
 });
 
 /** Starts the app once with the given settings and returns everything it did. */
-async function start({ tag, argv = [], env, packaged = false, platform = process.platform }) {
-  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {} };
+async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local }) {
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [] };
   class BrowserWindow {
     static all = [];
     static getAllWindows() { return BrowserWindow.all; }
@@ -32,8 +32,15 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
   }
   globalThis.electron = {
     BrowserWindow,
-    app: { isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
-    session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; } } },
+    // The background process either reports where the local game is listening, or stops.
+    utilityProcess: {
+      fork: (script, args, options) => {
+        done.forked.push(options.env);
+        return { on: (name, f) => { if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local)); } };
+      },
+    },
+    app: { getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
+    session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
     shell: { openExternal: (url) => { done.opened.push(url); } },
   };
   const before = { argv: process.argv, url: process.env.AIWORLD_URL, resources: process.resourcesPath, platform: process.platform };
@@ -43,7 +50,7 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
   Object.defineProperty(process, 'platform', { value: platform });
   try {
     await import('../main.js?' + tag);
-    await Promise.resolve();
+    await new Promise((resolve) => { setImmediate(resolve); });
     done.app['window-all-closed']();
   } finally {
     process.argv = before.argv;
@@ -94,5 +101,15 @@ describe('desktop window', () => {
     assert.equal(app.windows.length, 2);
     const packaged = await start({ tag: 'packaged', packaged: true });
     assert.deepEqual(packaged.loaded, ['/res/web/index.html']);
+  });
+  it('runs the game on this computer, and only its own window holds the key', async () => {
+    const app = await start({ tag: 'local', local: { url: 'http://127.0.0.1:47615/', token: 't' } });
+    assert.deepEqual(app.loaded, ['http://127.0.0.1:47615/']);
+    assert.equal(app.forked[0].AIWORLD_DATA, '/data');
+    assert.deepEqual(app.cookies, [{ url: 'http://127.0.0.1:47615/', name: 'aiworld_local', value: 't', httpOnly: true, sameSite: 'strict' }]);
+    let stopped = false, answer;
+    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
+    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
+    assert.deepEqual([stopped, answer], [false, true]);
   });
 });

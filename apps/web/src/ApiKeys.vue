@@ -4,7 +4,7 @@ import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonLabel } from '@ionic/vue';
 import ChoiceSelect from './ChoiceSelect.vue';
-import { createKey, deleteKey, hasGateway, listKeys, type ApiKey } from './api';
+import { createKey, deleteKey, keysHere, listKeys, type ApiKey } from './api';
 import { explain, store } from './store';
 
 const { t, d } = useI18n();
@@ -25,7 +25,7 @@ async function run(work: () => Promise<void>) {
     explain(e);
   }
 }
-onMounted(async () => { if (await hasGateway() && store.me) await run(() => Promise.resolve()); });
+onMounted(async () => { if (await keysHere() && store.me) await run(() => Promise.resolve()); });
 const add = () => run(async () => { made.value = await createKey(name.value.trim(), Number(days.value)); name.value = ''; });
 const remove = (id: string) => run(() => deleteKey(id));
 </script>

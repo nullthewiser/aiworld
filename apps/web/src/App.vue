@@ -39,7 +39,8 @@ const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c
 watch(() => store.me, (after, before) => {
   if (after && settings.notify) announce(news(before, after), (n) => t('notice.' + n.key, { name: n.name }), notifier());
 });
-useIntervalFn(() => { if (settings.notify && store.me) void refresh(); }, 60_000);
+// Characters act on their own, so keep the screen current.
+useIntervalFn(() => { if (store.me) void refresh(); }, 15_000);
 
 const state = shallowRef(newState());
 // Show the shared animal when a server answers, otherwise simulate locally.

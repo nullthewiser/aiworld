@@ -47,6 +47,7 @@ nav:
       - Guidelines: guidelines.md
       - Portability and consoles: portability.md
       - Backup and restore: backup.md
+      - Local mode: local-mode.md
       - Build the world: build.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md
