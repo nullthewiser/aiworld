@@ -1,8 +1,9 @@
 name: ci
 on:
   pull_request:
-  push: { branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**'] }
+  push: { branches: [main, develop, 'release/**', 'hotfix/**'] }
 # Branches under ai/ trigger nothing: they are verified locally, then promoted (scripts/promote.ps1).
+# feature/ branches run on their pull request only, so one commit is not checked twice.
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 env:
   ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
@@ -80,12 +81,18 @@ jobs:
       - run: ./scripts/k3d-e2e.ps1
         shell: pwsh
   # The same gate as on your machine: audits, analyzers, secret and vulnerability scans. Hard failures.
+  # Grouped, so that a run does not wait for a dozen runners; the log names each check that failed.
   quality:
+    name: quality (${{ matrix.group }})
     if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { check: [suppressions, evals, types, lint, powershell, duplication, audit, dotnet, secrets, sast, trivy, osv] }
+      matrix:
+        include:
+          - { group: code, checks: suppressions evals types lint duplication audit }
+          - { group: services, checks: powershell dotnet }
+          - { group: scans, checks: secrets sast trivy osv }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -93,7 +100,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
-      - run: ./scripts/quality.ps1 ${{ matrix.check }}
+      - run: ./scripts/quality.ps1 ${{ matrix.checks }}
         shell: pwsh
   # Unit and pipeline tests with coverage; reports are kept with the run.
   tests:
