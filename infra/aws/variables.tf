@@ -14,6 +14,10 @@ variable "certificate_arn" {
   description = "An ACM certificate for the domain, in us-east-1 (CloudFront reads certificates from there)."
   type        = string
 }
+variable "balancer_certificate_arn" {
+  description = "An ACM certificate for the same domain in the region you deploy to, for the load balancer."
+  type        = string
+}
 variable "image_tag" {
   description = "The tag you pushed to the repository in the 'repository' output. Tags cannot be overwritten."
   type        = string

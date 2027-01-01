@@ -18,8 +18,8 @@ The `aws` and `gcp` targets are billed for more parts than one server. Price the
 before applying. Neither has been applied to a real account yet: they pass `validate` and the security scan.
 
 ## AWS
-1. Get a certificate for your domain in **us-east-1** (AWS Certificate Manager).
-2. `pwsh scripts/deploy.ps1 -Target aws -Apply -- -var domain=play.example.org -var certificate_arn=<arn> -var image_tag=v1`
+1. In AWS Certificate Manager, get a certificate for your domain in **us-east-1** and another in your region.
+2. `pwsh scripts/deploy.ps1 -Target aws -Apply -- -var domain=play.example.org -var certificate_arn=<us-east-1 arn> -var balancer_certificate_arn=<regional arn> -var image_tag=v1`
 3. Push the image to the `repository` output with that tag (`docker build`, `docker tag`, `docker push`, after
    `aws ecr get-login-password`). The container starts once it is there.
 4. Point your domain at the `address` output.

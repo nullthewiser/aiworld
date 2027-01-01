@@ -6,6 +6,12 @@ resource "aws_lb" "app" {
   subnets                    = [aws_subnet.private.id]
   security_groups            = [aws_security_group.balancer.id]
   enable_deletion_protection = true
+  # Network balancers record connections on their TLS listeners.
+  access_logs {
+    bucket  = aws_s3_bucket.logs.id
+    enabled = true
+  }
+  depends_on = [aws_s3_bucket_policy.logs]
 }
 resource "aws_lb_target_group" "app" {
   name        = var.name
@@ -20,8 +26,10 @@ resource "aws_lb_target_group" "app" {
 }
 resource "aws_lb_listener" "app" {
   load_balancer_arn = aws_lb.app.arn
-  port              = 80
-  protocol          = "TCP"
+  port              = 443
+  protocol          = "TLS"
+  certificate_arn   = var.balancer_certificate_arn
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   default_action {
     type             = "forward"
     target_group_arn = aws_lb_target_group.app.arn
@@ -84,7 +92,7 @@ resource "aws_cloudfront_vpc_origin" "app" {
     arn                    = aws_lb.app.arn
     http_port              = 80
     https_port             = 443
-    origin_protocol_policy = "http-only"
+    origin_protocol_policy = "https-only"
     origin_ssl_protocols {
       items    = ["TLSv1.2"]
       quantity = 1

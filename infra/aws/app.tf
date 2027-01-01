@@ -7,10 +7,12 @@ resource "aws_ecr_repository" "app" {
 resource "aws_cloudwatch_log_group" "app" {
   name              = var.name
   retention_in_days = 30
+  kms_key_id        = aws_kms_key.data.arn
 }
 resource "aws_efs_file_system" "data" {
-  encrypted = true
-  tags      = { Name = "${var.name}-data" }
+  encrypted  = true
+  kms_key_id = aws_kms_key.data.arn
+  tags       = { Name = "${var.name}-data" }
 }
 resource "aws_efs_mount_target" "data" {
   file_system_id  = aws_efs_file_system.data.id

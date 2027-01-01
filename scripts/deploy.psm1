@@ -1,6 +1,9 @@
 # What each deployment target runs. The targets themselves are data in infra/targets.json.
 function Get-DeployTarget {
-    <# .SYNOPSIS Every target, or the named one. #>
+    <#
+    .SYNOPSIS
+    Every target, or the named one.
+    #>
     [CmdletBinding()]
     param([string] $Path = "$PSScriptRoot/../infra/targets.json", [string] $Name)
     $all = Get-Content -LiteralPath $Path -Raw | ConvertFrom-Json -AsHashtable
@@ -15,6 +18,7 @@ function Get-DeployCommand {
     The commands that deploy a target, in order. Without -Apply they only show what would change.
     #>
     [CmdletBinding()]
+    [OutputType([System.Array])]
     param([Parameter(Mandatory)] [hashtable] $Target, [switch] $Apply, [string[]] $Extra = @())
     switch ($Target.kind) {
         'script' { , (@($Target.run) + $Extra) }
