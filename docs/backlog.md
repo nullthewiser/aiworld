@@ -12,7 +12,7 @@ session that built the MVP, **B** is the session closing out the release.
 | --- | --- | --- | --- |
 | MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | pushed, in `release/0.2`; Windows job result not seen |
 | VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | written, not tested |
-| GitLab, Azure DevOps and CodeBuild pipelines; world bridge request signing | A | `ai/sources` | writing |
+| GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
 | Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
 | Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
 | Stop or change an action part-way | B | `ai/change-action` | writing |
