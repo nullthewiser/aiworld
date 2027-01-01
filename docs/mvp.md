@@ -16,6 +16,7 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 | 7 | Your own AI drives your character (local Ollama or a hosted provider) | open: library and demo server only, not linked to accounts |
 | 8 | Notifications in browser and desktop | **open** |
 | 9 | Android app side-loaded, pointing at your PC over your network | **open** (an APK builds in CI; it has no server setting yet) |
+| 11 | Marketing site: what it is, download, support, contribute | built; needs Pages on and a merge to `main`; donation link and support email not set up |
 | 10 | Quality gate green | **open**: lint findings and three cloud Terraform findings |
 
 ## Order of work
@@ -24,7 +25,7 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 ## Try it (Windows)
 Install Docker Desktop, Git and Node 24, then:
 
-    git clone https://github.com/nullthewiser/aiworld
+    git clone -b develop https://github.com/nullthewiser/aiworld
     cd aiworld
     npm ci
     npm run stack

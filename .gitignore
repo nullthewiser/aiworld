@@ -16,3 +16,4 @@ obj/
 infra/stack/.env
 backend.hcl
 reports/
+site/

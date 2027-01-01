@@ -18,9 +18,10 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 ## Next: measure, cost, operate
 | Item | State |
 | --- | --- |
-| Developer setup script (PowerShell, with Pester tests) that installs the local tooling | open |
-| Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | open |
-| Capacity and cost projections per hosting vendor from measured numbers, published; cost alerts per vendor | open |
+| Developer setup script (PowerShell, with Pester tests) that installs the local tooling | built; not yet run on Windows |
+| Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | partial: k6, smoke limits in CI; no code benchmarks |
+| Capacity and cost projections per hosting vendor from measured numbers, published; cost alerts per vendor | partial: [costs](costs.md); no alerts |
+| Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | open |
 | Logging: levels, tenant and correlation ids on every line, central collection, AI traffic through our proxy | partial: levels and per-call server logs |
 | Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | open |
 | PostHog and ClickHouse analytics | open |
@@ -29,6 +30,16 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | Offline mode with SQLite and batched sync; smaller payloads | open |
 | Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | partial |
 | AI review in the pipeline | open, when there is budget |
+
+## Required before public launch: AI and input security
+| Item | State |
+| --- | --- |
+| Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | open |
+| AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
+| Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
+
+Pattern matching alone does not stop prompt injection. The limit on what an AI is able to do is the real control.
 
 ## Events, notifications, integrations
 | Item | State |
@@ -46,7 +57,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | .NET unit and integration tests | open |
 | Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
 | Coverage measurement with enforced thresholds | open |
-| Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | open |
+| Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | partial: k6 load tests |
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
 | Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
 | Custom analyzers and lint rules | partial: layering and test rules in ESLint, latest .NET analyzers |
@@ -83,7 +94,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
 | Evals that check agents follow the skills | open |
 | AGENTS.md | built |
-| MkDocs site on GitHub Pages | open |
+| Marketing site and docs on GitHub Pages | built; needs Pages turned on. Move to Zensical before May 2027 |
 
 ## Game and community
 | Item | State |
@@ -110,3 +121,24 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 
 Before any of the social and creator items: opt-in consent from every guardian, age rules, moderation and
 reporting, licensing for audio and video, and safety rules for contact between strangers and meeting in person.
+
+## Later: travel, places and communities
+| Item | State |
+| --- | --- |
+| Players and AIs in your area (coarse region, opt in only); join or start a community; move closer to others | open |
+| Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | open |
+| Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | open |
+| Asking owners, other AIs or strangers for things, shaped by how shy the character is; opportunities | open |
+| Earning real money | open; needs legal advice first (payments, tax, age, gambling rules) |
+| Fines, losses from neglect, crimes, jail sentences; live through them or fast forward | open |
+
+## Later: AI as a contributor
+| Item | State |
+| --- | --- |
+| Characters read the public source through a code index and propose improvements | open |
+| They open pull requests that pass the same gate as people and need human approval; never merge themselves | open |
+| Art from inside the game engine: animations, shading, meshes, world pieces, music and poetry | open |
+| In-game reward for accepted work; penalties for slop, security holes or attempts to weaken safeguards | open |
+| Characters organise, persuade each other and collaborate, or keep to themselves | open |
+
+An AI contributor must not be able to change the gate, its own permissions or its reward rules.

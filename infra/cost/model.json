@@ -1,0 +1,13 @@
+{
+  "checked": "2026-12-31",
+  "measured": { "players": 300, "requestsPerSecond": 143, "p95Ms": 97, "responseKiB": 1.1, "machine": "2 vCPU, 8 GB, shared with the load generator" },
+  "assumed": { "requestsPerPlayerSecond": 0.5, "shareOfDailyPlayersOnlineAtPeak": 0.1 },
+  "plans": [
+    { "vendor": "Hetzner", "plan": "CPX22", "vcpu": 2, "gb": 4, "usd": 23.59, "transferGB": 20000, "note": "EU price with IPv4, before tax", "source": "https://stackrates.ai/hosting/hetzner/" },
+    { "vendor": "DigitalOcean", "plan": "Basic 2 vCPU", "vcpu": 2, "gb": 4, "usd": 24.00, "transferGB": 4000, "note": "", "source": "https://www.digitalocean.com/pricing/droplets" },
+    { "vendor": "AWS Lightsail", "plan": "4 GB bundle", "vcpu": 2, "gb": 4, "usd": 24.00, "transferGB": 4000, "note": "load balancer $18", "source": "https://aws.amazon.com/lightsail/pricing" },
+    { "vendor": "AWS EC2", "plan": "t4g.medium", "vcpu": 2, "gb": 4, "usd": 24.53, "transferGB": 0, "note": "ARM; disk, address and traffic extra", "source": "https://calculator.holori.com/aws/ec2/t4g.medium/us-east-1" },
+    { "vendor": "Google Cloud", "plan": "e2-medium", "vcpu": 2, "gb": 4, "usd": 24.46, "transferGB": 0, "note": "shared CPU; disk and traffic extra", "source": "https://www.economize.cloud/resources/gcp/pricing/compute-engine/e2-medium/" },
+    { "vendor": "Azure", "plan": "B2s v2", "vcpu": 2, "gb": 8, "usd": 60.74, "transferGB": 0, "note": "burstable; disk and traffic extra", "source": "https://www.economize.cloud/resources/azure/pricing/virtual-machine/b2sv2/" }
+  ]
+}

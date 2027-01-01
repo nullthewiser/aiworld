@@ -1,0 +1,51 @@
+site_name: AI World
+site_description: A community world where you raise an AI creature. Bring your own AI.
+site_url: https://nullthewiser.github.io/aiworld/
+repo_url: https://github.com/nullthewiser/aiworld
+theme:
+  name: material
+  features: [navigation.tabs, content.code.copy]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: { icon: material/weather-night, name: Dark mode }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: { icon: material/weather-sunny, name: Light mode }
+extra_javascript: [javascripts/releases.js]
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - pymdownx.superfences:
+      custom_fences:
+        - { name: mermaid, class: mermaid, format: !!python/name:pymdownx.superfences.fence_code_format }
+exclude_docs: |
+  requirements.txt
+nav:
+  - Home: index.md
+  - Download: download.md
+  - Get involved: support.md
+  - Play and run:
+      - Getting started: getting-started.md
+      - Prerequisites: prerequisites.md
+      - Local stack: stack.md
+      - AI setup: ai.md
+      - Platforms: platforms.md
+  - Build:
+      - Architecture: architecture.md
+      - Security: security.md
+      - Privacy: privacy-and-social.md
+      - Rules: rules.md
+      - CI and CD: ci-cd.md
+      - Dependencies: dependencies.md
+      - Decisions:
+          - Game server: adr/0001-nakama-backend.md
+          - Rules as data: adr/0002-rules-as-data.md
+          - World adapters: adr/0003-world-adapters.md
+      - Gap audit: gap-audit.md
+  - Plans and costs:
+      - Costs: costs.md
+      - Performance: performance.md
+      - MVP: mvp.md
+      - Backlog: backlog.md

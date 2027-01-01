@@ -32,6 +32,11 @@ async function signIn(player, name) {
 try {
   const ann = await open(), bo = await open();
   assert.equal((await ann.api('/bff/rpc/me')).status, 401, 'signed-out calls are refused');
+  const cache = async (path) => (await ann.page.request.get(base + path)).headers()['cache-control'];
+  const asset = await ann.page.locator('script[type="module"]').getAttribute('src');
+  assert.equal(await cache('/' + asset.replace(/^\.?\//, '')), 'public, max-age=31536000, immutable', 'versioned files are kept');
+  assert.equal(await cache('/'), 'no-cache', 'the page is rechecked so a release shows up');
+  assert.equal(await cache('/bff/user'), 'no-store', 'account data is never stored');
   await signIn(ann, 'ann' + run);
   await signIn(bo, 'bo' + run);
   const cookies = await ann.page.context().cookies();

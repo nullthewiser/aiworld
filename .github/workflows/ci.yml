@@ -59,6 +59,12 @@ jobs:
       - run: npm run stack
       - run: npm run test:stack
       - run: npm run test:zero-trust
+      # Fails the build if errors reach 1% or 95th percentile latency reaches 500 ms.
+      - run: ./scripts/load.ps1 -Scenario smoke
+        shell: pwsh
+      - if: always()
+        uses: ./.github/actions/artifact
+        with: { name: load-results, path: reports/load }
       - if: failure()
         run: docker compose -f infra/stack/compose.yaml --env-file infra/stack/.env logs --tail 100
       - if: always()

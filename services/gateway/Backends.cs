@@ -12,6 +12,8 @@ static class Backends
 {
     public static void AddBackends(this IServiceCollection services, GatewayOptions options, Mtls? mtls)
     {
+        services.AddMemoryCache();
+        services.AddSingleton<Sessions>();
         var nakama = services.AddGrpcClient<NakamaApi.NakamaClient>(o => o.Address = options.NakamaGrpc);
         if (mtls is not null) nakama.ConfigurePrimaryHttpMessageHandler(() => mtls.Handler());
         services.AddRateLimiter(o =>
