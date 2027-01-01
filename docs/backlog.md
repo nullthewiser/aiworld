@@ -17,11 +17,12 @@ session that built the MVP, **B** is the session closing out the release.
 | Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` (`595bfbe`) | done: local checks pass, every screen walked in a browser, packaged Linux build run |
 | Take `ai/local-desktop` (`595bfbe`) into `release/0.2`, then rebuild the Windows installer | B | `release/0.2` (`ae04cc0`) | merged, local checks pass, plus a test for the backup script (CI failed at 99.68%); installer building. `66f2d10` not taken: untested |
 | Open AI-loop features for the desktop MVP: senses (weather, nearby, your messages), memory in the app, change action | A | `ai/local-desktop` (`e6f35af`) | built and validated: unit (100%), browser, quality gate, .NET, Pester, packaged app with real Ollama |
-| Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | merged and checked; installer building |
+| Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | done: CI green, Windows installer built |
+| MVP proof run on the shipped local bundle (`0e829a1`), stand-in model | B | | passed: create, care, talk, stop, restart keeps the save, download data, delete account |
 | All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw) and MVP launch gap analysis | A | `ai/local-desktop` | in progress |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
-| Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | building, with the AI-loop features; not yet installed |
+| Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | built with the AI-loop features; not yet installed on a PC |
 | Tag `v0.2.0-beta.1` (B's session may push branches, not tags) | owner | | open |
 | First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
 | Pages, donation link, support email, sign-in providers | owner | | open |
@@ -49,6 +50,18 @@ arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close tha
 the AI model is picked in Settings (the open MVP row), deleting the account removes character memories, Stop reaches the
 running loop, one copy of the app at a time, an error box if the game cannot start, and a plain message when no model
 answers. Please merge it into `release/0.2` before the installer you hand the owner.
+
+## Hardening the MVP release (owner, 2027-01-01 13:58)
+Claim a row in the table above before starting one. Fixes go on `release/0.2`.
+
+| Item | State |
+| --- | --- |
+| Install and run on the owner's Windows PC with Ollama | open (owner); gates the rest |
+| Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | open: owner to decide, off by default suggested |
+| Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | open |
+| Start the packaged Windows app in CI and check it answers | open |
+| Code signing, so Windows does not warn | open (needs the owner's certificate) |
+| Damaged or old save file: the app should say what to do and keep a copy | open |
 
 ## Next: needed before going live
 | Item | State |
