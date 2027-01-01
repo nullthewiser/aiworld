@@ -9,7 +9,7 @@ export function simulatedWorld(clock: Clock): World {
   return {
     observe() {
       advance(pet, clock.now());
-      return Promise.resolve({ name: pet.name, species: pet.species, stage: stage(pet, clock.now()), needs: { ...pet.needs }, busyUntil: pet.busyUntil ?? 0, retired: retired(pet, clock.now()) });
+      return Promise.resolve({ name: pet.name, species: pet.species, stage: stage(pet, clock.now()), needs: { ...pet.needs }, busyUntil: pet.busyUntil ?? 0, retired: retired(pet, clock.now()), at: pet.at, pace: pet.pace });
     },
     act(doing) {
       liveOn(pet, owner, doing, clock.now());
@@ -43,7 +43,7 @@ export function serverWorld(login: KeyLogin): World {
   }
   const observation = (pet: PetView): Observation => {
     if (!pet.needs) throw new Error('only a guardian can run a character');
-    return { name: pet.name, species: pet.species, stage: pet.stage, needs: pet.needs, busyUntil: pet.busyUntil ?? 0, retired: pet.retired };
+    return { name: pet.name, species: pet.species, stage: pet.stage, needs: pet.needs, busyUntil: pet.busyUntil ?? 0, retired: pet.retired, at: pet.at, pace: pet.pace };
   };
 
   return {
@@ -52,8 +52,9 @@ export function serverWorld(login: KeyLogin): World {
       if (!petId) throw new Error('create a character first');
       return observation(await rpc<PetView>('pet_get', { petId }));
     },
-    async act(doing) {
-      return { busyUntil: (await rpc<PetView>('pet_live', { petId, doing })).busyUntil ?? 0 };
+    async act(doing, used) {
+      const report = used && { inputTokens: used.inputTokens, outputTokens: used.outputTokens };
+      return { busyUntil: (await rpc<PetView>('pet_live', { petId, doing, used: report })).busyUntil ?? 0 };
     },
   };
 }

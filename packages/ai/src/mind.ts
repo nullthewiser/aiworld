@@ -1,15 +1,18 @@
 // The endless loop: look around, decide, act, and look again when the action is done.
 // How fast it goes is the model's answer time plus the time the action takes.
+import { around } from '../../domain/src/living.ts';
 import { DOINGS, mind, type Doing } from '../../domain/src/mind.ts';
+import type { Pace } from '../../domain/src/pet.ts';
+import type { Used } from '../../domain/src/living.ts';
 import { pickWord } from './decide.ts';
 import { remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
-export interface Observation { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean }
+export interface Observation { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
 export interface World {
   observe(): Promise<Observation>;
-  /** Starts the action and says when it ends. */
-  act(doing: Doing): Promise<{ busyUntil: number }>;
+  /** Starts the action and says when it ends. used: what thinking about it took, when a model was asked. */
+  act(doing: Doing, used?: Used): Promise<{ busyUntil: number }>;
 }
 export interface Clock { now(): number; sleep(ms: number): Promise<void> }
 export interface Store { load(): Memory[]; save(entries: Memory[]): void }
@@ -27,7 +30,6 @@ export interface MindOptions {
   notes?: string;
 }
 
-const NOTES_LIMIT = 4000;
 const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies Record<string, Doing>;
 
 // What they do without thinking: look after the lowest need.
@@ -39,24 +41,28 @@ export function habit(needs: Observation['needs']): Doing {
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
   const recent = memories.slice(-5).map((m) => m.text).join(' ') || 'Nothing yet.';
-  const taught = notes.trim().slice(0, NOTES_LIMIT);
+  const taught = [seen.pace?.notes, notes].join('\n').trim().slice(0, mind.limits.notes);
+  const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
+  const where = seen.at ? `You are at the ${seen.at}. ` : '';
   return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
-    `You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
+    `${where}Places: ${town}. Getting there takes that long. You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
 export function createMind(options: MindOptions) {
   const { world, clock, store } = options;
-  const perHour = options.maxThoughtsPerHour ?? mind.maxThoughtsPerHour;
-  const limit = { bytes: options.memoryBytes ?? mind.memoryBytes, halfLifeHours: mind.memoryHalfLifeHours };
   let thoughts: number[] = [];
   let memories = store.load();
+
+  // The runner's own settings win; otherwise what the guardians chose in the app.
+  const perHour = (seen: Observation) => options.maxThoughtsPerHour ?? seen.pace?.thoughtsPerHour ?? mind.maxThoughtsPerHour;
+  const limit = (seen: Observation) => ({ bytes: options.memoryBytes ?? seen.pace?.memoryBytes ?? mind.memoryBytes, halfLifeHours: mind.memoryHalfLifeHours });
 
   async function decide(seen: Observation): Promise<Omit<Step, 'until'>> {
     const habitual = habit(seen.needs);
     // A pressing need is handled by habit, which costs nothing.
     if (Math.min(...Object.values(seen.needs)) < mind.urgentBelow) return { doing: habitual, why: 'urgent' };
     thoughts = thoughts.filter((at) => at > clock.now() - 3_600_000);
-    if (thoughts.length >= perHour) return { doing: habitual, why: 'ration' };
+    if (thoughts.length >= perHour(seen)) return { doing: habitual, why: 'ration' };
     thoughts.push(clock.now());
     const answer = await options.think(prompt(seen, memories, options.notes));
     const chosen = answer ? pickWord(answer.text, DOINGS) : undefined;
@@ -73,8 +79,8 @@ export function createMind(options: MindOptions) {
       return undefined;
     }
     const choice = await decide(seen);
-    const { busyUntil } = await world.act(choice.doing);
-    memories = remember(memories, { at: clock.now(), text: `I chose to ${choice.doing}.`, importance: mind.actions[choice.doing].importance }, limit);
+    const { busyUntil } = await world.act(choice.doing, choice.answer);
+    memories = remember(memories, { at: clock.now(), text: `I chose to ${choice.doing}.`, importance: mind.actions[choice.doing].importance }, limit(seen));
     store.save(memories);
     // Never spin, even if the world says the action is already over.
     await clock.sleep(Math.max(1000, busyUntil - clock.now()));

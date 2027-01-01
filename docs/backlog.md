@@ -194,10 +194,13 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 
 | Item | Status |
 | --- | --- |
-| Senses from the game: place, weather, nearby characters, guardian messages | open |
+| Senses from the game: place and travel time | built |
+| Senses from the game: weather, nearby characters, guardian messages | open |
 | Bench results for common local models and hardware | open |
-| Loop usage and memory shown on the profile and admin dashboards | open |
-| Model and pace settings in the app, and a packaged runner | open |
+| Loop usage shown to guardians (as the runner reports it) | built |
+| Memory contents in the app; loop usage on the admin dashboards | open |
+| Pace, memory allowance and taught notes in the app | built |
+| Choosing the loop's model in the app, and a packaged runner | open |
 | Platform-hosted loops, metered per account | open |
 | Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
@@ -205,11 +208,34 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Trading or giving away spare allowance; real money only after legal advice | open |
 | One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
 | Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
-| Add context and skills in the app, per character, with platform defaults and reviewed sharing | open, runner reads local files today |
+| Skills per character with platform defaults and reviewed sharing | open; free-text notes are built |
 | Media shrinking for context and storage (images, audio, video), with retention | open |
 | Per-item and per-source access grants between people, characters and games, enforced on the server | open |
 | Private journals and memories a character chooses whether to share | open |
 | Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |
+
+### Time, distance and resources
+Decisions take effect at the speed of the world, and that paces how often a model is asked.
+
+| Item | Status |
+| --- | --- |
+| Actions happen at places; getting there adds time; the character is told the times | built |
+| Abandon or change an action or journey part-way, with effects earned in proportion | open |
+| Ways to travel (walk, car, train, plane): quicker costs more | open |
+| Long journeys can be skipped ahead, but never made instant | open |
+| Money and other resources can rule an option out | open |
+| Characters learn about places and routes, and use that when deciding | open |
+
+### Memory as a "brain"
+After the MVP: take experiences in (ingestion and digestion), find them again (retrieval, RAG) and connect them
+(a knowledge graph).
+
+| Item | Status |
+| --- | --- |
+| Size-limited memory that forgets the least important, oldest first | built, on the runner |
+| Separate, limited allowances for the platform, each environment and each character | open |
+| Ingestion, retrieval and knowledge graph behind one interface, using a maintained AI toolkit (AI SDK and alternatives to be compared, licences checked) | open |
+| Choose what to keep or forget, pay for more, or trade | open |
 
 ## Later: workflows and automation (after the MVP)
 | Item | Status |

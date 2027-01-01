@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { sceneFor } from '@creature/domain';
 import level from '../../../levels/town.json' with { type: 'json' };
 import type { Renderer } from '../src/town.ts';
-import type { ActionName } from '@creature/core';
 
 const { createTown } = await import('../src/town.ts');
 
@@ -39,15 +38,15 @@ describe('town', () => {
 
   it('walks the animal to where its action happens and changes with the weather', async () => {
     const gpu = stand();
-    const chosen: { action?: ActionName } = {};
+    const chosen: { place?: string } = {};
     let drawn = 0;
-    const town = await createTown(host(), { places: structuredClone(level.places), editing: false, target: () => chosen.action, drawn: () => { drawn++; } }, () => gpu.renderer);
+    const town = await createTown(host(), { places: structuredClone(level.places), editing: false, target: () => chosen.place, drawn: () => { drawn++; } }, () => gpu.renderer);
     gpu.frames(1);
     const { scene } = gpu.seen;
     assert.ok(scene);
     const animal = shape(scene, 'SphereGeometry');
     const start = animal.position.clone();
-    chosen.action = 'swim';
+    chosen.place = 'pond';
     gpu.frames(120);
     assert.ok(Math.hypot(animal.position.x - start.x, animal.position.z - start.z) > 2, 'it walked');
     assert.equal(drawn, 121);

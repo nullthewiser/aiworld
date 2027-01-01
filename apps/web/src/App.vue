@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
-import { newState, tick } from '@creature/core';
+import { ACTIONS, newState, tick } from '@creature/core';
 import { abilityFor } from '@creature/domain';
 import profile from '../../../packages/core/config/animal.json';
 import GameWorld from './GameWorld.vue';
@@ -70,7 +70,7 @@ onUnmounted(() => { clearInterval(timer); });
       <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
       <template v-if="page === 'world'">
-      <GameWorld :action="own ? undefined : state.last" :color="own?.color" :scene="weather?.scene" />
+      <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :scene="weather?.scene" />
       <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
       <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
       <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>

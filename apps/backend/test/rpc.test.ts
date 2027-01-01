@@ -62,6 +62,19 @@ describe('own pet', () => {
   });
 });
 
+describe('a character’s own loop', () => {
+  it('is paced by a guardian and reports where they are and what it used', () => {
+    assert.deepEqual(pets.live(a(), { petId: id, doing: 'eat' }).pace, { thoughtsPerHour: 60, memoryBytes: 65536, notes: '' });
+    const set = pets.mind(a(), { petId: id, thoughtsPerHour: 5, memoryBytes: 8192, notes: 'Likes rain.' });
+    assert.equal(set.pace?.notes, 'Likes rain.');
+    const later = server.call(ann, Date.UTC(2027, 0, 1, 2));
+    const now = pets.live(later, { petId: id, doing: 'rest', used: { inputTokens: 7, outputTokens: 1 } });
+    assert.equal(now.at, 'lodge');
+    assert.deepEqual([now.loop?.[0]?.actions, now.loop?.[0]?.thoughts, now.loop?.[0]?.inputTokens], [2, 1, 7]);
+    assert.throws(() => pets.mind(b(), { petId: id, thoughtsPerHour: 5, memoryBytes: 8192, notes: '' }), { message: 'you are not a guardian' });
+  });
+});
+
 describe('other people', () => {
   it('see nothing until friends and visits are on', () => {
     assert.throws(() => social.get(b(), { petId: id }));

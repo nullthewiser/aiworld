@@ -1,0 +1,42 @@
+<script setup lang="ts">
+// How a character's own loop runs: where they are, its pace, what you taught them and what it used.
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
+import { DAY, defaultPace, mind, type PetView } from '@creature/domain';
+import { act } from './store';
+
+const props = defineProps<{ pet: PetView }>();
+const { t, n } = useI18n();
+const start = props.pet.pace ?? defaultPace();
+const thoughts = ref(String(start.thoughtsPerHour));
+const memory = ref(String(start.memoryBytes / 1024));
+const notes = ref(start.notes);
+const days = computed(() => [...(props.pet.loop ?? [])].reverse());
+
+const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Number(thoughts.value), memoryBytes: Number(memory.value) * 1024, notes: notes.value }, t('done'));
+</script>
+
+<template>
+  <h3>{{ t('mind.title') }}</h3>
+  <p>{{ pet.at ? t('mind.at', { place: t('mind.place.' + pet.at) }) : t('mind.nowhere') }}</p>
+  <p>{{ t('mind.help') }}</p>
+  <ion-item><ion-input v-model="thoughts" type="number" min="0" :max="mind.maxThoughtsPerHour" :label="t('mind.thoughts')" /></ion-item>
+  <ion-item><ion-input v-model="memory" type="number" :min="mind.limits.minMemoryBytes / 1024" :max="mind.memoryBytes / 1024" :label="t('mind.memory')" /></ion-item>
+  <ion-item><ion-textarea v-model="notes" :maxlength="mind.limits.notes" :label="t('mind.notes')" label-placement="stacked" auto-grow /></ion-item>
+  <ion-button @click="save">{{ t('mind.save') }}</ion-button>
+  <p v-if="!days.length">{{ t('mind.unused') }}</p>
+  <table v-else>
+    <caption>{{ t('mind.usage') }}</caption>
+    <thead><tr><th v-for="head in ['day', 'actions', 'thoughts', 'tokens']" :key="head" scope="col">{{ t('mind.column.' + head) }}</th></tr></thead>
+    <tbody>
+      <tr v-for="d in days" :key="d.day">
+        <td>{{ new Date(d.day * DAY).toISOString().slice(0, 10) }}</td><td>{{ n(d.actions) }}</td><td>{{ n(d.thoughts) }}</td><td>{{ n(d.inputTokens + d.outputTokens) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</template>
+
+<style scoped>
+th, td { text-align: left; padding: 0.25rem 0.75rem 0.25rem 0; }
+</style>

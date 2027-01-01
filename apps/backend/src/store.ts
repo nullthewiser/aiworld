@@ -66,7 +66,7 @@ export function view(pet: game.Pet, call: Call): game.PetView {
   const shared = { id: pet.id, name: pet.name, kind: pet.kind, species: pet.species, color: pet.color, stage: game.stage(pet, now), ageDays: game.ageDays(pet, now),
     temperament: game.temperament(pet), retired: game.retired(pet, now), achievements: pet.achievements };
   if (!isGuardian(pet, call.userId)) return shared;
-  return { ...shared, settings: pet.settings, proposals: pet.proposals, environment: pet.environment, needs: pet.needs, purse: pet.purse, jobReadyAt: pet.jobReadyAt, doing: pet.doing, busyUntil: pet.busyUntil,
+  return { ...shared, settings: pet.settings, proposals: pet.proposals, environment: pet.environment, needs: pet.needs, purse: pet.purse, jobReadyAt: pet.jobReadyAt, doing: pet.doing, busyUntil: pet.busyUntil, at: pet.at, pace: pet.pace ?? game.defaultPace(), loop: pet.loop ?? [],
     arrangement: pet.arrangement, parentFactor: game.parentFactor(pet, now), guardians: pet.guardians.map((g) => ({ userId: g.userId, share: g.share })) };
 }
 
