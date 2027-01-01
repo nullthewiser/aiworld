@@ -23,6 +23,7 @@ Installers are built by electron-builder (`npm run dist`). See `docs/`.
 ## Documentation
 
 - **Run it:** [MVP status and try-it steps](docs/mvp.md) · [local stack](docs/stack.md)
+- **Performance and cost:** [load tests](docs/performance.md) · [hosting costs](docs/costs.md)
 - **What is left:** [backlog](docs/backlog.md)
 
 Start with [getting started](docs/getting-started.md). Also: [architecture](docs/architecture.md), [local stack](docs/stack.md), [security](docs/security.md), [changing the rules](docs/rules.md), [privacy](docs/privacy-and-social.md), [prerequisites](docs/prerequisites.md), [AI setup](docs/ai.md), [dependencies](docs/dependencies.md), [CI/CD](docs/ci-cd.md), [platforms](docs/platforms.md), [gaps](docs/gap-audit.md).
