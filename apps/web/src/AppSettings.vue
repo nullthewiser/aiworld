@@ -22,7 +22,9 @@ async function notify(on: boolean) {
       <ion-select-option v-for="l in world.languages" :key="l" :value="l">{{ l }}</ion-select-option>
     </ion-select>
   </ion-item>
-  <ion-item><ion-toggle v-model="settings.weather">{{ t('weather') }}</ion-toggle></ion-item>
+  <ion-item><ion-toggle v-model="settings.offline">{{ t('offlineChoice') }}</ion-toggle></ion-item>
+  <p v-if="settings.offline" role="note">{{ t('offlineStops') }}</p>
+  <ion-item><ion-toggle v-model="settings.weather" :disabled="settings.offline">{{ t('weather') }}</ion-toggle></ion-item>
   <ion-item><ion-input v-model="settings.city" :label="t('city')" /></ion-item>
   <ion-item>
     <ion-select v-model="settings.units" :label="t('units')">

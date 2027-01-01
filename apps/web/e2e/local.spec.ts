@@ -108,3 +108,11 @@ test('starts with a welcome of your own, not a demo animal', async ({ page }) =>
   await page.getByRole('link', { name: 'Create your character' }).click();
   await expect(page.getByLabel('Name')).toBeVisible();
 });
+
+test('can be told to stay offline, and says what stops working', async ({ page }) => {
+  await page.goto(at.url);
+  await show(page, 'Settings');
+  await page.getByRole('switch', { name: 'Stay offline' }).click();
+  await expect(page.getByRole('note')).toContainText('no local weather or map');
+  await expect(page.getByRole('switch', { name: 'Use local weather' })).toBeDisabled();
+});

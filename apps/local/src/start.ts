@@ -1,5 +1,6 @@
 // Starts the whole game on this computer: saved data, rules, local AI and the front door.
 import { randomBytes } from 'node:crypto';
+import { copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { accompany } from './companion.ts';
 import { createGame } from './game.ts';
@@ -20,16 +21,31 @@ export interface Options { data: string; web: string; env: Partial<Record<string
 
 const clock = { now: Date.now, sleep: (ms: number) => new Promise<void>((done) => { setTimeout(done, ms).unref(); }) };
 
+// The format of saved games. Raise it when an older app could no longer read one correctly.
+const SAVE_VERSION = 1;
+
+// A save that cannot be read is copied aside before anything else can happen to it.
+function restore(nk: LocalNakama, path: string) {
+  const file = saved<Snapshot & { version?: number }>(path);
+  try {
+    const before = file.load();
+    if (before && (before.version ?? SAVE_VERSION) > SAVE_VERSION) throw new Error('this game was saved by a newer version of the app');
+    if (before) nk.restore(before);
+  } catch (error) {
+    copyFileSync(path, path + '.kept');
+    throw error;
+  }
+  return file;
+}
+
 export async function startLocal({ data, web, env, port = PORT, send = http, fetch: get = fetch, vault = noVault, google = googleToken }: Options) {
   const nk = new LocalNakama(send);
-  const file = saved<Snapshot>(join(data, 'game.json'));
-  const before = file.load();
-  if (before) nk.restore(before);
+  const file = restore(nk, join(data, 'game.json'));
   // A patient timeout: a model on your own computer may be slow to load.
   const settings: Record<string, string> = { AI_TIMEOUT_MS: '120000' };
   const model = await modelChoice({ file: join(data, 'ai.json'), env, game: settings, fetch: get, vault, google });
   const game = createGame(nk, settings);
-  const keep = () => { file.save(nk.snapshot()); };
+  const keep = () => { file.save({ ...nk.snapshot(), version: SAVE_VERSION }); };
 
   const memory = memories(data);
   // Memories are files beside the game, so a copy of your data has to gather them in.

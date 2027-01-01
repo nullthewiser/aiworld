@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
@@ -193,6 +193,30 @@ describe('the desktop background process', () => {
     await running.stop();
     delete host.parentPort;
     process.env = before;
+  });
+});
+
+describe('a saved game that cannot be used', () => {
+  const start = (data: string) => startLocal({ data, web: folder(), env: { AIWORLD_AI_MODEL: 'm' }, port: 0, send: model });
+  for (const [what, text, expected] of [['damaged', '{', SyntaxError], ['from a newer app', '{"version":2}', { message: 'this game was saved by a newer version of the app' }]] as const) {
+    it(`is left alone and copied aside when ${what}`, async () => {
+      const data = folder();
+      writeFileSync(join(data, 'game.json'), text);
+      await assert.rejects(start(data), expected);
+      assert.equal(readFileSync(join(data, 'game.json'), 'utf8'), text);
+      assert.equal(readFileSync(join(data, 'game.json.kept'), 'utf8'), text);
+    });
+  }
+  it('still opens a game saved before versions were marked', async () => {
+    const data = folder();
+    writeFileSync(join(data, 'game.json'), JSON.stringify(new LocalNakama(model).snapshot()));
+    await (await start(data)).stop();
+    assert.equal(existsSync(join(data, 'game.json.kept')), false);
+  });
+  it('marks what it saves with the format version', async () => {
+    const data = folder();
+    await (await start(data)).stop();
+    assert.equal((JSON.parse(readFileSync(join(data, 'game.json'), 'utf8')) as { version: number }).version, 1);
   });
 });
 
