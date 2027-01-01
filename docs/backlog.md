@@ -6,14 +6,14 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 ## Next: needed before going live
 | Item | State |
 | --- | --- |
-| Fix all lint findings (strict TypeScript rules) | open |
+| Fix all lint findings (strict TypeScript rules) | built |
 | Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, decision needed |
 | Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | open |
 | Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
 | JSON Forms for settings and integration screens | open |
 | HMAC-signed requests for the world bridge (standardwebhooks) | open |
 | Image signing (cosign) and SBOMs in publish | open |
-| Kubernetes install test passing in CI | partial: chart passes schema checks; cluster test failing |
+| Kubernetes install test passing in CI | built |
 
 ## Next: measure, cost, operate
 | Item | State |
@@ -28,7 +28,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | API gateway and load balancer; graceful degradation, queuing, survival mode, DoS and slow-DoS protection | partial: rate limit per player |
 | Canary, blue-green and rolling deployments with alarms | open |
 | Offline mode with SQLite and batched sync; smaller payloads | open |
-| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | partial |
+| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | built |
 | AI review in the pipeline | open, when there is budget |
 
 ## Required before public launch: AI and input security
@@ -54,9 +54,9 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Item | State |
 | --- | --- |
 | Test pyramid everywhere: unit, integration, end to end for services, game, web, Electron, mobile, infrastructure | partial |
-| .NET unit and integration tests | open |
+| .NET unit and integration tests | built |
 | Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
-| Coverage measurement with enforced thresholds | open |
+| Coverage measurement with enforced thresholds | built |
 | Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | partial: k6 load tests |
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
 | Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
