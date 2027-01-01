@@ -3,9 +3,14 @@ import { useI18n } from 'vue-i18n';
 import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { world } from '@creature/domain';
 import ApiKeys from './ApiKeys.vue';
+import { allowed, notifier } from './notices';
 import { settings } from './settings';
 
 const { t } = useI18n();
+const canNotify = notifier() !== undefined;
+async function notify(on: boolean) {
+  settings.notify = on && await allowed(notifier());
+}
 </script>
 
 <template>
@@ -22,5 +27,6 @@ const { t } = useI18n();
       <ion-select-option value="fahrenheit">°F</ion-select-option>
     </ion-select>
   </ion-item>
+  <ion-item v-if="canNotify"><ion-toggle :checked="settings.notify" @ion-change="notify($event.detail.checked)">{{ t('notify') }}</ion-toggle></ion-item>
   <ApiKeys />
 </template>

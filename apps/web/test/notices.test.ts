@@ -1,0 +1,43 @@
+import './dom.ts';
+import assert from 'node:assert/strict';
+import { describe, it } from 'mocha';
+import type { Me } from '@creature/domain';
+import { allowed, announce, news, notifier, type Notifier } from '../src/notices.ts';
+
+const me = (over: Partial<Record<'invites' | 'friends' | 'pets', object[]>> = {}) => ({ invites: [], friends: [], pets: [], ...over }) as unknown as Me;
+const pet = (food: number) => ({ id: 'p', name: 'Willow', needs: { food, energy: 90, joy: 90 } });
+
+const device = (permission: string, answer = permission) => {
+  const shown: string[] = [];
+  const fake = Object.assign(function (this: unknown, title: string) { shown.push(title); }, { permission, requestPermission: () => Promise.resolve(answer) });
+  return { shown, to: fake as unknown as Notifier };
+};
+
+describe('notifications', () => {
+  it('say nothing on the first look, or when nothing changed', () => {
+    const now = me({ invites: [{ petId: 'p', petName: 'Willow' }], friends: [{ userId: 'b', username: 'bo', state: 2 }], pets: [pet(5)] });
+    assert.deepEqual(news(undefined, now), []);
+    assert.deepEqual(news(now, now), []);
+  });
+
+  it('tell of invitations, friend requests and a character in need', () => {
+    const before = me({ friends: [{ userId: 'b', username: 'bo', state: 1 }], pets: [pet(80)] });
+    const after = me({ invites: [{ petId: 'x', petName: 'Fern' }], friends: [{ userId: 'b', username: 'bo', state: 2 }, { userId: 'c', username: 'cy', state: 0 }], pets: [pet(5), { id: 'q', name: 'Guest view' }] });
+    assert.deepEqual(news(before, after), [{ key: 'invite', name: 'Fern' }, { key: 'friend', name: 'bo' }, { key: 'needs', name: 'Willow' }]);
+  });
+
+  it('are shown only with permission', () => {
+    const yes = device('granted'), no = device('denied');
+    for (const d of [yes, no]) announce([{ key: 'friend', name: 'bo' }], (n) => `${n.name} wants to be friends`, d.to);
+    announce([], () => '', undefined);
+    assert.deepEqual([yes.shown, no.shown], [['bo wants to be friends'], []]);
+  });
+
+  it('are asked for when switched on', async () => {
+    assert.equal(await allowed(undefined), false);
+    assert.equal(await allowed(device('granted').to), true);
+    assert.equal(await allowed(device('default', 'granted').to), true);
+    assert.equal(await allowed(device('default', 'denied').to), false);
+    assert.equal(notifier(), (globalThis as { Notification?: unknown }).Notification);
+  });
+});

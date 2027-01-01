@@ -17,6 +17,7 @@ import { refresh, store } from './store';
 import { staffHere } from './api';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
+import { announce, news, notifier } from './notices';
 
 // The map library is large, so it only loads when asked for.
 const MapView = defineAsyncComponent(() => import('./MapView.vue'));
@@ -30,6 +31,12 @@ async function updateWeather() {
 }
 watch(() => [settings.weather, settings.city], () => void updateWeather(), { immediate: true });
 const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c * 9 / 5 + 32)} °F` : `${Math.round(c)} °C`;
+
+// While the app is open, look again every minute and tell the player what is new.
+watch(() => store.me, (after, before) => {
+  if (after && settings.notify) announce(news(before, after), (n) => t('notice.' + n.key, { name: n.name }), notifier());
+});
+let looking: ReturnType<typeof setInterval>;
 
 const state = shallowRef(newState());
 let timer: ReturnType<typeof setInterval>;
@@ -45,6 +52,7 @@ async function step() {
 }
 onMounted(() => {
   timer = setInterval(() => void step(), 2000);
+  looking = setInterval(() => { if (settings.notify && store.me) void refresh(); }, 60_000);
   void refresh();
   void staffHere().then((here) => { portal.value = here; });
 });
@@ -56,7 +64,7 @@ const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // The server checks every staff action; this only decides what to show.
 const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create', 'settings', ...(portal.value && store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
-onUnmounted(() => { clearInterval(timer); });
+onUnmounted(() => { clearInterval(timer); clearInterval(looking); });
 </script>
 
 <template>
