@@ -7,7 +7,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --publish never",
-    "test": "node --check main.js"
+    "test": "mocha test/*.test.js"
   },
   "devDependencies": {
     "electron": "45.8.3",

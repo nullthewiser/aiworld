@@ -39,7 +39,7 @@ export function buy(call: Call, req: In<'shop_buy'>): Out<'shop_buy'> {
   const { pet, version } = load(call, req.petId);
   const price = game.buy(pet, call.userId, String(req.item), req.from === 'purse' ? 'purse' : 'wallet', call.now);
   // All or nothing: if the wallet cannot cover it, the pet is not changed either.
-  const wallet = price ? [{ userId: call.userId, changeset: { coins: -price }, metadata: { item: req.item ?? '' } }] : null;
+  const wallet = price ? [{ userId: call.userId, changeset: { coins: -price }, metadata: { item: String(req.item) } }] : null;
   call.nk.multiUpdate(null, [petWrite(pet, version)], null, wallet, true);
   return { price, pet: view(pet, call) };
 }

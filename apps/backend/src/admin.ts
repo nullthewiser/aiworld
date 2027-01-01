@@ -36,6 +36,9 @@ export function report(call: Call, req: { username?: unknown; kind?: unknown; no
   return {};
 }
 
+// Asked for and not yet decided.
+const asked = <T extends Sanction>(s: T): s is T & { banRequestedBy: string } => Boolean(s.banRequestedBy) && !s.banned;
+
 export function overview(call: Call): game.Overview {
   const role = need(call, 'read', 'Report');
   const can = game.abilityFor(role);
@@ -44,7 +47,7 @@ export function overview(call: Call): game.Overview {
     site: siteOf(call),
     reports: all<game.ReportView>(call, 'reports').map((r) => ({ ...r, id: r.key })),
     staff: can.can('assign', 'Staff') ? all<{ role: game.Role }>(call, 'staff').map((s) => ({ username: nameOf(call, s.key), role: s.role })) : [],
-    banRequests: sanctions.filter((s) => s.banRequestedBy && !s.banned).map((s) => ({ username: nameOf(call, s.key), by: nameOf(call, s.banRequestedBy ?? ''), reason: s.banReason ?? '' })),
+    banRequests: sanctions.filter(asked).map((s) => ({ username: nameOf(call, s.key), by: nameOf(call, s.banRequestedBy), reason: s.banReason ?? '' })),
     audit: can.can('read', 'Audit') ? all<game.AuditView>(call, 'audit').sort((a, b) => b.at - a.at) : [],
   };
 }

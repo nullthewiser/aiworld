@@ -9,8 +9,8 @@ import '@ionic/vue/css/typography.css';
 import { createI18n } from 'vue-i18n';
 import { watchEffect } from 'vue';
 import App from './App.vue';
-import { messages } from './messages';
-import { settings } from './settings';
+import { messages } from './messages.ts';
+import { settings } from './settings.ts';
 
 const i18n = createI18n({ legacy: false, locale: settings.language, fallbackLocale: 'en', messages });
 watchEffect(() => { i18n.global.locale.value = settings.language as 'en'; document.documentElement.lang = settings.language; });

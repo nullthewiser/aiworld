@@ -1,0 +1,118 @@
+// A character and what time does to it. Everything else in the rules builds on this.
+import jsonLogic from 'json-logic-js';
+import game from '../rules/game.json' with { type: 'json' };
+import policies from '../rules/policies.json' with { type: 'json' };
+
+export const DAY = 86400000;
+export const HOUR = 3600000;
+export { game, policies };
+
+export type ActionName = keyof typeof game.actions;
+export type Need = 'food' | 'energy' | 'joy';
+export type Trait = 'trust' | 'confidence' | 'kindness' | 'sociability';
+export type Arrangement = 'single' | 'couple' | 'co-parents';
+
+export interface CareDay { day: number; done: Record<string, number> }
+export interface Guardian { userId: string; share: number; joinedAt: number; days: CareDay[] }
+export interface Invite { userId: string; from: string; share: number; arrangement: Arrangement }
+export type Visits = 'nobody' | 'friends' | 'anyone';
+export interface Settings { visits: Visits; gestures: boolean; meet: boolean }
+export interface Design {
+  kind?: 'animal' | 'person'; species?: string; color?: string;
+  traits?: Partial<Record<Trait, number>>;  // leave out for a random personality
+  environment?: boolean;               // false: upbringing never changes the personality
+}
+export interface Pet {
+  kind: 'animal' | 'person'; species: string; color: string; environment: boolean;
+  settings: Settings; proposals: { key: keyof Settings; value: unknown; approvals: string[] }[];
+  seen: Record<string, number>;
+  id: string; name: string; bornAt: number; updatedAt: number;
+  nature: Record<Trait, number>; nurture: Record<Trait, number>; needs: Record<Need, number>;
+  arrangement: Arrangement; guardians: Guardian[]; invites: Invite[];
+  purse: number; jobReadyAt: number; achievements: string[];
+  doing?: string; busyUntil?: number;
+}
+
+export class RuleError extends Error {
+  constructor(message: string) { super(message); Object.setPrototypeOf(this, RuleError.prototype); }
+}
+
+export const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
+/** Rule data that must exist; a missing entry is a broken rules file. */
+export function must<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error('missing rule data');
+  return value;
+}
+export const range = (r: number[]): [number, number] => [must(r[0]), must(r[1])];
+export const dayOf = (now: number) => Math.floor(now / DAY);
+
+export const SPECIES = game.species;
+
+// The rule files, read as the shapes the engine works with.
+export interface Effect { needs?: Partial<Record<Need, number>>; nurture?: Partial<Record<Trait, number>> }
+export interface Action extends Effect { dailyCap: number; harsh?: boolean }
+export interface Job { stages: string[]; pay: number; energy: number; cooldownHours: number }
+export const actions: Record<string, Action> = game.actions;
+export const items: Record<string, Effect & { price: number }> = game.items;
+export const jobs: Record<string, Job> = game.jobs;
+export const gestures: Record<string, Effect> = game.social.gestures;
+export const hourly: Record<string, { change: number; floor?: number }> = game.time.hourly;
+export const settingLevels: Record<string, unknown[]> = policies.settings;
+export const holds = (rule: object, facts: object): boolean => Boolean(jsonLogic.apply(rule, facts));
+export const own = (table: object, key: string) => Object.prototype.hasOwnProperty.call(table, key);
+/** An entry a player named; unknown names are refused. */
+export function pick<T>(table: Record<string, T>, key: string, what: string): T {
+  if (!own(table, key)) throw new RuleError('unknown ' + what);
+  return must(table[key]);
+}
+
+export const ageDays = (pet: Pet, now: number) => Math.floor((now - pet.bornAt) / DAY);
+export const lifespanDays = (pet: Pet) => {
+  const l = game.pet.lifespan;
+  return l.baseDays + Math.round((pet.nature.confidence - 50) / l.confidenceDivisor) + Math.round((pet.nurture.trust - 50) / l.trustDivisor);
+};
+export const retired = (pet: Pet, now: number) => ageDays(pet, now) >= lifespanDays(pet);
+export function stage(pet: Pet, now: number): string {
+  let name = must(game.stages[0]).name;
+  for (const s of game.stages) if (ageDays(pet, now) >= s.fromDay) name = s.name;
+  return name;
+}
+
+// Time passing. Absence is felt but capped: needs and trust have floors, and nobody dies of neglect.
+export function advance(pet: Pet, now: number): void {
+  const hours = Math.floor((now - pet.updatedAt) / HOUR);
+  if (hours <= 0) return;
+  const floor = (value: number, loss: number, min: number) => Math.max(Math.min(value, min), value - loss);
+  for (const k in hourly) {
+    const rule = must(hourly[k]), need = k as Need;
+    pet.needs[need] = rule.change < 0 ? floor(pet.needs[need], -rule.change * hours, must(rule.floor)) : clamp(pet.needs[need] + rule.change * hours);
+  }
+  const from = dayOf(pet.updatedAt), to = dayOf(now);
+  for (let day = from; day < to && day < from + 60; day++) {
+    const visited = pet.guardians.some((g) => g.days.some((d) => d.day === day));
+    if (!visited && pet.environment) pet.nurture.trust = floor(pet.nurture.trust, game.time.trustLostPerMissedDay, game.time.trustFloor);
+  }
+  pet.updatedAt += hours * HOUR;
+}
+
+// Nature and nurture together.
+export function temperament(pet: Pet): Record<Trait, number> {
+  const mix = (t: Trait) => Math.round(pet.nature[t] * game.pet.natureWeight + pet.nurture[t] * (1 - game.pet.natureWeight));
+  return { trust: mix('trust'), confidence: mix('confidence'), kindness: mix('kindness'), sociability: mix('sociability') };
+}
+
+export function alive(pet: Pet, now: number) {
+  if (retired(pet, now)) throw new RuleError(pet.name + ' has retired to the memory garden');
+}
+export function guardian(pet: Pet, userId: string): Guardian {
+  const g = pet.guardians.find((x) => x.userId === userId);
+  if (!g) throw new RuleError('you are not a guardian');
+  return g;
+}
+export function apply(pet: Pet, effect: Effect) {
+  const needs: Partial<Record<string, number>> = effect.needs ?? {};
+  const nurture: Partial<Record<string, number>> = effect.nurture ?? {};
+  for (const k in needs) pet.needs[k as Need] = clamp(pet.needs[k as Need] + must(needs[k]));
+  if (pet.environment) for (const k in nurture) pet.nurture[k as Trait] = clamp(pet.nurture[k as Trait] + must(nurture[k]));
+}
+

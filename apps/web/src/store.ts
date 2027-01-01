@@ -1,7 +1,7 @@
 // What the signed-in player has, shared by every screen.
 import { reactive } from 'vue';
 import type { Me, Rpc } from '@creature/domain';
-import { call, Refused, SignInNeeded } from './api';
+import { call, Refused, SignInNeeded } from './api.ts';
 
 export const store = reactive({ me: undefined as Me | undefined, status: '', signedOut: false, offline: false });
 

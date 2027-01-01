@@ -7,10 +7,11 @@ import { routerFromEnv } from '../../packages/ai/src/config.ts';
 import { decide } from '../../packages/ai/src/decide.ts';
 
 const root = resolve(import.meta.dirname, '../web/dist');
-const profile: Profile = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../packages/core/config/animal.json'), 'utf8'));
+const profile = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../packages/core/config/animal.json'), 'utf8')) as Profile;
 let state = newState();
 
-export async function buildApp() {
+/** `later` schedules the next tick; tests pass their own so nothing waits. */
+export async function buildApp(later: (run: () => Promise<void>, ms: number) => NodeJS.Timeout = (run, ms) => setTimeout(() => void run(), ms)) {
   const app = Fastify();
   const router = routerFromEnv();
   let by = 'rules';
@@ -25,12 +26,12 @@ export async function buildApp() {
     } catch (error) {
       console.error('tick failed', (error as Error).message);
     }
-    if (!closed) timer = setTimeout(step, Number(process.env.TICK_MS ?? (router ? 30_000 : 5000)));
+    if (!closed) timer = later(step, Number(process.env.TICK_MS ?? (router ? 30_000 : 5000)));
   }
   await app.register(fastifyStatic, { root });
   app.get('/api/state', () => ({ ...state, by }));
   app.get('/api/ai', () => ({ enabled: !!router, providers: router?.status() ?? [] }));
-  timer = setTimeout(step, 1000);
-  app.addHook('onClose', async () => { closed = true; clearTimeout(timer); });
+  timer = later(step, 1000);
+  app.addHook('onClose', (_app, done) => { closed = true; clearTimeout(timer); done(); });
   return app;
 }

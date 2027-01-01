@@ -95,20 +95,22 @@ function walk(body: RAPIER.RigidBody, target: Place) {
   body.setLinvel({ x: dx * speed, y: body.linvel().y, z: dz * speed }, true);
 }
 
-function stage(host: HTMLElement) {
+/** What draws the picture. The browser's graphics card by default; tests pass a stand-in. */
+export type Renderer = Pick<THREE.WebGLRenderer, 'domElement' | 'setSize' | 'setAnimationLoop' | 'render' | 'dispose'>;
+
+function stage(host: HTMLElement, renderer: Renderer) {
   const width = host.clientWidth;
   const camera = new THREE.PerspectiveCamera(50, width / HEIGHT, 0.1, 100);
   camera.position.set(0, 22, 22);
   camera.lookAt(0, 0, 0);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(width, HEIGHT);
   host.append(renderer.domElement);
   return { camera, renderer, scene: new THREE.Scene() };
 }
 
-export async function createTown(host: HTMLElement, options: TownOptions): Promise<Town> {
+export async function createTown(host: HTMLElement, options: TownOptions, draw: () => Renderer = () => new THREE.WebGLRenderer({ antialias: true })): Promise<Town> {
   await RAPIER.init();
-  const { camera, renderer, scene } = stage(host);
+  const { camera, renderer, scene } = stage(host, draw());
   const light = new THREE.HemisphereLight(0xffffff, 0x445533, 2);
   scene.add(light);
   const ground = solid(scene, new THREE.BoxGeometry(30, 1, 30), '#79a35b');

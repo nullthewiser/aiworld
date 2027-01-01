@@ -36,7 +36,7 @@ Free for noncommercial use. Commercial use needs a paid licence: see COMMERCIAL.
 
 - Local: `docker compose up --build`, then http://localhost:8080
 - Local Terraform or OpenTofu: `terraform -chdir=infra/local init` then `apply` (port 8081)
-- Cloud: `terraform -chdir=infra/<aws|digitalocean|gcp> apply -var image=... -var ssh_public_key=...` (gcp also `-var project=...`). The image must be publicly pullable.
+- Cloud: `terraform -chdir=infra/<aws|digitalocean|gcp> apply -var image=... -var ssh_public_key=...` (aws and gcp also `-var admin_cidr=<your address>/32`, the only place SSH is open from; gcp also `-var project=...`). The image must be publicly pullable.
 - AWS emulator (Moto): `docker compose --profile cloud up`. The app does not use AWS services yet.
 - CD: tags deploy when `DEPLOY_HOST`, `DEPLOY_USER=deploy` and `DEPLOY_SSH_KEY` are set.
 - Self-hosting with Gitea: see `docs/ci-cd.md`.

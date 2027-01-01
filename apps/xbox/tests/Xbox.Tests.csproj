@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IncludeTestAssembly>true</IncludeTestAssembly>
+    <Include>[Xbox.Tests]Creature.Xbox.*</Include>
+    <ExcludeByFile>**/obj/**/*.cs,**/tests/*.cs</ExcludeByFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The launcher itself needs Windows; everything it decides is in Shell.cs. -->
+    <Compile Include="../Shell.cs" />
+  </ItemGroup>
+</Project>

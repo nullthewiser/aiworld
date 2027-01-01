@@ -31,7 +31,7 @@ describe('life', () => {
 describe('family', () => {
   it('co-parenting needs an accepted invite and splits the share', () => {
     const p = pet();
-    assert.throws(() => d.accept(p, 'bo', T), /no invitation/);
+    assert.throws(() => { d.accept(p, 'bo', T); }, /no invitation/);
     d.invite(p, 'ann', 'bo', 0.5, 'co-parents');
     d.accept(p, 'bo', T);
     assert.deepEqual(p.guardians.map((g) => g.share), [0.5, 0.5]);

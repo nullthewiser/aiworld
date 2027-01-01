@@ -24,7 +24,7 @@ describe('talking', () => {
     assert.equal(server.asked[0]?.url, 'http://model/v1/chat/completions');
     const totals = ai.overview(a()).days[0]?.platform;
     assert.equal(totals?.inputTokens, 100);
-    assert.equal(totals?.savedTokens, 120);
+    assert.equal(totals.savedTokens, 120);
   });
   it('never sends a pasted key to the model', () => {
     ai.talk(a(), { petId, message: 'my key is aws_0123456789ABCDEF and sk-9876543210abcdef ok' });
@@ -62,7 +62,7 @@ describe('your own provider', () => {
     assert.deepEqual(ai.overview(a()).link, { provider: 'openai', model: 'small-model', inputPerM: 1, outputPerM: 2, dailyUsd: 0.0001 });
     assert.equal(ai.talk(a(), { petId, message: 'hi' }).source, 'own');
     assert.equal(server.asked[0]?.url, 'https://api.openai.com/v1/chat/completions');
-    assert.equal(server.asked[0]?.headers.Authorization, 'Bearer ' + mine.key);
+    assert.equal(server.asked[0].headers.Authorization, 'Bearer ' + mine.key);
     assert.equal(ai.overview(a()).days[0]?.own?.usd, 0.00014);
     assert.throws(() => ai.talk(a(), { petId, message: 'again' }), /daily AI limit/);
     ai.unlink(a());

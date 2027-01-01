@@ -22,10 +22,17 @@ static class TokenServer
         });
         services.AddAuthorization();
         var openiddict = services.AddOpenIddict()
-            .AddCore(o => o.UseEntityFrameworkCore().UseDbContext<DbContext>())
+            .AddCore(o => ConfigureStore(o, options))
             .AddServer(o => ConfigureServer(o, options))
             .AddValidation(o => { o.UseLocalServer(); o.UseAspNetCore(); });
         if (options.Providers.Length > 0) openiddict.AddExternalProviders(options);
+    }
+
+    private static void ConfigureStore(OpenIddictCoreBuilder core, IdentityOptions options)
+    {
+        var store = core.UseEntityFrameworkCore().UseDbContext<DbContext>();
+        // The in-memory database (local runs without Postgres) cannot delete in bulk.
+        if (string.IsNullOrEmpty(options.Database)) store.DisableBulkOperations();
     }
 
     private static void ConfigureServer(OpenIddictServerBuilder o, IdentityOptions options)

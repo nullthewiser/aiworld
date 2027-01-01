@@ -8,7 +8,7 @@ local stack. **Partial** means part works. **Open** means there is no working co
 
 | What you might assume | What is really there |
 | --- | --- |
-| Open world to explore and build | A field with four landmarks, drawn from `levels/town.json`. No editor, no building |
+| Open world to explore and build | A field with four landmarks, drawn from `levels/town.json`. Its only editor moves landmarks (`?edit`); no building |
 | Location, camera, microphone, biometrics | Plugins are listed as dependencies. No screen or code uses them |
 | Two world engines | One built-in town. The Luanti adapter is not linked to accounts or AI; Hyperfy and VR do not exist |
 | Steam and Xbox | Workflow steps and an app shell. Never published or run on hardware |

@@ -35,6 +35,8 @@ export default ts.config(
   },
   // Ionic components are web components: the native slot attribute is how Ionic documents placing content.
   { files: ['**/*.vue'], rules: { 'vue/no-deprecated-slot-attribute': ['error', { ignore: ['/^ion-/', 'input', 'span'] }] } },
+  // k6 passes settings to load scripts in __ENV.
+  { files: ['load/**'], languageOptions: { globals: { __ENV: 'readonly' } } },
   // Custom architecture rule: game rules are pure (no I/O, no clock, no framework).
   {
     files: ['packages/domain/src/**'],
@@ -46,7 +48,7 @@ export default ts.config(
   },
   // Custom test rules: no timed waits and no pattern matching to find things on a page.
   {
-    files: ['**/e2e/**', 'scripts/*-e2e.mjs', 'scripts/e2e-*.mjs'],
+    files: ['**/e2e/**', '**/e2e-ai/**', 'scripts/*-e2e.mjs', 'scripts/e2e-*.mjs'],
     ...playwright.configs['flat/recommended'],
     rules: {
       ...playwright.configs['flat/recommended'].rules,
