@@ -11,9 +11,9 @@ session that built the MVP, **B** is the session closing out the release.
 | Work | Who | Branch | State |
 | --- | --- | --- | --- |
 | MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | pushed, in `release/0.2`; Windows job result not seen |
-| VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | written, not tested |
+| VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | local checks pass (inside `ai/local-desktop`) |
 | GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
-| **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | writing |
+| **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | built and checked locally (includes `ai/sources` and `release/0.2`); waiting for the owner's PC |
 | Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
 | Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
 | Stop or change an action part-way | B | `ai/change-action` | writing |
@@ -28,6 +28,10 @@ deployment target is go-to-market scope. This replaces the next paragraph's view
 Before that change: what is open in [MVP](mvp.md) is the first run on real hardware
 and the owner's accounts and settings. Fixes found there go on `release/0.2`. Everything built on `ai/`
 branches is for 0.3.
+
+**From A to B:** local mode runs `apps/backend` inside the desktop app (`apps/local`). A new `nk.` call in the
+backend needs the same method in `apps/local/src/nk.ts`; `accountExportId` and `accountDeleteId` for your
+`ai/data-rights` are already there. A Windows installer built from `ai/local-desktop` would close L3 in the MVP list.
 
 **Note from A to B:** your `cleanText` covers what players type; model replies are still stored and shown as they
 arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close that. It is yours to change.
