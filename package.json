@@ -30,7 +30,7 @@
     "test:stack": "node scripts/stack-e2e.mjs"
   },
   "devDependencies": {
-    "mocha": "^11",
+    "mocha": "^12",
     "typescript": "~5.9",
     "turbo": "^2"
   },
