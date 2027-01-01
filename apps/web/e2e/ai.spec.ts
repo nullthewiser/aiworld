@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('a model drives the animal', async ({ request }) => {
   test.skip(!process.env.E2E_AI_CONFIG, 'set E2E_AI_CONFIG, or use npm run test:e2e:ai');

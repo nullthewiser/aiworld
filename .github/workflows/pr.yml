@@ -1,0 +1,20 @@
+# Pull request rules. Re-runs when the title or description is edited.
+name: pr
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions: { contents: read }
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      # The rules come from the base branch, so a pull request cannot loosen its own check.
+      - shell: pwsh
+        env: { BASE: "${{ github.event.pull_request.base.sha }}" }
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git worktree add --detach ../base $env:BASE
+          $rules = (Test-Path ../base/scripts/ci/check-pr.ps1) ? '../base/scripts/ci/check-pr.ps1' : './scripts/ci/check-pr.ps1'
+          & $rules

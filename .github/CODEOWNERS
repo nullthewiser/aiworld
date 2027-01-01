@@ -1,0 +1,5 @@
+# Every change needs the owner's review; the gate's own files are listed so that stays true if owners are split later.
+*                   @nullthewiser
+/.github/           @nullthewiser
+/scripts/           @nullthewiser
+/eslint.config.js   @nullthewiser

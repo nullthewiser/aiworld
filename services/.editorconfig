@@ -1,0 +1,5 @@
+root = false
+
+[*.cs]
+# Same complexity limit as TypeScript (see CodeMetricsConfig.txt).
+dotnet_diagnostic.CA1502.severity = warning

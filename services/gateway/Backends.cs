@@ -1,0 +1,44 @@
+using Aiworld.Platform;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using Yarp.ReverseProxy.Configuration;
+using Yarp.ReverseProxy.Transforms;
+using NakamaApi = Nakama.Protobuf.Nakama;
+
+namespace Aiworld.Gateway;
+
+/// <summary>What sits behind the gateway, and how hard one caller may push it.</summary>
+static class Backends
+{
+    public static void AddBackends(this IServiceCollection services, GatewayOptions options, Mtls? mtls)
+    {
+        var nakama = services.AddGrpcClient<NakamaApi.NakamaClient>(o => o.Address = options.NakamaGrpc);
+        if (mtls is not null) nakama.ConfigurePrimaryHttpMessageHandler(() => mtls.Handler());
+        services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = 429;
+            o.AddPolicy("player", http => RateLimitPartition.GetFixedWindowLimiter(
+                http.User.Identity?.Name ?? http.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
+        });
+        AddIdentityProxy(services, options.Identity, mtls);
+        // Traefik is the only client that can reach us (mutual TLS), so its forwarded headers are trusted.
+        services.Configure<ForwardedHeadersOptions>(o =>
+        {
+            o.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor;
+            o.KnownIPNetworks.Clear();
+            o.KnownProxies.Clear();
+        });
+    }
+
+    private static void AddIdentityProxy(IServiceCollection services, Uri identity, Mtls? mtls) =>
+        services.AddReverseProxy()
+            .LoadFromMemory(
+                [new RouteConfig { RouteId = "auth", ClusterId = "identity", Match = new RouteMatch { Path = "/auth/{**rest}" } }],
+                [new ClusterConfig { ClusterId = "identity", Destinations = new Dictionary<string, DestinationConfig> { ["a"] = new() { Address = identity.ToString() } } }])
+            .AddTransforms(t => t.AddOriginalHost(true))
+            .ConfigureHttpClient((_, handler) =>
+            {
+                if (mtls is not null) handler.SslOptions = mtls.Handler(identity.Host).SslOptions;
+            });
+}

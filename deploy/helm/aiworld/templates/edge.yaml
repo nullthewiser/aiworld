@@ -41,20 +41,20 @@ spec:
             - --entrypoints.secure.address=:8443
             - --accesslog=true
             {{- if $e.domain }}
-            - --providers.file.filename=/etc/traefik/traefik.prod.yaml
+            - --providers.file.filename=/config/traefik.prod.yaml
             - --entrypoints.web.http.redirections.entrypoint.to=:443
             - --entrypoints.web.http.redirections.entrypoint.scheme=https
             - --certificatesresolvers.le.acme.email={{ required "edge.acmeEmail is required with edge.domain" $e.acmeEmail }}
             - --certificatesresolvers.le.acme.storage=/acme/acme.json
             - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
             {{- else }}
-            - --providers.file.filename=/etc/traefik/traefik.yaml
+            - --providers.file.filename=/config/traefik.yaml
             {{- end }}
           env: [{ name: DOMAIN, value: {{ $e.domain | quote }} }]
           ports: [{ containerPort: 8080 }, { containerPort: 8443 }]
           readinessProbe: { tcpSocket: { port: 8080 } }
           volumeMounts:
-            - { name: config, mountPath: /etc/traefik, readOnly: true }
+            - { name: config, mountPath: /config, readOnly: true }
             - { name: certs, mountPath: /certs, readOnly: true }
             {{- if $e.domain }}
             - { name: acme, mountPath: /acme }

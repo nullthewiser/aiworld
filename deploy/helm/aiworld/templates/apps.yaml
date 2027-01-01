@@ -152,13 +152,14 @@ spec:
           securityContext:
             runAsUser: 65532
             {{- include "hardened" . | nindent 12 }}
-          args: ["--providers.file.filename=/etc/traefik/nakama-proxy.yaml", "--entrypoints.mesh.address=:9443", "--entrypoints.identity.address=127.0.0.1:9080", "--entrypoints.herald.address=127.0.0.1:9081"]
+          args: ["--providers.file.filename=/config/nakama-proxy.yaml", "--entrypoints.mesh.address=:9443", "--entrypoints.identity.address=127.0.0.1:9080", "--entrypoints.herald.address=127.0.0.1:9081"]
           ports: [{ containerPort: 9443 }]
           volumeMounts:
-            - { name: config, mountPath: /etc/traefik, readOnly: true }
+            - { name: config, mountPath: /config, readOnly: true }
             - { name: certs, mountPath: /certs, readOnly: true }
       volumes:
         - { name: tmp, emptyDir: {} }
         - { name: config, configMap: { name: {{ $r }}-config } }
         {{- include "certVolume" (dict "name" "db" "release" $r "cert" "db-nakama") | nindent 8 }}
-        {{- include "certVolume" (dict "name" "certs" "release" $r "cert" "nakama-proxy") | nindent 8 }}
+        # Mounted only into the proxy, which runs as a different user than the pod group.
+        - { name: certs, secret: { secretName: {{ $r }}-tls-nakama-proxy, defaultMode: 0444 } }

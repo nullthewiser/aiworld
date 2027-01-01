@@ -36,3 +36,8 @@ Set these in repository settings. Never commit them.
 | `CI_E2E_IMAGE` | variable | your own test job image |
 | `STEAM_USERNAME`, `STEAM_CONFIG_VDF`, `STEAM_APP_ID` | secret, secret, variable | Steam upload |
 | `DIGITALOCEAN_TOKEN`, AWS or Google credentials | local environment | `tofu apply` |
+
+## Contributing
+
+PowerShell 7.4 or newer (`winget install Microsoft.PowerShell`), and the modules
+`Install-Module Pester -MinimumVersion 5.5` and `Install-Module PSScriptAnalyzer`.

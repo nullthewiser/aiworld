@@ -1,7 +1,8 @@
 name: ci
 on:
   pull_request:
-  push: { branches: [main, develop, 'feature/**'] }
+  push: { branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**'] }
+# Branches under ai/ trigger nothing: they are verified locally, then promoted (scripts/promote.ps1).
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 env:
   ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
@@ -10,6 +11,7 @@ env:
   TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || 'origin/develop' }}
 jobs:
   affected:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     container: ${{ vars.CI_E2E_IMAGE || 'node:24' }}
     steps:
@@ -28,7 +30,11 @@ jobs:
         run: npx turbo run test build e2e
       - if: github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main'
         run: npm run affected
+      - if: always()
+        uses: ./.github/actions/artifact
+        with: { name: web-e2e, path: "reports\napps/web/test-results" }
   backend:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -41,6 +47,7 @@ jobs:
       - if: always()
         run: docker compose -f infra/nakama/compose.yaml down -v
   stack:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -58,6 +65,7 @@ jobs:
         run: npm run stack -- down
   # Installs the Helm chart into a throwaway cluster and plays through it.
   kubernetes:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -66,13 +74,15 @@ jobs:
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
       - run: npx playwright install --with-deps chromium
-      - run: bash scripts/k3d-e2e.sh
+      - run: ./scripts/k3d-e2e.ps1
+        shell: pwsh
   # The same gate as on your machine: audits, analyzers, secret and vulnerability scans. Hard failures.
   quality:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { check: [suppressions, types, lint, duplication, audit, dotnet, secrets, sast, trivy, osv] }
+      matrix: { check: [suppressions, types, lint, powershell, duplication, audit, dotnet, secrets, sast, trivy, osv] }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
@@ -80,8 +90,24 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
-      - run: bash scripts/quality.sh ${{ matrix.check }}
+      - run: ./scripts/quality.ps1 ${{ matrix.check }}
+        shell: pwsh
+  # Unit and pipeline tests with coverage; reports are kept with the run.
+  tests:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: ./scripts/ci/test.ps1
+        shell: pwsh
+      - if: always()
+        uses: ./.github/actions/artifact
+        with: { name: test-reports, path: reports }
   container:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -96,3 +122,15 @@ jobs:
           docker logs smoke; exit 1
       - if: always()
         run: docker rm -f smoke || true
+  # The one check branch rules require: green only when every job above succeeded.
+  gate:
+    if: always()
+    needs: [affected, backend, stack, kubernetes, quality, tests, container]
+    runs-on: ubuntu-latest
+    steps:
+      - shell: pwsh
+        env: { NEEDS: "${{ toJSON(needs) }}", HEAD: "${{ github.head_ref }}" }
+        run: |
+          if ($env:HEAD -like 'ai/*') { Write-Output '::error::Promote the ai/ branch to feature/ first.'; exit 1 }
+          $bad = ($env:NEEDS | ConvertFrom-Json -AsHashtable).GetEnumerator() | Where-Object { $_.Value.result -notin 'success', 'skipped' }
+          if ($bad) { Write-Output "::error::Failed: $($bad.Key -join ', ')"; exit 1 }

@@ -1,8 +1,14 @@
 # Guide for AI agents (and people)
 
+## Branches
+- Work on `ai/<topic>`. It triggers no pipeline, so iterate there: code, tests, docs, diagrams, this file and skills.
+- When it is done, run `pwsh scripts/promote.ps1`: it runs the checks and publishes `feature/<topic>` only if they pass.
+- Pull requests go to `develop`. Only `release/` and `hotfix/` target `main`. See CONTRIBUTING.md.
+
 ## Before you say it is done
-Run `npm run quality` and `npm test`. For service or deployment changes also run
+Run `npm run affected`, `pwsh scripts/quality.ps1` and `pwsh scripts/ci/test.ps1`. For service or deployment changes also run
 `npm run stack && npm run test:stack && npm run test:zero-trust`. Report what you did not run.
+Skills: `pr-review` before a pull request, `rca` for any failure, then `bug-fix` (in `.claude/skills/`).
 
 ## Rules
 - Never silence a checker (no disable comments, ignore files for findings, or `NoWarn`). Fix the cause or ask.
@@ -14,6 +20,7 @@ Run `npm run quality` and `npm test`. For service or deployment changes also run
 - UI: Vue + Ionic components; logic lives outside views. Every screen passes the WCAG 2.2 AA checks.
 - Tests: no timed waits, no regular expressions to find page elements; locate by role, label or text.
 - Internal calls use mutual TLS and gRPC or HTTPS; browsers only talk to the gateway.
+- Pipeline scripts are PowerShell 7 with Pester tests. Coverage is 100% and complexity at most 10.
 - Do not claim something works unless you ran it.
 
 ## Layout

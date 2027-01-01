@@ -7,7 +7,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/test-results/**', '**/android/**', '**/ios/**', 'deploy/**', 'site/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', '**/test-results/**', 'reports/**', '**/android/**', '**/ios/**', 'deploy/**', 'site/**'] },
   { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   ts.configs.strictTypeChecked,
@@ -23,6 +23,12 @@ export default ts.config(
       eqeqeq: 'error',
       'no-eval': 'error',
       'no-implied-eval': 'error',
+      // Code health limits: split the function rather than raise these.
+      complexity: ['error', 10],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 5],
+      'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+      'max-lines-per-function': ['error', { max: 60, skipBlankLines: true, skipComments: true }],
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-ignore': true, 'ts-expect-error': true, 'ts-nocheck': true, 'ts-check': false }],
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true, allowBoolean: true }],
     },
@@ -42,6 +48,8 @@ export default ts.config(
     ...playwright.configs['flat/recommended'],
     rules: {
       ...playwright.configs['flat/recommended'].rules,
+      // describe blocks group many tests, so function length limits do not fit here.
+      'max-lines-per-function': 'off',
       'playwright/no-wait-for-timeout': 'error',
       'playwright/no-force-option': 'error',
       'playwright/no-raw-locators': 'error',

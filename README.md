@@ -8,7 +8,7 @@ Needs Node 24 or newer (Capacitor 9).
 
     npm install
     npm test          # Mocha
-    npm run quality   # audits, analyzers, linters and security scans (needs Docker)
+    pwsh scripts/quality.ps1   # audits, analyzers, linters and security scans (needs PowerShell 7 and Docker)
     npm run dev       # web
     npm run desktop   # Electron
 
