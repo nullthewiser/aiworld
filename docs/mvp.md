@@ -23,7 +23,13 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 - **Your PC:** first run of items 1, 4, 7 and 8.
 - **Your phone:** item 9, below.
 
-## Try it (Windows)
+## Try the beta (Windows)
+The [releases page](https://github.com/nullthewiser/aiworld/releases) has the desktop installer and the Android
+package for each beta. They need a server: run the stack from the same version on your PC, then choose
+**Settings**, **World server** in the app and enter its address. Use the steps below with the beta's tag in
+place of `develop`, for example `git clone -b v0.2.0-beta.1 ...`. Nothing is code signed yet, so Windows warns you.
+
+## Try it from source (Windows)
 Install Docker Desktop, Git and Node 24, then:
 
     git clone -b develop https://github.com/nullthewiser/aiworld

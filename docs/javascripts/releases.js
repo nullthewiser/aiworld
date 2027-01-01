@@ -1,5 +1,5 @@
-// Lists the files of the newest GitHub release, with their checksums, on the download page.
-const LATEST = 'https://api.github.com/repos/nullthewiser/aiworld/releases/latest';
+// Lists the files of the newest GitHub release, or the newest beta until there is one, with their checksums.
+const RELEASES = 'https://api.github.com/repos/nullthewiser/aiworld/releases?per_page=20';
 const CACHE = 'aiworld.release';
 const KEEP_MS = 10 * 60 * 1000;
 
@@ -43,19 +43,20 @@ function remember(release) {
 function render(box, release) {
   const list = document.createElement('ul');
   list.append(...release.assets.map(download));
-  box.replaceChildren(line('h2', `Latest release: ${release.tag_name}`), list);
+  box.replaceChildren(line('h2', `${release.prerelease ? 'Beta' : 'Latest release'}: ${release.tag_name}`), list);
 }
 
 async function show(box) {
   let release = remembered();
   if (!release) {
-    const response = await fetch(LATEST, { headers: { Accept: 'application/vnd.github+json' } });
-    if (response.status === 404) {
+    const response = await fetch(RELEASES, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) return;
+    const all = await response.json();
+    release = all.find((r) => !r.prerelease) ?? all[0];
+    if (!release) {
       box.replaceChildren(line('p', 'There is no release yet. Run it from source for now.'));
       return;
     }
-    if (!response.ok) return;
-    release = await response.json();
     remember(release);
   }
   render(box, release);

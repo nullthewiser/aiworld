@@ -8,6 +8,13 @@
 | infra | changes in `infra/` | OpenTofu format and validate, per target |
 | runner-images | `docker/` changes, weekly | job container images |
 
+## Cutting a release
+1. Branch `release/x.y` from `develop`. Each push runs the full regression and builds every target.
+2. When it is green, tag it: `git tag v0.2.0-beta.1 && git push origin v0.2.0-beta.1`. A suffix makes it a
+   pre-release: it is not "latest", container images keep their own tag, and it is never deployed.
+3. Fix problems found in testing on the release branch and tag `beta.2`, and so on.
+4. Merge the release branch into `main`, tag `v0.2.0` there, and merge `main` back into `develop`.
+
 ## Test pyramid
 | Layer | Where | Covers |
 | --- | --- | --- |

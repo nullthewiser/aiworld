@@ -19,6 +19,7 @@
   "build": {
     "appId": "com.example.creature",
     "productName": "Creature",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "files": [
       "main.js",
       "package.json"
