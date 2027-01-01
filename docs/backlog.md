@@ -210,3 +210,27 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Per-item and per-source access grants between people, characters and games, enforced on the server | open |
 | Private journals and memories a character chooses whether to share | open |
 | Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |
+
+## Later: workflows and automation (after the MVP)
+| Item | Status |
+| --- | --- |
+| One list of standard events and actions, as the shared vocabulary (CloudEvents) | open; do this first |
+| Workflow engine from [Elsa Workflows](https://github.com/elsa-workflows/elsa-core) (open source, .NET), as its own service | open; confirm licence and version when starting |
+| Players build workflows, agents, skills and actions that govern their own AI, using their own data | open |
+| Tailored or evolving (genetic) workflows, scored against goals the player sets | open |
+| Admins manage rules, rewards and events with the same engine, in the admin portal (Elsa Studio) | open |
+| Definitions kept as code: exported, reviewed, versioned and tested, with code generation for custom activities | open |
+
+Guard rails: player workflows use only allow-listed activities (no script or code activities), have time, step
+and spend limits, and act only on what that player may already do. Admin changes to rewards need review and an
+audit entry. Simple rules stay in the rules files; the engine is for things that run over time.
+
+## Also not built
+| Item | Status |
+| --- | --- |
+| VR through the 3D world | open |
+| Gamepad controls (needed for Xbox) | open |
+| Account deletion and data export | open; before public sign-up |
+| Native-speaker review of translations | open |
+| Use the installed location, camera, microphone and biometric plugins, or remove them | open |
+| Made-up API key in `ai.test.ts` history fails the secret scan | decision needed |
