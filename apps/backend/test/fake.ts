@@ -47,7 +47,8 @@ export class FakeServer {
   storageRead(reads: { collection: string; key: string; userId: string }[]) {
     return reads.flatMap((r) => {
       const found = this.objects.get(this.key(r));
-      return found ? [{ ...found, userId: r.userId }] : [];
+      // A copy, as a real store gives: a change that is never written must not look saved.
+      return found ? [{ ...structuredClone(found), userId: r.userId }] : [];
     });
   }
 
@@ -61,7 +62,7 @@ export class FakeServer {
 
   storageList(userId: string, collection: string) {
     const prefix = `${collection}/${userId}/`;
-    return { objects: [...this.objects].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => ({ key: k.slice(prefix.length), value: v.value })) };
+    return { objects: [...this.objects].filter(([k]) => k.startsWith(prefix)).map(([k, v]) => ({ key: k.slice(prefix.length), value: structuredClone(v.value) })) };
   }
 
   multiUpdate(_accounts: unknown, writes: Parameters<FakeServer['storageWrite']>[0], deletes: Parameters<FakeServer['storageDelete']>[0] | null, wallets: { userId: string; changeset: { coins: number } }[] | null) {

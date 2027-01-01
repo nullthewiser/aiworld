@@ -46,7 +46,7 @@ describe('saved data', () => {
   it('does not hide a damaged file', () => {
     const path = join(folder(), 'bad.json');
     writeFileSync(path, '{');
-    assert.throws(() => saved(path).load());
+    assert.throws(() => saved(path).load(), SyntaxError);
   });
 });
 
@@ -84,7 +84,7 @@ describe('the game on this computer', () => {
     const nk = new LocalNakama(model);
     const key = 'k'.repeat(32);
     assert.equal(nk.aes256Decrypt(nk.aes256Encrypt('secret', key), key), 'secret');
-    assert.throws(() => nk.aes256Decrypt(nk.aes256Encrypt('secret', key), 'x'.repeat(32)));
+    assert.throws(() => nk.aes256Decrypt(nk.aes256Encrypt('secret', key), 'x'.repeat(32)), { message: 'Unsupported state or unable to authenticate data' });
   });
   it('keeps friends, scores, coins and writes consistent', () => {
     const nk = new LocalNakama(model);

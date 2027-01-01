@@ -24,3 +24,15 @@ on out-of-date passes; use it before a release.
 ## Not built yet
 Model tuning, more than one harness to choose from, telemetry for which skill or harness was used, the in-game skill
 and workflow creator, and the screens comparing their cost and results. They are in the [backlog](backlog.md).
+
+## Tests written by AI
+Line coverage is held at 100%, but that only proves code ran. Check that tests notice broken code:
+
+| Check | Command | What it does |
+| --- | --- | --- |
+| Mutation testing | `npm run test:mutation` (about 3 minutes) | breaks the rules one way at a time and fails under 90% caught |
+| Lint | `pwsh scripts/quality.ps1` | refuses a test that accepts any error |
+
+The `testing` skill tells an assistant how to write them. On 2027-01-01 the first run caught 82% with full line coverage;
+stronger assertions and a fake store that no longer saves by accident raised it to about 91%. Not yet covered: screens
+(`apps/web`), the .NET services, Pester, and the live-server suite, which still has tests that accept any error.

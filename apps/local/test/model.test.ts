@@ -116,7 +116,7 @@ describe('using the chosen provider', () => {
   it('says so when there is no Google sign-in on this computer', async () => {
     const before = { ...process.env };
     Object.assign(process.env, { HOME: mkdtempSync(join(tmpdir(), 'nobody-')), METADATA_SERVER_DETECTION: 'none', GOOGLE_APPLICATION_CREDENTIALS: '' });
-    await assert.rejects(googleToken());
+    await assert.rejects(googleToken(), Error);
     process.env = before;
   });
 });

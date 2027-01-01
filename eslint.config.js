@@ -7,7 +7,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 
 export default ts.config(
-  { ignores: ['**/dist/**', 'apps/desktop/local/**', '**/node_modules/**', '**/test-results/**', 'reports/**', '**/android/**', '**/ios/**', 'deploy/**', 'site/**'] },
+  { ignores: ['**/dist/**', 'apps/desktop/local/**', '**/node_modules/**', '**/test-results/**', 'reports/**', '.stryker-tmp/**', '**/android/**', '**/ios/**', 'deploy/**', 'site/**'] },
   { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,
   ts.configs.strictTypeChecked,
@@ -44,6 +44,14 @@ export default ts.config(
       'no-restricted-imports': ['error', { patterns: ['node:*', 'vue', 'fastify', '../../apps/*', '../../../apps/*'] }],
       'no-restricted-globals': ['error', 'fetch', 'window', 'document', 'process'],
       'no-restricted-properties': ['error', { object: 'Date', property: 'now', message: 'Take the time as a parameter.' }],
+    },
+  },
+  // A test that accepts any error also passes when the code fails for the wrong reason.
+  {
+    files: ['**/test/**/*.test.{ts,js}'],
+    rules: {
+      'no-restricted-syntax': ['error', { selector: "CallExpression[callee.object.name='assert'][callee.property.name=/^(throws|rejects)$/][arguments.length=1]",
+        message: 'Say which error: pass its message, code or class.' }],
     },
   },
   // Custom test rules: no timed waits and no pattern matching to find things on a page.

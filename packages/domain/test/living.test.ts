@@ -153,3 +153,21 @@ describe('loop settings', () => {
     assert.deepEqual(p.loop.map((d) => d.day), [mind.limits.loopDays]);
   });
 });
+
+describe('the limits on what is set and reported', () => {
+  const wanted = { thoughtsPerHour: 0, memoryBytes: mind.limits.minMemoryBytes, notes: 'n'.repeat(mind.limits.notes) };
+  it('accepts both ends of each range', () => {
+    assert.equal(setPace(pet(), 'ann', wanted).thoughtsPerHour, 0);
+    assert.equal(setPace(pet(), 'ann', { ...wanted, thoughtsPerHour: mind.maxThoughtsPerHour, memoryBytes: mind.memoryBytes }).memoryBytes, mind.memoryBytes);
+  });
+  it('refuses one past them', () => {
+    for (const odd of [{ thoughtsPerHour: -1 }, { thoughtsPerHour: 1.5 }, { memoryBytes: mind.memoryBytes + 1 }, { notes: `${wanted.notes}n` }])
+      assert.throws(() => { setPace(pet(), 'ann', { ...wanted, ...odd }); }, { name: 'Error' });
+  });
+  it('counts reported tokens up to the limit and nothing odd', () => {
+    const p = pet();
+    for (const inputTokens of [mind.limits.reportedTokens, mind.limits.reportedTokens + 1, -5, 0, '9']) tally(p, { inputTokens }, 0);
+    assert.equal(p.loop?.[0]?.inputTokens, mind.limits.reportedTokens);
+    assert.equal(p.loop[0].actions, 5);
+  });
+});

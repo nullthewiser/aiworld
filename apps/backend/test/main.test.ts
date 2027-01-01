@@ -42,6 +42,6 @@ describe('game module', () => {
     assert.equal(hooks.get('ChannelJoin')?.(), undefined);
     const ann = server.player('ann');
     for (const [name, run] of hooks) if (name.startsWith('registerAfter')) run({ userId: ann, username: 'ann', env: {} }, quiet, server, { created: false });
-    assert.throws(() => { hooks.get('registerBeforeAuthenticateCustom')?.({ env: {} }, quiet, server, { account: { id: 'x', vars: {} } }); });
+    assert.throws(() => { hooks.get('registerBeforeAuthenticateCustom')?.({ env: {} }, quiet, server, { account: { id: 'x', vars: {} } }); }, { message: 'sign in through the gateway' });
   });
 });

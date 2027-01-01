@@ -45,6 +45,6 @@ describe('choosing a server', () => {
     assert.equal(await resume('', app('file:', 'null').web), false);
     assert.equal(await resume('https://town.example/', app('https:', 'https://town.example').web), false);
     assert.equal(browser.location, globalThis.location);
-    await assert.rejects(browser.fetch('http://127.0.0.1:1/'));
+    await assert.rejects(browser.fetch('http://127.0.0.1:1/'), TypeError);
   });
 });

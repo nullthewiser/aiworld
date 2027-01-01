@@ -61,6 +61,8 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
 | Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
 | Custom analyzers and lint rules | partial: layering and test rules in ESLint, latest .NET analyzers |
+| Tests that fail when the code is wrong: mutation testing, assertion lint, `testing` skill | done for TypeScript rules (about 91% caught, floor 90); screens, .NET, Pester and live-server tests open |
+| Every local, cloud, cloud-platform and agent AI provider in the desktop app | built; only Ollama run for real ([providers](providers.md)) |
 
 ## Platforms
 | Item | State |
