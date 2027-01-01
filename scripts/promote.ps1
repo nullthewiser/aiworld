@@ -1,7 +1,7 @@
 #requires -Version 7
 <#
 .SYNOPSIS
-Verifies an ai/ branch locally and, only if everything passes, publishes it as feature/ so CI runs once.
+Verifies an ai/ branch locally and, only if everything passes, publishes it as feature/; CI runs once, on its pull request.
 .EXAMPLE
 pwsh scripts/promote.ps1
 #>
