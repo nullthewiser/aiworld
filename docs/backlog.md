@@ -221,6 +221,21 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Admins manage rules, rewards and events with the same engine, in the admin portal (Elsa Studio) | open |
 | Definitions kept as code: exported, reviewed, versioned and tested, with code generation for custom activities | open |
 
+### Constraints on a character
+The same engine sets limits on a character: per AI, per player, or for the whole world, by admins or by a
+guardian. The server enforces every limit whether or not the character knows about it. Each limit also says how
+much the character is told, which changes how it can react and grow:
+
+| Awareness | What the character experiences |
+| --- | --- |
+| Part of nature | Simply how the world is, like gravity; no mention of a rule |
+| A rule | It knows there is a limit, not who set it |
+| A rule with its author | It knows who set it, and can ask, argue or work around it by allowed means |
+
+Awareness is a setting in the workflow definition. People are not kept in the dark: guardians can see the limits
+on their character and who set them, and admin limits are audited. Safety limits never depend on the AI
+agreeing with them.
+
 Guard rails: player workflows use only allow-listed activities (no script or code activities), have time, step
 and spend limits, and act only on what that player may already do. Admin changes to rewards need review and an
 audit entry. Simple rules stay in the rules files; the engine is for things that run over time.
