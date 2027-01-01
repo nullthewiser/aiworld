@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: aiworld
+    folder: Aiworld
+    type: file
+    options: { path: /otel-lgtm/aiworld-dashboards }

@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Players
+    uid: players
+    type: postgres
+    url: postgres:5432
+    user: grafana_ro
+    jsonData: { database: nakama, sslmode: disable }
+    secureJsonData: { password: $DB_PASSWORD }

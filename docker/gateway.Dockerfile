@@ -11,7 +11,8 @@ COPY services/shared shared
 COPY services/gateway gateway
 RUN --mount=type=secret,id=ca,required=false sh -c 'if [ -f /run/secrets/ca ]; then export SSL_CERT_FILE=/run/secrets/ca; fi; dotnet publish gateway -c Release -o /out'
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Chiseled: distroless, no shell or package manager, non-root.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
 WORKDIR /app
 COPY --from=build /out .
 COPY --from=web /app/apps/web/dist wwwroot

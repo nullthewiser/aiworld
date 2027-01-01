@@ -7,6 +7,8 @@
     <UseUwp>true</UseUwp>
     <EnableMsixTooling>true</EnableMsixTooling>
     <PublishAot>true</PublishAot>
+    <!-- UWP packaging needs a self-contained app for trimming -->
+    <SelfContained>true</SelfContained>
     <Platforms>x64</Platforms>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>

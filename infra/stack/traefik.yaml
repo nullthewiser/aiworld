@@ -1,5 +1,13 @@
 http:
   routers:
     app: { rule: "PathPrefix(`/`)", service: gateway, entryPoints: [web] }
+    # HTTPS with a self-signed certificate; see docs/security.md for a real one.
+    secure: { rule: "PathPrefix(`/`)", service: gateway, entryPoints: [secure], tls: {} }
   services:
     gateway: { loadBalancer: { servers: [{ url: "http://gateway:8080" }], passHostHeader: true } }
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      # Hybrid post-quantum key exchange first.
+      curvePreferences: [X25519MLKEM768, X25519, CurveP256]
