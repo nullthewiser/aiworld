@@ -11,6 +11,8 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
 | `release/x.y` | release readiness | cut from `develop`; fixes only, by pull request | yes, and builds installers |
 | `main` | what is released | pull requests from `release/` or `hotfix/` only | yes |
 
+- **Only `develop`, `main` and `release/x.y` live on.** `ai/`, `feature/`, `fix/` and `hotfix/` branches are deleted
+  once merged. Delete your own the same day.
 - **Never** push straight to `develop`, `release/` or `main`, and never push to one to get a build.
 - **Versions** are the owner's. 0.1 is the MVP and 0.2 is post-MVP. Do not invent another.
 - **One scratch branch per version.** Do not scatter a version across several `ai/` branches.
