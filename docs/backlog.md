@@ -35,7 +35,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | Item | State |
 | --- | --- |
 | Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | open |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: size limits and cleaning of typed and model text |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
 | Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
 
@@ -70,7 +70,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Android and iOS projects committed; server address setting; LAN mode for side-loading | open |
 | Release versus developer builds that limit settings and behaviour | open |
 | Signed Android release, iOS signing, Windows and macOS code signing | open (needs your certificates) |
-| Steam upload and Xbox package | partial: Xbox build failing |
+| Steam upload and Xbox package | partial: Xbox builds; nothing uploaded |
 | PlayStation | open: needs a registered developer agreement |
 
 ## Operations
@@ -79,20 +79,20 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
 | Terraform: local and remote environments, remote state | partial |
 | Machine setup scripts for developers and build machines | open |
-| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild pipelines written, never run |
+| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild written, not tested |
 | Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
 | Dagger module shared by every CI system | open |
 | Single-container "monolith" option | open |
-| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned; Dependabot configured |
-| Database migrations, backups, restore | partial: manual backup and restore of the local stack (written, not run); no migrations or schedule |
+| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned, Dependabot |
+| Database migrations, backups, restore | partial: backup and restore scripts, not yet tried against a real stack; no migrations |
 
 ## Developer experience and AI tooling
 | Item | State |
 | --- | --- |
 | Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial: dev container written, not opened |
-| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game written, evals not run; API skill open |
+| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game development, with eval suites |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
-| Evals that check agents follow the skills | open |
+| Evals that check agents follow the skills | partial: suites written; paid runs only when the owner asks |
 | AGENTS.md | built |
 | Marketing site and docs on GitHub Pages | built; needs Pages turned on. Move to Zensical before May 2027 |
 
@@ -200,7 +200,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Loop usage shown to guardians (as the runner reports it) | built |
 | Memory contents in the app; loop usage on the admin dashboards | open |
 | Pace, memory allowance and taught notes in the app | built |
-| Choosing the loop's model in the app, and a packaged runner | open |
+| Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
 | Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
@@ -220,7 +220,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Item | Status |
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
-| Abandon or change an action or journey part-way, with effects earned in proportion | built: stop only; the runner does not yet stop by itself |
+| Abandon or change an action or journey part-way, with effects earned in proportion | partial: stopping part-way counts the time spent; changing destination is open |
 | Ways to travel (walk, car, train, plane): quicker costs more | open |
 | Long journeys can be skipped ahead, but never made instant | open |
 | Money and other resources can rule an option out | open |
@@ -333,7 +333,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | --- | --- |
 | VR through the 3D world | open |
 | Gamepad controls (needed for Xbox) | open |
-| Account deletion and data export | built for game data; open: sign-in service records |
+| Account deletion and data export | built |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
 | Made-up API key in `ai.test.ts` history | done: history rewritten |
