@@ -17,8 +17,7 @@ If the macOS build cannot get a runner, the tagged release publishes nothing: re
 ## Should fix before launch
 | # | Gap | Why it matters | Size |
 | --- | --- | --- | --- |
-| 8 | Help getting an AI is one paragraph on the welcome screen | Installing Ollama is still up to the player | M |
-| 10 | Your data can be downloaded, memories included, but not imported | A lost or moved PC loses the character | S to M |
+| 8 | The welcome screen links to Ollama and shows the command, but installing it is still up to the player | Some people stop here | M |
 | 11 | No automatic updates: people download again (saves now carry a format version, and a bad one is kept aside) | Fixes do not reach people | M |
 | 12 | Weather stays on by default and sends a city to Open-Meteo; **Work offline** in Settings turns it and the map off | Owner may prefer off by default | S |
 | 14 | The privacy text in the app and on the legal page has had no legal review | Expected for public release | owner, then S |
@@ -27,7 +26,8 @@ If the macOS build cannot get a runner, the tagged release publishes nothing: re
 | 16 | Small local models are not benchmarked: which ones behave well, on what hardware | Poor model choice makes the character dull or slow | M |
 
 Fixed since this list was written: replies no longer freeze the app (7), a log file and diagnostics report (9),
-and licence notices shipped with the app (13).
+licence notices shipped with the app (13), and
+backup and restore to move a game between computers (10).
 
 ## Can wait
 Friends and visits on one PC, richer town art, gamepad, travel choices, knowledge-graph memory, mobile, consoles,
@@ -36,5 +36,5 @@ hosted platform, marketplace and economy. See the [backlog](backlog.md).
 ## Suggested order
 1. Tag the beta from the merged code (2). The app is named AIWorld (`io.github.nullthewiser.aiworld`).
 2. Install and play on your PC with Ollama (1); try whichever cloud keys you have (6).
-3. Fix what that shows, plus 8, 10 and 12.
+3. Fix what that shows, plus 8 and 12.
 4. Sign, publish the beta, and have the privacy text reviewed (4, 5, 14). See the [handoff](gtm-handoff.md).
