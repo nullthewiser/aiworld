@@ -9,6 +9,10 @@
     Installers are built by GitHub Actions from the public source, but are not signed with a publisher
     certificate. Windows and macOS will warn you. If you would rather not run them, build from source.
 
+## Start playing
+The desktop installer runs the game on your own computer: no account or server. For talking, install
+[Ollama](https://ollama.com) and run `ollama pull llama3.2`. More in [local mode](local-mode.md).
+
 ## Check that a file is ours
 
 The only official downloads are on the

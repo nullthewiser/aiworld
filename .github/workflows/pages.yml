@@ -15,6 +15,9 @@ jobs:
         with: { python-version: '3.13' }
       - run: pip install -r docs/requirements.txt
       - run: mkdocs build --strict
+      # The built documentation is kept with every run, including pull requests.
+      - uses: ./.github/actions/artifact
+        with: { name: documentation, path: site }
       - if: github.event_name != 'pull_request' && github.server_url == 'https://github.com'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with: { path: site }

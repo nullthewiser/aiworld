@@ -5,6 +5,7 @@
 | ci | pull request (so `feature/**` runs once), `release/**`, `hotfix/**` | only what the change affects, plus a container smoke test |
 | ci | `develop`, `main` | all tests (unchanged results come from cache) |
 | release | `release/**`, `v*` tags | full regression with no cache, then all targets in parallel; a newer push replaces a running branch build; tags also publish and deploy |
+| pages | changes in `docs/` | builds the documentation and keeps it as an artifact; publishes from `main` |
 | infra | changes in `infra/` | OpenTofu format and validate, per target |
 | runner-images | `docker/` changes, weekly | job container images |
 
