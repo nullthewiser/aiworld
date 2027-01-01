@@ -36,6 +36,9 @@ export interface AiLink { provider: string; model: string; inputPerM: number; ou
 export interface AiOverview { platform: boolean; canLink: boolean; platformDailyTokens: number; link?: AiLink; days: AiDay[] }
 export interface AiReply { reply: string; source: AiSource; cached: boolean }
 
+/** Everything held about one player, as they may take it away. */
+export interface AccountExport { exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
+
 interface PetRef { petId: string }
 export interface Rpc {
   me: { in: Record<string, never>; out: Me };
@@ -61,6 +64,8 @@ export interface Rpc {
   ai_overview: { in: Nothing; out: AiOverview };
   ai_link: { in: AiLink & { key: string }; out: Nothing };
   ai_unlink: { in: Nothing; out: Nothing };
+  account_export: { in: Nothing; out: AccountExport };
+  account_delete: { in: { confirm: string }; out: Nothing };
   pet_talk: { in: PetRef & { message: string }; out: AiReply };
   admin_edge: { in: Nothing; out: Edge };
   admin_edge_set: { in: { underAttack?: boolean; purge?: boolean }; out: Edge };

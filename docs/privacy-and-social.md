@@ -11,6 +11,13 @@
 
 Closing a setting needs one guardian and applies at once. Blocking a person overrides every setting. Inviting a co-guardian requires being friends, and they must accept. Friends and blocking are Nakama's built-in features.
 
+## Your data
+**Settings, Your data** downloads a JSON copy of what the game holds about you, or deletes your account after you
+type your friend code. Characters only you look after are removed; shared ones stay with the other guardians.
+Reports, sanctions and the audit log are kept, and an account under moderation or holding a staff role cannot be
+deleted. The AI provider key is never exported. Deleting also removes your API keys and signs you out. The sign-in service keeps its own record of your sign-in, which
+this does not yet remove.
+
 ## Outside services
 | Service | Gets | Default |
 | --- | --- | --- |

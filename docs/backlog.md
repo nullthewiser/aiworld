@@ -334,7 +334,7 @@ addresses use ipaddr.js, one unused router package removed.
 | --- | --- |
 | VR through the 3D world | open |
 | Gamepad controls (needed for Xbox) | open |
-| Account deletion and data export | open; before public sign-up |
+| Account deletion and data export | built for game data; open: sign-in service records |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
 | Made-up API key in `ai.test.ts` history | done: history rewritten |

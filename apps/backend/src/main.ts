@@ -1,5 +1,6 @@
 // Nakama runtime module: the only thing allowed to change game state.
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
+import * as account from './account.ts';
 import * as admin from './admin.ts';
 import * as ai from './ai.ts';
 import * as edge from './edge.ts';
@@ -121,6 +122,13 @@ function rpcPetTalk(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
   return handle('pet_talk', { ctx, logger, nk }, payload, ai.talk);
 }
 
+function rpcAccountExport(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('account_export', { ctx, logger, nk }, payload, account.exportData);
+}
+function rpcAccountDelete(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('account_delete', { ctx, logger, nk }, payload, account.erase);
+}
+
 // Nakama's open chat would bypass the consent rules, so it stays off until moderated.
 function noChat(): undefined {
   return undefined;
@@ -173,6 +181,8 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('admin_site', rpcAdminSite);
   initializer.registerRpc('admin_edge', rpcAdminEdge);
   initializer.registerRpc('admin_edge_set', rpcAdminEdgeSet);
+  initializer.registerRpc('account_export', rpcAccountExport);
+  initializer.registerRpc('account_delete', rpcAccountDelete);
   initializer.registerRtBefore('ChannelJoin', noChat);
   initializer.registerBeforeAuthenticateCustom(beforeCustom);
   initializer.registerAfterAuthenticateCustom(afterAuth);
