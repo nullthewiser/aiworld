@@ -7,7 +7,7 @@ Every other deployment target is go-to-market scope. The list below records what
 | --- | --- | --- |
 | L1 | Desktop app runs the game itself: no Docker or account; saves on your computer | done and checked on Linux (packaged app, virtual display); **open: on your PC** |
 | L2 | Talk to your character with Ollama; it acts on its own while the app is open | done and checked on Linux with Ollama (`llama3.2:1b`); **open: with Ollama on your PC** |
-| L3 | Windows installer with local mode inside | built by the release pipeline; **open: installed and run on your PC** |
+| L3 | Windows installer (AIWorld) with local mode and every AI provider inside | built by the release pipeline; **open: installed and run on your PC** |
 
 **Before that change, the goal was:** you clone the repository on your Windows PC, run one command, sign in, create a character and look
 after it, in a web browser and in the desktop app.

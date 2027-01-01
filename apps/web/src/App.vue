@@ -70,7 +70,7 @@ const title = computed(() => own.value ?? profile);
 const screens = computed(() => screensFor(store.me, portal.value));
 const region = useTemplateRef<HTMLElement>('region');
 const page = useScreen(useRouter(), () => ({ screens: screens.value, known: known.value }), {
-  title: (name) => `${t(name)} · Creature`,
+  title: (name) => `${t(name)} · AIWorld`,
   moved: () => {
     store.status = '';
     void refresh();

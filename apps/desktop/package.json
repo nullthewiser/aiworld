@@ -1,5 +1,6 @@
 {
   "name": "@creature/desktop",
+  "productName": "AIWorld",
   "version": "0.2.0",
   "type": "module",
   "private": true,
@@ -17,11 +18,11 @@
     "@creature/local": "*",
     "esbuild": "^0.28.2"
   },
-  "description": "Creature desktop app",
-  "author": "Community AI Creature",
+  "description": "AIWorld: a creature that lives on your computer",
+  "author": "nullthewiser",
   "build": {
-    "appId": "com.example.creature",
-    "productName": "Creature",
+    "appId": "io.github.nullthewiser.aiworld",
+    "productName": "AIWorld",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
     "files": [
       "main.js",
@@ -36,7 +37,7 @@
     ],
     "linux": {
       "target": "AppImage",
-      "executableName": "creature"
+      "executableName": "aiworld"
     }
   }
 }

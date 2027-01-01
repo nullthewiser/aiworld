@@ -99,7 +99,7 @@ jobs:
       - run: npm run build
       - run: npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug
         working-directory: apps/web
-      - run: mv apps/web/android/app/build/outputs/apk/debug/app-debug.apk apps/web/android/app/build/outputs/apk/debug/Creature-android-debug.apk
+      - run: mv apps/web/android/app/build/outputs/apk/debug/app-debug.apk apps/web/android/app/build/outputs/apk/debug/AIWorld-android-debug.apk
       - uses: ./.github/actions/artifact
         with: { name: android-debug, path: apps/web/android/app/build/outputs/apk/debug/*.apk }
   ios:

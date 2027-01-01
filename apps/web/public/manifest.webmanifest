@@ -1,1 +1,1 @@
-{ "name": "Creature", "short_name": "Creature", "start_url": "./", "display": "standalone", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }
+{ "name": "AIWorld", "short_name": "AIWorld", "start_url": "./", "display": "standalone", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

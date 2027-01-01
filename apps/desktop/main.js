@@ -44,7 +44,7 @@ function startLocal() {
     });
     child.on('exit', (code) => {
       // Say so, rather than quietly showing the demo as if the saved game were gone.
-      if (code) dialog.showErrorBox('Creature', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}.`);
+      if (code) dialog.showErrorBox('AIWorld', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}.`);
       resolve(undefined);
     });
   });

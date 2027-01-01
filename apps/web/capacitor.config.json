@@ -1,6 +1,6 @@
 {
-  "appId": "com.example.creature",
-  "appName": "Creature",
+  "appId": "io.github.nullthewiser.aiworld",
+  "appName": "AIWorld",
   "webDir": "dist",
   "server": {
     "cleartext": true,

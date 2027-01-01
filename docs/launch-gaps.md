@@ -7,11 +7,12 @@ handing that app to people who are not us. Sizes are rough: S under a day, M a f
 | # | Gap | Why it matters | Who | Size |
 | --- | --- | --- | --- | --- |
 | 1 | Never installed or run on Windows | The target platform is untested | owner, then fixes | S to M |
-| 2 | The built installer has the AI-loop features but predates the provider list | People would get an older app | session B: rebuild | S |
-| 3 | App identity is a placeholder (`com.example.creature`, default Electron icon), and saves go to `%APPDATA%\\@creature\\desktop` | Changing either after release orphans saved games and shortcuts | owner picks name, domain, icon | S |
+| 2 | The installer on the beta must be the one built after the final merge | Older builds lack the provider list and the app name | owner: tag the merged commit | S |
 | 4 | Not code signed | Windows SmartScreen warns or blocks; many people stop there | owner buys certificate | S, plus lead time |
 | 5 | No published release: no beta tag, Pages off, no download page, checksums or support address | Nobody can get it or report a problem | owner | S |
 | 6 | Cloud providers, platforms and agents have never been called with a real account | Advertised choices may fail on first use | owner supplies keys, or ship them marked "untested" | M |
+
+If the macOS build cannot get a runner, the tagged release publishes nothing: re-run the failed job.
 
 ## Should fix before launch
 | # | Gap | Why it matters | Size |
@@ -32,7 +33,7 @@ Friends and visits on one PC, richer town art, gamepad, travel choices, knowledg
 hosted platform, marketplace and economy. See the [backlog](backlog.md).
 
 ## Suggested order
-1. Decide the name, app id and icon (3), then rebuild the installer (2).
+1. Tag the beta from the merged code (2). The app is named AIWorld (`io.github.nullthewiser.aiworld`).
 2. Install and play on your PC with Ollama (1); try whichever cloud keys you have (6).
 3. Fix what that shows, plus 7 to 10 and 12.
 4. Sign, publish a beta with notices and a privacy page (4, 5, 13, 14).

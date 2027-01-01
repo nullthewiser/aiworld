@@ -10,7 +10,7 @@ your character thinks with a model on your PC.
 
 | What | Where |
 | --- | --- |
-| Saved game and memories | the app's user data folder (`%APPDATA%\@creature\desktop` from source) |
+| Saved game and memories | the app's user data folder (`%APPDATA%\AIWorld` on Windows) |
 | Another AI or model | **Settings**, **AI** ([every provider](providers.md)) |
 | A shared server instead | **Settings**, **World server**, or start with `--url=` |
 
