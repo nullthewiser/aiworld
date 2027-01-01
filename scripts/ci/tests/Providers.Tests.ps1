@@ -24,6 +24,10 @@ Describe 'provider addresses' {
         $web.status = 404
         { & $tool -List $list } | Should -Throw '*No chat endpoint*cloud*'
     }
+    It 'accepts "not found" from a chat call when the model list is there' {
+        Mock Invoke-WebRequest { [pscustomobject]@{ StatusCode = "$Uri" -like '*/models' ? 401 : 404 } }
+        (& $tool -List $list) -like 'there*unknown model*' | Should -HaveCount 2
+    }
     It 'fails on an address that does not answer' {
         Mock Invoke-WebRequest { throw 'no such host' }
         { & $tool -List $list } | Should -Throw '*No chat endpoint*'
