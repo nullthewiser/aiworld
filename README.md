@@ -19,7 +19,7 @@ Installers are built by electron-builder (`npm run dist`). See `docs/`.
 
 ## Documentation
 
-Start with [getting started](docs/getting-started.md). Also: [architecture](docs/architecture.md), [local stack](docs/stack.md), [changing the rules](docs/rules.md), [privacy](docs/privacy-and-social.md), [prerequisites](docs/prerequisites.md), [AI setup](docs/ai.md), [dependencies](docs/dependencies.md), [CI/CD](docs/ci-cd.md), [platforms](docs/platforms.md), [gaps](docs/gap-audit.md).
+Start with [getting started](docs/getting-started.md). Also: [architecture](docs/architecture.md), [local stack](docs/stack.md), [security](docs/security.md), [changing the rules](docs/rules.md), [privacy](docs/privacy-and-social.md), [prerequisites](docs/prerequisites.md), [AI setup](docs/ai.md), [dependencies](docs/dependencies.md), [CI/CD](docs/ci-cd.md), [platforms](docs/platforms.md), [gaps](docs/gap-audit.md).
 
 ## Licence
 

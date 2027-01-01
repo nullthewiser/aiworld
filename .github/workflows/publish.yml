@@ -17,12 +17,14 @@ jobs:
           - { name: nakama, file: docker/nakama.Dockerfile }
     steps:
       - uses: actions/checkout@v7
-      - env: { TOKEN: "${{ github.token }}" }
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push
+        shell: bash
         run: |
-          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          set -o pipefail
           IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY/${{ matrix.name }}" | tr A-Z a-z)
-          docker build -f ${{ matrix.file }} -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" .
-          docker push --all-tags "$IMAGE"
+          { docker build -f ${{ matrix.file }} -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" . && docker push --all-tags "$IMAGE"; } 2>&1 | tee build.log \
+            || { echo "::error::$(tail -n 8 build.log | tr '\n' ' ' | cut -c1-900)"; exit 1; }
   libraries:
     runs-on: ubuntu-latest
     steps:

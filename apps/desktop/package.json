@@ -30,7 +30,8 @@
       }
     ],
     "linux": {
-      "target": "AppImage"
+      "target": "AppImage",
+      "executableName": "creature"
     }
   }
 }

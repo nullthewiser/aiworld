@@ -14,3 +14,4 @@ ai.config.json
 bin/
 obj/
 infra/stack/.env
+backend.hcl

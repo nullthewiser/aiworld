@@ -1,13 +1,25 @@
 # The whole local stack:  npm run stack  (see docs/stack.md)
 name: aiworld
+# Hardening shared by our own and stateless containers.
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp"]
+  restart: unless-stopped
 services:
   traefik:
+    networks: [edge]
+    <<: *hardened
     image: traefik:v3
-    command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.web.address=:80", "--accesslog=true"]
+    command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.web.address=:8080", "--entrypoints.secure.address=:8443", "--accesslog=true"]
     volumes: ["./traefik.yaml:/etc/traefik/routes.yaml:ro"]
-    ports: ["127.0.0.1:8080:80"]
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8443:8443"]
+    user: "65532:65532"
     depends_on: { gateway: { condition: service_started } }
   gateway:
+    networks: [edge, app, telemetry]
+    <<: *hardened
     build: { context: ../.., dockerfile: docker/gateway.Dockerfile }
     environment:
       ASPNETCORE_ENVIRONMENT: Development
@@ -18,6 +30,8 @@ services:
       OTEL_SERVICE_NAME: gateway
     depends_on: { identity: { condition: service_started }, nakama: { condition: service_healthy } }
   identity:
+    networks: [app, data, telemetry]
+    <<: *hardened
     build: { context: ../.., dockerfile: docker/identity.Dockerfile }
     environment:
       ASPNETCORE_ENVIRONMENT: Development
@@ -35,13 +49,17 @@ services:
       OTEL_SERVICE_NAME: identity
     depends_on: { postgres: { condition: service_healthy } }
   postgres:
+    networks: [data, telemetry]
     image: postgres:16-alpine
     environment: { POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", POSTGRES_DB: nakama }
     volumes: ["data:/var/lib/postgresql/data"]
     healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"], interval: 3s, retries: 30 }
   nakama:
+    networks: [app, data, telemetry]
+    <<: *hardened
     image: registry.heroiclabs.com/heroiclabs/nakama:3.43.0
-    environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}" }
+    user: "1000:1000"
+    environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${POSTGRES_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
     entrypoint:
       - /bin/sh
       - -ec
@@ -51,14 +69,38 @@ services:
         exec /nakama/nakama --database.address $$DB --socket.server_key $$SERVER_KEY \
           --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
           --runtime.env IDENTITY_USERINFO=http://identity:8080/connect/userinfo \
-          --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800
+          --session.encryption_key $$SESSION_KEY --session.refresh_encryption_key $$REFRESH_KEY \
+          --runtime.http_key $$HTTP_KEY --console.password $$CONSOLE_PASSWORD --console.signing_key $$CONSOLE_KEY \
+          --data_dir /tmp/nakama --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800
     volumes: ["../../apps/backend/dist:/nakama/modules:ro"]
     healthcheck: { test: ["CMD", "/nakama/nakama", "healthcheck"], interval: 3s, retries: 30 }
     depends_on: { postgres: { condition: service_healthy } }
   # Logs, traces and metrics in Grafana: npm run stack -- --telemetry
   telemetry:
+    networks: [telemetry]
     profiles: [telemetry]
     image: grafana/otel-lgtm:latest
     ports: ["127.0.0.1:3001:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run npm run stack}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?run npm run stack}
+    volumes:
+      - ./grafana/provisioning/dashboards/aiworld.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/aiworld.yaml:ro
+      - ./grafana/provisioning/datasources/aiworld.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/aiworld.yaml:ro
+      - ./grafana/dashboards:/otel-lgtm/aiworld-dashboards:ro  # A read-only database login for the player dashboards (counts only).
+  grafana-db:
+    networks: [data]
+    profiles: [telemetry]
+    image: postgres:16-alpine
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD:?}", RO: "${GRAFANA_DB_PASSWORD:?}" }
+    volumes: ["./grafana/readonly.sql:/readonly.sql:ro"]
+    command: ["sh", "-c", "psql -h postgres -U postgres -d nakama -v ON_ERROR_STOP=1 -v pw=\"$$RO\" -f /readonly.sql"]
+    depends_on: { nakama: { condition: service_healthy } }
+networks:
+  edge:
+  app:
+  data: { internal: true }
+  telemetry:
 volumes:
   data:

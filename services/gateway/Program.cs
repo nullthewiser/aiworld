@@ -69,6 +69,15 @@ builder.Services.AddReverseProxy()
     .AddTransforms(t => t.AddOriginalHost(true));
 
 var app = builder.Build();
+app.Use((http, next) =>
+{
+    var h = http.Response.Headers;
+    h.XContentTypeOptions = "nosniff";
+    h.XFrameOptions = "DENY";
+    h["Referrer-Policy"] = "no-referrer";
+    h["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=(self)";
+    return next();
+});
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRouting();
@@ -107,6 +116,8 @@ app.MapPost("/bff/rpc/{id}", async (string id, HttpContext http, IHttpClientFact
     var rpc = new HttpRequestMessage(HttpMethod.Post, $"/v2/rpc/{id}?unwrap=true") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
     rpc.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
     using var response = await nakama.SendAsync(rpc, http.RequestAborted);
+    // Only count names Nakama knows, so a caller cannot invent endless series.
+    AppMetrics.Actions.Add(1, new("action", response.StatusCode == System.Net.HttpStatusCode.NotFound ? "unknown" : id), new("status", (int)response.StatusCode));
     return Results.Content(await response.Content.ReadAsStringAsync(), "application/json", Encoding.UTF8, (int)response.StatusCode);
 }).RequireAuthorization(p => p.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme).RequireAuthenticatedUser()).RequireRateLimiting("player");
 

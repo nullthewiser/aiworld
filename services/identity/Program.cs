@@ -131,6 +131,7 @@ if (devLogin)
         var form = await http.Request.ReadFormAsync();
         var name = form["name"].ToString();
         if (!Regex.IsMatch(name, "^[A-Za-z0-9_-]{2,20}$")) return Results.BadRequest("2-20 letters or digits");
+        AppMetrics.Logins.Add(1, new KeyValuePair<string, object?>("provider", "dev"));
         await http.SignInAsync(Person("dev:" + name.ToLowerInvariant(), name, CookieAuthenticationDefaults.AuthenticationScheme));
         return Results.Redirect(Local(form["returnUrl"]));
     });
@@ -151,6 +152,7 @@ if (enabled.Length > 0)
         var result = await http.AuthenticateAsync(OpenIddictClientAspNetCoreDefaults.AuthenticationScheme);
         var id = result.Principal?.GetClaim(Claims.Subject) ?? result.Principal?.GetClaim("id");
         if (id is null) return Results.Unauthorized();
+        AppMetrics.Logins.Add(1, new KeyValuePair<string, object?>("provider", provider.ToLowerInvariant()));
         await http.SignInAsync(Person($"{provider.ToLowerInvariant()}:{id}", result.Principal!.GetClaim(Claims.Name) ?? "Player", CookieAuthenticationDefaults.AuthenticationScheme));
         return Results.Redirect(Local(result.Properties?.RedirectUri));
     });
