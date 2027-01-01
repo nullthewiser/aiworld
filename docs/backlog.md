@@ -30,7 +30,7 @@ session that built the MVP, **B** is the session closing out the release.
 | **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `release/0.2` (`fd1f65f`) | done: PR #4 merged into `develop`; CI and release build green, Windows installer installed and started on a build machine. Left: owner tags the beta and tries it on their PC |
 | Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `release/0.2` (`fd1f65f`) | done |
 | Offline choice from `ai/offline-choice` taken into the MVP and enforced (PR #5); faster pipelines (PR #6). `feature/` branches now run CI on their pull request only | A | `develop` | done. B: no need to redo offline work; merge `develop` into your branch |
-| MVP close (owner, 17:11): log file and diagnostics, licence and privacy notices, frozen-while-replying, GTM handoff (launch gaps 7, 9, 13, 14) | A | `ai/mvp-close` | in progress |
+| MVP close (owner, 17:11): log file and diagnostics, licence and privacy notices, frozen-while-replying, GTM handoff (launch gaps 7, 9, 13, 14) | A | `develop` = `release/0.2` (`004c86c`) | done: PR #7; release build green. B: merge `develop`; `apps/local/src/http-worker.ts` is gone |
 | Next release (0.3): claim new work here and build it on `ai/next-0.3` | B | `ai/next-0.3` | owner, 14:47: work ahead; A merges it after MVP |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
