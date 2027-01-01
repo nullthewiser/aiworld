@@ -36,10 +36,13 @@ if ($result.FailedCount) { $failures.Add("$($result.FailedCount) Pester tests fa
 $covered = [math]::Round($result.CodeCoverage.CoveragePercent, 2)
 if ($covered -lt $Minimum) { $failures.Add("PowerShell module coverage $covered% is below $Minimum%.") }
 
+# Tests that start their own containers (Testcontainers) talk to this machine's Docker from inside the SDK container.
+$dotnetOptions = '-v', 'aiworld-nuget:/root/.nuget', '-v', '/var/run/docker.sock:/var/run/docker.sock',
+    '--add-host', 'host.docker.internal:host-gateway', '-e', 'TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal'
 # Each .NET test project enforces 100% line and branch coverage itself; the SDK comes from its container.
 foreach ($project in Get-ChildItem -Path services/*/tests, apps/*/tests -Filter *.csproj -Recurse -Depth 0 | Sort-Object FullName) {
     $folder = [IO.Path]::GetRelativePath($PWD, $project.DirectoryName).Replace('\', '/')
-    Invoke-Container -Image mcr.microsoft.com/dotnet/sdk:10.0 -Command 'dotnet', 'test', $folder, '--nologo', '--logger', "junit;LogFilePath=/src/reports/tests/$($project.BaseName).xml" -Option '-v', 'aiworld-nuget:/root/.nuget'
+    Invoke-Container -Image mcr.microsoft.com/dotnet/sdk:10.0 -Command 'dotnet', 'test', $folder, '--nologo', '--logger', "junit;LogFilePath=/src/reports/tests/$($project.BaseName).xml" -Option $dotnetOptions
     if ($LASTEXITCODE -ne 0) { $failures.Add(".NET tests or coverage failed in $folder.") }
 }
 

@@ -33,6 +33,7 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `mocha` | 11.8.2 | MIT | root | dev |
 | `nakama-runtime` | 1.50.0 | Apache-2.0 | apps/backend | dev |
 | `rollup` | 5.2.1 | MIT | apps/backend | dev |
+| `testcontainers` | 12.2.4 | MIT | apps/backend tests | dev |
 | `three` | 0.188.0 | MIT | apps/web | runtime |
 | `tslib` | 2.9.1 | 0BSD | apps/backend | dev |
 | `turbo` | 2.11.19 | MIT | root | dev |
@@ -57,3 +58,6 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `gitea/gitea`, `gitea/act_runner` images | self-hosting |
 
 Check licences again before selling commercial licences, and pin third-party actions to a commit.
+
+## .NET tests
+`Testcontainers.PostgreSql` 4.17.0 (MIT) starts a real PostgreSQL for the identity tests, so `test.ps1` needs Docker.

@@ -25,10 +25,7 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
-      - run: npm run backend
       - run: npm run test:backend
-      - if: always()
-        run: docker compose -f infra/nakama/compose.yaml down -v
   image:
     needs: [regression, backend]
     runs-on: ubuntu-latest
