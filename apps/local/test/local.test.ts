@@ -269,3 +269,28 @@ describe('the front door', () => {
     assert.ok(readFileSync(join(data, 'game.json'), 'utf8').includes('Willow'));
   });
 });
+
+describe('account and actions on this computer', () => {
+  const start = () => {
+    const nk = new LocalNakama(model);
+    const game = createGame(nk, {});
+    const call = (name: string, input: object = {}) => JSON.parse(game.call(name, input)) as { id: string; pets: unknown[] };
+    return { nk, game, call, id: call('pet_create', { name: 'Birch' }).id };
+  };
+
+  it('stops what a character is doing', () => {
+    const { call, id } = start();
+    call('pet_live', { petId: id, doing: 'eat' });
+    call('pet_stop', { petId: id });
+    assert.throws(() => call('pet_stop', { petId: id }), /nothing to stop/);
+  });
+
+  it('gives a copy of your data, then deletes it', () => {
+    const { nk, game, call } = start();
+    assert.equal(call('account_export').pets.length, 1);
+    const { userId, username } = game.player();
+    call('account_delete', { confirm: username });
+    assert.equal(nk.names.has(userId), false);
+    assert.equal([...nk.objects.keys()].some((key) => key.split('/')[1] === userId), false);
+  });
+});
