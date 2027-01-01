@@ -17,11 +17,11 @@ session that built the MVP, **B** is the session closing out the release.
 | Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` (`595bfbe`) | done: local checks pass, every screen walked in a browser, packaged Linux build run |
 | Take `ai/local-desktop` (`595bfbe`) into `release/0.2`, then rebuild the Windows installer | B | `release/0.2` (`ae04cc0`) | merged, local checks pass, plus a test for the backup script (CI failed at 99.68%); installer building. `66f2d10` not taken: untested |
 | Open AI-loop features for the desktop MVP: senses (weather, nearby, your messages), memory in the app, change action | A | `ai/local-desktop` (`e6f35af`) | built and validated: unit (100%), browser, quality gate, .NET, Pester, packaged app with real Ollama |
-| Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` | open |
+| Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | merged and checked; installer building |
 | All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw) and MVP launch gap analysis | A | `ai/local-desktop` | in progress |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
-| Windows installer with local mode (L3) | B | `release/0.2` (`ae04cc0`) | built (release run `desktop-windows-latest`); lacks the AI-loop features; not yet installed. The run's macOS job was cancelled |
+| Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | building, with the AI-loop features; not yet installed |
 | Tag `v0.2.0-beta.1` (B's session may push branches, not tags) | owner | | open |
 | First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
 | Pages, donation link, support email, sign-in providers | owner | | open |
@@ -53,14 +53,14 @@ answers. Please merge it into `release/0.2` before the installer you hand the ow
 ## Next: needed before going live
 | Item | State |
 | --- | --- |
-| Fix all lint findings (strict TypeScript rules) | open |
+| Fix all lint findings (strict TypeScript rules) | built |
 | Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, decision needed |
 | Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | open |
 | Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
 | JSON Forms for settings and integration screens | open |
 | HMAC-signed requests for the world bridge (standardwebhooks) | open |
 | Image signing (cosign) and SBOMs in publish | open |
-| Kubernetes install test passing in CI | partial: chart passes schema checks; cluster test failing |
+| Kubernetes install test passing in CI | built |
 
 ## Next: measure, cost, operate
 | Item | State |
@@ -75,14 +75,14 @@ answers. Please merge it into `release/0.2` before the installer you hand the ow
 | API gateway and load balancer; graceful degradation, queuing, survival mode, DoS and slow-DoS protection | partial: rate limit per player |
 | Canary, blue-green and rolling deployments with alarms | open |
 | Offline mode with SQLite and batched sync; smaller payloads | open |
-| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | partial |
+| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | built |
 | AI review in the pipeline | open, when there is budget |
 
 ## Required before public launch: AI and input security
 | Item | State |
 | --- | --- |
 | Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | open |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: size limits and cleaning of typed and model text |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
 | Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
 
@@ -101,9 +101,9 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Item | State |
 | --- | --- |
 | Test pyramid everywhere: unit, integration, end to end for services, game, web, Electron, mobile, infrastructure | partial |
-| .NET unit and integration tests | open |
+| .NET unit and integration tests | built |
 | Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
-| Coverage measurement with enforced thresholds | open |
+| Coverage measurement with enforced thresholds | built |
 | Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | partial: k6 load tests |
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
 | Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
@@ -117,7 +117,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Android and iOS projects committed; server address setting; LAN mode for side-loading | open |
 | Release versus developer builds that limit settings and behaviour | open |
 | Signed Android release, iOS signing, Windows and macOS code signing | open (needs your certificates) |
-| Steam upload and Xbox package | partial: Xbox build failing |
+| Steam upload and Xbox package | partial: Xbox builds; nothing uploaded |
 | PlayStation | open: needs a registered developer agreement |
 
 ## Operations
@@ -126,20 +126,20 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
 | Terraform: local and remote environments, remote state | partial |
 | Machine setup scripts for developers and build machines | open |
-| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea |
+| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild written, not tested |
 | Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
 | Dagger module shared by every CI system | open |
 | Single-container "monolith" option | open |
-| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned |
-| Database migrations, backups, restore | open |
+| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned, Dependabot |
+| Database migrations, backups, restore | partial: backup and restore scripts, not yet tried against a real stack; no migrations |
 
 ## Developer experience and AI tooling
 | Item | State |
 | --- | --- |
-| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial |
-| Skills for front end, back end, DevOps, API, game development | open |
+| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial: dev container written, not opened |
+| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game development, with eval suites |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
-| Evals that check agents follow the skills | open |
+| Evals that check agents follow the skills | partial: suites written; paid runs only when the owner asks |
 | AGENTS.md | built |
 | Marketing site and docs on GitHub Pages | built; needs Pages turned on. Move to Zensical before May 2027 |
 
@@ -242,12 +242,12 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Item | Status |
 | --- | --- |
 | Senses from the game: place and travel time | built |
-| Senses from the game: weather, nearby characters, guardian messages | open |
+| Senses from the game: weather, nearby characters, guardian messages | built (weather only in the desktop app; nearby means your own characters) |
 | Bench results for common local models and hardware | open |
 | Loop usage shown to guardians (as the runner reports it) | built |
-| Memory contents in the app; loop usage on the admin dashboards | open |
+| Memory contents in the app; loop usage on the admin dashboards | partial: memory shown in the desktop app; admin dashboards open |
 | Pace, memory allowance and taught notes in the app | built |
-| Choosing the loop's model in the app, and a packaged runner | open |
+| Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
 | Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
@@ -267,7 +267,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Item | Status |
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
-| Abandon or change an action or journey part-way, with effects earned in proportion | open |
+| Abandon or change an action or journey part-way, with effects earned in proportion | built: stop, or ask for something else |
 | Ways to travel (walk, car, train, plane): quicker costs more | open |
 | Long journeys can be skipped ahead, but never made instant | open |
 | Money and other resources can rule an option out | open |
@@ -366,11 +366,10 @@ Design: [the world is the interface](world-design.md).
 
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
-addresses use ipaddr.js, one unused router package removed.
+addresses use ipaddr.js, one unused router package removed, each screen has a URL through vue-router.
 
 | Ours today | Replace with | When |
 | --- | --- | --- |
-| Screens switched by a segment button | Ionic router: links to a screen, Android back button | next |
 | Town scene built from code | CC0 glTF packs | with world content |
 | Hand-written calls to `/bff/keys` | client generated from the gateway's OpenAPI description | next |
 | AI provider fallback, budgets and spend file | evaluate a proxy such as LiteLLM for the server; keep ours on the player's machine | before paid AI is offered |
@@ -381,7 +380,7 @@ addresses use ipaddr.js, one unused router package removed.
 | --- | --- |
 | VR through the 3D world | open |
 | Gamepad controls (needed for Xbox) | open |
-| Account deletion and data export | open; before public sign-up |
+| Account deletion and data export | built |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
 | Made-up API key in `ai.test.ts` history | done: history rewritten |
@@ -415,8 +414,8 @@ Guard rails:
 | Keep caches and private data on the device; sync only changes, batched and compressed on the client. The server still validates everything and stays the authority | open |
 | Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
-| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | partial: the docs tool writes a sitemap and page descriptions |
-| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | open |
+| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website only |
 
 ## Later: consoles without a browser (after manual testing)
 See [portability](portability.md).
