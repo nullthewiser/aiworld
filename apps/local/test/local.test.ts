@@ -226,6 +226,11 @@ describe('the front door', () => {
     assert.equal((await fetch(run.url + 'bff/logout', { method: 'POST', headers: { cookie, 'X-CSRF': '1' } })).status, 204);
     assert.equal((await fetch(run.url + 'bff/login', { headers: { cookie }, redirect: 'manual' })).status, 302);
     const me = await (await post('me', { 'X-CSRF': '1' }, {})).json() as { username: string };
+    const [mine] = (await (await post('me', { 'X-CSRF': '1' }, {})).json() as { pets: { id: string }[] }).pets;
+    const remembered = [{ at: 1, text: 'saw the pond', importance: 2 }];
+    writeFileSync(join(data, `memory-${String(mine?.id)}.json`), JSON.stringify(remembered));
+    const copy = await (await post('account_export', { 'X-CSRF': '1' }, {})).json() as { memories: Record<string, object[]> };
+    assert.deepEqual(copy.memories, { [String(mine?.id)]: remembered });
     assert.equal((await post('account_delete', { 'X-CSRF': '1' }, { confirm: me.username })).status, 200);
     assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: 'Willow' })).status, 200);
     assert.equal((await fetch(run.url.replace('127.0.0.1', 'localhost'))).status, 421);

@@ -1,5 +1,7 @@
 export default {
   world: 'World', create: 'Create', settings: 'Settings', map: 'Show the real map', animal: 'Animal', person: 'Person', name: 'Name', species: 'Species', color: 'Colour', random: 'Random', personality: 'Random personality', environment: 'Upbringing shapes personality', save: 'Create', saved: 'Created. Visits and messages are off until you turn them on.', offline: 'The game server is not reachable.', language: 'Language', units: 'Temperature', city: 'Weather city', weather: 'Use local weather', trust: 'Trust', confidence: 'Confidence', kindness: 'Kindness', sociability: 'Sociability',
+  alone: 'This game is just you. To make friends and share a character, connect to a world server in Settings.',
+  welcome: { title: 'Welcome', start: 'Your character lives on this computer. Create one to begin.', noAi: 'No AI is answering yet. To talk with your character, install Ollama and run: ollama pull llama3.2. Or choose another AI in Settings. Everything else works without one.', create: 'Create your character', settings: 'Choose your AI' },
   pets: 'My pets', friends: 'Friends', coins: '{n} coins', purse: 'Purse: {n}', noPets: 'You have no pet yet. Create one to begin.', needSignIn: 'Sign in to see your pets.', signIn: 'Sign in',
   age: '{n} days old', parentFactor: 'Care score: {n} of 1', retired: 'Retired to the memory garden',
   need: { food: 'Food', energy: 'Energy', joy: 'Joy' },

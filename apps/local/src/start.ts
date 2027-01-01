@@ -32,8 +32,14 @@ export async function startLocal({ data, web, env, port = PORT, send = http, fet
   const keep = () => { file.save(nk.snapshot()); };
 
   const memory = memories(data);
+  // Memories are files beside the game, so a copy of your data has to gather them in.
+  const withMemories = (copy: string) => {
+    const data = JSON.parse(copy) as { pets: { id: string }[] };
+    return JSON.stringify({ ...data, memories: Object.fromEntries(data.pets.map(({ id }) => [id, memory.of(id).load()])) });
+  };
   const call = (name: string, input: object) => {
-    const answer = game.call(name, input);
+    const raw = game.call(name, input);
+    const answer = name === 'account_export' ? withMemories(raw) : raw;
     keep();
     if (name === 'account_delete') memory.forget();
     return answer;

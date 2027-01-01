@@ -9,6 +9,17 @@ Every other deployment target is go-to-market scope. The list below records what
 | L2 | Talk to your character with Ollama; it acts on its own while the app is open | done and checked on Linux with Ollama (`llama3.2:1b`); **open: with Ollama on your PC** |
 | L3 | Windows installer (AIWorld) with local mode and every AI provider inside | built by the release pipeline; **open: installed and run on your PC** |
 
+### Audit, 2027-01-01
+Every screen of local mode was opened with no AI running. Fixed:
+
+| Found | Now |
+| --- | --- |
+| First launch showed a demo animal that was not yours, with no word on how to get an AI | a welcome that says how to start, with the Ollama command when nothing answers |
+| Friends, privacy and family showed controls that cannot work with one player | Friends says it needs a world server; privacy and family are hidden |
+| **Download my data** left out what characters remember | memories are in the copy |
+
+Still open, not blocking the MVP: see [launch gaps](launch-gaps.md). Not provable here: anything on Windows (L1 to L3).
+
 **Before that change, the goal was:** you clone the repository on your Windows PC, run one command, sign in, create a character and look
 after it, in a web browser and in the desktop app.
 
