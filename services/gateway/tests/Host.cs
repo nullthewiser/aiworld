@@ -21,15 +21,11 @@ sealed class FakeNakama : NakamaApi.NakamaClient
     public List<(Rpc Rpc, string Authorization)> Calls { get; } = [];
     public StatusCode? SignInFails { get; set; }
     public StatusCode? CallFails { get; set; }
-    /// <summary>Holds sign-ins unanswered until it is released.</summary>
-    public TaskCompletionSource? HoldSignIn { get; set; }
 
     public override AsyncUnaryCall<Session> AuthenticateCustomAsync(AuthenticateCustomRequest request, Metadata? headers = null, DateTime? deadline = null, CancellationToken cancellationToken = default)
     {
         SignIns.Add(request.Account.Vars["token"]);
-        var session = new Session { Token = "session-" + SignIns.Count };
-        if (HoldSignIn is not { } hold) return Reply(session, SignInFails);
-        return new(hold.Task.ContinueWith(_ => session, TaskScheduler.Default), Task.FromResult(new Metadata()), () => Status.DefaultSuccess, () => [], () => { });
+        return Reply(new Session { Token = "session-" + SignIns.Count }, SignInFails);
     }
 
     public override AsyncUnaryCall<Rpc> RpcFuncAsync(Rpc request, Metadata? headers = null, DateTime? deadline = null, CancellationToken cancellationToken = default)
