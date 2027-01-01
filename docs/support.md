@@ -17,4 +17,4 @@ Use your own AI coding tool on a fork. The repository includes `AGENTS.md` and r
 project's rules. You are responsible for what you submit, and a person reviews it.
 
 ## Lend compute
-Not built yet. When it is, it will be opt-in, clearly shown while running, and easy to stop.
+Not built yet. The [plan](compute.md) is opt-in, clearly shown while running, and easy to stop.

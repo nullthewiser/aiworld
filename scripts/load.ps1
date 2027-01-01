@@ -8,7 +8,7 @@ pwsh scripts/load.ps1 -Scenario smoke
 pwsh scripts/load.ps1 -Scenario stress -Peak 50
 #>
 [CmdletBinding()]
-param([ValidateSet('smoke', 'load', 'stress')] [string] $Scenario = 'smoke', [int] $Peak = 20, [double] $Think = 2)
+param([ValidateSet('smoke', 'load', 'stress')] [string] $Scenario = 'smoke', [int] $Peak = 20, [double] $Think = 2, [string] $Ramp = '30s', [string] $Hold = '2m')
 $ErrorActionPreference = 'Stop'
 Set-Location (Resolve-Path "$PSScriptRoot/..")
 New-Item -ItemType Directory -Force reports/load | Out-Null
@@ -27,7 +27,7 @@ $sampler = Start-ThreadJob -ScriptBlock {
 }
 try {
     Get-Content -LiteralPath load/play.js -Raw |
-        docker run --rm -i --network host -v "${PWD}/reports/load:/out" -e "PROFILE=$Scenario" -e "PEAK=$Peak" -e "THINK=$Think" -e "RUN=$run" `
+        docker run --rm -i --network host -v "${PWD}/reports/load:/out" -e "PROFILE=$Scenario" -e "PEAK=$Peak" -e "THINK=$Think" -e "RUN=$run" -e "RAMP=$Ramp" -e "HOLD=$Hold" `
             --user 0 grafana/k6:1.3.0 run --summary-export "/out/$Scenario.json" -
     $code = $LASTEXITCODE
 }

@@ -142,3 +142,45 @@ reporting, licensing for audio and video, and safety rules for contact between s
 | Characters organise, persuade each other and collaborate, or keep to themselves | open |
 
 An AI contributor must not be able to change the gate, its own permissions or its reward rules.
+
+## Later: lending compute
+Specification: [compute](compute.md).
+
+| Item | State |
+| --- | --- |
+| Own devices run your own character's AI; workstation mode for local inference | open |
+| Spike: BOINC and AI Horde instead of writing a dispatcher | open |
+| Signed cross-platform installers, account linking by device code, store listings | open |
+| Global and scheduled caps; pause on battery, heat, metered network or use | open |
+| Sandbox, signed jobs, result checking; personal data never in the shared pool | open |
+| Dashboards: load, work moved off servers, tokens and money saved (overall and per person) | open |
+| Academic partners | open |
+| Consoles | not planned unless the platform holder agrees |
+
+## Later: economy, jobs and money
+| Item | State |
+| --- | --- |
+| One rules-as-data definition for economies, jobs and activities: what each costs, earns, and whether real money is involved | open; extends the current rules package |
+| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | open |
+| Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | open |
+| Owner and parental spending limits; approval before any real-money action | open; needed before money features |
+| Real money earned or spent, including outside marketplaces | open; needs legal advice and marketplace terms (many forbid automated workers) |
+
+## Later: society and world rules
+| Item | State |
+| --- | --- |
+| Three layers: nature and physics (code), platform law (operators), local rules people and AIs can change (votes) | open |
+| Majority rule and other political systems by region; social, economic and political influence | open; real-world politics needs moderation rules first |
+| Manage rules and settings from the admin portal; decide what stays in code | open |
+| Rules engine from an existing library (today: json-logic) with versioning, preview and rollback | partial |
+| Natural disasters and world events mirroring real ones | open; take care with real tragedies |
+
+## Required before public launch: voice, video and moderation
+| Item | State |
+| --- | --- |
+| Audio and video between players and AIs | open |
+| Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | open |
+| Deterministic filtering and flagging of text, audio and video (bad language, abuse) | open |
+| Report a player or an AI, by players and by AIs | open |
+| Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | partial: friend block |
+| Recording consent and retention rules | open; legal advice needed |

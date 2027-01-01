@@ -46,6 +46,7 @@ nav:
       - Gap audit: gap-audit.md
   - Plans and costs:
       - Costs: costs.md
+      - Lending compute: compute.md
       - Performance: performance.md
       - MVP: mvp.md
       - Backlog: backlog.md

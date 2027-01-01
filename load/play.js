@@ -7,9 +7,12 @@ const base = __ENV.BASE_URL || 'http://localhost:8080';
 const peak = Number(__ENV.PEAK || 20);
 // Seconds a player pauses between actions.
 const think = Number(__ENV.THINK || 2);
+// How fast players arrive, and how long they all stay.
+const ramp = __ENV.RAMP || '30s';
+const hold = __ENV.HOLD || '2m';
 const profiles = {
   smoke: [{ duration: '20s', target: 2 }],
-  load: [{ duration: '30s', target: peak }, { duration: '2m', target: peak }, { duration: '10s', target: 0 }],
+  load: [{ duration: ramp, target: peak }, { duration: hold, target: peak }, { duration: '10s', target: 0 }],
   stress: [{ duration: '30s', target: peak }, { duration: '30s', target: peak * 2 }, { duration: '30s', target: peak * 4 }, { duration: '30s', target: peak * 8 }, { duration: '10s', target: 0 }],
 };
 
