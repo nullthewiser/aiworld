@@ -1,6 +1,7 @@
 // Loads the same game module the server runs, and calls it for the one person using this computer.
 import '../../backend/src/main.ts';
-import type { LocalNakama } from './nk.ts';
+import type { Send } from './http.ts';
+import { LocalNakama, type Http } from './nk.ts';
 
 type Rpc = (ctx: object, logger: object, nk: object, payload: string) => string;
 type Hook = (ctx: object, logger: object, nk: object, out: { created: boolean }) => void;
@@ -30,13 +31,38 @@ export function createGame(nk: LocalNakama, env: Record<string, string>) {
     return { userId, username };
   }
 
-  /** Runs one call; returns its JSON answer, and throws the rule's own sentence when refused. */
-  function call(name: string, input: object): string {
-    const run = rpcs.get(name);
-    if (!run) throw new Error('no such call');
-    return run({ ...player(), env }, quiet, nk, JSON.stringify(input));
+  function run(on: LocalNakama, who: Player, name: string, input: object): string {
+    const rpc = rpcs.get(name);
+    if (!rpc) throw new Error('no such call');
+    return rpc({ ...who, env }, quiet, on, JSON.stringify(input));
   }
 
-  return { call, player };
+  /** Runs one call; returns its JSON answer, and throws the rule's own sentence when refused. */
+  const call = (name: string, input: object): string => run(nk, player(), name, input);
+
+  /**
+   * A call that asks the model, without holding everything else up while it writes. The rules expect the answer
+   * at once, so they run first on a copy to learn the question, then again for real once the answer is here.
+   */
+  async function ask(name: string, input: object, send: Send): Promise<string> {
+    const who = player();
+    let asked: Parameters<Http> | undefined;
+    const copy = new LocalNakama((...question) => {
+      asked = question;
+      return { code: 503, body: '' };
+    });
+    copy.restore(nk.snapshot());
+    try {
+      run(copy, who, name, input);
+    } catch (error) {
+      // Refused before asking anything: that is the answer.
+      if (!asked) throw error;
+    }
+    if (!asked) return call(name, input);
+    const answer = await send(...asked);
+    return nk.answering(answer, () => call(name, input));
+  }
+
+  return { call, ask, player };
 }
 export type Game = ReturnType<typeof createGame>;

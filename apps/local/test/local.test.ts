@@ -8,7 +8,6 @@ import { accompany } from '../src/companion.ts';
 import { createGame } from '../src/game.ts';
 import { world } from '../../../packages/domain/src/index.ts';
 import { surroundings } from '../src/surroundings.ts';
-import { http } from '../src/http.ts';
 import { memories } from '../src/memories.ts';
 import { LocalNakama, type Http } from '../src/nk.ts';
 import { saved } from '../src/save.ts';
@@ -17,24 +16,6 @@ import { startLocal } from '../src/start.ts';
 const folder = () => mkdtempSync(join(tmpdir(), 'aiworld-'));
 const model: Http = () => ({ code: 200, body: JSON.stringify({ choices: [{ message: { content: 'Hello!' } }] }) });
 const names = (ids: string[]) => (() => Promise.resolve(Response.json({ data: ids.map((id) => ({ id })) }))) as unknown as typeof fetch;
-
-describe('requests made from inside the rules', () => {
-  it('returns a real answer directly', () => {
-    // A data: URL is fetched inside the worker, so no server has to answer while this thread waits.
-    assert.deepEqual(http('data:text/plain,hello', 'get', {}, '', 2000), { code: 200, body: 'hello' });
-  });
-  it('returns the answer directly, and 503 when nothing answers', async () => {
-    const server = createServer((_req, res) => { res.end('ok'); });
-    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-    const { port } = server.address() as { port: number };
-    // The request runs in another thread, which this server can answer because it blocks only briefly.
-    server.close();
-    assert.equal(http(`http://127.0.0.1:${port}/`, 'get', {}, '', 2000).code, 503);
-    assert.deepEqual(http('data:text/plain,sent', 'post', {}, '{}', 2000).code, 200);
-    // No time at all: gives up rather than hanging.
-    assert.equal(http('data:text/plain,x', 'get', {}, '', -5000).code, 503);
-  });
-});
 
 describe('saved data', () => {
   it('is empty at first, then returns what was kept', () => {

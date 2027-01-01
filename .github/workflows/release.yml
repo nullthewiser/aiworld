@@ -146,7 +146,10 @@ jobs:
           KIND: ${{ contains(github.ref_name, '-') && '--prerelease' || '--latest' }}
         run: |
           mapfile -t files < <(find out -type f)
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag "$KIND"
+          # Written notes for this version, when there are some, come before the list of changes.
+          notes=("docs/release-notes/$GITHUB_REF_NAME.md")
+          [ -f "${notes[0]}" ] && notes=(--notes-file "${notes[0]}") || notes=()
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" "${notes[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag "$KIND"
   deploy:
     if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && vars.DEPLOY_HOST != ''
     needs: image

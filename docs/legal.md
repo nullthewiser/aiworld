@@ -35,6 +35,18 @@ The site sets no advertising or analytics cookies. GitHub hosts it and may log v
 Your browser also asks GitHub for the repository's star count and, on the download page, the latest release,
 which it keeps for a few minutes in the tab. For the game itself, see [privacy](privacy-and-social.md).
 
+## The desktop app
+This is a draft, not reviewed by a lawyer. The game and your saves stay on your computer. There is no account, and
+the app tracks nothing and sends nothing to the project.
+
+| Goes out | To | When |
+| --- | --- | --- |
+| A city name, guessed from your time zone or typed by you | Open-Meteo | local weather is on |
+| The map area around that city | OpenFreeMap | the map is shown |
+| What you say, your character's state and memories | the AI provider you chose, under its terms | the provider is not on your computer |
+
+**Work offline** in Settings stops all three. AI replies are not checked by a person.
+
 ## Credits
 
 Weather data in the game is from [Open-Meteo](https://open-meteo.com/). Maps are © OpenStreetMap contributors.

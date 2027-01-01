@@ -69,6 +69,13 @@ describe('web api behind the gateway', () => {
 });
 
 describe('what only your own computer offers', () => {
+  it('fetches diagnostics from this computer only, and whichever licence notices were built', async () => {
+    const local = () => json({ local: true });
+    const { api } = gateway({ 'bff/user': local, 'bff/diagnostics': () => json({ text: 'report' }), 'licences-app.txt': () => new Response('A'), 'licences-computer.txt': () => new Response('no', { status: 404 }) });
+    assert.equal(await api.diagnostics(), 'report');
+    assert.equal(await api.licences(), 'A\n');
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.diagnostics(), undefined);
+  });
   it('tells the game on this computer to stay offline, and no other server', async () => {
     const local = () => json({ local: true });
     const { api, asked } = gateway({ 'bff/user': local, 'bff/offline': () => new Response(null, { status: 204 }) });
