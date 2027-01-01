@@ -8,7 +8,7 @@ import type { Surroundings } from './surroundings.ts';
 
 export const COOKIE = 'aiworld_local';
 
-export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test' | 'setOffline'>; memory: ReturnType<typeof memories>; around: Surroundings }
+export interface FrontDoor { root: string; token: string; call(name: string, input: object): string | Promise<string>; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test' | 'setOffline'>; memory: ReturnType<typeof memories>; around: Surroundings }
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -57,7 +57,7 @@ export async function frontDoor(door: FrontDoor) {
     // Talking may need a fresh sign-in token first.
     if (req.params.id === 'pet_talk') await door.model.ready();
     try {
-      return await reply.type('application/json').send(door.call(req.params.id, req.body as object));
+      return await reply.type('application/json').send(await door.call(req.params.id, req.body as object));
     } catch (error) {
       return reply.code(400).send({ message: (error as Error).message });
     }

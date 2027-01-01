@@ -27,7 +27,7 @@ export class LocalNakama {
   scores = new Map<string, number>();
   banned = new Set<string>();
   private edges = new Map<string, Map<string, number>>();
-  private readonly http: Http;
+  private http: Http;
 
   constructor(http: Http) {
     this.http = http;
@@ -46,6 +46,17 @@ export class LocalNakama {
     this.scores = new Map(saved.scores);
     this.edges = new Map(saved.edges.map(([from, to]) => [from, new Map(to)]));
     this.banned = new Set(saved.banned);
+  }
+
+  /** Runs `work` with an answer that has already arrived, for the one request it makes. */
+  answering<T>(answer: Response, work: () => T): T {
+    const own = this.http;
+    this.http = () => answer;
+    try {
+      return work();
+    } finally {
+      this.http = own;
+    }
   }
 
   httpRequest = (url: string, method: string, headers: Record<string, string>, body = '', timeoutMs = 20_000): Response =>

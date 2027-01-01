@@ -6,7 +6,7 @@
   "private": true,
   "main": "main.js",
   "scripts": {
-    "build:local": "vite build ../web && esbuild ../local/src/main.ts ../local/src/http-worker.ts --bundle --platform=node --format=esm --target=node24 --outdir=local --out-extension:.js=.mjs --banner:js=\"import{createRequire as bannerRequire}from'node:module';const require=bannerRequire(import.meta.url),__filename=require('node:url').fileURLToPath(import.meta.url),__dirname=require('node:path').dirname(__filename);\"",
+    "build:local": "vite build ../web && esbuild ../local/src/main.ts --bundle --platform=node --format=esm --target=node24 --outdir=local --out-extension:.js=.mjs --banner:js=\"import{createRequire as bannerRequire}from'node:module';const require=bannerRequire(import.meta.url),__filename=require('node:url').fileURLToPath(import.meta.url),__dirname=require('node:path').dirname(__filename);\"",
     "start": "npm run build:local && electron .",
     "dist": "npm run build:local && electron-builder --publish never",
     "test": "mocha test/*.test.js"
