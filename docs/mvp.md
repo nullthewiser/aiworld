@@ -13,11 +13,11 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 | 4 | Desktop app pointed at the stack (`npm run desktop:stack`): sign in and create | done on Linux (virtual display); **open: on your PC** |
 | 5 | Screens for care, coins, jobs, shop, family and invites, friends and visits, privacy, leaderboard | done: browser tests, and two players against the local stack |
 | 6 | World screen shows *your* character from the server (name, colour, needs) | done |
-| 7 | Your own AI drives your character (local Ollama or a hosted provider) | open: library and demo server only, not linked to accounts |
+| 7 | Your own AI drives your character (local Ollama or a hosted provider) | done: talk in the app, and `npm run mind` for the continuous loop; **open: on your PC with Ollama** |
 | 8 | Notifications in browser and desktop | **open** |
 | 9 | Android app side-loaded, pointing at your PC over your network | **open** (an APK builds in CI; it has no server setting yet) |
-| 11 | Marketing site: what it is, download, support, contribute | built; needs Pages on and a merge to `main`; donation link and support email not set up |
-| 10 | Quality gate green | **open**: lint findings and three cloud Terraform findings |
+| 11 | Marketing site: what it is, download, worlds, support, contact, legal | built; needs Pages on and a merge to `main`; donation link and support email not set up |
+| 10 | Quality gate green | **open**: coverage, lint findings, three cloud Terraform findings and one test key |
 
 ## Order of work
 10 → 7 → 8 → 9. Items 1 and 4 need your PC.
