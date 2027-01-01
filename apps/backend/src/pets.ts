@@ -31,6 +31,14 @@ export function work(call: Call, req: In<'pet_work'>): Out<'pet_work'> {
 export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   const { pet, version } = load(call, req.petId);
   game.liveOn(pet, call.userId, String(req.doing), call.now);
+  game.tally(pet, req.used, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
+export function mind(call: Call, req: In<'pet_mind'>): Out<'pet_mind'> {
+  const { pet, version } = load(call, req.petId);
+  game.setPace(pet, call.userId, req);
   call.nk.storageWrite([petWrite(pet, version)]);
   return view(pet, call);
 }

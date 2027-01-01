@@ -1,15 +1,15 @@
 // Pure rules engine: no network, database or clock. Every number and policy lives in ../rules/*.json.
-import { RuleError, must, dayOf, range, SPECIES, actions, items, jobs, settingLevels, holds, pick, ageDays, retired, stage, advance, alive, guardian, apply, HOUR, game } from './pet.ts';
-import type { Need, Trait, Guardian, Settings, Design, Pet } from './pet.ts';
-import { isDoing, mind } from './mind.ts';
+import { RuleError, must, dayOf, range, SPECIES, actions, items, jobs, settingLevels, holds, pick, ageDays, stage, advance, alive, guardian, apply, HOUR, game } from './pet.ts';
+import type { Trait, Guardian, Settings, Design, Pet } from './pet.ts';
 export * from './access.ts';
 export * from './ai.ts';
+export * from './living.ts';
 export * from './mind.ts';
 export * from './social.ts';
 export * from './world.ts';
 export type * from './protocol.ts';
 export { DAY, HOUR, RuleError, SPECIES, advance, ageDays, game, lifespanDays, must, policies, retired, stage, temperament } from './pet.ts';
-export type { ActionName, Arrangement, CareDay, Design, Guardian, Invite, Need, Pet, Settings, Trait, Visits } from './pet.ts';
+export type { ActionName, LoopDay, Pace, Arrangement, CareDay, Design, Guardian, Invite, Need, Pet, Settings, Trait, Visits } from './pet.ts';
 
 // Nature: fixed at birth, derived from the id so it cannot be rerolled by a client.
 function gene(id: string, salt: string): number {
@@ -133,23 +133,4 @@ export function buy(pet: Pet, userId: string, item: string, from: 'wallet' | 'pu
   if (from === 'purse') pet.purse -= it.price;
   apply(pet, it);
   return from === 'purse' ? 0 : it.price;
-}
-
-// A character's own life. It keeps them going; it never counts as care from a guardian,
-// so it changes no upbringing, points or coins.
-export function liveOn(pet: Pet, userId: string, doing: string, now: number): void {
-  advance(pet, now);
-  if (retired(pet, now)) throw new RuleError(pet.name + ' has retired to the memory garden');
-  if (!pet.guardians.some((g) => g.userId === userId)) throw new RuleError('you are not a guardian');
-  if (!isDoing(doing)) throw new RuleError('unknown action');
-  if (now < (pet.busyUntil ?? 0)) throw new RuleError('still busy');
-  const rule = mind.actions[doing];
-  const needs = rule.needs as Partial<Record<Need, number>>;
-  for (const key in needs) {
-    const need = key as Need, change = must(needs[need]), value = pet.needs[need];
-    // On their own they only reach the cap; anything above it, from a guardian, is left alone.
-    pet.needs[need] = change > 0 ? Math.max(value, Math.min(mind.selfCap, value + change)) : Math.max(0, value + change);
-  }
-  pet.doing = doing;
-  pet.busyUntil = now + rule.seconds * 1000;
 }

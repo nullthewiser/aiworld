@@ -4,12 +4,14 @@
   "maxThoughtsPerHour": 60,
   "memoryBytes": 65536,
   "memoryHalfLifeHours": 72,
+  "travelSecondsPerUnit": 15,
+  "limits": { "minMemoryBytes": 4096, "notes": 4000, "loopDays": 14, "reportedTokens": 1000000 },
   "retrySeconds": { "first": 5, "most": 300 },
   "actions": {
-    "rest": { "seconds": 900, "importance": 1, "needs": { "energy": 12 } },
-    "eat": { "seconds": 300, "importance": 2, "needs": { "food": 15 } },
-    "play": { "seconds": 600, "importance": 3, "needs": { "joy": 10, "energy": -5 } },
-    "explore": { "seconds": 1200, "importance": 5, "needs": { "joy": 6, "energy": -8, "food": -4 } },
+    "rest": { "at": "lodge", "seconds": 900, "importance": 1, "needs": { "energy": 12 } },
+    "eat": { "at": "grove", "seconds": 300, "importance": 2, "needs": { "food": 15 } },
+    "play": { "at": "pond", "seconds": 600, "importance": 3, "needs": { "joy": 10, "energy": -5 } },
+    "explore": { "at": "dam", "seconds": 1200, "importance": 5, "needs": { "joy": 6, "energy": -8, "food": -4 } },
     "wait": { "seconds": 120, "importance": 0, "needs": {} }
   }
 }

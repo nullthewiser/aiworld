@@ -22,6 +22,10 @@ export interface Design {
   traits?: Partial<Record<Trait, number>>;  // leave out for a random personality
   environment?: boolean;               // false: upbringing never changes the personality
 }
+/** How their guardians want their own AI loop to run. */
+export interface Pace { thoughtsPerHour: number; memoryBytes: number; notes: string }
+/** What a day of their loop used, as reported by whoever runs it. */
+export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number }
 export interface Pet {
   kind: 'animal' | 'person'; species: string; color: string; environment: boolean;
   settings: Settings; proposals: { key: keyof Settings; value: unknown; approvals: string[] }[];
@@ -31,6 +35,8 @@ export interface Pet {
   arrangement: Arrangement; guardians: Guardian[]; invites: Invite[];
   purse: number; jobReadyAt: number; achievements: string[];
   doing?: string; busyUntil?: number;
+  /** Where they are, or are heading. */
+  at?: string; pace?: Pace; loop?: LoopDay[];
 }
 
 export class RuleError extends Error {

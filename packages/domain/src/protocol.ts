@@ -1,5 +1,5 @@
 // The messages between clients and the game server. Both sides compile against this one file.
-import type { Arrangement, Design, Need, Role, Settings, Trait } from './index.ts';
+import type { Arrangement, Design, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
 
 export interface GuardianView { userId: string; share: number }
 export interface ProposalView { key: keyof Settings; value: unknown; approvals: string[] }
@@ -8,7 +8,7 @@ export interface PetView {
   stage: string; ageDays: number; temperament: Record<Trait, number>; retired: boolean; achievements: string[];
   // Present for guardians only.
   settings?: Settings; proposals?: ProposalView[]; environment?: boolean; needs?: Record<Need, number>;
-  doing?: string; busyUntil?: number;
+  doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[];
   purse?: number; jobReadyAt?: number; arrangement?: Arrangement; parentFactor?: number; guardians?: GuardianView[];
 }
 export interface InviteView { petId: string; petName: string; from: string }
@@ -41,7 +41,8 @@ export interface Rpc {
   me: { in: Record<string, never>; out: Me };
   pet_create: { in: { name: string; design: Design }; out: PetView };
   pet_get: { in: PetRef; out: PetView };
-  pet_live: { in: PetRef & { doing: string }; out: PetView };
+  pet_live: { in: PetRef & { doing: string; used?: Used }; out: PetView };
+  pet_mind: { in: PetRef & Pace; out: PetView };
   pet_care: { in: PetRef & { action: string }; out: { counted: boolean; points: number; coins: number; pet: PetView } };
   pet_visit: { in: PetRef; out: { counted: boolean; pet: PetView } };
   pet_invite: { in: PetRef & { username: string; share: number; arrangement: Arrangement }; out: Record<string, never> };

@@ -4,7 +4,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { ACTIONS, type ActionName } from '@creature/core';
 import type { Scene } from '@creature/domain';
 
 export interface Place { name: string; x: number; z: number; color: string }
@@ -13,7 +12,7 @@ export interface Town {
   setColor: (color: string) => void;
   dispose: () => void;
 }
-export interface TownOptions { places: Place[]; editing: boolean; target: () => ActionName | undefined; drawn: () => void }
+export interface TownOptions { places: Place[]; editing: boolean; target: () => string | undefined; drawn: () => void }
 
 const HEIGHT = 300;
 const FUR = '#6b4226';
@@ -126,8 +125,8 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   const disposeControls = controls(scene, camera, renderer.domElement, markers, options);
 
   renderer.setAnimationLoop(() => {
-    const action = options.target();
-    const target = options.places.find((p) => action && p.name === ACTIONS[action].place);
+    const name = options.target();
+    const target = options.places.find((p) => p.name === name);
     if (target) walk(body, target);
     world.step();
     weather.animate();

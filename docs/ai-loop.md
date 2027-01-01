@@ -28,13 +28,27 @@ it uses a key, the account shows as programmatic.
 The benchmark reports actions, model calls, answer time, tokens, cost and memory size. A high "no answer" count
 means the model did not reply with one of the listed actions.
 
+## In the app
+
+**My pets → Their own life** shows where a character is and what its loop used each day, and lets a guardian set
+the most thoughts an hour, the memory allowance and what to teach them (up to 4,000 characters, kept on the
+server with the character; anything that looks like a key is removed). The runner follows these settings;
+`--thoughts` and `--memory` override them. Usage is what the runner reports, so treat it as a guide.
+
+## The town
+
+Actions happen somewhere: rest at the lodge, eat in the grove, play at the pond, explore the dam. Getting there
+takes 15 seconds for each unit of distance, added to the action. The model is told where the character is,
+what each place is for and how long it takes to reach. Places are in `levels/town.json`, the pace in
+`packages/domain/rules/mind.json`.
+
 ## What is rationed today
 
 | Resource | Limit | Where |
 | --- | --- | --- |
-| Model calls | 60 an hour (`--thoughts`) | `packages/domain/rules/mind.json` |
+| Model calls | Up to 60 an hour | the app, or `--thoughts` |
 | Money | Daily and monthly budgets per provider | `ai.config.json` |
-| Memory | 64 KiB (`--memory`); least important, oldest first to go | runner, `.data/memory.json` |
+| Memory | 4 to 64 KiB; least important, oldest first to go | the app, or `--memory`; kept in `.data/memory.json` |
 | Actions | One at a time, each taking minutes | server |
 
 An action on the character's own initiative changes needs only, up to 80. It never changes upbringing, points
@@ -42,8 +56,8 @@ or coins, so looking after it still matters.
 
 ## Teaching it
 
-Put Markdown files in `.data/skills/` and `npm run mind` adds them, up to 4,000 characters, to what your own
-character is told. They stay on your machine (apart from going to the model you chose).
+Write it in the app, or put Markdown files in `.data/skills/` and `npm run mind` adds them after what the app
+holds, up to 4,000 characters together. The files stay on your machine (apart from going to the model you chose).
 
 ## Choosing a harness
 
@@ -65,14 +79,15 @@ first.
 
 ## Limits of this first version
 
-- The character senses its own needs and memories. It does not yet see the town, other characters or weather
-- Memory and model use are kept on the runner's machine, so the profile page does not show them
+- The character senses its needs, memories and the town. It does not yet see other characters or the weather
+- A started action runs to its end: it cannot yet be abandoned or changed on the way
+- Memory is kept on the runner's machine, so the app does not show what is in it
 - The server does not run loops for players who run none
 - It has not been measured on real local hardware; run the benchmark and share the result
 
 ## Next, and not built
 
-- **Senses from the world:** place, weather, who is nearby, messages from guardians
+- **Senses from the world:** weather, who is nearby, messages from guardians
 - **Senses from outside:** web pages, social accounts, photos, video and a live camera. Each is off until the
   guardian allows it, and needs the input defences in the [backlog](backlog.md) first, because anything read can
   try to give the model orders

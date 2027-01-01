@@ -123,15 +123,17 @@ describe('a character on a server', () => {
   const pet = { id: 'p1', name: 'Willow', species: 'fox', stage: 'baby', needs: calm.needs, retired: false };
   function server(statuses: number[] = [], pets = [pet], view: object = pet) {
     const calls: string[] = [];
+    const sent: unknown[] = [];
     const fake = ((url: string, init: RequestInit) => {
       const name = url.split('/').at(-1) ?? '';
       calls.push(name);
+      if (name === 'pet_live') sent.push(JSON.parse(init.body as string));
       if (name === 'token') return Promise.resolve(new Response(JSON.stringify({ access_token: 't' }), { status: statuses.shift() ?? 200 }));
       if (name === 'me') return Promise.resolve(Response.json({ pets }));
       const body = name === 'pet_live' ? { ...view, busyUntil: 5, ...(JSON.parse(init.body as string) as object) } : view;
       return Promise.resolve(new Response(JSON.stringify(body), { status: statuses.shift() ?? 200 }));
     }) as typeof fetch;
-    return { calls, world: serverWorld({ url: 'http://s', id: 'k', secret: 's', fetch: fake }) };
+    return { calls, sent, world: serverWorld({ url: 'http://s', id: 'k', secret: 's', fetch: fake }) };
   }
 
   it('signs in with the key, finds the character and acts', async () => {
@@ -139,6 +141,8 @@ describe('a character on a server', () => {
     assert.equal((await s.world.observe()).name, 'Willow');
     assert.deepEqual(await s.world.act('eat'), { busyUntil: 5 });
     assert.deepEqual(s.calls, ['token', 'me', 'pet_get', 'pet_live']);
+    assert.deepEqual(await s.world.act('eat', answer('eat')), { busyUntil: 5 });
+    assert.deepEqual(s.sent.at(-1), { petId: 'p1', doing: 'eat', used: { inputTokens: 10, outputTokens: 1 } });
   });
 
   it('signs in again when the token has expired, and gives up on other refusals', async () => {
@@ -149,5 +153,29 @@ describe('a character on a server', () => {
     await assert.rejects(server([200, 500]).world.observe(), /pet_get was refused/);
     await assert.rejects(server([], []).world.observe(), /create a character/);
     await assert.rejects(server([], [pet], { ...pet, needs: undefined }).world.observe(), /only a guardian/);
+  });
+});
+
+describe('what a character senses and was set to', () => {
+  const seen: Observation = { name: 'Willow', species: 'otter', stage: 'baby', needs: { food: 60, energy: 60, joy: 60 }, busyUntil: 0, retired: false, at: 'lodge',
+    pace: { thoughtsPerHour: 0, memoryBytes: 4096, notes: 'Hum when happy.' } };
+
+  it('tells the model where it is, what is where, how far, and what the guardians taught', () => {
+    const text = prompt(seen, [], 'From a file.');
+    assert.match(text, /Hum when happy\.\nFrom a file\./);
+    assert.match(text, /You are at the lodge\. Places: grove \(4 min, to eat\)/);
+  });
+
+  it('follows the pace chosen in the app unless the runner was told otherwise', async () => {
+    const run = async (maxThoughtsPerHour?: number) => {
+      const used: unknown[] = [];
+      const world: World = { observe: give(seen), act: (_, answered) => { used.push(answered); return Promise.resolve({ busyUntil: 0 }); } };
+      const clock: Clock = { now: () => 0, sleep: () => Promise.resolve() };
+      const mindOf = createMind({ world, clock, store: { load: () => [], save: () => undefined }, think: give(answer('play')), maxThoughtsPerHour });
+      const step = await mindOf.step();
+      return { why: (step as Step).why, used: used[0] };
+    };
+    assert.deepEqual(await run(), { why: 'ration', used: undefined });
+    assert.deepEqual(await run(5), { why: 'model', used: answer('play') });
   });
 });

@@ -47,6 +47,19 @@ try {
   const { id } = await ann.rpc('pet_create', { name: 'Willow' });
   assert.equal((await ann.rpc('pet_care', { petId: id, action: 'play' })).points, 2);
   await ann.rpc('shop_buy', { petId: id, item: 'treat' });
+  const { id: own } = await bo.rpc('pet_create', { name: 'Fern' });
+  assert.equal((await bo.rpc('pet_mind', { petId: own, thoughtsPerHour: 5, memoryBytes: 8192, notes: 'Likes rain.' })).pace.thoughtsPerHour, 5);
+  const lived = await bo.rpc('pet_live', { petId: own, doing: 'eat', used: { inputTokens: 9, outputTokens: 1 } });
+  assert.deepEqual([lived.at, lived.loop[0].inputTokens], ['grove', 9]);
+  // The same on screen.
+  await bo.page.goto(base + '/');
+  await bo.page.getByText('My pets', { exact: true }).click();
+  await bo.page.getByRole('heading', { name: 'Their own life' }).waitFor();
+  await bo.page.getByText('At the grove.').waitFor();
+  await bo.page.getByLabel('Most thoughts an hour').fill('7');
+  await bo.page.getByRole('button', { name: 'Save loop settings' }).click();
+  await bo.page.getByText('Done.').waitFor();
+  assert.equal((await bo.rpc('pet_get', { petId: own })).pace.thoughtsPerHour, 7);
   const [annCode, boCode] = [(await ann.rpc('me')).username, (await bo.rpc('me')).username];
   assert.equal((await bo.api('/bff/rpc/pet_get', { data: { petId: id } })).status === 200, false, 'pets are private');
 

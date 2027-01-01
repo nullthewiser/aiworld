@@ -1,0 +1,81 @@
+// A character's own life: where they are, what they do by themselves, and how their loop is paced.
+import town from '../../../levels/town.json' with { type: 'json' };
+import { withoutSecrets } from './ai.ts';
+import { isDoing, mind, DOINGS } from './mind.ts';
+import { RuleError, advance, alive, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
+
+const actions = mind.actions as Record<string, { at?: string; seconds: number; needs: Partial<Record<Need, number>> }>;
+const spot = (name: string | undefined) => town.places.find((p) => p.name === name);
+
+/** How long it takes to get from one place to another. Someone who is nowhere yet is simply there. */
+export function travelSeconds(from: string | undefined, to: string | undefined): number {
+  const a = spot(from), b = spot(to);
+  return a && b ? Math.round(Math.hypot(a.x - b.x, a.z - b.z) * mind.travelSecondsPerUnit) : 0;
+}
+
+export interface Nearby { name: string; minutes: number; goodFor: string[] }
+
+/** What they can tell about the town from where they are. */
+export function around(at: string | undefined): Nearby[] {
+  return town.places.filter((p) => p.name !== at).map((p) => ({
+    name: p.name,
+    minutes: Math.ceil(travelSeconds(at, p.name) / 60),
+    goodFor: DOINGS.filter((d) => actions[d]?.at === p.name),
+  })).filter((p) => p.goodFor.length > 0);
+}
+
+// It keeps them going; it never counts as care from a guardian, so it changes no upbringing, points or coins.
+export function liveOn(pet: Pet, userId: string, doing: string, now: number): void {
+  advance(pet, now);
+  alive(pet, now);
+  guardian(pet, userId);
+  if (!isDoing(doing)) throw new RuleError('unknown action');
+  if (now < (pet.busyUntil ?? 0)) throw new RuleError('still busy');
+  const rule = must(actions[doing]);
+  for (const key in rule.needs) {
+    const need = key as Need, change = must(rule.needs[need]), value = pet.needs[need];
+    // On their own they only reach the cap; anything above it, from a guardian, is left alone.
+    pet.needs[need] = change > 0 ? Math.max(value, Math.min(mind.selfCap, value + change)) : Math.max(0, value + change);
+  }
+  const travel = travelSeconds(pet.at, rule.at);
+  pet.at = [rule.at, pet.at].find(Boolean);
+  pet.doing = doing;
+  pet.busyUntil = now + (travel + rule.seconds) * 1000;
+}
+
+const within = (value: unknown, min: number, max: number, what: string): number => {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${what} must be from ${min} to ${max}`);
+  return value;
+};
+
+export const defaultPace = (): Pace => ({ thoughtsPerHour: mind.maxThoughtsPerHour, memoryBytes: mind.memoryBytes, notes: '' });
+
+export function setPace(pet: Pet, userId: string, wanted: Partial<Record<keyof Pace, unknown>>): Pace {
+  guardian(pet, userId);
+  const { notes } = wanted;
+  if (typeof notes !== 'string' || notes.length > mind.limits.notes) throw new RuleError(`notes can be up to ${mind.limits.notes} characters`);
+  pet.pace = {
+    thoughtsPerHour: within(wanted.thoughtsPerHour, 0, mind.maxThoughtsPerHour, 'thoughts an hour'),
+    memoryBytes: within(wanted.memoryBytes, mind.limits.minMemoryBytes, mind.memoryBytes, 'memory'),
+    notes: withoutSecrets(notes),
+  };
+  return pet.pace;
+}
+
+/** What the runner says one turn used. It is only shown back, so odd numbers count as nothing. */
+export interface Used { inputTokens?: unknown; outputTokens?: unknown }
+
+const count = (value: unknown): number =>
+  typeof value === 'number' && value > 0 && value <= mind.limits.reportedTokens ? Math.round(value) : 0;
+
+export function tally(pet: Pet, used: Used | undefined, now: number): void {
+  const today = dayOf(now);
+  const days = (pet.loop ?? []).filter((d) => d.day > today - mind.limits.loopDays);
+  let entry: LoopDay | undefined = days.find((d) => d.day === today);
+  if (!entry) { entry = { day: today, actions: 0, thoughts: 0, inputTokens: 0, outputTokens: 0 }; days.push(entry); }
+  entry.actions += 1;
+  entry.thoughts += used ? 1 : 0;
+  entry.inputTokens += count(used?.inputTokens);
+  entry.outputTokens += count(used?.outputTokens);
+  pet.loop = days;
+}
