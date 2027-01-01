@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
+import { useShoulderButtons } from './gamepad';
 import { useRouter } from 'vue-router';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { ACTIONS, newState, tick } from '@creature/core';
@@ -91,6 +92,7 @@ const page = useScreen(useRouter(), () => ({ screens: screens.value, known: know
     region.value?.focus({ preventScroll: true });
   },
 });
+useShoulderButtons(screens, page);
 </script>
 
 <template>
