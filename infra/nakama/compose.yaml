@@ -6,7 +6,7 @@ services:
     volumes: [db:/var/lib/postgresql/data]
     healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"], interval: 3s, retries: 20 }
   nakama:
-    image: registry.heroiclabs.com/heroiclabs/nakama:3.43.0
+    image: heroiclabs/nakama:3.43.0
     depends_on: { db: { condition: service_healthy } }
     ports: ["127.0.0.1:7350:7350", "127.0.0.1:7351:7351"]
     volumes: ["../../apps/backend/dist:/nakama/data/modules:ro"]

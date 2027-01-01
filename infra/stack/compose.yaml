@@ -126,7 +126,7 @@ services:
   nakama:
     networks: [app, data]
     <<: *hardened
-    image: registry.heroiclabs.com/heroiclabs/nakama:3.43.0
+    image: heroiclabs/nakama:3.43.0
     user: "1000:1000"
     environment: { NAKAMA_TELEMETRY: "0", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
     entrypoint:
