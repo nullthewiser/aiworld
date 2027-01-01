@@ -5,6 +5,8 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 
 ## Who is doing what
 
+**Owner, 2027-01-01 18:40: read "Ways of working" in `AGENTS.md` on `ai/0.2` before your next push. It is not in `develop` yet.**
+
 **Owner, 2027-01-01 18:39: how work is organised. This replaces older rows and notes where they differ.**
 
 | Version | What goes in | Who | Branch |
