@@ -3,6 +3,26 @@
 Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
 → **Later** (after launch). Tags: **built** (works, checked), **partial**, **open**.
 
+## Who is doing what
+Two AI sessions and the owner work on this at once. This table is kept on the branch `ai/coordination`: fetch it
+before starting something, add a row to claim work, and never push to a branch someone else holds. **A** is the
+session that built the MVP, **B** is the session closing out the release.
+
+| Work | Who | Branch | State |
+| --- | --- | --- | --- |
+| MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | in progress |
+| Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
+| Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
+| Stop or change an action part-way | B | `ai/change-action` | writing |
+| Screen links and the Android back button | B | `ai/routing` | writing |
+| Website social cards and `llms.txt` | B | `ai/site-search` | written, not tested |
+| First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
+| Pages, donation link, support email, sign-in providers | owner | | open |
+
+The MVP needs no more source that we know of: what is open in [MVP](mvp.md) is the first run on real hardware
+and the owner's accounts and settings. Fixes found there go on `release/0.2`. Everything built on `ai/`
+branches is for 0.3.
+
 ## Next: needed before going live
 | Item | State |
 | --- | --- |
