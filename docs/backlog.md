@@ -24,6 +24,7 @@ session that built the MVP, **B** is the session closing out the release.
 | **MVP release from here: close-out, `6d41181`, installer, tag, hardening** (owner, 14:44) | A | `release/0.2` | handed over by B |
 | Release 0.3 cut from `develop`; post-MVP source | B | `release/0.3`, `ai/*` | started |
 | 0.3: free model packs in the Town, with streets and buildings (KayKit, CC0) | B | `ai/shared-content` (on `release/0.3`) | built; seen in local mode; town tests, lint, types pass; .NET and Lua not run |
+| 0.3: robot and human character models; `robot` species; animals still a plain shape (need a free pack) | B | `ai/shared-content` (includes `develop` `28d7e97`) | built; TypeScript tests 100%, seen in local mode; .NET, Lua, browser and mutation tests not run |
 | `ai/offline-choice` | B | | dropped: A's offline work in `release/0.2` replaces it. `release/0.3` now includes `release/0.2` (`089c218`) |
 | **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `release/0.2` (`fd1f65f`) | done: PR #4 merged into `develop`; CI and release build green, Windows installer installed and started on a build machine. Left: owner tags the beta and tries it on their PC |
 | Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `release/0.2` (`fd1f65f`) | done |
