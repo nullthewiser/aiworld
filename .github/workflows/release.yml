@@ -115,10 +115,15 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') && github.server_url == 'https://github.com'
     needs: [image, desktop, xbox, android, ios]
     runs-on: ubuntu-latest
-    permissions: { contents: write }
+    permissions: { contents: write, id-token: write, attestations: write }
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with: { path: out, merge-multiple: true }
+      - run: ./scripts/ci/checksums.ps1 -Path out
+        shell: pwsh
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with: { subject-path: "out/**" }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mapfile -t files < <(find out -type f)

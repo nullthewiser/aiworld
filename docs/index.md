@@ -1,40 +1,68 @@
 ---
-hide: [navigation]
+title: AI World
+hide: [navigation, toc]
 ---
 
-# Raise a creature in a shared world
+<div class="hero" data-time="day" markdown>
+<div class="hero__words" markdown>
 
-AI World is a community project: you create an animal or a person, look after it, and it grows up shaped by its
-nature and by how you treat it. Friends can visit, and you can raise one together.
+# Raise a creature that remembers how you treated it
 
-[Download](download.md){ .md-button .md-button--primary }
-[Get involved](support.md){ .md-button }
+Make an animal or a person, look after it, and watch its nature and your care shape who it becomes.
+Friends can visit, and two of you can raise one together.
 
-!!! note "Early days"
-    This is a first version that you run yourself. There is no public server yet.
+[Download](download.md){ .md-button }
+[Help build it](support.md){ .md-button }
 
-## What works today
+</div>
+<svg class="hero__scene" viewBox="0 0 800 230" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  <circle class="hero__orb" cx="660" cy="55" r="34"/>
+  <path class="hero__far" d="M0 150 C130 90 250 120 380 135 C520 150 650 80 800 120 V230 H0Z"/>
+  <path class="hero__near" d="M0 190 C170 150 300 185 450 178 C590 171 700 150 800 170 V230 H0Z"/>
+  <g transform="translate(520 118)">
+    <path fill="#c2502f" d="M8 62 C-34 66-52 40-44 14 C-28 40-12 36 14 40Z"/>
+    <path fill="#f5f8fc" d="M-44 14 C-48 28-42 38-34 40 C-36 30-38 24-44 14Z"/>
+    <ellipse fill="#c2502f" cx="30" cy="54" rx="30" ry="22"/>
+    <path fill="#c2502f" d="M36 6 L46 24 L66 24 L76 6 L80 34 C80 50 68 58 56 58 C44 58 32 50 32 34Z"/>
+    <path fill="#f5f8fc" d="M32 36 C42 38 50 44 56 54 C62 44 70 38 80 36 C78 50 68 58 56 58 C44 58 34 50 32 36Z"/>
+    <circle fill="#14213d" cx="46" cy="34" r="3"/><circle fill="#14213d" cx="66" cy="34" r="3"/><circle fill="#14213d" cx="56" cy="52" r="3.500"/>
+    <path fill="#c2502f" d="M14 70 h9 v12 h-9z M40 70 h9 v12 h-9z"/>
+  </g>
+</svg>
+</div>
 
-- Create a character with its own personality, or leave it to chance
-- Care for it, send it to work, and shop for it
-- Share care with someone you trust, with both of you agreeing
-- Friends, visits and gestures, all **off until you turn them on**
-- An optional leaderboard
-- English, French and Spanish, with your local weather in the town
-- Web browser and desktop app; an Android build for testers
+AI World is an early community project. You run it yourself; there is no public server yet.
 
-## Where it is going
+## What it looks like today
 
-Your own AI driving your character, notifications, a bigger world to explore and build, and community-made
-places and art. The [backlog](backlog.md) shows what is planned and what is not built.
+<div class="phones" markdown>
+<figure markdown="span">
+![The create screen: name, animal or person, species, colour and personality choices](images/create.png){ width="390" loading="lazy" }
+<figcaption>Choose who they are, or leave it to chance</figcaption>
+</figure>
+<figure markdown="span">
+![The pet screen: joy, food and energy, with care actions and a shop](images/care.png){ width="390" loading="lazy" }
+<figcaption>Care, teach, shop and talk</figcaption>
+</figure>
+<figure markdown="span">
+![The town: a field with four landmarks under your local weather](images/world.png){ width="390" loading="lazy" }
+<figcaption>A town under your own sky. The art is still simple shapes</figcaption>
+</figure>
+</div>
 
-## Yours to run
+## What you can do now
 
-The source is public under the
-[PolyForm Noncommercial License](https://github.com/nullthewiser/aiworld/blob/main/LICENSE): free for personal
-and noncommercial use. Commercial use needs a separate agreement.
+- Talk to your character with the server's AI or your own account, and see what it costs
+- Share care with someone you trust, when you both agree
+- Visit friends and send gestures, all **off until you turn them on**
+- Play in English, French or Spanish, in a browser or the desktop app
 
-## Share
+## What is not built yet
 
-Know someone who would like it? Send them this page, or
-[star the project on GitHub](https://github.com/nullthewiser/aiworld) so others can find it.
+Notifications, a bigger world to explore and build in, VR, lending your computer to carry load, and money of any
+kind. The [backlog](backlog.md) lists all of it.
+
+## Whose is it?
+
+The source is public under the [PolyForm Noncommercial License](legal.md): free for personal and noncommercial
+use. Commercial use needs a separate agreement.
