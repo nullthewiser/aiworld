@@ -1,4 +1,4 @@
-# Go-to-market handoff: 0.2.0 beta
+# Go-to-market handoff: 0.1.0 beta
 
 For whoever takes the desktop beta to people outside the project. Facts as of 2027-01-01.
 
@@ -18,10 +18,10 @@ nobody has tried them.
 | English, French, Spanish | "Safe for children" | AI replies are not moderated and there is no age rule |
 
 ## Cut the release (owner)
-1. Install the installer from the latest green `release` run on `release/0.2` and play it with Ollama.
+1. Install the installer from the latest green `release` run on `release/0.1` and play it with Ollama.
 2. Fix what that shows.
-3. Tag the tested commit: `git tag v0.2.0-beta.1 <commit> && git push origin v0.2.0-beta.1`. The pipeline builds,
-   writes checksums and publishes a pre-release with [these notes](release-notes/v0.2.0-beta.1.md).
+3. Tag the tested commit: `git tag v0.1.0-beta.1 <commit> && git push origin v0.1.0-beta.1`. The pipeline builds,
+   writes checksums and publishes a pre-release with [these notes](release-notes/v0.1.0-beta.1.md).
 4. Download it from the releases page, check it against `SHA256SUMS`, and install it once more.
 5. To publish the website, turn on Pages and merge to `main`.
 

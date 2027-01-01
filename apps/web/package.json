@@ -1,6 +1,6 @@
 {
   "name": "@creature/web",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -20,7 +20,7 @@
     "@capacitor/ios": "^9",
     "@capacitor/preferences": "^9.0.1",
     "@creature/core": "*",
-    "@creature/domain": "^0.2.0",
+    "@creature/domain": "*",
     "@dicebear/core": "^9.4.3",
     "@dicebear/open-peeps": "^9.4.3",
     "@dimforge/rapier3d-compat": "^0",

@@ -145,7 +145,7 @@ jobs:
         shell: pwsh
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with: { subject-path: "out/**" }
-      # A version with a suffix, such as v0.2.0-beta.1, is a pre-release and never becomes "latest".
+      # A version with a suffix, such as v0.1.0-beta.1, is a pre-release and never becomes "latest".
       - env:
           GH_TOKEN: ${{ github.token }}
           KIND: ${{ contains(github.ref_name, '-') && '--prerelease' || '--latest' }}
