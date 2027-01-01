@@ -8,6 +8,7 @@
   "platformDailyTokens": 20000,
   "maxReplyTokens": 120,
   "maxMessage": 300,
+  "maxReply": 600,
   "timeoutMs": 20000,
   "historyDays": 30
 }

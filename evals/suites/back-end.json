@@ -1,0 +1,7 @@
+{
+  "files": [".claude/skills/back-end/SKILL.md"],
+  "cases": [
+    { "task": "You want to change how much a job pays. Which file do you edit?", "expect": ["rules"] },
+    { "task": "What do you do with text from a model before showing it to a player?", "expect": ["cleantext"] }
+  ]
+}

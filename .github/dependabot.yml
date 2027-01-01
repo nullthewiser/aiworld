@@ -1,0 +1,25 @@
+# Weekly update pull requests into develop; they pass the same gate as any other change.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule: { interval: weekly }
+    groups: { minor-and-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: nuget
+    directory: /
+    target-branch: develop
+    schedule: { interval: weekly }
+    groups: { minor-and-patch: { update-types: [minor, patch] } }
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /docker
+    target-branch: develop
+    schedule: { interval: weekly }
+  - package-ecosystem: terraform
+    directories: [/infra/aws, /infra/gcp, /infra/digitalocean, /infra/local]
+    target-branch: develop
+    schedule: { interval: monthly }

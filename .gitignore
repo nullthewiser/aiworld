@@ -17,3 +17,5 @@ infra/stack/.env
 backend.hcl
 reports/
 site/
+# Database backups hold player data.
+backups/

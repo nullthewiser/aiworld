@@ -35,7 +35,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 | Item | State |
 | --- | --- |
 | Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | open |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: talk messages and replies are cleaned and length-limited |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
 | Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
 
@@ -83,14 +83,14 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
 | Dagger module shared by every CI system | open |
 | Single-container "monolith" option | open |
-| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned |
-| Database migrations, backups, restore | open |
+| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned; Dependabot configured |
+| Database migrations, backups, restore | partial: manual backup and restore of the local stack (written, not run); no migrations or schedule |
 
 ## Developer experience and AI tooling
 | Item | State |
 | --- | --- |
-| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial |
-| Skills for front end, back end, DevOps, API, game development | open |
+| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial: dev container written, not opened |
+| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game written, evals not run; API skill open |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
 | Evals that check agents follow the skills | open |
 | AGENTS.md | built |

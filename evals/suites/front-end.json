@@ -1,0 +1,7 @@
+{
+  "files": [".claude/skills/front-end/SKILL.md"],
+  "cases": [
+    { "task": "You add a button with a new label. Where does the label text go?", "expect": ["translation"] },
+    { "task": "A screen needs a value remembered in the browser. What do you reach for before writing your own?", "expect": ["vueuse"] }
+  ]
+}
