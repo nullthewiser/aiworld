@@ -76,7 +76,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 ## Operations
 | Item | State |
 | --- | --- |
-| Packer golden VM image, hardened; local and cloud variants | open |
+| Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
 | Terraform: local and remote environments, remote state | partial |
 | Machine setup scripts for developers and build machines | open |
 | Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea |
@@ -328,7 +328,6 @@ addresses use ipaddr.js, one unused router package removed.
 | Hand-written calls to `/bff/keys` | client generated from the gateway's OpenAPI description | next |
 | AI provider fallback, budgets and spend file | evaluate a proxy such as LiteLLM for the server; keep ours on the player's machine | before paid AI is offered |
 | Eval runner | evaluate promptfoo, if it can keep the spend caps | with model tuning |
-| VM start script | the golden image from Packer, not installs at boot | before going live |
 
 ## Also not built
 | Item | Status |

@@ -1,5 +1,6 @@
 #!/bin/sh
-apt-get update && apt-get install -y docker.io
+# An image built by infra/packer already has Docker.
+command -v docker >/dev/null || { apt-get update && apt-get install -y docker.io; }
 id deploy || useradd -m -s /bin/sh deploy
 mkdir -p /home/deploy/.ssh && echo "${ssh_public_key}" > /home/deploy/.ssh/authorized_keys
 chown -R deploy /home/deploy/.ssh

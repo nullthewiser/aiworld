@@ -34,3 +34,9 @@ SSH: use `gcloud compute ssh creature --tunnel-through-iap`. The release workflo
 
 ## DigitalOcean
 `pwsh scripts/deploy.ps1 -Target digitalocean -Apply -- -var image=<public image> -var ssh_public_key="<key>"`
+
+## VM image
+`packer init infra/packer`, then `packer build` (see the top of `infra/packer/creature.pkr.hcl`) makes an image
+with Docker and security updates in place, for DigitalOcean or Google Cloud. Pass it as `-var machine_image=...`.
+No image has been built against a real account yet.
+

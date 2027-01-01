@@ -66,7 +66,7 @@ resource "google_compute_instance" "app" {
   metadata                = { block-project-ssh-keys = "true" }
   metadata_startup_script = local.init
   boot_disk {
-    initialize_params { image = "ubuntu-os-cloud/ubuntu-2404-lts-amd64" }
+    initialize_params { image = var.machine_image }
   }
   network_interface {
     subnetwork = google_compute_subnetwork.app.id
