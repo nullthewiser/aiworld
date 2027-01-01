@@ -10,7 +10,7 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 | 1 | One-command local stack (`npm run stack`) with sign-in, game server, database | done on Linux; **open: first run on your PC** |
 | 2 | Test sign-in; create a character; care for it through the gateway (API) | done |
 | 3 | Create and settings screens in the browser | done |
-| 4 | Desktop app pointed at the stack (`npm run desktop:stack`) | open: written, not yet run with a display |
+| 4 | Desktop app pointed at the stack (`npm run desktop:stack`): sign in and create | done on Linux (virtual display); **open: on your PC** |
 | 5 | Screens for care, points and wallet, family and invites, friends and visits, privacy, shop | **open** (the rules and server calls exist) |
 | 6 | World screen shows *your* character from the server, not the demo animal | **open** |
 | 7 | Your own AI drives your character (local Ollama or a hosted provider) | open: library and demo server only, not linked to accounts |
@@ -19,7 +19,7 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 | 10 | Quality gate green | **open**: lint findings and three cloud Terraform findings |
 
 ## Order of work
-4 → 6 → 5 → 10 → 7 → 8 → 9. Items 1 and 4 need your PC.
+6 → 5 → 10 → 7 → 8 → 9. Items 1 and 4 need your PC.
 
 ## Try it (Windows)
 Install Docker Desktop, Git and Node 24, then:
