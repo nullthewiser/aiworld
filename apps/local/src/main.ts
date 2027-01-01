@@ -1,0 +1,9 @@
+// Entry point of the desktop app's background process.
+import { startLocal } from './start.ts';
+
+interface Parent { postMessage(message: object): void }
+const { parentPort } = process as unknown as { parentPort: Parent };
+const { AIWORLD_DATA: data = '.data/local', AIWORLD_WEB: web = '' } = process.env;
+
+const { url, token } = await startLocal({ data, web, env: process.env });
+parentPort.postMessage({ url, token });
