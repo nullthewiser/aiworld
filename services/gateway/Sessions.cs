@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Grpc.Core;
@@ -15,16 +16,35 @@ sealed class Sessions(IMemoryCache cache)
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
 
-    public async Task<string> TokenAsync(string accessToken, NakamaApi.NakamaClient nakama, string serverKey, DateTime deadline, CancellationToken cancel)
+    // A new player's page asks for several things at once. Signing in twice at the same moment makes the game
+    // server refuse one of them, so everyone waiting on one access token shares one sign-in.
+    private readonly ConcurrentDictionary<string, Lazy<Task<string>>> _signing = new();
+
+    public Task<string> TokenAsync(string accessToken, NakamaApi.NakamaClient nakama, string serverKey, DateTime deadline, CancellationToken cancel)
     {
         var key = Key(accessToken);
-        if (cache.TryGetValue(key, out string? token) && token is not null) return token;
-        var login = new AuthenticateCustomRequest { Create = true, Account = new AccountCustom { Id = "set-by-server" } };
-        login.Account.Vars.Add("token", accessToken);
-        var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(serverKey + ":"));
-        var session = await SignInAsync(nakama, login, new Metadata { { "authorization", "Basic " + basic } }, deadline, cancel);
-        cache.Set(key, session.Token, Lifetime);
-        return session.Token;
+        if (cache.Get<string>(key) is { } token) return Task.FromResult(token);
+        // Only the one that gets stored is ever started.
+        var shared = _signing.GetOrAdd(key, new Lazy<Task<string>>(() => SignInAndKeepAsync(key, accessToken, nakama, serverKey, deadline)));
+        // A caller who gives up stops waiting; the others still get their answer.
+        return shared.Value.WaitAsync(cancel);
+    }
+
+    private async Task<string> SignInAndKeepAsync(string key, string accessToken, NakamaApi.NakamaClient nakama, string serverKey, DateTime deadline)
+    {
+        try
+        {
+            var login = new AuthenticateCustomRequest { Create = true, Account = new AccountCustom { Id = "set-by-server" } };
+            login.Account.Vars.Add("token", accessToken);
+            var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(serverKey + ":"));
+            var session = await SignInAsync(nakama, login, new Metadata { { "authorization", "Basic " + basic } }, deadline, CancellationToken.None);
+            cache.Set(key, session.Token, Lifetime);
+            return session.Token;
+        }
+        finally
+        {
+            _signing.TryRemove(key, out var _);
+        }
     }
 
     // The game server reports a refused token as its own failure; to the caller it is simply not signed in.
