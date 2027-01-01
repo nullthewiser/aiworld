@@ -304,6 +304,19 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | open |
 | Rewards that have real-money value need legal and tax review first | decision needed |
 
+## Later: the world as the interface (after the MVP)
+Design: [the world is the interface](world-design.md).
+
+| Item | Status |
+| --- | --- |
+| Places with opening hours, capacity, prices and time, as data in the rules | open; do this first |
+| Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
+| School: courses built from skills, with evals as exams; access levels earned and revocable | open |
+| Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
+| Building: costs money, materials, workers and time; shared projects; visible changes with undo | open |
+| Suggested paths, careers and collaborators; suggestions, never forced | open |
+| Approve the guidelines and show them at sign-up | decision needed |
+
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
 addresses use ipaddr.js, one unused router package removed.

@@ -20,6 +20,9 @@ Layout: `packages/core` (rules), `apps/web` (Vue + Ionic), `apps/desktop` (Elect
 The web app shows the server's animal, or simulates one locally when no server answers.
 Installers are built by electron-builder (`npm run dist`). See `docs/`.
 
+The aim is a lived-in world, not a terminal: characters travel, study, work and build, and nothing is instant. See
+[the world is the interface](docs/world-design.md).
+
 ## Documentation
 
 - **Run it:** [MVP status and try-it steps](docs/mvp.md) · [local stack](docs/stack.md)
