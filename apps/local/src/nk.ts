@@ -6,7 +6,7 @@ export interface Stored { value: Record<string, unknown>; version: string }
 interface Edge { user: { userId: string; username: string }; state: number }
 interface Key { collection: string; key: string; userId?: string }
 interface Write extends Key { value: object; version?: string }
-type Wallet = { userId: string; changeset: { coins: number } };
+interface Wallet { userId: string; changeset: { coins: number } }
 
 export interface Response { code: number; body: string }
 export type Http = (url: string, method: string, headers: Record<string, string>, body: string, timeoutMs: number) => Response;

@@ -13,7 +13,7 @@ import { startLocal } from '../src/start.ts';
 
 const folder = () => mkdtempSync(join(tmpdir(), 'aiworld-'));
 const model: Http = () => ({ code: 200, body: JSON.stringify({ choices: [{ message: { content: 'Hello!' } }] }) });
-const names = (ids: string[]) => (async () => Response.json({ data: ids.map((id) => ({ id })) })) as unknown as typeof fetch;
+const names = (ids: string[]) => (() => Promise.resolve(Response.json({ data: ids.map((id) => ({ id })) }))) as unknown as typeof fetch;
 
 describe('choosing the local model', () => {
   it('uses the one asked for', async () => {
@@ -25,7 +25,7 @@ describe('choosing the local model', () => {
     assert.equal((await localAi({}, names([]))).model, 'llama3.2');
   });
   it('still starts when nothing is listening', async () => {
-    const down = (async () => { throw new Error('refused'); }) as unknown as typeof fetch;
+    const down = (() => Promise.reject(new Error('refused'))) as unknown as typeof fetch;
     assert.deepEqual(await localAi({}, down), { url: OLLAMA, model: 'llama3.2' });
   });
 });

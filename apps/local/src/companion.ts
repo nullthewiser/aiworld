@@ -8,8 +8,8 @@ export interface Companion { game: Game; clock: Clock; store: Store; think(promp
 
 const first = (game: Game) => (JSON.parse(game.call('me', {})) as { pets: PetView[] }).pets[0]?.id;
 
-function world({ game, saved }: Companion, petId: string): World {
-  const ask = (name: string, input: object) => JSON.parse(game.call(name, input)) as PetView;
+function world(options: Companion, petId: string): World {
+  const ask = (name: string, input: object) => JSON.parse(options.game.call(name, input)) as PetView;
   return {
     observe() {
       const pet = ask('pet_get', { petId });
@@ -18,7 +18,7 @@ function world({ game, saved }: Companion, petId: string): World {
     act(doing, used) {
       const report = used && { inputTokens: used.inputTokens, outputTokens: used.outputTokens };
       const pet = ask('pet_live', { petId, doing, used: report });
-      saved();
+      options.saved();
       return Promise.resolve({ busyUntil: pet.busyUntil ?? 0 });
     },
   };

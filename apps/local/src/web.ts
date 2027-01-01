@@ -10,7 +10,8 @@ export interface FrontDoor { root: string; token: string; call(name: string, inp
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 const sentence = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export async function frontDoor({ root, token, call }: FrontDoor) {
+export async function frontDoor(door: FrontDoor) {
+  const { root, token } = door;
   const app = Fastify();
   await app.register(files, { root });
   app.addHook('onRequest', async (req, reply) => {
@@ -25,7 +26,7 @@ export async function frontDoor({ root, token, call }: FrontDoor) {
   app.get('/bff/user', () => ({ signedIn: true, name: 'you', staffHere: false, local: true }));
   app.post<{ Params: { id: string }; Body: object }>('/bff/rpc/:id', async (req, reply) => {
     try {
-      return await reply.type('application/json').send(call(req.params.id, req.body as object));
+      return await reply.type('application/json').send(door.call(req.params.id, req.body as object));
     } catch (error) {
       return reply.code(400).send({ message: sentence(error) });
     }
