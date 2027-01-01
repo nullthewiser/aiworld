@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
 import { join } from 'node:path';
 import { localAi, OLLAMA } from '../src/ai.ts';
+import { modelChoice } from '../src/model.ts';
 import { accompany } from '../src/companion.ts';
 import { createGame } from '../src/game.ts';
 import { http } from '../src/http.ts';
+import { memories } from '../src/memories.ts';
 import { LocalNakama, type Http } from '../src/nk.ts';
 import { saved } from '../src/save.ts';
 import { startLocal } from '../src/start.ts';
@@ -21,15 +23,32 @@ describe('choosing the local model', () => {
     assert.deepEqual(await localAi({ AIWORLD_AI_URL: 'http://x/v1', AIWORLD_AI_MODEL: 'm' }), { url: 'http://x/v1', model: 'm' });
   });
   it('prefers llama3.2, then whatever is installed', async () => {
-    assert.equal((await localAi({}, names(['qwen', 'llama3.2:latest']))).model, 'llama3.2:latest');
-    assert.equal((await localAi({}, names(['qwen']))).model, 'qwen');
-    assert.equal((await localAi({}, names([]))).model, 'llama3.2');
+    assert.equal((await localAi({}, undefined, names(['qwen', 'llama3.2:latest']))).model, 'llama3.2:latest');
+    assert.equal((await localAi({}, undefined, names(['qwen']))).model, 'qwen');
+    assert.equal((await localAi({}, undefined, names([]))).model, 'llama3.2');
     const odd = (() => Promise.resolve(Response.json({}))) as unknown as typeof fetch;
-    assert.equal((await localAi({}, odd)).model, 'llama3.2');
+    assert.equal((await localAi({}, undefined, odd)).model, 'llama3.2');
   });
   it('still starts when nothing is listening', async () => {
     const down = (() => Promise.reject(new Error('refused'))) as unknown as typeof fetch;
-    assert.deepEqual(await localAi({}, down), { url: OLLAMA, model: 'llama3.2' });
+    assert.deepEqual(await localAi({}, undefined, down), { url: OLLAMA, model: 'llama3.2' });
+  });
+});
+
+describe('changing the model while playing', () => {
+  it('offers what is installed, remembers the choice and refuses others', async () => {
+    const file = join(folder(), 'ai.json');
+    const game: Record<string, string> = {};
+    const model = await modelChoice({ file, env: {}, game, fetch: names(['a', 'b']) });
+    assert.deepEqual(await model.status(), { model: 'a', models: ['a', 'b'], running: true });
+    await model.choose('b');
+    assert.equal(game.AI_MODEL, 'b');
+    await assert.rejects(model.choose('c'), /not installed/);
+    await assert.rejects(model.choose(1), /not installed/);
+    const down = (() => Promise.reject(new Error('refused'))) as unknown as typeof fetch;
+    const later = await modelChoice({ file, env: {}, game: {}, fetch: down });
+    assert.deepEqual(await later.status(), { model: 'b', models: [], running: false });
+    await assert.rejects(later.choose('b'), /not installed/);
   });
 });
 
@@ -62,6 +81,20 @@ describe('saved data', () => {
     const path = join(folder(), 'bad.json');
     writeFileSync(path, '{');
     assert.throws(() => saved(path).load());
+  });
+});
+
+describe('memories', () => {
+  it('are kept per character and all removed together', () => {
+    const data = folder();
+    const kept = memories(data);
+    assert.deepEqual(kept.of('a').load(), []);
+    kept.of('a').save([{ at: 1, text: 'x', importance: 1 }]);
+    kept.of('b').save([]);
+    writeFileSync(join(data, 'game.json'), '{}');
+    assert.equal(kept.of('a').load().length, 1);
+    kept.forget();
+    assert.deepEqual(readdirSync(data), ['game.json']);
   });
 });
 
@@ -112,6 +145,31 @@ describe('the game on this computer', () => {
     nk.accountDeleteId('a');
     assert.equal(nk.storageRead([{ collection: 'c', key: 'k', userId: 'a' }]).length, 0);
   });
+});
+
+describe('a model that is not running', () => {
+  it('is said in plain words', () => {
+    const game = createGame(new LocalNakama(() => ({ code: 503, body: '' })), { AI_URL: 'http://m/v1', AI_MODEL: 'm' });
+    game.call('pet_create', { name: 'Willow' });
+    const petId = (JSON.parse(game.call('me', {})) as { pets: { id: string }[] }).pets[0]?.id;
+    assert.throws(() => game.call('pet_talk', { petId, message: 'hi' }), /is it running/);
+  });
+});
+
+describe('a character who is gone', () => {
+  it('stops following them, and notices quickly', async () => {
+    const game = createGame(new LocalNakama(model), {});
+    game.call('pet_create', { name: 'Willow' });
+    const naps: number[] = [];
+    let now = Date.now();
+    const clock = { now: () => now, sleep: (ms: number) => { now += ms; if (naps.push(ms) === 1) game.call('account_delete', { confirm: game.player().username }); return Promise.resolve(); } };
+    await accompany({ game, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }) }, () => naps.length > 3);
+    assert.ok(naps.every((ms) => ms <= 15_000));
+    assert.equal((JSON.parse(game.call('me', {})) as { pets: object[] }).pets.length, 0);
+  });
+});
+
+describe('the character on this computer', () => {
   it('lets the character act on their own once there is one', async () => {
     const nk = new LocalNakama(model);
     const game = createGame(nk, {});
@@ -119,10 +177,10 @@ describe('the game on this computer', () => {
     let kept = 0;
     let now = Date.now();
     const clock = { now: () => now, sleep: (ms: number) => { now += ms; if (++turns === 1) game.call('pet_create', { name: 'Willow' }); return Promise.resolve(); } };
-    await accompany({ game, clock, saved: () => { kept++; }, think: () => Promise.resolve(null), store: { load: () => [], save: () => undefined } }, () => turns > 2);
+    await accompany({ game, clock, saved: () => { kept++; }, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }) }, () => turns > 2);
     assert.ok(kept > 0);
     const idle = createGame(new LocalNakama(model), {});
-    await accompany({ game: idle, clock, saved: () => undefined, think: () => Promise.resolve(null), store: { load: () => [], save: () => undefined } }, () => true);
+    await accompany({ game: idle, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }) }, () => true);
   });
 });
 
@@ -149,7 +207,7 @@ describe('edges of the local store', () => {
     let now = Date.now();
     const clock = { now: () => now, sleep: (ms: number) => { now += ms; turns++; return Promise.resolve(); } };
     const think = () => Promise.resolve({ text: 'explore', provider: 'local', inputTokens: 5, outputTokens: 1, usd: 0 });
-    await accompany({ game, clock, think, saved: () => undefined, store: { load: () => [], save: () => undefined } }, () => turns > 3);
+    await accompany({ game, clock, think, saved: () => undefined, memory: () => ({ load: () => [], save: () => undefined }) }, () => turns > 3);
     const me = JSON.parse(game.call('me', {})) as { pets: { loop: { thoughts: number }[] }[] };
     assert.ok((me.pets[0]?.loop[0]?.thoughts ?? 0) > 0);
   });
@@ -177,7 +235,7 @@ describe('the front door', () => {
     const web = folder();
     writeFileSync(join(web, 'index.html'), 'screens');
     const data = folder();
-    const run = await startLocal({ data, web, env: { AIWORLD_AI_MODEL: 'm' }, port: 0, send: model });
+    const run = await startLocal({ data, web, env: { AIWORLD_AI_MODEL: 'm' }, port: 0, send: model, fetch: names(['m']) });
     const cookie = `aiworld_local=${run.token}`;
     assert.equal(await (await fetch(run.url)).text(), 'screens');
     assert.equal((await fetch(run.url + 'bff/user')).status, 401);
@@ -187,6 +245,17 @@ describe('the front door', () => {
     assert.equal((await post('me', {}, {})).status, 403);
     assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: 'Willow' })).status, 200);
     assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: '!' })).status, 400);
+    assert.deepEqual(await (await fetch(run.url + 'bff/keys', { headers: { cookie } })).json(), []);
+    const ai = (body?: object) => fetch(run.url + 'bff/ai', { method: 'POST', headers: { cookie, 'X-CSRF': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    assert.equal((await ai({ model: 'm' })).status, 204);
+    assert.equal((await ai({ model: 'zz' })).status, 400);
+    assert.equal((await ai()).status, 400);
+    assert.equal(((await (await fetch(run.url + 'bff/ai', { headers: { cookie } })).json()) as { model: string }).model, 'm');
+    assert.equal((await fetch(run.url + 'bff/logout', { method: 'POST', headers: { cookie, 'X-CSRF': '1' } })).status, 204);
+    assert.equal((await fetch(run.url + 'bff/login', { headers: { cookie }, redirect: 'manual' })).status, 302);
+    const me = await (await post('me', { 'X-CSRF': '1' }, {})).json() as { username: string };
+    assert.equal((await post('account_delete', { 'X-CSRF': '1' }, { confirm: me.username })).status, 200);
+    assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: 'Willow' })).status, 200);
     assert.equal((await fetch(run.url.replace('127.0.0.1', 'localhost'))).status, 421);
     await run.stop();
     // The next start reads the same game, and takes any free port if the usual one is busy.

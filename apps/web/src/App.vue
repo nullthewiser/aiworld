@@ -53,7 +53,8 @@ async function step() {
     state.value = tick(state.value, profile);
   }
 }
-useIntervalFn(() => void step(), 2000);
+// Nothing to simulate once the player has a character of their own.
+useIntervalFn(() => { if (!store.me?.pets.length) void step(); }, 2000);
 onMounted(() => {
   void resume(settings.server, browser);
   void Promise.allSettled([refresh(), staffHere().then((here) => { portal.value = here; })]).then(() => { known.value = true; });

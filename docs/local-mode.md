@@ -10,9 +10,11 @@ your character thinks with a model on your PC.
 | What | Where |
 | --- | --- |
 | Saved game and memories | the app's user data folder (`%APPDATA%\@creature\desktop` from source) |
-| Another model | set `AIWORLD_AI_MODEL` before starting |
+| Another model | **Settings**, **AI on this computer** |
 | Another local AI server (OpenAI-compatible) | set `AIWORLD_AI_URL` |
 | A shared server instead | **Settings**, **World server**, or start with `--url=` |
+
+While a slow model is writing a reply, other screens wait for it.
 
 Without Ollama running, everything works except talking, and the character acts from habit.
 

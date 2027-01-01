@@ -10,6 +10,9 @@ export class SignInNeeded extends Refused {}
 // Nakama adds the script position to rule errors; players only need the sentence.
 const sentence = (message: string) => message.replace(/^(GoError: |Error: )+/, '').split(' at ', 1).join('');
 
+/** The model on this computer, when the game runs here. */
+export interface LocalAi { model: string; models: string[]; running: boolean }
+
 export interface ApiKey { id: string; name: string; ends: string }
 
 export type Env = Partial<Record<'VITE_NAKAMA_KEY' | 'VITE_NAKAMA_HOST' | 'VITE_NAKAMA_PORT' | 'VITE_NAKAMA_SSL', string>>;
@@ -22,8 +25,22 @@ export function server(env: Env, hostname: string): Client {
   return new Client(env.VITE_NAKAMA_KEY ?? 'defaultkey', env.VITE_NAKAMA_HOST ?? local, env.VITE_NAKAMA_PORT ?? '7350', env.VITE_NAKAMA_SSL === 'true');
 }
 
+interface Web { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }
+
+/** The model settings, which only the game on your own computer has. */
+function modelApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
+  async function localAi(): Promise<LocalAi | undefined> {
+    return await here() ? await (await fetch('bff/ai')).json() as LocalAi : undefined;
+  }
+  async function chooseModel(model: string): Promise<void> {
+    const res = await fetch('bff/ai', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ model }) });
+    if (!res.ok) throw new Refused((await res.json() as { message: string }).message);
+  }
+  return { localAi, chooseModel };
+}
+
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
-export function createApi(client: Server, web: { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }) {
+export function createApi(client: Server, web: Web) {
   let behindGateway: Promise<boolean> | undefined;
   const hasGateway = () => (behindGateway ??= web.fetch('bff/user')
     .then((res) => res.ok && (res.headers.get('content-type')?.includes('json') ?? false))
@@ -93,9 +110,9 @@ export function createApi(client: Server, web: { fetch: typeof fetch; storage: P
     if (await hasGateway()) await web.fetch('bff/logout', { method: 'POST', headers: { 'X-CSRF': '1' } });
   }
 
-  return { signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
+  return { ...modelApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { localAi, chooseModel, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

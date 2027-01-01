@@ -51,6 +51,17 @@ describe('web api behind the gateway', () => {
     assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.keysHere(), false);
     assert.equal(await gateway({}).api.keysHere(), false);
   });
+  it('shows and changes the model on your own computer', async () => {
+    const local = () => json({ local: true });
+    const status = { model: 'a', models: ['a'], running: true };
+    const { api, asked } = gateway({ 'bff/user': local, 'bff/ai': () => json(status) });
+    assert.deepEqual(await api.localAi(), status);
+    await api.chooseModel('a');
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ model: 'a' }));
+    await assert.rejects(gateway({ 'bff/ai': () => json({ message: 'no such model' }, 400) }).api.chooseModel('b'), { message: 'no such model' });
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.localAi(), undefined);
+    assert.equal(await gateway({}).api.localAi(), undefined);
+  });
   it('manages API keys', async () => {
     const { api, asked } = gateway({ 'bff/keys': () => json([{ id: 'a' }]), 'bff/keys/a%2Fb': () => new Response(null, { status: 204 }) });
     assert.deepEqual(await api.listKeys(), [{ id: 'a' }]);
