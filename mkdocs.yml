@@ -50,6 +50,8 @@ nav:
       - Local mode: local-mode.md
       - AI providers: providers.md
       - Launch gaps: launch-gaps.md
+      - Go-to-market handoff: gtm-handoff.md
+      - Release notes 0.2.0 beta 1: release-notes/v0.2.0-beta.1.md
       - Build the world: build.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md

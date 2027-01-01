@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, safeStorage, session, shell, utilityProcess } from 'electron';
+import log from 'electron-log/main.js';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
@@ -35,7 +36,11 @@ let local;
 function startLocal() {
   const script = fileURLToPath(new URL('./local/main.mjs', import.meta.url));
   const web = fileURLToPath(new URL('./', pathToFileURL(bundled)));
-  const child = utilityProcess.fork(script, [], { env: { ...process.env, AIWORLD_DATA: app.getPath('userData'), AIWORLD_WEB: web } });
+  // What the game says goes into a log file a player can send when asking for help.
+  const env = { ...process.env, AIWORLD_DATA: app.getPath('userData'), AIWORLD_WEB: web, AIWORLD_VERSION: app.getVersion(), AIWORLD_LOG: log.transports.file.getFile().path };
+  const child = utilityProcess.fork(script, [], { env, stdio: 'pipe' });
+  child.stdout?.on('data', (data) => log.info(String(data).trimEnd()));
+  child.stderr?.on('data', (data) => log.error(String(data).trimEnd()));
   return new Promise((resolve) => {
     child.on('message', async (message) => {
       if (message.vault) return child.postMessage({ id: message.id, text: vault(message) });
@@ -45,6 +50,7 @@ function startLocal() {
       resolve(url);
     });
     child.on('exit', (code) => {
+      if (code) log.error(`the game stopped with code ${code}`);
       // Say so, rather than quietly showing the demo as if the saved game were gone.
       if (code && !smoke) dialog.showErrorBox('AIWorld', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}. If game.json is damaged, a copy ending in .kept is beside it; move game.json away to start again.`);
       resolve(undefined);
@@ -76,6 +82,7 @@ if (!only) app.quit();
 app.on('second-instance', () => BrowserWindow.getAllWindows()[0]?.focus());
 
 if (only) app.whenReady().then(async () => {
+  log.info(`AIWorld ${app.getVersion()} started`);
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && ours(contents.getURL())));
   if (!server) {
     local = await startLocal();

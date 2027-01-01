@@ -8,15 +8,24 @@ const fake = `
 const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
 export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog'), safeStorage = now('safeStorage');
 `;
+// The log library writes real files, so a stand-in keeps the lines.
+const fakeLog = `
+export default { info: (line) => globalThis.lines.push(['info', line]), error: (line) => globalThis.lines.push(['error', line]), transports: { file: { getFile: () => ({ path: '/logs/main.log' }) } } };
+`;
+const stands = { electron: ['electron:fake', fake], 'electron-log/main.js': ['electron:log', fakeLog] };
 registerHooks({
-  resolve: (specifier, context, next) => (specifier === 'electron' ? { url: 'electron:fake', shortCircuit: true } : next(specifier, context)),
-  load: (url, context, next) => (url === 'electron:fake' ? { format: 'module', source: fake, shortCircuit: true } : next(url, context)),
+  resolve: (specifier, context, next) => (stands[specifier] ? { url: stands[specifier][0], shortCircuit: true } : next(specifier, context)),
+  load: (url, context, next) => {
+    const found = Object.values(stands).find(([name]) => name === url);
+    return found ? { format: 'module', source: found[1], shortCircuit: true } : next(url, context);
+  },
 });
 
 /** Starts the app once with the given settings and returns everything it did. */
 async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
   const crash = { code: second === 'crash' ? 1 : 0 };
-  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined };
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined, streams: [], lines: [] };
+  globalThis.lines = done.lines;
   class BrowserWindow {
     static all = [];
     static getAllWindows() { return BrowserWindow.all; }
@@ -38,7 +47,9 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
     utilityProcess: {
       fork: (script, args, options) => {
         done.forked.push(options.env);
+        const stream = () => ({ on: (name, f) => { done.streams.push(f); } });
         return {
+          stdout: stream(), stderr: stream(),
           postMessage: (message) => { done.answers.push(message); },
           on: (name, f) => { if (name === 'message') done.say = f; if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); },
         };
@@ -49,7 +60,7 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
       encryptString: (text) => Buffer.from('x' + text), decryptString: (data) => { if (data[0] !== 120) throw new Error('not ours'); return data.toString().slice(1); },
     },
     dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
-    app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; }, exit: (code) => { done.exited = code; } },
+    app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', getVersion: () => '9.9.9', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; }, exit: (code) => { done.exited = code; } },
     session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
     shell: { openExternal: (url) => { done.opened.push(url); } },
   };
@@ -145,6 +156,18 @@ describe('desktop app on this computer', () => {
     const app = await start({ tag: 'crash', second: 'crash' });
     assert.match(app.errors[0], /saved game has not been changed/);
     assert.ok(app.loaded[0].replaceAll('\\', '/').endsWith('web/dist/index.html'));
+  });
+});
+
+describe('the log file', () => {
+  it('takes what the game says, and that it stopped', async () => {
+    const app = await start({ tag: 'log', second: 'crash' });
+    assert.equal(app.forked[0].AIWORLD_LOG, '/logs/main.log');
+    assert.equal(app.forked[0].AIWORLD_VERSION, '9.9.9');
+    app.streams[0](Buffer.from('ready\n'));
+    app.streams[1](Buffer.from('broke\n'));
+    for (const line of [['info', 'AIWorld 9.9.9 started'], ['error', 'the game stopped with code 1'], ['info', 'ready'], ['error', 'broke']])
+      assert.ok(app.lines.some(([level, text]) => level === line[0] && text === line[1]), line[1]);
   });
 });
 
