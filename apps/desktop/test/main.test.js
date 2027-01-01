@@ -49,7 +49,7 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
       encryptString: (text) => Buffer.from('x' + text), decryptString: (data) => { if (data[0] !== 120) throw new Error('not ours'); return data.toString().slice(1); },
     },
     dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
-    app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
+    app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; }, exit: (code) => { done.exited = code; } },
     session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
     shell: { openExternal: (url) => { done.opened.push(url); } },
   };
@@ -134,6 +134,12 @@ describe('desktop app on this computer', () => {
     const extra = await start({ tag: 'extra', second: true });
     // Quits at once, and again when the stand-in closes its (no) windows.
     assert.deepEqual([extra.quit, extra.windows.length], [2, 0]);
+  });
+  it('can check that the game starts, and quit saying whether it did', async () => {
+    const good = await start({ tag: 'smoke-good', argv: ['--smoke'], local: { url: 'http://127.0.0.1:1/', token: 't' } });
+    assert.deepEqual([good.exited, good.windows.length], [0, 0]);
+    const bad = await start({ tag: 'smoke-bad', argv: ['--smoke'], second: 'crash' });
+    assert.deepEqual([bad.exited, bad.errors, bad.windows.length], [1, [], 0]);
   });
   it('says so when the local game cannot start, and shows the offline build', async () => {
     const app = await start({ tag: 'crash', second: 'crash' });

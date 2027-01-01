@@ -67,11 +67,12 @@ test('plays alone: create, care, shop, talk and set their loop', async ({ page }
   expect(seen).toEqual([]);
 });
 
-test('has friends, profile and settings without accounts or keys', async ({ page }) => {
+test('says friends need a server, and has profile and settings without accounts or keys', async ({ page }) => {
   const seen = problems(page);
   await create(page);
   await show(page, 'Friends');
-  await expect(page.getByText('No friends yet.')).toBeVisible();
+  await expect(page.getByText('This game is just you.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add' })).toHaveCount(0);
   await show(page, 'Profile');
   await expect(page.getByRole('heading', { name: 'Characters' })).toBeVisible();
   await expect(page.getByText('The free AI gives you')).toHaveCount(0);
@@ -98,4 +99,21 @@ test('deletes everything on request and starts over', async ({ page }) => {
   await page.reload();
   await show(page, 'My pets');
   await expect(page.getByText('You have no pet yet.')).toBeVisible();
+});
+
+test('starts with a welcome of your own, not a demo animal', async ({ page }) => {
+  await page.goto(at.url);
+  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+  await expect(page.getByText('Birch the beaver')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Create your character' }).click();
+  await expect(page.getByLabel('Name')).toBeVisible();
+});
+
+test('can be told to stay offline, and says what stops working', async ({ page }) => {
+  await page.goto(at.url);
+  await show(page, 'Settings');
+  await page.getByRole('switch', { name: 'Work offline' }).click();
+  await expect(page.getByRole('region', { name: 'Work offline' })).toContainText('Offline. These are not available');
+  await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled();
+  await expect(page.getByRole('switch', { name: 'Use local weather' })).toBeDisabled();
 });

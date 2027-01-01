@@ -56,6 +56,18 @@ jobs:
         shell: pwsh
         run: npm version $env:GITHUB_REF_NAME.TrimStart('v') --no-git-tag-version --workspaces-update=false -w @creature/desktop
       - run: npm run dist
+      # Install it the way a player would and make sure the game inside starts.
+      - if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem apps/desktop/dist/*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $installed = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter AIWorld.exe | Select-Object -First 1
+          if (-not $installed) { throw 'The installer did not install AIWorld.exe.' }
+          $app = Start-Process $installed.FullName -ArgumentList '--smoke' -PassThru
+          if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'The installed app did not finish starting.' }
+          if ($app.ExitCode) { throw "The installed app could not start its game (exit $($app.ExitCode))." }
       - uses: ./.github/actions/artifact
         with:
           name: desktop-${{ matrix.os }}

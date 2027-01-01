@@ -18,11 +18,11 @@ If the macOS build cannot get a runner, the tagged release publishes nothing: re
 | # | Gap | Why it matters | Size |
 | --- | --- | --- | --- |
 | 7 | While a model is writing, the whole local game waits | Slow PCs and slow providers look frozen (up to 2 minutes) | M |
-| 8 | No first-run guide: without Ollama the app works but nobody says how to get an AI | Most likely first support question | S |
+| 8 | Help getting an AI is one paragraph on the welcome screen | Installing Ollama is still up to the player | M |
 | 9 | No log file or "copy diagnostics"; the character's loop hides model failures | Problems cannot be diagnosed | S to M |
-| 10 | Export omits character memories, and there is no import or restore | A lost or moved PC loses the character | S to M |
-| 11 | No updates: people must download again, and saves have no format version | Fixes do not reach people; a later change could break old saves | M |
-| 12 | Weather is on by default and sends a city to Open-Meteo; the map loads from the internet | Surprises someone who expects everything to stay local | S |
+| 10 | Your data can be downloaded, memories included, but not imported | A lost or moved PC loses the character | S to M |
+| 11 | No automatic updates: people download again (saves now carry a format version, and a bad one is kept aside) | Fixes do not reach people | M |
+| 12 | Weather stays on by default and sends a city to Open-Meteo; **Work offline** in Settings turns it and the map off | Owner may prefer off by default | S |
 | 13 | No third-party licence notices shipped with the app | Licence terms of bundled libraries require them | S |
 | 14 | No privacy notice or terms shown in the app, including what goes to a chosen cloud provider | Expected for public release; get legal advice | S, plus review |
 | 15 | No age guidance or reporting route for AI replies in local mode | Model output is not moderated; children may play | M, decision first |

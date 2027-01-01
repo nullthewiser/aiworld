@@ -1,7 +1,7 @@
 # Local mode: the desktop app on your own computer
 
-No Docker or account, and no internet with a model on your PC (turn off **Use local weather** in Settings to
-stay fully offline). The desktop app runs the same game rules as the server, saves on your PC, and
+No Docker or account, and no internet with a model on your PC (turn on **Work offline** in Settings; there is then no weather or map,
+and cloud AI and world servers cannot be used). The desktop app runs the same game rules as the server, saves on your PC, and
 your character thinks with a model on your PC.
 
 1. Install [Ollama](https://ollama.com) and run `ollama pull llama3.2`.
