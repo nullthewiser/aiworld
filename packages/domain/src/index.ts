@@ -4,6 +4,7 @@ import type { Trait, Guardian, Settings, Design, Pet } from './pet.ts';
 export * from './access.ts';
 export * from './ai.ts';
 export * from './input.ts';
+export * from './offline.ts';
 export * from './living.ts';
 export * from './mind.ts';
 export * from './social.ts';

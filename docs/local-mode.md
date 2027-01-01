@@ -1,6 +1,6 @@
 # Local mode: the desktop app on your own computer
 
-No Docker or account, and no internet with a model on your PC (turn on **Stay offline** in Settings; there is then no weather or map,
+No Docker or account, and no internet with a model on your PC (turn on **Work offline** in Settings; there is then no weather or map,
 and cloud AI and world servers cannot be used). The desktop app runs the same game rules as the server, saves on your PC, and
 your character thinks with a model on your PC.
 

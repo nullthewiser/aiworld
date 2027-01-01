@@ -243,6 +243,16 @@ describe('the front door', () => {
     assert.equal((await ai({ provider: 'nobody', model: 'zz' })).status, 400);
     assert.equal((await ai()).status, 400);
     assert.equal(((await (await fetch(run.url + 'bff/ai', { headers: { cookie } })).json()) as { model: string }).model, 'm');
+    const offline = async (body: object) => {
+      const sent = await fetch(run.url + 'bff/offline', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      assert.equal(sent.status, 204);
+      const chosen = await ai({ provider: 'custom', url: 'https://api.example.com/v1', model: 'm' });
+      return chosen.status === 204 ? undefined : ((await chosen.json()) as { message: string }).message;
+    };
+    assert.equal(await offline({ offline: true }), 'that provider needs the internet: turn off Work offline first');
+    // Only a plain true keeps it offline.
+    assert.equal(await offline({ offline: 'yes' }), undefined);
+    assert.equal((await ai({ provider: 'ollama', model: 'm' })).status, 204);
     const weather = (body: object) => fetch(run.url + 'bff/weather', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     assert.equal((await weather({ name: 'snow', temperature: -12 })).status, 204);
     assert.deepEqual(await (await fetch(run.url + 'bff/memories/nobody', { headers: { cookie } })).json(), []);

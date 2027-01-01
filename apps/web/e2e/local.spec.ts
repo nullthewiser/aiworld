@@ -112,7 +112,8 @@ test('starts with a welcome of your own, not a demo animal', async ({ page }) =>
 test('can be told to stay offline, and says what stops working', async ({ page }) => {
   await page.goto(at.url);
   await show(page, 'Settings');
-  await page.getByRole('switch', { name: 'Stay offline' }).click();
-  await expect(page.getByRole('note')).toContainText('no local weather or map');
+  await page.getByRole('switch', { name: 'Work offline' }).click();
+  await expect(page.getByRole('region', { name: 'Work offline' })).toContainText('Offline. These are not available');
+  await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled();
   await expect(page.getByRole('switch', { name: 'Use local weather' })).toBeDisabled();
 });

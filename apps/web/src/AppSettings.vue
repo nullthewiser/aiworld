@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { world } from '@creature/domain';
+import { offlineStops, world } from '@creature/domain';
 import AccountData from './AccountData.vue';
 import ApiKeys from './ApiKeys.vue';
 import LocalAi from './LocalAi.vue';
@@ -22,8 +22,13 @@ async function notify(on: boolean) {
       <ion-select-option v-for="l in world.languages" :key="l" :value="l">{{ l }}</ion-select-option>
     </ion-select>
   </ion-item>
-  <ion-item><ion-toggle v-model="settings.offline">{{ t('offlineChoice') }}</ion-toggle></ion-item>
-  <p v-if="settings.offline" role="note">{{ t('offlineStops') }}</p>
+  <ion-item><ion-toggle v-model="settings.offline">{{ t('offlineMode.title') }}</ion-toggle></ion-item>
+  <section :aria-label="t('offlineMode.title')">
+    <p>{{ t(settings.offline ? 'offlineMode.now' : 'offlineMode.would') }}</p>
+    <ul>
+      <li v-for="name in offlineStops" :key="name">{{ t('offlineMode.stops.' + name) }}</li>
+    </ul>
+  </section>
   <ion-item><ion-toggle v-model="settings.weather" :disabled="settings.offline">{{ t('weather') }}</ion-toggle></ion-item>
   <ion-item><ion-input v-model="settings.city" :label="t('city')" /></ion-item>
   <ion-item>
