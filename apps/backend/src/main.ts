@@ -37,6 +37,9 @@ function rpcPetLeave(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
 function rpcPetWork(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_work', { ctx, logger, nk }, payload, pets.work);
 }
+function rpcPetLive(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_live', { ctx, logger, nk }, payload, pets.live);
+}
 function rpcShopBuy(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('shop_buy', { ctx, logger, nk }, payload, pets.buy);
 }
@@ -134,6 +137,7 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('pet_leave', rpcPetLeave);
   initializer.registerRpc('pet_work', rpcPetWork);
   initializer.registerRpc('shop_buy', rpcShopBuy);
+  initializer.registerRpc('pet_live', rpcPetLive);
   initializer.registerRpc('pet_setting', rpcPetSetting);
   initializer.registerRpc('pet_gesture', rpcPetGesture);
   initializer.registerRpc('pet_meet', rpcPetMeet);

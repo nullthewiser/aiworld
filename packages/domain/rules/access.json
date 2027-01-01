@@ -11,6 +11,6 @@
   },
   "maxSuspendHours": { "moderator": 72, "admin": 720 },
   "reportKinds": ["abuse", "spam", "cheating", "safety", "other"],
-  "scripts": ["me", "pet_get", "pets_of", "pet_care", "pet_visit", "pet_work", "pet_gesture", "pet_meet", "shop_buy", "report_player", "ai_overview", "pet_talk"],
+  "scripts": ["me", "pet_get", "pets_of", "pet_care", "pet_visit", "pet_work", "pet_live", "pet_gesture", "pet_meet", "shop_buy", "report_player", "ai_overview", "pet_talk"],
   "readOnly": ["me", "pet_get", "pets_of", "ai_overview"]
 }

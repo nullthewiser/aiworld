@@ -55,6 +55,8 @@ nav:
       - Gap audit: gap-audit.md
   - Plans and costs:
       - Costs: costs.md
+      - Storage: storage.md
+      - The AI loop: ai-loop.md
       - Lending compute: compute.md
       - Community worlds: worlds.md
       - Performance: performance.md

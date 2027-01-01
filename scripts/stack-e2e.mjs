@@ -1,6 +1,7 @@
 // End to end against the running stack: two players sign in through the gateway and play together.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { serverWorld } from '../packages/ai/src/worlds.ts';
 
 const base = process.env.STACK_URL ?? 'http://localhost:8080';
 const run = Date.now().toString().slice(-6);
@@ -78,6 +79,12 @@ try {
   assert.equal((await fetch(base + '/api/rpc/me', { method: 'POST', headers: { Authorization: 'Bearer made-up' } })).status, 401);
   await script('pet_care', { petId: id, action: 'feed' });
   assert.equal((await ann.rpc('me')).board.find((row) => row.username === annCode).scripted, true, 'others can tell');
+  // The character's own loop, through the same key: it acts, and the server holds it to the action's length.
+  const world = serverWorld({ url: base, id: key.id, secret: key.secret });
+  assert.equal((await world.observe()).name, 'Willow');
+  assert.ok((await world.act('explore')).busyUntil > Date.now(), 'the action takes time');
+  await assert.rejects(world.act('rest'), /pet_live was refused/, 'one thing at a time');
+  assert.equal((await ann.rpc('pet_get', { petId: id })).doing, 'explore');
   assert.equal((await ann.page.request.delete(base + '/bff/keys/' + key.id, { headers: csrf })).status(), 204);
   assert.equal((await token()).ok, false, 'a removed key gets nothing');
 
