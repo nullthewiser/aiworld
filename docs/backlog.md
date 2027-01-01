@@ -370,3 +370,13 @@ Guard rails:
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
 | Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | partial: the docs tool writes a sitemap and page descriptions |
 | Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | open |
+
+## Later: consoles without a browser (after manual testing)
+See [portability](portability.md).
+
+| Item | Status |
+| --- | --- |
+| Check the state of Godot's free console export and the makers' developer programmes | open |
+| Thin Godot client on Windows: sign in, see the creature and town, send actions | open |
+| Private repository for console-specific code | open |
+| Trial an embedded HTML renderer for menus on the native client | open |

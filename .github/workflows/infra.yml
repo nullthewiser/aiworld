@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - run: docker run --rm -v "$PWD:/src" -w /src --entrypoint sh hashicorp/packer:1.14 -c "packer init infra/packer && packer fmt -check infra/packer && packer validate infra/packer"
+      - run: docker run --rm -v "$PWD:/src" -w /src --entrypoint sh hashicorp/packer:1.14 -c "packer init infra/packer && packer fmt -check infra/packer && packer validate -var gcp_project=check-only -var do_token=check-only infra/packer"
   validate:
     strategy:
       fail-fast: false
