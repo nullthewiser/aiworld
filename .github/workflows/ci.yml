@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     container: ${{ vars.CI_E2E_IMAGE || 'node:24' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
       - run: git config --global --add safe.directory "$PWD"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ github.sha }}
@@ -31,8 +31,8 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
@@ -43,8 +43,8 @@ jobs:
   stack:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
@@ -60,17 +60,31 @@ jobs:
   kubernetes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
       - run: npx playwright install --with-deps chromium
       - run: bash scripts/k3d-e2e.sh
+  # The same gate as on your machine: audits, analyzers, secret and vulnerability scans. Hard failures.
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { check: [suppressions, types, lint, duplication, audit, dotnet, secrets, sast, trivy, osv] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - run: bash scripts/quality.sh ${{ matrix.check }}
   container:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Build the app image and smoke test it
         run: |
           docker build -t creature:ci .

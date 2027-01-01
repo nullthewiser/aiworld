@@ -35,5 +35,7 @@ resource "aws_instance" "app" {
   instance_type          = "t3.small"
   vpc_security_group_ids = [aws_security_group.app.id]
   user_data              = local.init
+  metadata_options { http_tokens = "required" }
+  root_block_device { encrypted = true }
 }
 output "ip" { value = aws_instance.app.public_ip }

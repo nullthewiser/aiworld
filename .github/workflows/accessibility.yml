@@ -1,0 +1,17 @@
+# Separate workflow so the README badge reports accessibility on its own.
+name: accessibility
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  wcag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e -w apps/web -- a11y

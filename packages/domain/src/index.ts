@@ -38,6 +38,12 @@ export class RuleError extends Error {
 }
 
 const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
+/** Rule data that must exist; a missing entry is a broken rules file. */
+export function must<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error('missing rule data');
+  return value;
+}
+const range = (r: number[]): [number, number] => [must(r[0]), must(r[1])];
 const dayOf = (now: number) => Math.floor(now / DAY);
 
 // Nature: fixed at birth, derived from the id so it cannot be rerolled by a client.
@@ -45,7 +51,7 @@ function gene(id: string, salt: string): number {
   let h = 2166136261;
   const s = id + salt;
   for (let i = 0; i < s.length; i++) h = ((h ^ s.charCodeAt(i)) + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
-  const [min, max] = game.pet.natureRange;
+  const [min, max] = range(game.pet.natureRange);
   return min + (h % (max - min + 1));
 }
 
@@ -55,14 +61,14 @@ export function createPet(id: string, name: string, userId: string, now: number,
   const clean = name.trim();
   if (!/^[A-Za-z][A-Za-z '-]{1,19}$/.test(clean)) throw new RuleError('name must be 2-20 letters');
   const kind = design.kind === 'person' ? 'person' : 'animal';
-  const species = kind === 'person' ? 'person' : design.species || SPECIES[gene(id, 'species') % SPECIES.length];
+  const species = kind === 'person' ? 'person' : design.species || must(SPECIES[gene(id, 'species') % SPECIES.length]);
   if (kind === 'animal' && SPECIES.indexOf(species) < 0) throw new RuleError('unknown species');
   const color = design.color || '#6b4226';
   if (!/^#[0-9a-fA-F]{6}$/.test(color)) throw new RuleError('colour must look like #aabbcc');
   const trait = (t: Trait, salt: string) => {
     const chosen = design.traits && design.traits[t];
     if (chosen === undefined) return gene(id, salt);
-    const [min, max] = game.pet.natureRange;
+    const [min, max] = range(game.pet.natureRange);
     if (!(chosen >= min && chosen <= max)) throw new RuleError('traits must be ' + min + ' to ' + max);
     return Math.round(chosen);
   };
@@ -93,7 +99,7 @@ export const lifespanDays = (pet: Pet) => {
 };
 export const retired = (pet: Pet, now: number) => ageDays(pet, now) >= lifespanDays(pet);
 export function stage(pet: Pet, now: number): string {
-  let name = game.stages[0].name;
+  let name = must(game.stages[0]).name;
   for (const s of game.stages) if (ageDays(pet, now) >= s.fromDay) name = s.name;
   return name;
 }
@@ -125,7 +131,7 @@ export function guardianScore(g: Guardian, now: number): number {
   let warm = 0, harsh = 0;
   for (const d of recent) for (const a in d.done) {
     if (a === 'visit') continue;
-    if ((game.actions as any)[a] && (game.actions as any)[a].harsh) harsh += d.done[a]; else warm += d.done[a];
+    if ((game.actions as any)[a] && (game.actions as any)[a].harsh) harsh += must(d.done[a]); else warm += must(d.done[a]);
   }
   const warmth = warm + harsh === 0 ? 0.5 : warm / (warm + harsh);
   return (presence + warmth) / 2;
@@ -150,8 +156,8 @@ function guardian(pet: Pet, userId: string): Guardian {
 function apply(pet: Pet, effect: { needs?: object; nurture?: object }) {
   const needs = (effect.needs || {}) as { [k: string]: number };
   const nurture = (effect.nurture || {}) as { [k: string]: number };
-  for (const k in needs) pet.needs[k as Need] = clamp(pet.needs[k as Need] + needs[k]);
-  if (pet.environment) for (const k in nurture) pet.nurture[k as Trait] = clamp(pet.nurture[k as Trait] + nurture[k]);
+  for (const k in needs) pet.needs[k as Need] = clamp(pet.needs[k as Need] + must(needs[k]));
+  if (pet.environment) for (const k in nurture) pet.nurture[k as Trait] = clamp(pet.nurture[k as Trait] + must(nurture[k]));
 }
 
 export function award(pet: Pet, now: number): string[] {
@@ -203,7 +209,7 @@ export const canSee = (pet: Pet, userId: string, r: Relation) => allowed('see', 
 // Once a day per key, with a daily ceiling so a crowd cannot reshape a personality.
 function once(pet: Pet, key: string, now: number): boolean {
   const today = dayOf(now);
-  for (const k in pet.seen) if (pet.seen[k] < today) delete pet.seen[k];
+  for (const k in pet.seen) if (must(pet.seen[k]) < today) delete pet.seen[k];
   if (pet.seen[key] === today || Object.keys(pet.seen).length >= game.social.dailyEncounterLimit) return false;
   pet.seen[key] = today;
   return true;
@@ -249,14 +255,15 @@ export function meet(a: Pet, b: Pet, now: number, r: Relation): boolean {
 export function setSetting(pet: Pet, userId: string, key: string, value: any): boolean {
   guardian(pet, userId);
   const levels = policies.settings as { [k: string]: any[] };
-  if (!Object.prototype.hasOwnProperty.call(levels, key) || levels[key].indexOf(value) < 0) throw new RuleError('unknown setting');
+  if (!Object.prototype.hasOwnProperty.call(levels, key) || must(levels[key]).indexOf(value) < 0) throw new RuleError('unknown setting');
   const k = key as keyof Settings;
-  const tighter = levels[key].indexOf(value) <= levels[key].indexOf(pet.settings[k]);
+  const tighter = must(levels[key]).indexOf(value) <= must(levels[key]).indexOf(pet.settings[k]);
   let p = pet.proposals.filter((x) => x.key === k && x.value === value)[0];
   if (!tighter) {
     if (!p) { p = { key: k, value, approvals: [] }; pet.proposals.push(p); }
-    if (p.approvals.indexOf(userId) < 0) p.approvals.push(userId);
-    if (!pet.guardians.every((g) => p.approvals.indexOf(g.userId) >= 0)) return false;
+    const approvals = p.approvals;
+    if (approvals.indexOf(userId) < 0) approvals.push(userId);
+    if (!pet.guardians.every((g) => approvals.indexOf(g.userId) >= 0)) return false;
   }
   (pet.settings as any)[k] = value;
   pet.proposals = pet.proposals.filter((x) => x.key !== k);

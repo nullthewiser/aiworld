@@ -37,7 +37,7 @@ describe('family', () => {
     assert.deepEqual(p.guardians.map((g) => g.share), [0.5, 0.5]);
     d.leave(p, 'bo');
     assert.equal(p.arrangement, 'single');
-    assert.equal(p.guardians[0].share, 1);
+    assert.equal(p.guardians[0]?.share, 1);
   });
   it('a single parent who shows up scores as well as a couple', () => {
     const solo = pet(), pair = pet();

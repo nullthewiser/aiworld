@@ -2,7 +2,14 @@
 # Helm chart end to end in a local k3d cluster. Needs docker, k3d, kubectl and helm.
 set -euo pipefail
 cluster=aiworld-e2e
-command -v k3d >/dev/null || curl -sfL https://raw.githubusercontent.com/k3d-io/k3d/v5.9.0/install.sh | TAG=v5.9.0 bash
+if ! command -v k3d >/dev/null; then
+  arch=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+  base=https://github.com/k3d-io/k3d/releases/download/v5.9.0
+  tools=$(mktemp -d)
+  curl -sfLo "$tools/k3d-linux-$arch" "$base/k3d-linux-$arch"
+  curl -sfL "$base/checksums.txt" | grep "k3d-linux-$arch$" | sed 's| .*/| |;s|  *|  |' | (cd "$tools" && sha256sum -c -)
+  install -m755 "$tools/k3d-linux-$arch" "$tools/k3d" && PATH="$tools:$PATH"
+fi
 trap 'kill ${forward:-0} 2>/dev/null || true; k3d cluster delete $cluster' EXIT
 k3d cluster create $cluster --no-lb --k3s-arg '--disable=traefik@server:0' --wait
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.22.0/cert-manager.yaml

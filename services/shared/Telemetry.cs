@@ -3,6 +3,8 @@ using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
+namespace Aiworld.Platform;
+
 // OpenTelemetry traces, metrics and logs. Exports only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
 public static class Telemetry
 {

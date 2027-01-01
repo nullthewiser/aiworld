@@ -4,6 +4,8 @@ using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 
+namespace Aiworld.Platform;
+
 public sealed class Mtls
 {
     private readonly string _cert, _key, _ca;

@@ -10,5 +10,11 @@ resource "digitalocean_droplet" "app" {
   size      = "s-1vcpu-2gb"
   image     = "ubuntu-24-04-x64"
   user_data = local.init
+  ssh_keys  = [digitalocean_ssh_key.admin.fingerprint]
 }
 output "ip" { value = digitalocean_droplet.app.ipv4_address }
+
+resource "digitalocean_ssh_key" "admin" {
+  name       = "aiworld-admin"
+  public_key = var.ssh_public_key
+}

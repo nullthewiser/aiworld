@@ -7,3 +7,4 @@ RUN --mount=type=secret,id=ca,required=false sh -c 'if [ -f /run/secrets/ca ]; t
 
 FROM heroiclabs/nakama:3.43.0
 COPY --from=build /app/apps/backend/dist /nakama/modules
+USER 1000:1000

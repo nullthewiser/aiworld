@@ -1,4 +1,5 @@
 // Sign-in server: OpenIddict issues tokens; Microsoft, Google and Facebook are used when configured.
+using Aiworld.Platform;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;

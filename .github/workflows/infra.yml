@@ -9,7 +9,7 @@ jobs:
       matrix: { target: [local, aws, digitalocean, gcp] }
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: opentofu/setup-opentofu@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1
       - run: tofu fmt -check && tofu init -backend=false && tofu validate
         working-directory: infra/${{ matrix.target }}

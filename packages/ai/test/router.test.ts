@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { createRouter, type Provider } from '../src/router.ts';
 import { decide } from '../src/decide.ts';
 import { newState } from '../../core/src/world.ts';
-// @ts-ignore plain JavaScript test helper
 import { fakeLlm } from '../../../scripts/fake-llm.mjs';
 
 const open: { close(): void }[] = [];
@@ -54,7 +53,7 @@ describe('ai router', () => {
     process.env.TEST_KEY = 'secret-value';
     const router = createRouter({ providers: [provider('a', a.url, { apiKeyEnv: 'TEST_KEY' })] });
     await router.ask('hi');
-    assert.equal(a.seen[0].auth, 'Bearer secret-value');
+    assert.equal(a.seen[0]?.auth, 'Bearer secret-value');
     assert.ok(!JSON.stringify(router.status()).includes('secret-value'));
     delete process.env.TEST_KEY;
   });

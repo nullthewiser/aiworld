@@ -1,11 +1,14 @@
 # Community AI Creature (working name)
 
+[![ci](https://github.com/nullthewiser/aiworld/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nullthewiser/aiworld/actions/workflows/ci.yml) [![accessibility](https://github.com/nullthewiser/aiworld/actions/workflows/accessibility.yml/badge.svg?branch=main)](https://github.com/nullthewiser/aiworld/actions/workflows/accessibility.yml) [![publish](https://github.com/nullthewiser/aiworld/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/nullthewiser/aiworld/actions/workflows/publish.yml) [![infra](https://github.com/nullthewiser/aiworld/actions/workflows/infra.yml/badge.svg?branch=main)](https://github.com/nullthewiser/aiworld/actions/workflows/infra.yml) [![WCAG 2.2 AA: automated checks](https://img.shields.io/badge/WCAG_2.2_AA-automated_checks-blue)](apps/web/e2e/a11y.spec.ts) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-orange)](LICENSE)
+
 One TypeScript simulation, shown on web, mobile (Capacitor) and desktop (Electron).
 
 Needs Node 24 or newer (Capacitor 9).
 
     npm install
     npm test          # Mocha
+    npm run quality   # audits, analyzers, linters and security scans (needs Docker)
     npm run dev       # web
     npm run desktop   # Electron
 

@@ -12,7 +12,7 @@ export async function decide(router: Router | null, state: State, profile: Profi
     `Reply with exactly one word, your next action: ${names.join(', ')}.`,
   );
   if (!reply) return rules;
-  const words = reply.text.replace(/<think>[\s\S]*?<\/think>/g, '').toLowerCase().match(/[a-z]+/g) ?? [];
+  const words: string[] = reply.text.replace(/<think>[\s\S]*?<\/think>/g, '').toLowerCase().match(/[a-z]+/g) ?? [];
   const action = words.findLast((w): w is ActionName => names.includes(w as ActionName));
   return action ? { action, by: reply.provider } : rules;
 }

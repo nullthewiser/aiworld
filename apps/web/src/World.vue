@@ -68,7 +68,7 @@ onMounted(async () => {
     (ground.material as THREE.MeshStandardMaterial).color.set(w.ground);
     light.intensity = w.light;
     const clear = w.name === 'clear' && !w.night;
-    if (clear) { scene.add(sky); sky.material.uniforms.sunPosition.value.set(0.3, 0.6, -0.5); } else scene.remove(sky);
+    if (clear) { scene.add(sky); sky.material.uniforms.sunPosition?.value.set(0.3, 0.6, -0.5); } else scene.remove(sky);
     scene.background = new THREE.Color(w.sky);
     flakes.visible = !!w.particles;
     if (w.particles) flakes.material.color.set(w.particles);
@@ -80,8 +80,9 @@ onMounted(async () => {
   gizmo.showY = false;
   gizmo.addEventListener('dragging-changed', (e) => { orbit.enabled = !e.value; });
   gizmo.addEventListener('objectChange', () => {
-    const i = markers.indexOf(gizmo.object as THREE.Mesh);
-    if (i >= 0) Object.assign(places[i], { x: Math.round(markers[i].position.x), z: Math.round(markers[i].position.z) });
+    const i = markers.findIndex((m) => m === gizmo.object);
+    const marker = markers[i], place = places[i];
+    if (marker && place) Object.assign(place, { x: Math.round(marker.position.x), z: Math.round(marker.position.z) });
   });
   const onClick = (e: MouseEvent) => {
     const box = renderer.domElement.getBoundingClientRect();
@@ -112,6 +113,7 @@ onMounted(async () => {
     }
     animal.position.copy(body.translation());
     renderer.render(scene, camera);
+    if (host.value) host.value.dataset.ready = 'true';
   });
   stop = () => { stopWatching(); renderer.setAnimationLoop(null); renderer.dispose(); physics.free(); orbit.dispose(); gizmo.dispose(); };
 });
@@ -119,6 +121,6 @@ onUnmounted(() => stop());
 </script>
 
 <template>
-  <div ref="host" />
+  <div ref="host" role="img" aria-label="Town" />
   <button v-if="editing" @click="save">Download town.json (click a place, drag the arrows)</button>
 </template>

@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <!-- Every analyzer warning and every known-vulnerable package fails the build. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- This repository uses SHA-256 object ids, which SourceLink cannot read yet. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+</Project>

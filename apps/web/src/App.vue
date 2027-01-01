@@ -49,7 +49,7 @@ onUnmounted(() => clearInterval(timer));
       <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>
       <div v-for="(value, need) in state.needs" :key="need">
         <p>{{ need }}: {{ value }}</p>
-        <ion-progress-bar :value="value / 100" />
+        <ion-progress-bar :value="value / 100" :aria-label="need" />
       </div>
       <ion-list>
         <ion-item v-for="(entry, i) in [...state.journal].reverse()" :key="state.tick - i">

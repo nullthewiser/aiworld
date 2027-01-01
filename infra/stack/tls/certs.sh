@@ -13,7 +13,6 @@ issue() {
   if [ ! -f "$dir/tls.crt" ] || step certificate needs-renewal "$dir/tls.crt" --expires-in 720h >/dev/null 2>&1 \
      || ! step certificate verify "$dir/tls.crt" --roots /ca/ca.crt >/dev/null 2>&1; then
     sans="--san $cn"; for s in "$@"; do sans="$sans --san $s"; done
-    # shellcheck disable=SC2086
     step certificate create "$cn" /tmp/tls.crt /tmp/tls.key --profile leaf --ca /ca/ca.crt --ca-key /ca/ca.key \
       --no-password --insecure --not-after 2160h --force $sans
     for f in ca.crt tls.key tls.crt; do

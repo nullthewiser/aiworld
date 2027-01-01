@@ -1,5 +1,7 @@
 using System.Diagnostics.Metrics;
 
+namespace Aiworld.Platform;
+
 // Application counters shown on the Grafana dashboards.
 public static class AppMetrics
 {
