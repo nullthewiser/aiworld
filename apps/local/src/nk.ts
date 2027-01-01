@@ -122,7 +122,7 @@ export class LocalNakama {
   }
 
   usersGetId(ids: string[]) {
-    return ids.flatMap((userId) => (this.names.has(userId) ? [{ userId, username: this.names.get(userId) ?? '' }] : []));
+    return ids.flatMap((userId) => (this.names.has(userId) ? [{ userId, username: String(this.names.get(userId)) }] : []));
   }
 
   usersGetUsername(names: string[]) {

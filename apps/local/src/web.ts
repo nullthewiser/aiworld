@@ -8,7 +8,6 @@ export const COOKIE = 'aiworld_local';
 export interface FrontDoor { root: string; token: string; call(name: string, input: object): string }
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-const sentence = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export async function frontDoor(door: FrontDoor) {
   const { root, token } = door;
@@ -28,7 +27,7 @@ export async function frontDoor(door: FrontDoor) {
     try {
       return await reply.type('application/json').send(door.call(req.params.id, req.body as object));
     } catch (error) {
-      return reply.code(400).send({ message: sentence(error) });
+      return reply.code(400).send({ message: (error as Error).message });
     }
   });
   return app;

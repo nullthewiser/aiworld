@@ -19,7 +19,7 @@ function world(options: Companion, petId: string): World {
       const report = used && { inputTokens: used.inputTokens, outputTokens: used.outputTokens };
       const pet = ask('pet_live', { petId, doing, used: report });
       options.saved();
-      return Promise.resolve({ busyUntil: pet.busyUntil ?? 0 });
+      return Promise.resolve({ busyUntil: Number(pet.busyUntil) });
     },
   };
 }

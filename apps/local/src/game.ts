@@ -7,7 +7,8 @@ type Hook = (ctx: object, logger: object, nk: object, out: { created: boolean })
 
 export interface Player { userId: string; username: string }
 
-const quiet = { withFields: () => quiet, debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined };
+const silent = () => undefined;
+const quiet = { withFields: () => ({ debug: silent, warn: silent }) };
 const LOGIN = 'local:you';
 
 export function createGame(nk: LocalNakama, env: Record<string, string>) {
@@ -20,7 +21,7 @@ export function createGame(nk: LocalNakama, env: Record<string, string>) {
 
   /** The person on this computer, created on first use with the usual starting coins. */
   function player(): Player {
-    for (const [userId, login] of nk.ids) if (login === LOGIN) return { userId, username: nk.names.get(userId) ?? '' };
+    for (const [userId, login] of nk.ids) if (login === LOGIN) return { userId, username: String(nk.names.get(userId)) };
     const userId = nk.uuidv4();
     const username = 'local-' + userId.slice(0, 6);
     nk.ids.set(userId, LOGIN);

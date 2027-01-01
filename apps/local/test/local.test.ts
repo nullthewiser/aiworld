@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
+import process from 'node:process';
 import { join } from 'node:path';
 import { localAi, OLLAMA } from '../src/ai.ts';
 import { accompany } from '../src/companion.ts';
@@ -23,6 +24,8 @@ describe('choosing the local model', () => {
     assert.equal((await localAi({}, names(['qwen', 'llama3.2:latest']))).model, 'llama3.2:latest');
     assert.equal((await localAi({}, names(['qwen']))).model, 'qwen');
     assert.equal((await localAi({}, names([]))).model, 'llama3.2');
+    const odd = (() => Promise.resolve(Response.json({}))) as unknown as typeof fetch;
+    assert.equal((await localAi({}, odd)).model, 'llama3.2');
   });
   it('still starts when nothing is listening', async () => {
     const down = (() => Promise.reject(new Error('refused'))) as unknown as typeof fetch;
@@ -42,6 +45,9 @@ describe('requests made from inside the rules', () => {
     // The request runs in another thread, which this server can answer because it blocks only briefly.
     server.close();
     assert.equal(http(`http://127.0.0.1:${port}/`, 'get', {}, '', 2000).code, 503);
+    assert.deepEqual(http('data:text/plain,sent', 'post', {}, '{}', 2000).code, 200);
+    // No time at all: gives up rather than hanging.
+    assert.equal(http('data:text/plain,x', 'get', {}, '', -5000).code, 503);
   });
 });
 
@@ -120,6 +126,52 @@ describe('the game on this computer', () => {
   });
 });
 
+describe('edges of the local store', () => {
+  it('handles missing names, owners and wallets', () => {
+    const nk = new LocalNakama(model);
+    nk.storageWrite([{ collection: 'c', key: 'k', value: {} }]);
+    assert.equal(nk.storageRead([{ collection: 'c', key: 'k' }]).length, 1);
+    assert.deepEqual(nk.accountGetId('nobody'), { wallet: { coins: 0 }, customId: '' });
+    nk.multiUpdate(null, [], [{ collection: 'c', key: 'k' }], [{ userId: 'x', changeset: { coins: 3 } }]);
+    nk.multiUpdate(null, [], null, null);
+    assert.equal(nk.accountGetId('x').wallet.coins, 3);
+    nk.names.set('a', 'ann');
+    nk.friendsBlock('a', 'ann', ['ghost']);
+    assert.equal(nk.friendsList('a', 10).friends[0]?.user.username, '');
+    nk.leaderboardRecordWrite('x', 'ghost', '', 1);
+    assert.equal(nk.leaderboardRecordsList('x').records[0]?.username, '');
+    assert.equal(nk.httpRequest('u', 'get', {}).code, 200);
+  });
+  it('lets the model choose, and reports what it cost', async () => {
+    const game = createGame(new LocalNakama(model), {});
+    game.call('pet_create', { name: 'Willow' });
+    let turns = 0;
+    let now = Date.now();
+    const clock = { now: () => now, sleep: (ms: number) => { now += ms; turns++; return Promise.resolve(); } };
+    const think = () => Promise.resolve({ text: 'explore', provider: 'local', inputTokens: 5, outputTokens: 1, usd: 0 });
+    await accompany({ game, clock, think, saved: () => undefined, store: { load: () => [], save: () => undefined } }, () => turns > 3);
+    const me = JSON.parse(game.call('me', {})) as { pets: { loop: { thoughts: number }[] }[] };
+    assert.ok((me.pets[0]?.loop[0]?.thoughts ?? 0) > 0);
+  });
+});
+
+describe('the desktop background process', () => {
+  it('starts the game and reports where it is listening', async () => {
+    const data = folder();
+    const web = folder();
+    const before = { ...process.env };
+    Object.assign(process.env, { AIWORLD_DATA: data, AIWORLD_WEB: web, AIWORLD_AI_MODEL: 'm' });
+    let told: { url?: string; token?: string } = {};
+    const host = process as unknown as { parentPort?: object };
+    host.parentPort = { postMessage: (m: { url: string; token: string }) => { told = m; } };
+    const { running } = await import('../src/main.ts');
+    assert.equal(told.url, running.url);
+    await running.stop();
+    delete host.parentPort;
+    process.env = before;
+  });
+});
+
 describe('the front door', () => {
   it('serves the screens and answers only the window that holds the key', async () => {
     const web = folder();
@@ -137,6 +189,14 @@ describe('the front door', () => {
     assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: '!' })).status, 400);
     assert.equal((await fetch(run.url.replace('127.0.0.1', 'localhost'))).status, 421);
     await run.stop();
+    // The next start reads the same game, and takes any free port if the usual one is busy.
+    const holder = createServer();
+    await new Promise<void>((done) => holder.listen(0, '127.0.0.1', done));
+    const taken = (holder.address() as { port: number }).port;
+    const again = await startLocal({ data, web, env: { AIWORLD_AI_MODEL: 'm' }, port: taken, send: model });
+    assert.notEqual(new URL(again.url).port, String(taken));
+    await again.stop();
+    holder.close();
     assert.ok(readFileSync(join(data, 'game.json'), 'utf8').includes('Willow'));
   });
 });
