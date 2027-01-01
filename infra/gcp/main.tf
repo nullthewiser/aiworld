@@ -15,7 +15,17 @@ resource "google_compute_firewall" "app" {
   target_tags   = ["creature"]
   allow {
     protocol = "tcp"
-    ports    = ["22", "80"]
+    ports    = ["80"]
+  }
+}
+resource "google_compute_firewall" "admin" {
+  name          = "creature-ssh"
+  network       = "default"
+  source_ranges = [var.admin_cidr]
+  target_tags   = ["creature"]
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
   }
 }
 resource "google_compute_instance" "app" {
