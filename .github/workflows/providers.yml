@@ -1,0 +1,16 @@
+name: providers
+# Are the cloud AI addresses the app offers still there? No keys, so nothing is spent.
+on:
+  pull_request:
+    paths: [packages/domain/rules/providers.json, scripts/ci/providers.ps1, .github/workflows/providers.yml]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  addresses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: ./scripts/ci/providers.ps1
+        shell: pwsh
