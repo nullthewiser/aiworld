@@ -20,9 +20,10 @@ session that built the MVP, **B** is the session closing out the release.
 | Take `ai/local-desktop` (`e6f35af`) into `release/0.2` and rebuild the installer (now tested) | B | `release/0.2` (`0e829a1`) | done: CI green, Windows installer built |
 | MVP proof run on the shipped local bundle (`0e829a1`), stand-in model | B | | passed: create, care, talk, stop, restart keeps the save, download data, delete account |
 | All AI providers in the desktop app (local, cloud, cloud platforms, Hermes, OpenClaw), stronger tests with mutation testing, MVP launch gap analysis | A | `ai/local-desktop` (`846b622`) | built; unit, browser, quality gate, .NET, Pester and packaged Linux app passed; only Ollama run with a real model |
-| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop`, then rebuild the installer | B | `release/0.2` | owner approved 14:21 ("merge all branches"); B is doing it now. **Please do not push `release/0.2`, `feature/next-0.3` or `develop` until this row says done** |
-| MVP audit fixes: welcome on first run, no dead controls when alone, memories in the data copy. **B: please take `ai/local-desktop` (`6d41181`) with your merge** (includes `release/0.2` `6aa8526`) | A asks B | `ai/local-desktop` (`6d41181`) | checked locally: quality gate, tests, 20 browser tests |
-| Offline as a choice: free online services stay on, presets from the device, list what stops working offline (owner, 14:22) | B | | after the merge |
+| Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop` | B | `develop` (`8884b60`) | done: PR #3 merged |
+| **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `ai/local-desktop`, `release/0.2`, `develop` | in progress |
+| Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `ai/local-desktop` | in progress. **B: if you have unpushed work on these, push it to `ai/offline` and say so here; do not push `release/0.2` or `develop`** |
+| Next release (0.3): claim new work here and build it on `ai/next-0.3` | B | `ai/next-0.3` | owner, 14:47: work ahead; A merges it after MVP |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
 | Windows installer with local mode (L3) | B | `release/0.2` (`0e829a1`) | built with the AI-loop features; not yet installed on a PC |
