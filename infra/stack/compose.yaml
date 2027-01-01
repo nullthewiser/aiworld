@@ -169,7 +169,8 @@ services:
     user: "65532:65532"
     command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.mesh.address=:9443", "--entrypoints.identity.address=127.0.0.1:9080", "--entrypoints.herald.address=127.0.0.1:9081"]
     volumes: ["./nakama-proxy.yaml:/etc/traefik/routes.yaml:ro", "c-nakama-proxy:/certs:ro"]
-    depends_on: { nakama: { condition: service_healthy } }
+    # It lives in the game server's network, so it has to be restarted whenever that container is replaced.
+    depends_on: { nakama: { condition: service_healthy, restart: true } }
   # Logs, traces and metrics in Grafana: npm run stack -- --telemetry
   otel:
     <<: *hardened
