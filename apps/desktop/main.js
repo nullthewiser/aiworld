@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session, shell, utilityProcess } from 'electron';
+import { app, BrowserWindow, dialog, session, shell, utilityProcess } from 'electron';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
@@ -28,7 +28,11 @@ function startLocal() {
       await session.defaultSession.cookies.set({ url, name: 'aiworld_local', value: token, httpOnly: true, sameSite: 'strict' });
       resolve(url);
     });
-    child.on('exit', () => resolve(undefined));
+    child.on('exit', (code) => {
+      // Say so, rather than quietly showing the demo as if the saved game were gone.
+      if (code) dialog.showErrorBox('Creature', `The game on this computer could not start. Your saved game has not been changed. It is in ${app.getPath('userData')}.`);
+      resolve(undefined);
+    });
   });
 }
 
@@ -50,7 +54,12 @@ function open() {
   return page ? window.loadURL(page) : window.loadFile(bundled);
 }
 
-app.whenReady().then(async () => {
+// One copy at a time: two would overwrite each other's saved game.
+const only = app.requestSingleInstanceLock();
+if (!only) app.quit();
+app.on('second-instance', () => BrowserWindow.getAllWindows()[0]?.focus());
+
+if (only) app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && ours(contents.getURL())));
   if (!server) {
     local = await startLocal();

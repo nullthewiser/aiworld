@@ -220,7 +220,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Item | Status |
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
-| Abandon or change an action or journey part-way, with effects earned in proportion | open |
+| Abandon or change an action or journey part-way, with effects earned in proportion | built: stop only; the runner does not yet stop by itself |
 | Ways to travel (walk, car, train, plane): quicker costs more | open |
 | Long journeys can be skipped ahead, but never made instant | open |
 | Money and other resources can rule an option out | open |
@@ -319,11 +319,10 @@ Design: [the world is the interface](world-design.md).
 
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
-addresses use ipaddr.js, one unused router package removed.
+addresses use ipaddr.js, one unused router package removed, each screen has a URL through vue-router.
 
 | Ours today | Replace with | When |
 | --- | --- | --- |
-| Screens switched by a segment button | Ionic router: links to a screen, Android back button | next |
 | Town scene built from code | CC0 glTF packs | with world content |
 | Hand-written calls to `/bff/keys` | client generated from the gateway's OpenAPI description | next |
 | AI provider fallback, budgets and spend file | evaluate a proxy such as LiteLLM for the server; keep ours on the player's machine | before paid AI is offered |
@@ -334,7 +333,7 @@ addresses use ipaddr.js, one unused router package removed.
 | --- | --- |
 | VR through the 3D world | open |
 | Gamepad controls (needed for Xbox) | open |
-| Account deletion and data export | open; before public sign-up |
+| Account deletion and data export | built for game data; open: sign-in service records |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
 | Made-up API key in `ai.test.ts` history | done: history rewritten |
@@ -368,8 +367,8 @@ Guard rails:
 | Keep caches and private data on the device; sync only changes, batched and compressed on the client. The server still validates everything and stays the authority | open |
 | Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
-| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | partial: the docs tool writes a sitemap and page descriptions |
-| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | open |
+| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website only |
 
 ## Later: consoles without a browser (after manual testing)
 See [portability](portability.md).

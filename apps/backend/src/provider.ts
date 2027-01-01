@@ -38,6 +38,7 @@ export function complete({ nk, env }: Call, to: Provider, system: string, messag
   if (to.key) headers.Authorization = 'Bearer ' + to.key;
   const body = JSON.stringify({ model: to.model, max_tokens: game.ai.maxReplyTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: message }] });
   const res = nk.httpRequest((to.url.endsWith('/') ? to.url.slice(0, -1) : to.url) + '/chat/completions', 'post', headers, body, Number(env.AI_TIMEOUT_MS ?? game.ai.timeoutMs));
+  if (res.code === 503) throw Error('the AI model is not answering; is it running?');
   // The provider's own error text is not passed on: it can repeat account details.
   if (res.code !== 200) throw Error(`the AI provider refused the request (${res.code})`);
   return read(res.body, system.length + message.length);

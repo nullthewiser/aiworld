@@ -6,7 +6,7 @@ import { describe, it } from 'mocha';
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
 const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
-export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess');
+export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog');
 `;
 registerHooks({
   resolve: (specifier, context, next) => (specifier === 'electron' ? { url: 'electron:fake', shortCircuit: true } : next(specifier, context)),
@@ -14,11 +14,13 @@ registerHooks({
 });
 
 /** Starts the app once with the given settings and returns everything it did. */
-async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local }) {
-  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [] };
+async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
+  const crash = { code: second === 'crash' ? 1 : 0 };
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [] };
   class BrowserWindow {
     static all = [];
     static getAllWindows() { return BrowserWindow.all; }
+    focus() { done.focused.push(true); }
     constructor(options) {
       done.options = options;
       const on = {};
@@ -36,10 +38,11 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
     utilityProcess: {
       fork: (script, args, options) => {
         done.forked.push(options.env);
-        return { on: (name, f) => { if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local)); } };
+        return { on: (name, f) => { if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); } };
       },
     },
-    app: { getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
+    dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
+    app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
     session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
     shell: { openExternal: (url) => { done.opened.push(url); } },
   };
@@ -111,5 +114,23 @@ describe('desktop window', () => {
     app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
     app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
     assert.deepEqual([stopped, answer], [false, true]);
+  });
+});
+
+describe('desktop app on this computer', () => {
+  it('keeps to one copy, bringing the first window forward', async () => {
+    const first = await start({ tag: 'first' });
+    first.app['second-instance']();
+    assert.equal(first.focused.length, 1);
+    first.all.length = 0;
+    first.app['second-instance']();
+    const extra = await start({ tag: 'extra', second: true });
+    // Quits at once, and again when the stand-in closes its (no) windows.
+    assert.deepEqual([extra.quit, extra.windows.length], [2, 0]);
+  });
+  it('says so when the local game cannot start, and shows the offline build', async () => {
+    const app = await start({ tag: 'crash', second: 'crash' });
+    assert.match(app.errors[0], /saved game has not been changed/);
+    assert.ok(app.loaded[0].replaceAll('\\', '/').endsWith('web/dist/index.html'));
   });
 });

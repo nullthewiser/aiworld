@@ -78,6 +78,19 @@ export class FakeServer {
     return { wallet: { coins: this.wallets.get(userId) ?? 0 }, customId: 'dev:' + (this.names.get(userId) ?? '') };
   }
 
+  accountExportId(userId: string) {
+    return JSON.stringify({ account: { user: { id: userId, username: this.names.get(userId) } }, wallet: this.wallets.get(userId) ?? 0 });
+  }
+
+  accountDeleteId(userId: string) {
+    this.names.delete(userId);
+    this.wallets.delete(userId);
+    this.scores.delete(userId);
+    this.edges.delete(userId);
+    for (const friends of this.edges.values()) friends.delete(userId);
+    for (const key of this.objects.keys()) if (key.split('/')[1] === userId) this.objects.delete(key);
+  }
+
   usersGetId(ids: string[]) {
     return ids.flatMap((userId) => (this.names.has(userId) ? [{ userId, username: this.names.get(userId) ?? '' }] : []));
   }

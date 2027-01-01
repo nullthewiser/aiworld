@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
+import { useRouter } from 'vue-router';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { ACTIONS, newState, tick } from '@creature/core';
-import { abilityFor } from '@creature/domain';
 import profile from '../../../packages/core/config/animal.json';
 import GameWorld from './GameWorld.vue';
 import PetDesigner from './PetDesigner.vue';
@@ -20,13 +20,14 @@ import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
 import { announce, news, notifier } from './notices';
 import { browser, resume } from './servers';
+import { screensFor, useScreen } from './screens';
 
 // The map library is large, so it only loads when asked for.
 const MapView = defineAsyncComponent(() => import('./MapView.vue'));
 const { t } = useI18n();
-const page = ref('world');
 const showMap = ref(false);
 const portal = ref(false);
+const known = ref(false);
 const weather = shallowRef<Weather>();
 async function updateWeather() {
   weather.value = settings.weather ? await loadWeather(settings.city) : undefined;
@@ -55,17 +56,24 @@ async function step() {
 useIntervalFn(() => void step(), 2000);
 onMounted(() => {
   void resume(settings.server, browser);
-  void refresh();
-  void staffHere().then((here) => { portal.value = here; });
+  void Promise.allSettled([refresh(), staffHere().then((here) => { portal.value = here; })]).then(() => { known.value = true; });
 });
-watch(page, () => { store.status = ''; void refresh(); });
 const signIn = () => { location.assign('bff/login'); };
 
 // The player's own pet once they have one; a local demo animal until then.
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
-// The server checks every staff action; this only decides what to show.
-const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create', 'settings', ...(portal.value && store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
+const screens = computed(() => screensFor(store.me, portal.value));
+const region = useTemplateRef<HTMLElement>('region');
+const page = useScreen(useRouter(), () => ({ screens: screens.value, known: known.value }), {
+  title: (name) => `${t(name)} · Creature`,
+  moved: () => {
+    store.status = '';
+    void refresh();
+    // The new screen is read out and is next in the tab order; the segment stays where it is.
+    region.value?.focus({ preventScroll: true });
+  },
+});
 </script>
 
 <template>
@@ -78,28 +86,30 @@ const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create',
       <p v-if="store.me?.site.announcement" role="note">{{ store.me.site.announcement }}</p>
       <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
-      <template v-if="page === 'world'">
-      <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :scene="weather?.scene" />
-      <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
-      <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
-      <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>
-      <NeedBars :needs="own?.needs ?? state.needs" />
-      <ion-list v-if="!own">
-        <ion-item v-for="(entry, i) in [...state.journal].reverse()" :key="state.tick - i">
-          <ion-label>{{ entry }}</ion-label>
-        </ion-item>
-      </ion-list>
-      </template>
-      <template v-else-if="(page === 'pets' || page === 'friends' || page === 'profile') && !store.me">
-        <p>{{ store.signedOut ? t('needSignIn') : t('offline') }}</p>
-        <ion-button v-if="store.signedOut" @click="signIn">{{ t('signIn') }}</ion-button>
-      </template>
-      <MyPets v-else-if="page === 'pets'" />
-      <FriendList v-else-if="page === 'friends'" />
-      <ProfileScreen v-else-if="page === 'profile'" />
-      <PetDesigner v-else-if="page === 'create'" />
-      <StaffPanel v-else-if="page === 'staffScreen'" />
-      <AppSettings v-else />
+      <section ref="region" tabindex="-1" :aria-label="page && t(page)">
+        <template v-if="page === 'world'">
+        <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :scene="weather?.scene" />
+        <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
+        <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
+        <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>
+        <NeedBars :needs="own?.needs ?? state.needs" />
+        <ion-list v-if="!own">
+          <ion-item v-for="(entry, i) in [...state.journal].reverse()" :key="state.tick - i">
+            <ion-label>{{ entry }}</ion-label>
+          </ion-item>
+        </ion-list>
+        </template>
+        <template v-else-if="(page === 'pets' || page === 'friends' || page === 'profile') && !store.me">
+          <p>{{ store.signedOut ? t('needSignIn') : t('offline') }}</p>
+          <ion-button v-if="store.signedOut" @click="signIn">{{ t('signIn') }}</ion-button>
+        </template>
+        <MyPets v-else-if="page === 'pets'" />
+        <FriendList v-else-if="page === 'friends'" />
+        <ProfileScreen v-else-if="page === 'profile'" />
+        <PetDesigner v-else-if="page === 'create'" />
+        <StaffPanel v-else-if="page === 'staffScreen'" />
+        <AppSettings v-else-if="page === 'settings'" />
+      </section>
     </ion-content>
   </ion-app>
 </template>

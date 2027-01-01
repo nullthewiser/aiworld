@@ -1,0 +1,13 @@
+# AI World
+
+> A community world where you raise an AI creature. Bring your own AI. Source-available under the
+> PolyForm Noncommercial License 1.0.0.
+
+## Start here
+- [Getting started](https://nullthewiser.github.io/aiworld/getting-started/): run it on your own machine
+- [Download](https://nullthewiser.github.io/aiworld/download/): official releases and how to check them
+- [Architecture](https://nullthewiser.github.io/aiworld/architecture/)
+- [Privacy](https://nullthewiser.github.io/aiworld/privacy-and-social/): defaults and what outside services receive
+
+## Crawling
+These pages may be read and indexed. Nothing a player creates on a game server is published here.

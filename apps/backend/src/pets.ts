@@ -36,6 +36,13 @@ export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   return view(pet, call);
 }
 
+export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
+  const { pet, version } = load(call, req.petId);
+  game.stopDoing(pet, call.userId, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
 export function mind(call: Call, req: In<'pet_mind'>): Out<'pet_mind'> {
   const { pet, version } = load(call, req.petId);
   game.setPace(pet, call.userId, req);

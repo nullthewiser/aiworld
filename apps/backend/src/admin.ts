@@ -16,8 +16,9 @@ export function audit({ nk, username, now }: Call, action: string, target: strin
 }
 
 const text = (value: unknown, what: string, max = 500): string => {
-  if (typeof value !== 'string' || !value.trim() || value.length > max) throw Error(`${what} is required, up to ${max} characters`);
-  return value.trim();
+  const clean = typeof value === 'string' && value.length <= max ? game.cleanText(value) : '';
+  if (!clean) throw Error(`${what} is required, up to ${max} characters`);
+  return clean;
 };
 
 const all = <T>({ nk }: Call, collection: string): (T & { key: string })[] =>

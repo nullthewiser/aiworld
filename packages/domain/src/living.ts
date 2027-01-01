@@ -2,7 +2,7 @@
 import town from '../../../levels/town.json' with { type: 'json' };
 import { withoutSecrets } from './ai.ts';
 import { isDoing, mind, DOINGS } from './mind.ts';
-import { RuleError, advance, alive, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
+import { RuleError, advance, alive, earn, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
 
 const actions = mind.actions as Record<string, { at?: string; seconds: number; needs: Partial<Record<Need, number>> }>;
 const spot = (name: string | undefined) => town.places.find((p) => p.name === name);
@@ -32,15 +32,26 @@ export function liveOn(pet: Pet, userId: string, doing: string, now: number): vo
   if (!isDoing(doing)) throw new RuleError('unknown action');
   if (now < (pet.busyUntil ?? 0)) throw new RuleError('still busy');
   const rule = must(actions[doing]);
-  for (const key in rule.needs) {
-    const need = key as Need, change = must(rule.needs[need]), value = pet.needs[need];
-    // On their own they only reach the cap; anything above it, from a guardian, is left alone.
-    pet.needs[need] = change > 0 ? Math.max(value, Math.min(mind.selfCap, value + change)) : Math.max(0, value + change);
-  }
   const travel = travelSeconds(pet.at, rule.at);
+  // Nothing is earned yet: needs change when the action ends, or in part when it is stopped.
+  pet.activity = { workFrom: now + travel * 1000, from: pet.at };
   pet.at = [rule.at, pet.at].find(Boolean);
   pet.doing = doing;
   pet.busyUntil = now + (travel + rule.seconds) * 1000;
+}
+
+// Stopped on the way, they turn back to where they set out from, so stopping is never a shortcut anywhere.
+// Stopped after arriving, they stay, and keep the share of the effects that the time there earned.
+export function stopDoing(pet: Pet, userId: string, now: number): void {
+  advance(pet, now);
+  alive(pet, now);
+  guardian(pet, userId);
+  const { activity } = pet;
+  if (!activity) throw new RuleError('nothing to stop');
+  earn(pet, activity, now);
+  if (now < activity.workFrom) pet.at = activity.from;
+  delete pet.doing;
+  delete pet.busyUntil;
 }
 
 const within = (value: unknown, min: number, max: number, what: string): number => {

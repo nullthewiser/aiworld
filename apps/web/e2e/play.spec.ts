@@ -135,3 +135,42 @@ test('the profile shows characters, AI spend and savings, and links a provider',
   await expect(page.getByRole('status')).toHaveText('Done.');
   expect(calls.filter((c) => c.id === 'ai_link')).toHaveLength(1);
 });
+
+test('a busy character can be stopped', async ({ page }) => {
+  const calls = await gateway(page);
+  const busy = { ...pet, doing: 'eat', busyUntil: Date.now() + 600_000 };
+  await page.route('**/bff/rpc/me', (route) => route.fulfill({ json: { ...me, pets: [calls.length ? pet : busy] } }));
+  await open(page, 'My pets');
+  await expect(page.getByText('Right now: eating.')).toBeVisible();
+  await accessible(page);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Stopped. Only the time spent counts.');
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+  expect(calls).toEqual([{ id: 'pet_stop', body: { petId: 'p1' } }]);
+});
+
+test('a screen can be linked to, and back returns to the one before', async ({ page }) => {
+  await gateway(page);
+  await page.goto('/#/friends');
+  await expect(page.getByText('Your friend code: ann-code')).toBeVisible();
+  await expect(page).toHaveTitle('Friends · Creature');
+  await page.getByText('Settings', { exact: true }).click();
+  await expect(page).toHaveURL('/#/settings');
+  await expect(page.getByRole('region', { name: 'Settings' })).toBeFocused();
+  await accessible(page);
+  await page.goBack();
+  await expect(page).toHaveURL('/#/friends');
+  await expect(page).toHaveTitle('Friends · Creature');
+  await expect(page.getByText('Your friend code: ann-code')).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL('/#/settings');
+});
+
+test('unknown and forbidden links open the world screen', async ({ page }) => {
+  await gateway(page);
+  for (const link of ['/#/nowhere', '/#/staff']) {
+    await page.goto(link);
+    await expect(page).toHaveURL('/#/');
+    await expect(page).toHaveTitle('World · Creature');
+  }
+});

@@ -36,6 +36,9 @@ export interface AiLink { provider: string; model: string; inputPerM: number; ou
 export interface AiOverview { platform: boolean; canLink: boolean; platformDailyTokens: number; link?: AiLink; days: AiDay[] }
 export interface AiReply { reply: string; source: AiSource; cached: boolean }
 
+/** Everything held about one player, as they may take it away. */
+export interface AccountExport { exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
+
 interface PetRef { petId: string }
 export interface Rpc {
   me: { in: Record<string, never>; out: Me };
@@ -43,6 +46,7 @@ export interface Rpc {
   pet_get: { in: PetRef; out: PetView };
   pet_live: { in: PetRef & { doing: string; used?: Used }; out: PetView };
   pet_mind: { in: PetRef & Pace; out: PetView };
+  pet_stop: { in: PetRef; out: PetView };
   pet_care: { in: PetRef & { action: string }; out: { counted: boolean; points: number; coins: number; pet: PetView } };
   pet_visit: { in: PetRef; out: { counted: boolean; pet: PetView } };
   pet_invite: { in: PetRef & { username: string; share: number; arrangement: Arrangement }; out: Record<string, never> };
@@ -61,6 +65,8 @@ export interface Rpc {
   ai_overview: { in: Nothing; out: AiOverview };
   ai_link: { in: AiLink & { key: string }; out: Nothing };
   ai_unlink: { in: Nothing; out: Nothing };
+  account_export: { in: Nothing; out: AccountExport };
+  account_delete: { in: { confirm: string }; out: Nothing };
   pet_talk: { in: PetRef & { message: string }; out: AiReply };
   admin_edge: { in: Nothing; out: Edge };
   admin_edge_set: { in: { underAttack?: boolean; purge?: boolean }; out: Edge };
