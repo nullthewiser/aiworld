@@ -1,0 +1,98 @@
+import './dom.ts';
+import assert from 'node:assert/strict';
+import { describe, it } from 'mocha';
+
+const { createApi, server, Refused, SignInNeeded } = await import('../src/api.ts');
+type Server = Parameters<typeof createApi>[0];
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, statusText: 'status text', headers: { 'content-type': 'application/json' } });
+const memory = () => {
+  const kept = new Map<string, string>();
+  return { kept, getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } };
+};
+const noServer = {} as Server;
+
+/** An API behind a gateway that answers each address from a list. */
+function gateway(answers: Record<string, () => Response>) {
+  const asked: { url: string; init?: RequestInit }[] = [];
+  const fetch = ((url: string, init?: RequestInit) => {
+    asked.push({ url, init });
+    return Promise.resolve((answers[url] ?? (() => json({}, 404)))());
+  }) as typeof globalThis.fetch;
+  return { asked, api: createApi(noServer, { fetch, storage: memory() }) };
+}
+const signedIn = () => json({ name: 'ann', staffHere: false });
+
+describe('web api behind the gateway', () => {
+  it('posts calls with the CSRF header', async () => {
+    const { api, asked } = gateway({ 'bff/user': signedIn, 'bff/rpc/me': () => json({ username: 'ann' }) });
+    assert.deepEqual(await api.call('me', {}), { username: 'ann' });
+    assert.equal(new Headers(asked.at(-1)?.init?.headers).get('X-CSRF'), '1');
+  });
+  it('turns answers into sign-in and rule errors', async () => {
+    const out = gateway({ 'bff/user': signedIn, 'bff/rpc/me': () => json({}, 401) });
+    await assert.rejects(out.api.call('me', {}), SignInNeeded);
+    const no = gateway({ 'bff/user': signedIn, 'bff/rpc/me': () => json({ message: 'GoError: too tired at line 3' }, 400) });
+    await assert.rejects(no.api.call('me', {}), { message: 'too tired' });
+    const quiet = gateway({ 'bff/user': signedIn, 'bff/rpc/me': () => json({}, 500) });
+    await assert.rejects(quiet.api.call('me', {}), { message: 'status text' });
+  });
+  it('knows whether staff screens belong on this address', async () => {
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.staffHere(), false);
+    assert.equal(await gateway({ 'bff/user': () => json({}) }).api.staffHere(), true);
+    assert.equal(await gateway({}).api.staffHere(), true);
+    assert.equal(await gateway({ 'bff/user': () => new Response(null) }).api.hasGateway(), false);
+    assert.equal(await gateway({ 'bff/user': () => new Response('<html>') }).api.hasGateway(), false);
+    const broken = createApi(noServer, { fetch: () => Promise.reject(new Error('offline')), storage: memory() });
+    assert.equal(await broken.hasGateway(), false);
+  });
+  it('manages API keys', async () => {
+    const { api, asked } = gateway({ 'bff/keys': () => json([{ id: 'a' }]), 'bff/keys/a%2Fb': () => new Response(null, { status: 204 }) });
+    assert.deepEqual(await api.listKeys(), [{ id: 'a' }]);
+    assert.deepEqual(await api.createKey('script', 7), [{ id: 'a' }]);
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ name: 'script', days: 7 }));
+    await api.deleteKey('a/b');
+    await assert.rejects(gateway({ 'bff/keys': () => json({}, 401) }).api.listKeys(), SignInNeeded);
+    await assert.rejects(gateway({ 'bff/keys': () => json({ message: 'too many keys' }, 409) }).api.listKeys(), { message: 'too many keys' });
+    await assert.rejects(gateway({ 'bff/keys': () => json({}, 500) }).api.listKeys(), { message: 'status text' });
+  });
+});
+
+describe('web api talking to the game server directly', () => {
+  const noGateway = () => Promise.resolve(new Response('', { status: 404 }));
+  const direct = (rpc: () => Promise<unknown>, expired = false) => {
+    const signIns: string[] = [];
+    const storage = memory();
+    const client = {
+      authenticateDevice: (id: string) => { signIns.push(id); return Promise.resolve({ isexpired: () => expired }); },
+      rpc,
+    } as unknown as Server;
+    return { signIns, storage, api: createApi(client, { fetch: noGateway, storage }) };
+  };
+
+  it('signs in once with a device id it keeps', async () => {
+    const { api, signIns, storage } = direct(() => Promise.resolve({ payload: { username: 'ann' } }));
+    await api.call('me', {});
+    await api.call('me', {});
+    assert.deepEqual(signIns, [storage.kept.get('device')]);
+  });
+  it('signs in again when the session has run out, with the same device id', async () => {
+    const { api, signIns } = direct(() => Promise.resolve({ payload: {} }), true);
+    await api.call('me', {});
+    await api.call('me', {});
+    assert.equal(signIns.length, 2);
+    assert.equal(signIns[0], signIns[1]);
+  });
+  it('passes on rule errors, and anything else as unreachable', async () => {
+    const refused = direct(() => Promise.reject(json({ message: 'no such pet' }, 400) as unknown as Error)); // Nakama rejects with the response itself
+    await assert.rejects(refused.api.call('me', {}), (e) => e instanceof Refused && e.message === 'no such pet');
+    const down = direct(() => Promise.reject(new TypeError('unreachable')));
+    await assert.rejects(down.api.call('me', {}), TypeError);
+  });
+  it('finds the server on this machine unless told otherwise', () => {
+    assert.equal(server({}, '').host, '127.0.0.1');
+    assert.equal(server({}, 'town.example').host, 'town.example');
+    const told = server({ VITE_NAKAMA_HOST: 'h', VITE_NAKAMA_PORT: '1', VITE_NAKAMA_KEY: 'k', VITE_NAKAMA_SSL: 'true' }, 'x');
+    assert.deepEqual([told.host, told.port, told.serverkey, told.useSSL], ['h', '1', 'k', true]);
+  });
+});

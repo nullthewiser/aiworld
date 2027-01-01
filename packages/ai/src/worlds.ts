@@ -13,7 +13,7 @@ export function simulatedWorld(clock: Clock): World {
     },
     act(doing) {
       liveOn(pet, owner, doing, clock.now());
-      return Promise.resolve({ busyUntil: pet.busyUntil ?? 0 });
+      return Promise.resolve({ busyUntil: Number(pet.busyUntil) });
     },
   };
 }

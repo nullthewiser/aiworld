@@ -3,8 +3,16 @@ import { reactive, watch } from 'vue';
 import { detectLocality } from '@creature/domain';
 
 const auto = detectLocality(navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone);
-let saved: Partial<typeof auto & { weather: boolean }> = {};
-try { saved = JSON.parse(localStorage.getItem('settings') ?? '{}') as typeof saved; } catch { /* storage unavailable */ }
+type Saved = Partial<typeof auto & { weather: boolean }>;
 
-export const settings = reactive({ ...auto, weather: true, ...saved });
-watch(settings, () => { try { localStorage.setItem('settings', JSON.stringify(settings)); } catch { /* ignore */ } });
+/** What was saved on this device; nothing when storage is blocked or holds something else. */
+export function saved(storage: Pick<Storage, 'getItem'>): Saved {
+  try { return JSON.parse(String(storage.getItem('settings'))) as Saved; } catch { return {}; }
+}
+export function keep(storage: Pick<Storage, 'setItem'>, value: Saved): void {
+  try { storage.setItem('settings', JSON.stringify(value)); } catch { /* storage unavailable: lasts until closed */ }
+}
+
+const device = { getItem: (k: string) => localStorage.getItem(k), setItem: (k: string, v: string) => { localStorage.setItem(k, v); } };
+export const settings = reactive({ ...auto, weather: true, ...saved(device) });
+watch(settings, () => { keep(device, settings); });

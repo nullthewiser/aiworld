@@ -13,8 +13,8 @@ $failures = [System.Collections.Generic.List[string]]::new()
 New-Item -ItemType Directory -Force reports/tests, reports/coverage | Out-Null
 
 npx c8 --all --reports-dir reports/coverage --reporter cobertura --reporter html --reporter text `
-    --include 'apps/*/src/**/*.ts' --include 'apps/server/*.ts' --include 'packages/*/src/**/*.ts' `
-    mocha 'packages/*/test/**/*.ts' 'apps/bridge/test/**/*.ts' 'apps/server/test/**/*.ts' `
+    --include 'apps/*/src/**/*.ts' --include 'apps/server/*.ts' --include 'apps/desktop/*.js' --include 'packages/*/src/**/*.ts' `
+    mocha 'packages/*/test/**/*.ts' 'apps/*/test/**/*.test.ts' 'apps/desktop/test/*.test.js' `
     --reporter xunit --reporter-option 'output=reports/tests/unit.xml'
 if ($LASTEXITCODE -ne 0) { $failures.Add('Unit tests failed (reports/tests/unit.xml).') }
 foreach ($p in Test-Coverage -Report reports/coverage/cobertura-coverage.xml -Minimum $Minimum) { $failures.Add("TypeScript $p") }

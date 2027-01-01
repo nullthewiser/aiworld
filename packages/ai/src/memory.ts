@@ -11,8 +11,7 @@ export function remember(entries: readonly Memory[], entry: Memory, limit: { byt
   let size = sizeOf(kept);
   for (const gone of weakest) {
     if (size <= limit.bytes) break;
-    const [removed] = kept.splice(kept.indexOf(gone), 1);
-    size -= sizeOf(removed ? [removed] : []) - 1;
+    size -= sizeOf(kept.splice(kept.indexOf(gone), 1)) - 1;
   }
   return kept;
 }

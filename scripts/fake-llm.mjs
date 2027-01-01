@@ -2,7 +2,7 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 
-export function fakeLlm({ status = 200, reply = 'swim' } = {}) {
+export function fakeLlm({ status = 200, reply = 'swim', counted = true, message = 'no credit' } = {}) {
   const seen = [];
   const server = createServer((req, res) => {
     let body = '';
@@ -11,8 +11,8 @@ export function fakeLlm({ status = 200, reply = 'swim' } = {}) {
       seen.push({ url: req.url, auth: req.headers.authorization, body: JSON.parse(body || '{}') });
       res.writeHead(status, { 'content-type': 'application/json' });
       res.end(JSON.stringify(status === 200
-        ? { id: 'x', object: 'chat.completion', created: 0, model: 'fake', choices: [{ index: 0, message: { role: 'assistant', content: reply }, finish_reason: 'stop' }], usage: { prompt_tokens: 1000, completion_tokens: 1000, total_tokens: 2000 } }
-        : { error: { message: 'no credit' } }));
+        ? { id: 'x', object: 'chat.completion', created: 0, model: 'fake', choices: [{ index: 0, message: { role: 'assistant', content: reply }, finish_reason: 'stop' }], ...(counted ? { usage: { prompt_tokens: 1000, completion_tokens: 1000, total_tokens: 2000 } } : {}) }
+        : { error: { message } }));
     });
   });
   return { server, seen, listen: (port = 0) => new Promise((ok) => server.listen(port, () => ok(`http://localhost:${server.address().port}/v1`))) };

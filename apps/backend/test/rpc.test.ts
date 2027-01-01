@@ -122,7 +122,7 @@ describe('sharing a pet', () => {
 
 describe('leaderboard', () => {
   it('shows your own row below the top ten', () => {
-    for (let i = 0; i < 12; i++) server.leaderboardRecordWrite('', server.player('p' + i), '', 100 + i);
+    for (let i = 0; i < 12; i++) server.leaderboardRecordWrite('', server.player(`p${i}`), '', 100 + i);
     social.setPrefs(a(), { leaderboard: true });
     pets.care(a(), { petId: id, action: 'play' });
     const board = me(a()).board;

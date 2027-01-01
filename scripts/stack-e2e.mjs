@@ -34,8 +34,8 @@ try {
   const ann = await open(), bo = await open();
   assert.equal((await ann.api('/bff/rpc/me')).status, 401, 'signed-out calls are refused');
   const cache = async (path) => (await ann.page.request.get(base + path)).headers()['cache-control'];
-  const asset = await ann.page.locator('script[type="module"]').getAttribute('src');
-  assert.equal(await cache('/' + asset.replace(/^\.?\//, '')), 'public, max-age=31536000, immutable', 'versioned files are kept');
+  const [loaded] = await Promise.all([ann.page.waitForResponse((r) => r.request().resourceType() === 'script'), ann.page.goto(base + '/')]);
+  assert.equal(await cache(new URL(loaded.url()).pathname), 'public, max-age=31536000, immutable', 'versioned files are kept');
   assert.equal(await cache('/'), 'no-cache', 'the page is rechecked so a release shows up');
   assert.equal(await cache('/bff/user'), 'no-store', 'account data is never stored');
   await signIn(ann, 'ann' + run);
@@ -83,7 +83,7 @@ try {
   const world = serverWorld({ url: base, id: key.id, secret: key.secret });
   assert.equal((await world.observe()).name, 'Willow');
   assert.ok((await world.act('explore')).busyUntil > Date.now(), 'the action takes time');
-  await assert.rejects(world.act('rest'), /pet_live was refused/, 'one thing at a time');
+  await assert.rejects(world.act('rest'), (e) => e.message.includes('pet_live was refused'), 'one thing at a time');
   assert.equal((await ann.rpc('pet_get', { petId: id })).doing, 'explore');
   assert.equal((await ann.page.request.delete(base + '/bff/keys/' + key.id, { headers: csrf })).status(), 204);
   assert.equal((await token()).ok, false, 'a removed key gets nothing');

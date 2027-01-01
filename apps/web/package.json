@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "sync": "vite build && cap sync",
+    "test": "mocha \"test/*.test.ts\"",
     "e2e": "playwright test"
   },
   "dependencies": {

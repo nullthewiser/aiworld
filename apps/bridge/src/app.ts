@@ -1,10 +1,14 @@
 // The one contract every world adapter speaks. OpenAPI is generated from these schemas.
-import Fastify from 'fastify';
+import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import swagger from '@fastify/swagger';
 
 export type Command =
   | { type: 'show'; characterId: string; name: string; near: string }
   | { type: 'say'; characterId: string; text: string };
+
+interface InWorld { Params: { world: string } }
+interface Event extends InWorld { Body: { type: 'joined' | 'left'; player: string } }
+interface Queue extends InWorld { Body: Command }
 
 const id = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' } as const;
 const command = {
@@ -28,22 +32,23 @@ export async function buildApp(tokens: Record<string, string>, adminToken: strin
   const bearer = (header = '') => header.replace(/^Bearer /, '');
   const params = { type: 'object', required: ['world'], properties: { world: id } } as const;
   const security = [{ token: [] }];
-  const worldOnly = async (req: any, reply: any) => {
-    const expected = Object.hasOwn(tokens, req.params.world) ? tokens[req.params.world] : '';
+  const worldOnly = async (req: FastifyRequest, reply: FastifyReply) => {
+    const { world } = (req as FastifyRequest<InWorld>).params;
+    const expected = Object.hasOwn(tokens, world) ? tokens[world] : '';
     if (!expected || bearer(req.headers.authorization) !== expected) return reply.code(401).send({ error: 'unauthorised' });
   };
-  const adminOnly = async (req: any, reply: any) => {
+  const adminOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!adminToken || bearer(req.headers.authorization) !== adminToken) return reply.code(401).send({ error: 'unauthorised' });
   };
 
-  app.post('/v1/worlds/:world/events', { schema: { operationId: 'sendEvent', security, params, body: event }, preValidation: worldOnly }, async (req: any, reply) => {
+  app.post<Event>('/v1/worlds/:world/events', { schema: { operationId: 'sendEvent', security, params, body: event }, preValidation: worldOnly }, async (req, reply) => {
     const set = players.get(req.params.world) ?? new Set<string>();
     players.set(req.params.world, set);
     if (req.body.type === 'joined') set.add(req.body.player); else set.delete(req.body.player);
     return reply.code(204).send();
   });
-  app.get('/v1/worlds/:world/players', { schema: { operationId: 'listPlayers', security, params }, preValidation: adminOnly }, async (req: any) => [...(players.get(req.params.world) ?? [])]);
-  app.post('/v1/worlds/:world/commands', { schema: { operationId: 'queueCommand', security, params, body: command }, preValidation: adminOnly }, async (req: any, reply) => {
+  app.get<InWorld>('/v1/worlds/:world/players', { schema: { operationId: 'listPlayers', security, params }, preValidation: adminOnly }, (req) => [...(players.get(req.params.world) ?? [])]);
+  app.post<Queue>('/v1/worlds/:world/commands', { schema: { operationId: 'queueCommand', security, params, body: command }, preValidation: adminOnly }, async (req, reply) => {
     if (!Object.hasOwn(tokens, req.params.world)) return reply.code(404).send({ error: 'unknown world' });
     const queue = queues.get(req.params.world) ?? [];
     if (queue.length >= 100) return reply.code(429).send({ error: 'queue full' });
@@ -51,7 +56,7 @@ export async function buildApp(tokens: Record<string, string>, adminToken: strin
     return reply.code(202).send();
   });
   // Adapters poll: works for game servers that cannot accept connections.
-  app.get('/v1/worlds/:world/commands', { schema: { operationId: 'takeCommands', security, params }, preValidation: worldOnly }, async (req: any) => {
+  app.get<InWorld>('/v1/worlds/:world/commands', { schema: { operationId: 'takeCommands', security, params }, preValidation: worldOnly }, (req) => {
     const queue = queues.get(req.params.world) ?? [];
     queues.delete(req.params.world);
     return { commands: queue };

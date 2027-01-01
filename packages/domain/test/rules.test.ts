@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { Ajv } from 'ajv';
 import * as d from '../src/index.ts';
 
-const read = (file: string) => JSON.parse(readFileSync(new URL('../rules/' + file, import.meta.url), 'utf8'));
+const read = (file: string): unknown => JSON.parse(readFileSync(new URL('../rules/' + file, import.meta.url), 'utf8'));
 
 describe('rules files', () => {
   for (const name of ['game', 'policies', 'world']) {
-    it(name + '.json matches its schema', () => {
-      const validate = new Ajv().compile(read(name + '.schema.json'));
+    it(`${name}.json matches its schema`, () => {
+      const validate = new Ajv().compile(read(name + '.schema.json') as object);
       assert.ok(validate(read(name + '.json')), JSON.stringify(validate.errors));
     });
   }

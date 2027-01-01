@@ -18,7 +18,7 @@ const provider = (name: string, baseURL: string, extra: Partial<Provider> = {}):
   ({ name, baseURL, model: 'm', inputPerM: 1, outputPerM: 1, ...extra });
 
 describe('ai router', () => {
-  afterEach(() => open.splice(0).forEach((s) => s.close()));
+  afterEach(() => { for (const s of open.splice(0)) s.close(); });
 
   it('fails over on a billing error and then skips that account', async () => {
     const broke = await fake({ status: 402 });

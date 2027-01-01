@@ -1,0 +1,91 @@
+// The window rules, checked against a stand-in for Electron.
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { describe, it } from 'mocha';
+
+// The module is loaded once, so its exports forward to whichever stand-in the running test set up.
+const fake = `
+const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
+export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell');
+`;
+registerHooks({
+  resolve: (specifier, context, next) => (specifier === 'electron' ? { url: 'electron:fake', shortCircuit: true } : next(specifier, context)),
+  load: (url, context, next) => (url === 'electron:fake' ? { format: 'module', source: fake, shortCircuit: true } : next(url, context)),
+});
+
+/** Starts the app once with the given settings and returns everything it did. */
+async function start({ tag, argv = [], env, packaged = false, platform = process.platform }) {
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {} };
+  class BrowserWindow {
+    static all = [];
+    static getAllWindows() { return BrowserWindow.all; }
+    constructor(options) {
+      done.options = options;
+      const on = {};
+      this.webContents = { setWindowOpenHandler: (f) => { on.open = f; }, on: (name, f) => { on[name] = f; } };
+      this.on = on;
+      done.windows.push(this);
+      BrowserWindow.all.push(this);
+    }
+    loadURL(url) { done.loaded.push(url); }
+    loadFile(file) { done.loaded.push(file); }
+  }
+  globalThis.electron = {
+    BrowserWindow,
+    app: { isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; } },
+    session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; } } },
+    shell: { openExternal: (url) => { done.opened.push(url); } },
+  };
+  const before = { argv: process.argv, url: process.env.AIWORLD_URL, resources: process.resourcesPath, platform: process.platform };
+  process.argv = ['electron', '.', ...argv];
+  if (env) process.env.AIWORLD_URL = env;
+  process.resourcesPath = '/res';
+  Object.defineProperty(process, 'platform', { value: platform });
+  try {
+    await import('../main.js?' + tag);
+    await Promise.resolve();
+    done.app['window-all-closed']();
+  } finally {
+    process.argv = before.argv;
+    if (before.url === undefined) delete process.env.AIWORLD_URL; else process.env.AIWORLD_URL = before.url;
+    process.resourcesPath = before.resources;
+    Object.defineProperty(process, 'platform', { value: before.platform });
+  }
+  return { ...done, all: BrowserWindow.all };
+}
+
+describe('desktop window', () => {
+  it('keeps to our server, sandboxed, and sends other sites to the real browser', async () => {
+    const app = await start({ tag: 'url', argv: ['--url=https://town.example'], platform: 'linux' });
+    assert.deepEqual(app.loaded, ['https://town.example/']);
+    assert.deepEqual(app.options.webPreferences, { sandbox: true, contextIsolation: true, nodeIntegration: false });
+    const { on } = app.windows[0];
+    assert.deepEqual(on.open({ url: 'https://elsewhere.example' }), { action: 'deny' });
+    assert.deepEqual(on.open({ url: 'http://elsewhere.example' }), { action: 'deny' });
+    assert.deepEqual(app.opened, ['https://elsewhere.example']);
+    const blocked = (url) => { let stopped = false; on['will-navigate']({ preventDefault: () => { stopped = true; } }, url); return stopped; };
+    assert.equal(blocked('https://town.example/x'), false);
+    assert.equal(blocked('https://sign-in.example'), false);
+    assert.equal(blocked('http://elsewhere.example'), true);
+    assert.equal(app.quit, 1);
+  });
+  it('grants camera, microphone, location and notifications to our pages only', async () => {
+    const app = await start({ tag: 'perm', env: 'http://home.local:8080' });
+    const ask = (url, permission) => { let answer; app.granted({ getURL: () => url }, permission, (yes) => { answer = yes; }); return answer; };
+    assert.equal(ask('http://home.local:8080/', 'geolocation'), true);
+    assert.equal(ask('http://home.local:8080/', 'midi'), false);
+    assert.equal(ask('https://elsewhere.example/', 'media'), false);
+  });
+  it('opens the bundled app without a server, and again on activate when all windows are gone', async () => {
+    const app = await start({ tag: 'offline', platform: 'darwin' });
+    assert.ok(app.loaded[0].endsWith('web/dist/index.html'));
+    assert.equal(app.quit, 0);
+    app.app.activate();
+    assert.equal(app.windows.length, 1);
+    app.all.length = 0;
+    app.app.activate();
+    assert.equal(app.windows.length, 2);
+    const packaged = await start({ tag: 'packaged', packaged: true });
+    assert.deepEqual(packaged.loaded, ['/res/web/index.html']);
+  });
+});

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createRouter, type Router } from './router.ts';
+import { createRouter, type AiConfig, type Router } from './router.ts';
 
 export const repoRoot = resolve(import.meta.dirname, '../../..');
 
@@ -8,8 +8,8 @@ export const repoRoot = resolve(import.meta.dirname, '../../..');
 export function routerFromEnv(): Router | null {
   if (process.env.AI_CONFIG === 'off') return null;
   const file = resolve(repoRoot, process.env.AI_CONFIG ?? 'ai.config.json');
-  const json = process.env.AI_CONFIG_JSON
-    || (existsSync(file) || process.env.AI_CONFIG ? readFileSync(file, 'utf8') : '');
+  const fromFile = () => (existsSync(file) || process.env.AI_CONFIG ? readFileSync(file, 'utf8') : '');
+  const json = [process.env.AI_CONFIG_JSON].find(Boolean) ?? fromFile();
   if (!json) return null;
-  return createRouter(JSON.parse(json), { usageFile: resolve(repoRoot, process.env.AI_USAGE_FILE ?? '.data/usage.json') });
+  return createRouter(JSON.parse(json) as AiConfig, { usageFile: resolve(repoRoot, process.env.AI_USAGE_FILE ?? '.data/usage.json') });
 }

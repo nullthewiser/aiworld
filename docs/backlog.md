@@ -249,3 +249,35 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
 | Made-up API key in `ai.test.ts` history fails the secret scan | decision needed |
+
+## Later: creating characters and households (after the MVP)
+| Item | Status |
+| --- | --- |
+| Make an animal avatar from uploaded photos or video (digitised), or a person from photos, video or text | open |
+| Character creator plus a stock library, with configurable features | open |
+| Several characters per player, people and animals, each configured alone or all together | open; today: up to three, configured one at a time |
+| Partners, names, pronouns and preferred name | open |
+| Your digital twin | open |
+| Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
+| Choose a voice | open |
+| Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | partial: tune, random and nurture work |
+| History: how personality changed over time, statistics, jobs and game history | open |
+
+Guard rails:
+- A likeness or voice of a real person only with that person's consent; a digital twin only of yourself. No
+  children's likenesses.
+- Uploads are private by default, checked for unsafe content, and deletable, including what was derived from them.
+- Use openly licensed questionnaires (such as the public-domain [IPIP](https://ipip.ori.org/) items). Well-known
+  IQ and clinical tests are licensed, and results must not be presented as a diagnosis.
+- Questionnaire answers are sensitive: optional, private to the player, never used for ranking or advertising.
+
+## Before go-live: performance, client offload and reach
+| Item | Status |
+| --- | --- |
+| Load test and profile the whole stack (memory, CPU, throughput), then decide where Rust would pay off. Candidates to measure first: compression, media processing, the simulation, the gateway's hot paths | open; measure before rewriting anything |
+| One storage interface with an adapter per client: IndexedDB in browsers, SQLite in desktop and mobile | open |
+| Keep caches and private data on the device; sync only changes, batched and compressed on the client. The server still validates everything and stays the authority | open |
+| Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
+| Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
+| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | partial: the docs tool writes a sitemap and page descriptions |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | open |

@@ -46,7 +46,7 @@ describe('reports', () => {
     const [report, ...rest] = admin.overview(as(mod)).reports;
     assert.equal(rest.length, 0);
     assert.equal(report?.byScript, true);
-    admin.closeReport(as(mod), { reportId: report?.id, resolution: 'spoke to them' });
+    admin.closeReport(as(mod), { reportId: report.id, resolution: 'spoke to them' });
     assert.equal(admin.overview(as(mod)).reports[0]?.open, false);
     assert.ok(admin.overview(as(mod)).audit.some((e) => e.by === 'mod' && e.action === 'report closed'));
   });
@@ -62,7 +62,7 @@ describe('sanctions', () => {
   it('suspends within the role’s limit and blocks changes, not looking', () => {
     assert.throws(() => admin.suspend(as(mod), { username: 'bo', hours: 100, reason: 'x' }), { message: 'between 0 and 72 hours' });
     admin.suspend(as(mod), { username: 'bo', hours: 2, reason: 'spam' });
-    assert.throws(() => gate(as(bo), 'pet_care'), { message: 'your account is suspended' });
+    assert.throws(() => { gate(as(bo), 'pet_care'); }, { message: 'your account is suspended' });
     gate(as(bo), 'me');
     assert.ok(admin.player(as(mod), { username: 'bo' }).suspendedUntil > 0);
     admin.suspend(as(mod), { username: 'bo', hours: 0, reason: 'lifted' });
@@ -88,7 +88,7 @@ describe('site switches', () => {
   it('make the world read-only for players but not staff', () => {
     admin.setSite(as(root), { announcement: 'Back soon', readOnly: true });
     assert.equal(me(as(bo)).site.announcement, 'Back soon');
-    assert.throws(() => gate(as(bo), 'pet_care'), { message: 'the world is read-only for now' });
+    assert.throws(() => { gate(as(bo), 'pet_care'); }, { message: 'the world is read-only for now' });
     gate(as(mod), 'pet_care');
     assert.throws(() => admin.setSite(as(root), { announcement: 1, readOnly: true }));
   });
@@ -97,8 +97,8 @@ describe('site switches', () => {
 describe('API keys', () => {
   it('may do everyday things only, even for an admin', () => {
     gate(as(root, true), 'pet_care');
-    assert.throws(() => gate(as(root, true), 'admin_role'), /API key cannot/);
-    assert.throws(() => gate(as(bo, true), 'prefs_set'), /API key cannot/);
+    assert.throws(() => { gate(as(root, true), 'admin_role'); }, /API key cannot/);
+    assert.throws(() => { gate(as(bo, true), 'prefs_set'); }, /API key cannot/);
   });
   it('are shown on the leaderboard', () => {
     const pet = pets.create(as(bo), { name: 'Bit' });
