@@ -4,6 +4,7 @@ import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } 
 import { record } from './staff.ts';
 import { isGuardian, load, type Call, petWrite } from './store.ts';
 import { add, history, today } from './usage.ts';
+import { announce } from './world.ts';
 
 export function overview(call: Call): game.AiOverview {
   const stored = linkOf(call);
@@ -80,5 +81,7 @@ export function talk(call: Call, req: { petId?: unknown; message?: unknown }): g
   const words = game.withoutSecrets(said);
   game.hear(pet, call.userId, words, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
-  return ask(call, providerFor(call), persona(pet, call.now), words);
+  const answer = ask(call, providerFor(call), persona(pet, call.now), words);
+  announce(call, pet, answer.reply);
+  return answer;
 }

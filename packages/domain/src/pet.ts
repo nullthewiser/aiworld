@@ -17,7 +17,7 @@ export interface CareDay { day: number; done: Record<string, number> }
 export interface Guardian { userId: string; share: number; joinedAt: number; days: CareDay[] }
 export interface Invite { userId: string; from: string; share: number; arrangement: Arrangement }
 export type Visits = 'nobody' | 'friends' | 'anyone';
-export interface Settings { visits: Visits; gestures: boolean; meet: boolean }
+export interface Settings { visits: Visits; gestures: boolean; meet: boolean; blockWorld: boolean }
 export interface Design {
   kind?: 'animal' | 'person'; species?: string; color?: string;
   traits?: Partial<Record<Trait, number>>;  // leave out for a random personality

@@ -21,5 +21,10 @@ whatever stands in a 31 by 31 area, up to 7 blocks high, so use a new world or m
 
 Tested with Luanti (Minetest) server 5.6.1: building the town, showing a character and speaking. Not tested: player join and leave, newer versions, Windows.
 
+## Show your characters in it
+On a server with the bridge running, set `BRIDGE_URL` and `BRIDGE_TOKEN` (the bridge's admin token) in the game
+server's environment, and `BRIDGE_WORLD` if the world is not called `luanti`. Then turn on **Show in the block
+world** for a character: what they do and say appears there. The desktop app's local mode does not send this yet.
+
 ## Hyperfy
 Not written yet. See [the decision](../docs/adr/0003-world-adapters.md).

@@ -12,9 +12,11 @@ interface Event extends InWorld { Body: { type: 'joined' | 'left'; player: strin
 interface Queue extends InWorld { Body: Command }
 
 const id = { type: 'string', pattern: '^[A-Za-z0-9_-]{1,40}$' } as const;
+// Character names may have spaces and apostrophes.
+const name = { type: 'string', pattern: "^[A-Za-z0-9 '_-]{1,40}$" } as const;
 const command = {
   oneOf: [
-    { type: 'object', required: ['type', 'characterId', 'name', 'near'], additionalProperties: false, properties: { type: { const: 'show' }, characterId: id, name: id, near: id } },
+    { type: 'object', required: ['type', 'characterId', 'name', 'near'], additionalProperties: false, properties: { type: { const: 'show' }, characterId: id, name, near: id } },
     { type: 'object', required: ['type', 'characterId', 'text'], additionalProperties: false, properties: { type: { const: 'say' }, characterId: id, text: { type: 'string', minLength: 1, maxLength: 200 } } },
   ],
 } as const;

@@ -1,5 +1,6 @@
 // What a guardian does with their own pet.
 import * as game from '../../../packages/domain/src/index.ts';
+import { announce } from './world.ts';
 import { link, load, petIdsOf, petWrite, score, view, type Call } from './store.ts';
 
 type In<K extends keyof game.Rpc> = Partial<game.Rpc[K]['in']>;
@@ -36,6 +37,7 @@ export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   // Only their own loop counts as use; being asked by a person does not.
   if (!instead) game.tally(pet, req.used, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
+  announce(call, pet);
   return view(pet, call);
 }
 

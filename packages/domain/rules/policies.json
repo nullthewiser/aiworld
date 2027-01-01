@@ -10,6 +10,10 @@
       false,
       true
     ],
+    "blockWorld": [
+      false,
+      true
+    ],
     "meet": [
       false,
       true
