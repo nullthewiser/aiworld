@@ -14,6 +14,7 @@ import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
 import { refresh, store } from './store';
+import { staffHere } from './api';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
 
@@ -22,6 +23,7 @@ const MapView = defineAsyncComponent(() => import('./MapView.vue'));
 const { t } = useI18n();
 const page = ref('world');
 const showMap = ref(false);
+const portal = ref(false);
 const weather = shallowRef<Weather>();
 async function updateWeather() {
   weather.value = settings.weather ? await loadWeather(settings.city) : undefined;
@@ -44,6 +46,7 @@ async function step() {
 onMounted(() => {
   timer = setInterval(() => void step(), 2000);
   void refresh();
+  void staffHere().then((here) => { portal.value = here; });
 });
 watch(page, () => { store.status = ''; void refresh(); });
 const signIn = () => { location.assign('bff/login'); };
@@ -52,7 +55,7 @@ const signIn = () => { location.assign('bff/login'); };
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // The server checks every staff action; this only decides what to show.
-const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create', 'settings', ...(store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
+const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create', 'settings', ...(portal.value && store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
 onUnmounted(() => { clearInterval(timer); });
 </script>
 

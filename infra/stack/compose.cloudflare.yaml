@@ -1,0 +1,9 @@
+# With compose.prod.yaml, when Cloudflare proxies the site: believe its forwarded visitor address, and only its.
+# CLOUDFLARE_IPS is the comma-separated list from `terraform output cloudflare_ips` in infra/cloudflare.
+services:
+  traefik:
+    environment:
+      TRAEFIK_ENTRYPOINTS_SECURE_FORWARDEDHEADERS_TRUSTEDIPS: ${CLOUDFLARE_IPS:?set CLOUDFLARE_IPS}
+  gateway:
+    environment:
+      Proxies__Hops: "2"

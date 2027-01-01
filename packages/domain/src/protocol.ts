@@ -27,6 +27,8 @@ export interface PlayerView { userId: string; username: string; role: Role; susp
 export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[] }
 type Nothing = Record<string, never>;
 
+export interface Edge { connected: boolean; securityLevel?: string }
+
 export interface AiTotals { calls: number; cached: number; inputTokens: number; outputTokens: number; usd: number; savedTokens: number; savedUsd: number }
 export type AiSource = 'platform' | 'own';
 export type AiDay = Partial<Record<AiSource, AiTotals>> & { day: string };
@@ -59,6 +61,8 @@ export interface Rpc {
   ai_link: { in: AiLink & { key: string }; out: Nothing };
   ai_unlink: { in: Nothing; out: Nothing };
   pet_talk: { in: PetRef & { message: string }; out: AiReply };
+  admin_edge: { in: Nothing; out: Edge };
+  admin_edge_set: { in: { underAttack?: boolean; purge?: boolean }; out: Edge };
   report_player: { in: { username: string; kind: string; note: string }; out: Nothing };
   admin_overview: { in: Nothing; out: Overview };
   admin_player: { in: { username: string }; out: PlayerView };

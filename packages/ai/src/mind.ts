@@ -24,8 +24,10 @@ export interface MindOptions {
   think(prompt: string): Promise<Answer | null>;
   maxThoughtsPerHour?: number;
   memoryBytes?: number;
+  notes?: string;
 }
 
+const NOTES_LIMIT = 4000;
 const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies Record<string, Doing>;
 
 // What they do without thinking: look after the lowest need.
@@ -34,9 +36,11 @@ export function habit(needs: Observation['needs']): Doing {
   return needs[lowest] < mind.selfCap ? restores[lowest] : 'wait';
 }
 
-export function prompt(seen: Observation, memories: readonly Memory[]): string {
+/** notes: context and skills the guardian gives their own character. */
+export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
   const recent = memories.slice(-5).map((m) => m.text).join(' ') || 'Nothing yet.';
-  return `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
+  const taught = notes.trim().slice(0, NOTES_LIMIT);
+  return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
     `You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
@@ -54,7 +58,7 @@ export function createMind(options: MindOptions) {
     thoughts = thoughts.filter((at) => at > clock.now() - 3_600_000);
     if (thoughts.length >= perHour) return { doing: habitual, why: 'ration' };
     thoughts.push(clock.now());
-    const answer = await options.think(prompt(seen, memories));
+    const answer = await options.think(prompt(seen, memories, options.notes));
     const chosen = answer ? pickWord(answer.text, DOINGS) : undefined;
     if (!answer || !chosen) return { doing: habitual, why: 'no answer', ...(answer ? { answer } : {}) };
     return { doing: chosen, why: 'model', answer };

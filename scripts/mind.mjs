@@ -3,7 +3,7 @@
 //   node scripts/mind.mjs bench  [--hours 24]                                your model (ai.config.json), virtual actions
 //   node scripts/mind.mjs live                                               your character on a server, with an API key
 // live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { repoRoot, routerFromEnv } from '../packages/ai/src/config.ts';
@@ -62,11 +62,16 @@ if (mode === 'sim') {
       renameSync(file + '.tmp', file);
     },
   };
+  // Context and skills for your own character: Markdown files in .data/skills.
+  const skills = resolve(dir, 'skills');
+  const notes = existsSync(skills)
+    ? readdirSync(skills).filter((name) => name.endsWith('.md')).sort().map((name) => readFileSync(resolve(skills, name), 'utf8')).join('\n')
+    : '';
   let stopped = false;
   // A second Ctrl+C ends the wait for the current action.
   process.once('SIGINT', () => { stopped = true; console.log('stopping after this action; press Ctrl+C again to quit now'); });
   const clock = { now: Date.now, sleep: (ms) => new Promise((done) => setTimeout(done, ms)) };
-  const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, think: (text) => ai.ask(text) });
+  const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, notes, think: (text) => ai.ask(text) });
   await mind.live((step) => console.log(step instanceof Error ? `waiting: ${step.message}` : `${step.doing} (${step.why}) until ${new Date(step.until).toLocaleTimeString()}`), () => stopped);
 } else {
   throw new Error('use sim, bench or live');

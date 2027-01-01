@@ -34,6 +34,7 @@
     "quality": "pwsh scripts/quality.ps1",
     "test:ci": "pwsh scripts/ci/test.ps1",
     "test:zero-trust": "node scripts/zero-trust.mjs",
+    "test:admin-portal": "node scripts/admin-portal-e2e.mjs",
     "test:stack": "node scripts/stack-e2e.mjs"
   },
   "devDependencies": {

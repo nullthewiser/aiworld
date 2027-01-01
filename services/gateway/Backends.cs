@@ -37,6 +37,8 @@ static class Backends
             o.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor;
             o.KnownIPNetworks.Clear();
             o.KnownProxies.Clear();
+            // With Cloudflare in front there is one more hop before the visitor's own address.
+            o.ForwardLimit = options.Config.GetValue("Proxies:Hops", 1);
         });
     }
 

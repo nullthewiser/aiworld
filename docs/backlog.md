@@ -203,4 +203,10 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
 | Journals, books, art; private and shared memories | open |
 | Trading or giving away spare allowance; real money only after legal advice | open |
+| One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
+| Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
+| Add context and skills in the app, per character, with platform defaults and reviewed sharing | open, runner reads local files today |
+| Media shrinking for context and storage (images, audio, video), with retention | open |
+| Per-item and per-source access grants between people, characters and games, enforced on the server | open |
+| Private journals and memories a character chooses whether to share | open |
 | Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |

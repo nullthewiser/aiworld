@@ -29,11 +29,13 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       PublicUrl: https://${DOMAIN}
+      Admin__Host: admin.${DOMAIN}
   identity:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       PublicUrl: https://${DOMAIN}
       DevLogin: "false"
+      AdminUrl: https://admin.${DOMAIN}
       Certificates__Signing: /certs/signing.p12
       Certificates__Encryption: /certs/encryption.p12
 volumes:

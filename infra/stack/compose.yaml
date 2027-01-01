@@ -58,6 +58,10 @@ services:
       Logging__LogLevel__Microsoft.AspNetCore: ${LOG_LEVEL_REQUESTS:-Warning}
       Logging__LogLevel__System.Net.Http.HttpClient: ${LOG_LEVEL_REQUESTS:-Warning}
       GatewaySecret: ${GATEWAY_SECRET:?run npm run stack}
+      # Optional admin portal on its own host name, and Cloudflare Access in front of it.
+      Admin__Host: ${ADMIN_HOST:-}
+      Admin__AccessTeam: ${CLOUDFLARE_ACCESS_TEAM:-}
+      Admin__AccessAudience: ${CLOUDFLARE_ACCESS_AUDIENCE:-}
       Nakama__ServerKey: ${NAKAMA_SERVER_KEY:?run npm run stack}
       Nakama__Grpc: https://nakama:9443
       Identity__Url: https://identity:8443
@@ -78,6 +82,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       PublicUrl: http://localhost:8080
+      AdminUrl: ${ADMIN_URL:-}
       Logging__LogLevel__Default: ${LOG_LEVEL_DOTNET:-Information}
       # Per-request framework lines are noise at normal levels; traces already record each request.
       Logging__LogLevel__Microsoft.AspNetCore: ${LOG_LEVEL_REQUESTS:-Warning}
@@ -138,7 +143,7 @@ services:
     <<: *hardened
     image: heroiclabs/nakama:3.43.0
     user: "1000:1000"
-    environment: { NAKAMA_TELEMETRY: "0", ADMINS: "${ADMIN_SUBJECTS-dev:admin}", AI_URL: "${AI_URL:-}", AI_MODEL: "${AI_MODEL:-}", AI_API_KEY: "${AI_API_KEY:-}", AI_INPUT_PER_M: "${AI_INPUT_PER_M:-}", AI_OUTPUT_PER_M: "${AI_OUTPUT_PER_M:-}", AI_KEY_SECRET: "${AI_KEY_SECRET:-}", LOG_LEVEL: "${LOG_LEVEL:-info}", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
+    environment: { NAKAMA_TELEMETRY: "0", ADMINS: "${ADMIN_SUBJECTS-dev:admin}", AI_URL: "${AI_URL:-}", AI_MODEL: "${AI_MODEL:-}", AI_API_KEY: "${AI_API_KEY:-}", AI_INPUT_PER_M: "${AI_INPUT_PER_M:-}", AI_OUTPUT_PER_M: "${AI_OUTPUT_PER_M:-}", AI_KEY_SECRET: "${AI_KEY_SECRET:-}", CLOUDFLARE_API_TOKEN: "${CLOUDFLARE_API_TOKEN:-}", CLOUDFLARE_ZONE_ID: "${CLOUDFLARE_ZONE_ID:-}", LOG_LEVEL: "${LOG_LEVEL:-info}", DB_PASSWORD: "${NAKAMA_DB_PASSWORD:?run npm run stack}", SERVER_KEY: "${NAKAMA_SERVER_KEY:?run npm run stack}", SESSION_KEY: "${NAKAMA_SESSION_KEY:?}", REFRESH_KEY: "${NAKAMA_REFRESH_KEY:?}", HTTP_KEY: "${NAKAMA_HTTP_KEY:?}", CONSOLE_PASSWORD: "${NAKAMA_CONSOLE_PASSWORD:?}", CONSOLE_KEY: "${NAKAMA_CONSOLE_KEY:?}" }
     entrypoint:
       - /bin/sh
       - -ec
@@ -150,7 +155,7 @@ services:
           --socket.address 127.0.0.1 --console.address 127.0.0.1 \
           --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
           --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo --runtime.env "ADMINS=$$ADMINS" \
-          --runtime.env "AI_URL=$$AI_URL" --runtime.env "AI_MODEL=$$AI_MODEL" --runtime.env "AI_API_KEY=$$AI_API_KEY" --runtime.env "AI_INPUT_PER_M=$$AI_INPUT_PER_M" --runtime.env "AI_OUTPUT_PER_M=$$AI_OUTPUT_PER_M" --runtime.env "AI_KEY_SECRET=$$AI_KEY_SECRET" \
+          --runtime.env "AI_URL=$$AI_URL" --runtime.env "AI_MODEL=$$AI_MODEL" --runtime.env "AI_API_KEY=$$AI_API_KEY" --runtime.env "AI_INPUT_PER_M=$$AI_INPUT_PER_M" --runtime.env "AI_OUTPUT_PER_M=$$AI_OUTPUT_PER_M" --runtime.env "AI_KEY_SECRET=$$AI_KEY_SECRET" --runtime.env "CLOUDFLARE_API_TOKEN=$$CLOUDFLARE_API_TOKEN" --runtime.env "CLOUDFLARE_ZONE_ID=$$CLOUDFLARE_ZONE_ID" \
           --session.encryption_key $$SESSION_KEY --session.refresh_encryption_key $$REFRESH_KEY \
           --runtime.http_key $$HTTP_KEY --console.password $$CONSOLE_PASSWORD --console.signing_key $$CONSOLE_KEY \
           --data_dir /tmp/nakama --session.token_expiry_sec 7200 --session.refresh_token_expiry_sec 604800
