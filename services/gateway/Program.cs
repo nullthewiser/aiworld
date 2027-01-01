@@ -1,19 +1,24 @@
 // Web front door (backend-for-frontend): the browser holds an HttpOnly cookie, never a token.
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
+using Grpc.Core;
+using Nakama.Protobuf;
+using NakamaApi = Nakama.Protobuf.Nakama;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.HttpOverrides;
 using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Transforms;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry();
+var mtls = builder.AddMtls();
 var config = builder.Configuration;
 var publicUrl = (config["PublicUrl"] ?? "http://localhost:8080").TrimEnd('/');
+var identityUrl = new Uri(config["Identity:Url"] ?? "http://identity:8080");
 var dev = builder.Environment.IsDevelopment();
 string Required(string key) => config[key] ?? throw new InvalidOperationException(key + " is required");
 
@@ -46,6 +51,8 @@ builder.Services.AddAuthentication(o =>
         o.Scope.Add("openid");
         o.Scope.Add("profile");
         o.RequireHttpsMetadata = !dev;
+        // Server-to-server calls go straight to the identity service, over mutual TLS.
+        o.BackchannelHttpHandler = new IdentityRoute(new Uri(publicUrl), identityUrl) { InnerHandler = mtls?.Handler(identityUrl.Host) ?? new SocketsHttpHandler() };
         o.PushedAuthorizationBehavior = PushedAuthorizationBehavior.Disable;
         if (dev) // plain HTTP: browsers drop SameSite=None cookies without Secure
         {
@@ -54,7 +61,8 @@ builder.Services.AddAuthentication(o =>
         }
     });
 builder.Services.AddAuthorization();
-builder.Services.AddHttpClient("nakama", c => c.BaseAddress = new Uri(config["Nakama:Url"] ?? "http://nakama:7350"));
+var nakamaGrpc = builder.Services.AddGrpcClient<NakamaApi.NakamaClient>(o => o.Address = new Uri(config["Nakama:Grpc"] ?? "http://nakama:7349"));
+if (mtls is not null) nakamaGrpc.ConfigurePrimaryHttpMessageHandler(() => mtls.Handler());
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = 429;
@@ -65,10 +73,22 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddReverseProxy()
     .LoadFromMemory(
         [new RouteConfig { RouteId = "auth", ClusterId = "identity", Match = new RouteMatch { Path = "/auth/{**rest}" } }],
-        [new ClusterConfig { ClusterId = "identity", Destinations = new Dictionary<string, DestinationConfig> { ["a"] = new() { Address = config["Identity:Url"] ?? "http://identity:8080" } } }])
-    .AddTransforms(t => t.AddOriginalHost(true));
+        [new ClusterConfig { ClusterId = "identity", Destinations = new Dictionary<string, DestinationConfig> { ["a"] = new() { Address = identityUrl.ToString() } } }])
+    .AddTransforms(t => t.AddOriginalHost(true))
+    .ConfigureHttpClient((_, handler) =>
+    {
+        if (mtls is not null) handler.SslOptions = mtls.Handler(identityUrl.Host).SslOptions;
+    });
+// Traefik is the only client that can reach us (mutual TLS), so its forwarded headers are trusted.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedFor;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
 
 var app = builder.Build();
+app.UseForwardedHeaders();
 app.Use((http, next) =>
 {
     var h = http.Response.Headers;
@@ -76,6 +96,7 @@ app.Use((http, next) =>
     h.XFrameOptions = "DENY";
     h["Referrer-Policy"] = "no-referrer";
     h["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=(self)";
+    if (http.Request.IsHttps && !dev) h.StrictTransportSecurity = "max-age=31536000; includeSubDomains";
     return next();
 });
 app.UseDefaultFiles();
@@ -97,30 +118,65 @@ app.MapPost("/bff/logout", async (HttpContext http) =>
     return Results.NoContent();
 });
 
-// Calls a Nakama function as the signed-in player.
-app.MapPost("/bff/rpc/{id}", async (string id, HttpContext http, IHttpClientFactory clients) =>
+// Calls a Nakama function as the signed-in player: REST from the browser, gRPC inside.
+app.MapPost("/bff/rpc/{id}", async (string id, HttpContext http, NakamaApi.NakamaClient nakama) =>
 {
     if (!FromOurPage(http)) return Results.StatusCode(403);
     if (!Regex.IsMatch(id, "^[a-z_]{1,40}$")) return Results.NotFound();
     using var reader = new StreamReader(http.Request.Body);
     var body = await reader.ReadToEndAsync();
-    var nakama = clients.CreateClient("nakama");
+    var deadline = DateTime.UtcNow.AddSeconds(15);
 
-    var login = new HttpRequestMessage(HttpMethod.Post, "/v2/account/authenticate/custom?create=true");
-    login.Headers.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(Required("Nakama:ServerKey") + ":")));
-    login.Content = JsonContent.Create(new { id = "set-by-server", vars = new { token = await http.GetTokenAsync("access_token") } });
-    using var session = await nakama.SendAsync(login, http.RequestAborted);
-    if (!session.IsSuccessStatusCode) return Results.StatusCode(401);
-    var token = JsonDocument.Parse(await session.Content.ReadAsStringAsync()).RootElement.GetProperty("token").GetString();
+    var code = StatusCode.OK;
+    string reply;
+    try
+    {
+        var login = new AuthenticateCustomRequest { Create = true, Account = new AccountCustom { Id = "set-by-server" } };
+        login.Account.Vars.Add("token", await http.GetTokenAsync("access_token") ?? "");
+        var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(Required("Nakama:ServerKey") + ":"));
+        var session = await nakama.AuthenticateCustomAsync(login, new Metadata { { "authorization", "Basic " + basic } }, deadline, http.RequestAborted);
+        var response = await nakama.RpcFuncAsync(new Rpc { Id = id, Payload = body }, new Metadata { { "authorization", "Bearer " + session.Token } }, deadline, http.RequestAborted);
+        reply = response.Payload;
+    }
+    catch (RpcException e)
+    {
+        code = e.StatusCode;
+        reply = JsonSerializer.Serialize(new { error = e.Status.Detail, message = e.Status.Detail, code = (int)e.StatusCode });
+    }
 
-    var rpc = new HttpRequestMessage(HttpMethod.Post, $"/v2/rpc/{id}?unwrap=true") { Content = new StringContent(body, Encoding.UTF8, "application/json") };
-    rpc.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-    using var response = await nakama.SendAsync(rpc, http.RequestAborted);
+    var status = code switch
+    {
+        StatusCode.OK => 200,
+        StatusCode.InvalidArgument or StatusCode.FailedPrecondition or StatusCode.OutOfRange => 400,
+        StatusCode.Unauthenticated => 401,
+        StatusCode.PermissionDenied => 403,
+        StatusCode.NotFound => 404,
+        StatusCode.AlreadyExists or StatusCode.Aborted => 409,
+        StatusCode.ResourceExhausted => 429,
+        StatusCode.Unavailable => 503,
+        StatusCode.DeadlineExceeded => 504,
+        _ => 500,
+    };
     // Only count names Nakama knows, so a caller cannot invent endless series.
-    AppMetrics.Actions.Add(1, new("action", response.StatusCode == System.Net.HttpStatusCode.NotFound ? "unknown" : id), new("status", (int)response.StatusCode));
-    return Results.Content(await response.Content.ReadAsStringAsync(), "application/json", Encoding.UTF8, (int)response.StatusCode);
+    AppMetrics.Actions.Add(1, new("action", status == 404 ? "unknown" : id), new("status", status));
+    return Results.Content(reply, "application/json", Encoding.UTF8, status);
 }).RequireAuthorization(p => p.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme).RequireAuthenticatedUser()).RequireRateLimiting("player");
 
 app.MapReverseProxy();
 app.MapGet("/health", () => "ok");
 app.Run();
+
+/// <summary>Sends calls aimed at the public sign-in address to the identity service directly.</summary>
+sealed class IdentityRoute(Uri publicUrl, Uri identity) : DelegatingHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (request.RequestUri is { } uri && uri.Authority == publicUrl.Authority)
+        {
+            request.Headers.Host = publicUrl.Authority;
+            request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", publicUrl.Scheme);
+            request.RequestUri = new UriBuilder(uri) { Scheme = identity.Scheme, Host = identity.Host, Port = identity.Port }.Uri;
+        }
+        return base.SendAsync(request, cancellationToken);
+    }
+}

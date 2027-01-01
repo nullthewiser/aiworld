@@ -1,0 +1,10 @@
+# OTLP over mutual TLS in front of the collector.
+http:
+  routers:
+    otlp: { rule: "PathPrefix(`/`)", entryPoints: [otlp], service: otlp, tls: {} }
+  services:
+    otlp: { loadBalancer: { servers: [{ url: "http://telemetry:4318" }] } }
+tls:
+  stores: { default: { defaultCertificate: { certFile: /certs/tls.crt, keyFile: /certs/tls.key } } }
+  options:
+    default: { minVersion: VersionTLS13, clientAuth: { caFiles: [/certs/ca.crt], clientAuthType: RequireAndVerifyClientCert } }

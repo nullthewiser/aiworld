@@ -1,0 +1,13 @@
+http:
+  routers:
+    secure: { rule: 'Host(`{{ env "DOMAIN" }}`)', service: gateway, entryPoints: [secure], tls: { certResolver: le } }
+  services:
+    gateway: { loadBalancer: { servers: [{ url: "https://gateway:8443" }], passHostHeader: true, serversTransport: mesh } }
+  serversTransports:
+    mesh: { serverName: gateway, rootCAs: [/certs/ca.crt], certificates: [{ certFile: /certs/tls.crt, keyFile: /certs/tls.key }] }
+tls:
+  options:
+    default:
+      minVersion: VersionTLS12
+      sniStrict: true
+      curvePreferences: [X25519MLKEM768, X25519, CurveP256]

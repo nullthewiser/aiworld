@@ -1,4 +1,5 @@
 using OpenTelemetry;
+using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
 
@@ -9,6 +10,9 @@ public static class Telemetry
     {
         if (string.IsNullOrEmpty(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"])) return;
         builder.Logging.AddOpenTelemetry();
+        // Inside the platform the collector also requires mutual TLS (use OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf).
+        if (Mtls.From(builder.Configuration) is { } mtls)
+            builder.Services.ConfigureAll<OtlpExporterOptions>(o => o.HttpClientFactory = () => new HttpClient(mtls.Handler()));
         builder.Services.AddOpenTelemetry()
             .WithTracing(t => t.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation())
             .WithMetrics(m => m.AddMeter("Aiworld", "System.Runtime").AddAspNetCoreInstrumentation().AddHttpClientInstrumentation())
