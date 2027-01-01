@@ -22,7 +22,8 @@ app.Use((http, next) =>
     return next();
 });
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(Caching.Files());
+app.UsePrivateResponses();
 app.UseRouting();
 app.UseAuthentication();
 app.UseRateLimiter();

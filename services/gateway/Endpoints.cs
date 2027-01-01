@@ -18,8 +18,8 @@ static partial class Endpoints
     {
         app.MapGet("/bff/login", () => Results.Challenge(new AuthenticationProperties { RedirectUri = "/" }, [OpenIdConnectDefaults.AuthenticationScheme]));
         app.MapGet("/bff/user", (HttpContext http) => Results.Json(new { signedIn = http.User.Identity?.IsAuthenticated == true, name = http.User.Identity?.Name }));
-        app.MapPost("/bff/logout", (Delegate)LogoutAsync);
-        app.MapPost("/bff/rpc/{id}", (string id, HttpContext http, NakamaApi.NakamaClient nakama) => RpcAsync(id, http, nakama, options.Required("Nakama:ServerKey")))
+        app.MapPost("/bff/logout", LogoutAsync);
+        app.MapPost("/bff/rpc/{id}", (string id, HttpContext http, NakamaApi.NakamaClient nakama, Sessions sessions) => RpcAsync(id, http, new Upstream(nakama, sessions, options.Required("Nakama:ServerKey"))))
             .RequireAuthorization(p => p.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme).RequireAuthenticatedUser())
             .RequireRateLimiting("player");
     }
@@ -30,41 +30,43 @@ static partial class Endpoints
     [GeneratedRegex("^[a-z_]{1,40}$")]
     private static partial Regex RpcName();
 
-    private static async Task<IResult> LogoutAsync(HttpContext http)
+    private static async Task<IResult> LogoutAsync(HttpContext http, Sessions sessions)
     {
         if (!FromOurPage(http)) return Results.StatusCode(403);
+        if (await http.GetTokenAsync("access_token") is { } token) sessions.Forget(token);
         await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return Results.NoContent();
     }
 
     /// <summary>Calls a Nakama function as the signed-in player: REST from the browser, gRPC inside.</summary>
-    private static async Task<IResult> RpcAsync(string id, HttpContext http, NakamaApi.NakamaClient nakama, string serverKey)
+    private static async Task<IResult> RpcAsync(string id, HttpContext http, Upstream upstream)
     {
         if (!FromOurPage(http)) return Results.StatusCode(403);
         if (!RpcName().IsMatch(id)) return Results.NotFound();
         using var reader = new StreamReader(http.Request.Body);
         var body = await reader.ReadToEndAsync();
-        var (code, reply) = await CallAsync(new Rpc { Id = id, Payload = body }, http, nakama, serverKey);
+        var (code, reply) = await CallAsync(new Rpc { Id = id, Payload = body }, http, upstream);
         var status = HttpStatus(code);
         // Only count names Nakama knows, so a caller cannot invent endless series.
         AppMetrics.Actions.Add(1, new("action", status == 404 ? "unknown" : id), new("status", status));
         return Results.Content(reply, "application/json", Encoding.UTF8, status);
     }
 
-    private static async Task<(StatusCode, string)> CallAsync(Rpc rpc, HttpContext http, NakamaApi.NakamaClient nakama, string serverKey)
+    private sealed record Upstream(NakamaApi.NakamaClient Nakama, Sessions Sessions, string ServerKey);
+
+    private static async Task<(StatusCode, string)> CallAsync(Rpc rpc, HttpContext http, Upstream upstream)
     {
         var deadline = DateTime.UtcNow.AddSeconds(15);
+        var accessToken = await http.GetTokenAsync("access_token") ?? "";
         try
         {
-            var login = new AuthenticateCustomRequest { Create = true, Account = new AccountCustom { Id = "set-by-server" } };
-            login.Account.Vars.Add("token", await http.GetTokenAsync("access_token") ?? "");
-            var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(serverKey + ":"));
-            var session = await nakama.AuthenticateCustomAsync(login, new Metadata { { "authorization", "Basic " + basic } }, deadline, http.RequestAborted);
-            var response = await nakama.RpcFuncAsync(rpc, new Metadata { { "authorization", "Bearer " + session.Token } }, deadline, http.RequestAborted);
+            var session = await upstream.Sessions.TokenAsync(accessToken, upstream.Nakama, upstream.ServerKey, deadline, http.RequestAborted);
+            var response = await upstream.Nakama.RpcFuncAsync(rpc, new Metadata { { "authorization", "Bearer " + session } }, deadline, http.RequestAborted);
             return (StatusCode.OK, response.Payload);
         }
         catch (RpcException e)
         {
+            if (e.StatusCode == StatusCode.Unauthenticated) upstream.Sessions.Forget(accessToken);
             return (e.StatusCode, JsonSerializer.Serialize(new { error = e.Status.Detail, message = e.Status.Detail, code = (int)e.StatusCode }));
         }
     }
