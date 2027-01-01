@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { world } from '@creature/domain';
 import ApiKeys from './ApiKeys.vue';
+import ServerSettings from './ServerSettings.vue';
 import { allowed, notifier } from './notices';
 import { settings } from './settings';
 
@@ -28,5 +29,6 @@ async function notify(on: boolean) {
     </ion-select>
   </ion-item>
   <ion-item v-if="canNotify"><ion-toggle :checked="settings.notify" @ion-change="notify($event.detail.checked)">{{ t('notify') }}</ion-toggle></ion-item>
+  <ServerSettings />
   <ApiKeys />
 </template>

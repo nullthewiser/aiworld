@@ -15,13 +15,13 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 | 6 | World screen shows *your* character from the server (name, colour, needs) | done |
 | 7 | Your own AI drives your character (local Ollama or a hosted provider), paced from the app, aware of the town | done with a stand-in model: talk in the app, and `npm run mind`; **open: with Ollama on your PC** |
 | 8 | Notifications in browser and desktop: invitations, friend requests, a character in need | done while the app is open (turn on in Settings); push when closed is post-MVP; **open: on your PC** |
-| 9 | Android app side-loaded, pointing at your PC over your network | **open** (an APK builds in CI; it has no server setting yet) |
+| 9 | Android app side-loaded, pointing at your PC over your network | built: a server setting in the apps and `npm run stack -- --lan`; **open: on your phone** |
 | 11 | Marketing site: what it is, download, worlds, support, contact, legal | built; needs Pages on and a merge to `main`; donation link and support email not set up |
 | 10 | Quality gate green | tests, coverage and all checks pass except one: **open**, two scanner findings on the AWS and Google VM templates (see below) |
 
 ## What is left
 - **Your PC:** first run of items 1, 4, 7 and 8.
-- **9, the Android server setting**: not started. It needs a phone to verify.
+- **Your phone:** item 9, below.
 - **10:** a single cheap VM needs a public address and outbound access, which the scanner reports on AWS
   (AWS-0104) and Google Cloud (GCP-0031). Clearing them means a load balancer and NAT (a monthly cost) or
   dropping those two templates; that is the owner's call. Nothing is suppressed.
@@ -39,6 +39,15 @@ Open http://localhost:8080, choose **Create**, sign in with any test name. Deskt
 
 To play with two people on one PC, use a second browser or a private window, sign in with another test name,
 and swap the friend codes shown on the **Friends** tab. Set `LOG_LEVEL=debug` before `npm run stack` for more detail.
+
+## Play from your phone or another computer
+
+    npm run stack -- --lan
+
+It prints an address such as `http://192.168.1.20:8080` (pass `--lan=<address>` if it picks the wrong network
+card). Open it in the phone's browser, or in the app choose **Settings**, **World server**, type the address and
+**Connect**. Allow Docker through Windows Firewall when asked. While this is on, anyone on your network can reach
+the test sign-in, so use it at home only; run `npm run stack` again to close it.
 
 ## Before going live
 1. A domain, a server and `--public` mode ([security](security.md#going-public)).

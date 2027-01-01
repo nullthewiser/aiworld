@@ -43,7 +43,7 @@ services:
     image: *traefik
     command: ["--providers.file.filename=/etc/traefik/routes.yaml", "--entrypoints.web.address=:8080", "--entrypoints.secure.address=:8443", "--accesslog=true"]
     volumes: ["./traefik.yaml:/etc/traefik/routes.yaml:ro", "c-traefik:/certs:ro"]
-    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8443:8443"]
+    ports: ["${BIND_ADDRESS:-127.0.0.1}:8080:8080", "${BIND_ADDRESS:-127.0.0.1}:8443:8443"]
     user: "65532:65532"
     depends_on: { gateway: { condition: service_started }, certs: { condition: service_healthy } }
   gateway:
@@ -52,7 +52,7 @@ services:
     build: { context: ../.., dockerfile: docker/gateway.Dockerfile }
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      PublicUrl: http://localhost:8080
+      PublicUrl: ${PUBLIC_URL:-http://localhost:8080}
       Logging__LogLevel__Default: ${LOG_LEVEL_DOTNET:-Information}
       # Per-request framework lines are noise at normal levels; traces already record each request.
       Logging__LogLevel__Microsoft.AspNetCore: ${LOG_LEVEL_REQUESTS:-Warning}
@@ -81,7 +81,7 @@ services:
     build: { context: ../.., dockerfile: docker/identity.Dockerfile }
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      PublicUrl: http://localhost:8080
+      PublicUrl: ${PUBLIC_URL:-http://localhost:8080}
       AdminUrl: ${ADMIN_URL:-}
       Logging__LogLevel__Default: ${LOG_LEVEL_DOTNET:-Information}
       # Per-request framework lines are noise at normal levels; traces already record each request.

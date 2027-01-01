@@ -22,13 +22,13 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
     constructor(options) {
       done.options = options;
       const on = {};
-      this.webContents = { setWindowOpenHandler: (f) => { on.open = f; }, on: (name, f) => { on[name] = f; } };
+      this.webContents = { getURL: () => this.url, setWindowOpenHandler: (f) => { on.open = f; }, on: (name, f) => { on[name] = f; } };
       this.on = on;
       done.windows.push(this);
       BrowserWindow.all.push(this);
     }
-    loadURL(url) { done.loaded.push(url); }
-    loadFile(file) { done.loaded.push(file); }
+    loadURL(url) { this.url = url; done.loaded.push(url); }
+    loadFile(file) { this.url = 'file://' + file; done.loaded.push(file); }
   }
   globalThis.electron = {
     BrowserWindow,
@@ -75,6 +75,13 @@ describe('desktop window', () => {
     assert.equal(ask('http://home.local:8080/', 'geolocation'), true);
     assert.equal(ask('http://home.local:8080/', 'midi'), false);
     assert.equal(ask('https://elsewhere.example/', 'media'), false);
+  });
+  it('follows the server picked inside the bundled app, which then gets the same permissions', async () => {
+    const app = await start({ tag: 'pick' });
+    let stopped = false, answer;
+    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
+    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
+    assert.deepEqual([stopped, answer], [false, true]);
   });
   it('opens the bundled app without a server, and again on activate when all windows are gone', async () => {
     const app = await start({ tag: 'offline', platform: 'darwin' });

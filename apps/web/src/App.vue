@@ -18,6 +18,7 @@ import { staffHere } from './api';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
 import { announce, news, notifier } from './notices';
+import { browser, resume } from './servers';
 
 // The map library is large, so it only loads when asked for.
 const MapView = defineAsyncComponent(() => import('./MapView.vue'));
@@ -51,6 +52,7 @@ async function step() {
   }
 }
 onMounted(() => {
+  void resume(settings.server, browser);
   timer = setInterval(() => void step(), 2000);
   looking = setInterval(() => { if (settings.notify && store.me) void refresh(); }, 60_000);
   void refresh();

@@ -6,7 +6,7 @@ const server = process.argv.find((a) => a.startsWith('--url='))?.slice('--url='.
 const bundled = app.isPackaged
   ? `${process.resourcesPath}/web/index.html`
   : fileURLToPath(new URL('../web/dist/index.html', import.meta.url));
-const home = new URL(server ?? pathToFileURL(bundled).href);
+let home = new URL(server ?? pathToFileURL(bundled).href);
 
 // Camera, microphone, location and notifications are granted to our own pages only.
 const allowed = new Set(['geolocation', 'media', 'notifications']);
@@ -22,8 +22,10 @@ function open() {
     if (url.startsWith('https://')) shell.openExternal(url);
     return { action: 'deny' };
   });
+  // The bundled app checks the server address the player picked, and that server then becomes ours.
   window.webContents.on('will-navigate', (event, url) => {
-    if (!ours(url) && !url.startsWith('https://')) event.preventDefault();
+    if (window.webContents.getURL().startsWith('file:')) home = new URL(url);
+    else if (!ours(url) && !url.startsWith('https://')) event.preventDefault();
   });
   return server ? window.loadURL(home.href) : window.loadFile(bundled);
 }
