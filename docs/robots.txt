@@ -1,5 +1,0 @@
-# The public website and documentation may be indexed. Game servers hold player pages and are not listed here.
-User-agent: *
-Allow: /
-
-Sitemap: https://nullthewiser.github.io/aiworld/sitemap.xml
