@@ -279,9 +279,20 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Players and AI see use, cost and outcome per skill and harness; the same for admins | open; daily AI use and cost exist today |
 | Compare harnesses and models with evals, tune, then pin | open; pinning and evals exist for the repo ([testing](ai-testing.md)) |
 
+## Later: community, shared learning and the jobs bank (after the MVP)
+| Item | Status |
+| --- | --- |
+| Forums, profiles and leaderboards for players and developers; use an existing forum (for example Discourse, GPL) with our sign-in | open |
+| A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | open |
+| Publishing is reviewed first: automated checks, licence, safety scan, then a person; versioned and signed; can be withdrawn | open |
+| AI optimises itself for its own tasks: tries a variation, evals it against the current one, keeps it only if better and within budget | open |
+| AI proposes patterns, tools and platform changes as issues or pull requests; rate-limited and reviewed by people ([AI as a contributor](#later-ai-as-a-contributor)) | open |
+| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | open |
+| Real-money earnings outside the platform (for example a sale on eBay) are only known if the player records them; mark them self-reported, never pay on them | open; needs legal and tax review |
+
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
-addresses use ipaddr.js, unused router packages removed.
+addresses use ipaddr.js, one unused router package removed.
 
 | Ours today | Replace with | When |
 | --- | --- | --- |

@@ -85,7 +85,7 @@ describe('desktop window', () => {
   });
   it('opens the bundled app without a server, and again on activate when all windows are gone', async () => {
     const app = await start({ tag: 'offline', platform: 'darwin' });
-    assert.ok(app.loaded[0].endsWith('web/dist/index.html'));
+    assert.ok(app.loaded[0].replaceAll('\\', '/').endsWith('web/dist/index.html'));
     assert.equal(app.quit, 0);
     app.app.activate();
     assert.equal(app.windows.length, 1);

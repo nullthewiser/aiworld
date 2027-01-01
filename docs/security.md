@@ -57,3 +57,6 @@ open ports 80 and 443 first. Keep Terraform state remote (`infra/*/backend.tf.ex
 - PostgreSQL, Grafana and the telemetry bundle are stock images that are less locked down than our own.
 - The OTLP collector is plain inside its own private network, behind the mutual-TLS proxy.
 - No external security review or penetration test has been done.
+
+## AI
+How AI runs, what it can reach and what still has to be built: [AI security and design](ai-security.md).

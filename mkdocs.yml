@@ -40,6 +40,7 @@ nav:
       - Local stack: stack.md
       - Deployment targets: deploy.md
       - Testing with AI: ai-testing.md
+      - AI security and design: ai-security.md
       - Build the world: build.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md

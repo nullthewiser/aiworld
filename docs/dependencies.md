@@ -41,6 +41,7 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `typescript` | 5.9.3 | Apache-2.0 | root | dev |
 | `vite` | 8.4.6 | MIT | apps/web | dev |
 | `vue` | 3.5.49 | MIT | apps/web | runtime |
+| `vue-router` | 5.7.7 | MIT | apps/web (Ionic needs it) | runtime |
 | `vue-i18n` | 11.7.3 | MIT | apps/web | runtime |
 
 ## Not from npm
