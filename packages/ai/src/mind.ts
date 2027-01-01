@@ -8,7 +8,9 @@ import { pickWord } from './decide.ts';
 import { remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
-export interface Observation { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
+/** What else they can notice; each is left out when there is nothing to tell. */
+export interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
+export interface Observation extends Senses { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
 export interface World {
   observe(): Promise<Observation>;
   /** Starts the action and says when it ends. used: what thinking about it took, when a model was asked. */
@@ -38,6 +40,13 @@ export function habit(needs: Observation['needs']): Doing {
   return needs[lowest] < mind.selfCap ? restores[lowest] : 'wait';
 }
 
+function senses({ weather, heard = [], nearby = [] }: Senses): string {
+  const others = nearby.map((n) => (n.at ? `${n.name} is at the ${n.at}` : n.name)).join(', ');
+  const said = heard.map((text) => JSON.stringify(text)).join(' ');
+  return (weather ? `The weather is ${weather}. ` : '') + (others ? `Others you know: ${others}. ` : '') +
+    (said ? `Your guardian said to you lately: ${said} ` : '');
+}
+
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
   const recent = memories.slice(-5).map((m) => m.text).join(' ') || 'Nothing yet.';
@@ -45,7 +54,7 @@ export function prompt(seen: Observation, memories: readonly Memory[], notes = '
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
   return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
-    `${where}Places: ${town}. Getting there takes that long. You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
+    `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
 export function createMind(options: MindOptions) {

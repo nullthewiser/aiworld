@@ -2,11 +2,13 @@
 import { timingSafeEqual } from 'node:crypto';
 import Fastify from 'fastify';
 import files from '@fastify/static';
+import type { memories } from './memories.ts';
 import type { ModelChoice } from './model.ts';
+import type { Surroundings } from './surroundings.ts';
 
 export const COOKIE = 'aiworld_local';
 
-export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose'> }
+export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose'>; memory: ReturnType<typeof memories>; around: Surroundings }
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -28,6 +30,15 @@ export async function frontDoor(door: FrontDoor) {
   app.get('/bff/login', (_req, reply) => reply.redirect('/'));
   app.post('/bff/logout', (_req, reply) => reply.code(204).send());
   app.get('/bff/keys', () => []);
+  app.get<{ Params: { petId: string } }>('/bff/memories/:petId', (req, reply) => {
+    // The id names a file, so only ids are accepted.
+    if (!/^[\w-]+$/.test(req.params.petId)) return reply.code(400).send({ message: 'no such pet' });
+    return door.memory.of(req.params.petId).load();
+  });
+  app.post<{ Body: { name?: unknown; temperature?: unknown } | undefined }>('/bff/weather', (req, reply) => {
+    door.around.tell(req.body);
+    return reply.code(204).send();
+  });
   app.get('/bff/ai', () => door.model.status());
   app.post<{ Body: { model?: unknown } | undefined }>('/bff/ai', async (req, reply) => {
     try {

@@ -20,7 +20,8 @@ function withoutSealed(value: Record<string, unknown>): Record<string, unknown> 
 function petData(call: Call, petId: string): object {
   const { pet } = load(call, petId);
   const guardians = pet.guardians.filter((g) => g.userId === call.userId);
-  return { ...pet, guardians, invites: [], seen: {}, proposals: [] };
+  const heard = (pet.heard ?? []).filter((h) => h.by === call.userId);
+  return { ...pet, guardians, heard, invites: [], seen: {}, proposals: [] };
 }
 
 export function exportData(call: Call): game.AccountExport {
@@ -42,6 +43,7 @@ function release(call: Call, petId: string): void {
     const seen: Record<string, number> = {};
     for (const key of Object.keys(pet.seen)) if (key !== 'visit:' + call.userId) seen[key] = Number(pet.seen[key]);
     pet.seen = seen;
+    pet.heard = (pet.heard ?? []).filter((h) => h.by !== call.userId);
     call.nk.storageWrite([petWrite(pet, version)]);
     return;
   }

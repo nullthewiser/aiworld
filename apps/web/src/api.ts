@@ -27,8 +27,11 @@ export function server(env: Env, hostname: string): Client {
 
 interface Web { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }
 
-/** The model settings, which only the game on your own computer has. */
-function modelApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
+/** A thing a character remembers, as the screens show it. */
+export interface Remembered { at: number; text: string }
+
+/** What only the game on your own computer has. */
+function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
   async function localAi(): Promise<LocalAi | undefined> {
     return await here() ? await (await fetch('bff/ai')).json() as LocalAi : undefined;
   }
@@ -36,7 +39,14 @@ function modelApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
     const res = await fetch('bff/ai', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ model }) });
     if (!res.ok) throw new Refused((await res.json() as { message: string }).message);
   }
-  return { localAi, chooseModel };
+  /** Nothing on a shared server: memories stay with whoever runs the loop. */
+  async function memoriesOf(petId: string): Promise<Remembered[] | undefined> {
+    return await here() ? await (await fetch('bff/memories/' + encodeURIComponent(petId))).json() as Remembered[] : undefined;
+  }
+  async function tellWeather(seen: { name: string; temperature: number } | undefined): Promise<void> {
+    if (await here()) await fetch('bff/weather', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(seen ?? {}) });
+  }
+  return { localAi, chooseModel, memoriesOf, tellWeather };
 }
 
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
@@ -110,9 +120,9 @@ export function createApi(client: Server, web: Web) {
     if (await hasGateway()) await web.fetch('bff/logout', { method: 'POST', headers: { 'X-CSRF': '1' } });
   }
 
-  return { ...modelApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
+  return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { localAi, chooseModel, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { localAi, chooseModel, memoriesOf, tellWeather, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

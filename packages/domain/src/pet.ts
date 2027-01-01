@@ -29,7 +29,10 @@ export interface Activity { workFrom: number; from?: string | undefined }
 export interface Pace { thoughtsPerHour: number; memoryBytes: number; notes: string }
 /** What a day of their loop used, as reported by whoever runs it. */
 export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number }
+/** Something a guardian said to them lately. */
+export interface Heard { at: number; by: string; text: string }
 export interface Pet {
+  heard?: Heard[];
   kind: 'animal' | 'person'; species: string; color: string; environment: boolean;
   settings: Settings; proposals: { key: keyof Settings; value: unknown; approvals: string[] }[];
   seen: Record<string, number>;

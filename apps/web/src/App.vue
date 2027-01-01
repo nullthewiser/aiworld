@@ -15,7 +15,7 @@ import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
 import { refresh, store } from './store';
-import { staffHere } from './api';
+import { staffHere, tellWeather } from './api';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
 import { announce, news, notifier } from './notices';
@@ -31,6 +31,9 @@ const known = ref(false);
 const weather = shallowRef<Weather>();
 async function updateWeather() {
   weather.value = settings.weather ? await loadWeather(settings.city) : undefined;
+  // On your own computer, your character notices it too.
+  const seen = weather.value;
+  await tellWeather(seen && { name: seen.scene.name, temperature: seen.temperature });
 }
 watch(() => [settings.weather, settings.city], () => void updateWeather(), { immediate: true });
 const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c * 9 / 5 + 32)} °F` : `${Math.round(c)} °C`;

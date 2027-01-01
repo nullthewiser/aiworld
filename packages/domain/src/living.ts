@@ -2,7 +2,7 @@
 import town from '../../../levels/town.json' with { type: 'json' };
 import { withoutSecrets } from './ai.ts';
 import { isDoing, mind, DOINGS } from './mind.ts';
-import { RuleError, advance, alive, earn, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
+import { HOUR, RuleError, advance, alive, earn, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
 
 const actions = mind.actions as Record<string, { at?: string; seconds: number; needs: Partial<Record<Need, number>> }>;
 const spot = (name: string | undefined) => town.places.find((p) => p.name === name);
@@ -58,6 +58,17 @@ const within = (value: unknown, min: number, max: number, what: string): number 
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${what} must be from ${min} to ${max}`);
   return value;
 };
+
+const recent = (pet: Pet, now: number) => (pet.heard ?? []).filter((h) => h.at > now - mind.limits.heardHours * HOUR);
+
+/** A guardian's words stay with them for a while, so they can act on what they were told. */
+export function hear(pet: Pet, userId: string, text: string, now: number): void {
+  guardian(pet, userId);
+  pet.heard = [...recent(pet, now), { at: now, by: userId, text }].slice(-mind.limits.heard);
+}
+
+// Each guardian only gets their own words back: what one says is not shown to another.
+export const heardFrom = (pet: Pet, userId: string, now: number): string[] => recent(pet, now).filter((h) => h.by === userId).map((h) => h.text);
 
 export const defaultPace = (): Pace => ({ thoughtsPerHour: mind.maxThoughtsPerHour, memoryBytes: mind.memoryBytes, notes: '' });
 

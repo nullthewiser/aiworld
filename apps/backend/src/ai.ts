@@ -2,7 +2,7 @@
 import * as game from '../../../packages/domain/src/index.ts';
 import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } from './provider.ts';
 import { record } from './staff.ts';
-import { isGuardian, load, type Call } from './store.ts';
+import { isGuardian, load, type Call, petWrite } from './store.ts';
 import { add, history, today } from './usage.ts';
 
 export function overview(call: Call): game.AiOverview {
@@ -72,10 +72,13 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
 }
 
 export function talk(call: Call, req: { petId?: unknown; message?: unknown }): game.AiReply {
-  const { pet } = load(call, req.petId);
+  const { pet, version } = load(call, req.petId);
   if (!isGuardian(pet, call.userId)) throw Error('only a guardian can talk to them');
   const said = typeof req.message === 'string' && req.message.length <= game.ai.maxMessage ? game.cleanText(req.message) : '';
   if (!said) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
   game.advance(pet, call.now);
-  return ask(call, providerFor(call), persona(pet, call.now), game.withoutSecrets(said));
+  const words = game.withoutSecrets(said);
+  game.hear(pet, call.userId, words, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return ask(call, providerFor(call), persona(pet, call.now), words);
 }

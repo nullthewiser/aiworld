@@ -8,6 +8,7 @@ import { memories } from './memories.ts';
 import { modelChoice } from './model.ts';
 import { LocalNakama, type Http, type Snapshot } from './nk.ts';
 import { saved } from './save.ts';
+import { surroundings } from './surroundings.ts';
 import { frontDoor } from './web.ts';
 
 // Fixed, so the window keeps its own settings from one start to the next.
@@ -35,13 +36,14 @@ export async function startLocal({ data, web, env, port = PORT, send = http, fet
     if (name === 'account_delete') memory.forget();
     return answer;
   };
+  const around = surroundings();
   const token = randomBytes(32).toString('hex');
-  const app = await frontDoor({ root: web, token, call, model });
+  const app = await frontDoor({ root: web, token, call, model, memory, around });
   // Another copy may hold the port; any free one still works, with fresh window settings.
   const url = await app.listen({ host: '127.0.0.1', port }).catch(() => app.listen({ host: '127.0.0.1', port: 0 }));
 
   let stopped = false;
-  void accompany({ game, clock, saved: keep, think: (text) => model.ask(text), memory: (petId) => memory.of(petId) }, () => stopped);
+  void accompany({ game, clock, saved: keep, think: (text) => model.ask(text), memory: (petId) => memory.of(petId), weather: around.weather }, () => stopped);
 
   return { url: url + '/', token, stop: async () => { stopped = true; keep(); await app.close(); } };
 }

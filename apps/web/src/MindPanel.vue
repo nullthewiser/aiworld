@@ -3,7 +3,7 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
-import { DAY, defaultPace, mind, type PetView } from '@creature/domain';
+import { DAY, DOINGS, defaultPace, mind, type PetView } from '@creature/domain';
 import { act } from './store';
 
 const props = defineProps<{ pet: PetView }>();
@@ -26,6 +26,8 @@ onUnmounted(() => { clearTimeout(ending); });
 const busy = computed(() => (!props.pet.retired && (props.pet.busyUntil ?? 0) > now.value ? props.pet.doing : undefined));
 const stop = () => act('pet_stop', { petId: props.pet.id }, t('activity.stopped'));
 
+const ask = (doing: string) => act('pet_live', { petId: props.pet.id, doing, instead: true }, t('done'));
+
 const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Number(thoughts.value), memoryBytes: Number(memory.value) * 1024, notes: notes.value }, t('done'));
 </script>
 
@@ -34,6 +36,10 @@ const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Numbe
   <p>{{ pet.at ? t('mind.at', { place: t('mind.place.' + pet.at) }) : t('mind.nowhere') }}</p>
   <p>{{ busy ? t('activity.now', { doing: t('activity.doing.' + busy) }) : t('activity.idle') }}</p>
   <ion-button v-if="busy" fill="outline" @click="stop">{{ t('activity.stop') }}</ion-button>
+  <template v-if="!pet.retired">
+    <p>{{ t('activity.ask') }}</p>
+    <ion-button v-for="doing in DOINGS" :key="doing" fill="outline" :disabled="doing === busy" @click="ask(doing)">{{ t('activity.do.' + doing) }}</ion-button>
+  </template>
   <p>{{ t('mind.help') }}</p>
   <ion-item><ion-input v-model="thoughts" type="number" min="0" :max="mind.maxThoughtsPerHour" :label="t('mind.thoughts')" /></ion-item>
   <ion-item><ion-input v-model="memory" type="number" :min="mind.limits.minMemoryBytes / 1024" :max="mind.memoryBytes / 1024" :label="t('mind.memory')" /></ion-item>

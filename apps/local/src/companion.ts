@@ -4,7 +4,7 @@ import type { Answer } from '../../../packages/ai/src/router.ts';
 import type { PetView } from '../../../packages/domain/src/index.ts';
 import type { Game } from './game.ts';
 
-export interface Companion { game: Game; clock: Clock; memory(petId: string): Store; think(prompt: string): Promise<Answer | null>; saved(): void }
+export interface Companion { game: Game; clock: Clock; memory(petId: string): Store; weather(): string | undefined; think(prompt: string): Promise<Answer | null>; saved(): void }
 
 // How soon to notice that the player stopped an action or changed characters.
 const LOOK_AGAIN = 15_000;
@@ -16,7 +16,7 @@ function world(options: Companion, petId: string): World {
   return {
     observe() {
       const pet = ask('pet_get', { petId });
-      return Promise.resolve({ ...pet, busyUntil: pet.busyUntil ?? 0 } as unknown as Observation);
+      return Promise.resolve({ ...pet, busyUntil: pet.busyUntil ?? 0, weather: options.weather() } as unknown as Observation);
     },
     act(doing, used) {
       const report = used && { inputTokens: used.inputTokens, outputTokens: used.outputTokens };

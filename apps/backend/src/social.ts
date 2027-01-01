@@ -8,7 +8,10 @@ type Out<K extends keyof game.Rpc> = game.Rpc[K]['out'];
 export function get(call: Call, req: In<'pet_get'>): Out<'pet_get'> {
   const { pet } = load(call, req.petId);
   if (!game.canSee(pet, call.userId, relation(call, pet, call.userId))) throw Error('no such pet');
-  return view(pet, call);
+  const shown = view(pet, call);
+  if (!isGuardian(pet, call.userId)) return shown;
+  const others = petIdsOf(call, call.userId).filter((id) => id !== pet.id).map((id) => view(load(call, id).pet, call));
+  return { ...shown, nearby: others.map((other) => ({ name: other.name, at: other.at })) };
 }
 
 export function petsOf(call: Call, req: In<'pets_of'>): Out<'pets_of'> {

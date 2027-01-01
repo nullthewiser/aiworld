@@ -195,10 +195,10 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Item | Status |
 | --- | --- |
 | Senses from the game: place and travel time | built |
-| Senses from the game: weather, nearby characters, guardian messages | open |
+| Senses from the game: weather, nearby characters, guardian messages | source written, not tested (weather only in the desktop app; nearby means your own characters) |
 | Bench results for common local models and hardware | open |
 | Loop usage shown to guardians (as the runner reports it) | built |
-| Memory contents in the app; loop usage on the admin dashboards | open |
+| Memory contents in the app; loop usage on the admin dashboards | partial: memory shown in the desktop app (source written, not tested); admin dashboards open |
 | Pace, memory allowance and taught notes in the app | built |
 | Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
@@ -220,7 +220,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Item | Status |
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
-| Abandon or change an action or journey part-way, with effects earned in proportion | partial: stopping part-way counts the time spent; changing destination is open |
+| Abandon or change an action or journey part-way, with effects earned in proportion | source written, not tested: stop, or ask for something else |
 | Ways to travel (walk, car, train, plane): quicker costs more | open |
 | Long journeys can be skipped ahead, but never made instant | open |
 | Money and other resources can rule an option out | open |

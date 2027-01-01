@@ -5,7 +5,7 @@
   "memoryBytes": 65536,
   "memoryHalfLifeHours": 72,
   "travelSecondsPerUnit": 15,
-  "limits": { "minMemoryBytes": 4096, "notes": 4000, "loopDays": 14, "reportedTokens": 1000000 },
+  "limits": { "minMemoryBytes": 4096, "notes": 4000, "loopDays": 14, "reportedTokens": 1000000, "heard": 3, "heardHours": 24 },
   "retrySeconds": { "first": 5, "most": 300 },
   "actions": {
     "rest": { "at": "lodge", "seconds": 900, "importance": 1, "needs": { "energy": 12 } },
