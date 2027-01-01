@@ -5,7 +5,7 @@ import { call, Refused, SignInNeeded } from './api';
 
 export const store = reactive({ me: undefined as Me | undefined, status: '', signedOut: false, offline: false });
 
-function explain(e: unknown): void {
+export function explain(e: unknown): void {
   if (e instanceof SignInNeeded) store.signedOut = true;
   else if (e instanceof Refused) store.status = e.message;
   else store.offline = true;

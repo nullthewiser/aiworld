@@ -14,7 +14,7 @@ export class SignInNeeded extends Refused {}
 const sentence = (message: string) => message.replace(/^(GoError: |Error: )+/, '').split(' at ')[0] ?? message;
 
 let behindGateway: Promise<boolean> | undefined;
-const hasGateway = () => (behindGateway ??= fetch('bff/user')
+export const hasGateway = () => (behindGateway ??= fetch('bff/user')
   .then((res) => res.ok && (res.headers.get('content-type')?.includes('json') ?? false))
   .catch(() => false));
 
@@ -48,3 +48,18 @@ async function direct(id: string, input: object): Promise<unknown> {
 export async function call<K extends keyof Rpc>(id: K, input: Rpc[K]['in']): Promise<Rpc[K]['out']> {
   return (await hasGateway() ? viaGateway(id, input) : direct(id, input)) as Promise<Rpc[K]['out']>;
 }
+
+export interface ApiKey { id: string; name: string; ends: string }
+
+// Keys are managed only through the gateway, by the signed-in person.
+async function keys(method: string, path = '', body?: object): Promise<unknown> {
+  const res = await fetch('bff/keys' + path, { method, headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  if (res.status === 401) throw new SignInNeeded();
+  if (res.status === 204) return undefined;
+  const answer = await res.json() as { message?: string };
+  if (!res.ok) throw new Refused(answer.message ?? res.statusText);
+  return answer;
+}
+export const listKeys = async (): Promise<ApiKey[]> => await keys('GET') as ApiKey[];
+export const createKey = async (name: string, days: number): Promise<ApiKey & { secret: string }> => await keys('POST', '', { name, days }) as ApiKey & { secret: string };
+export const deleteKey = async (id: string): Promise<void> => { await keys('DELETE', '/' + encodeURIComponent(id)); };

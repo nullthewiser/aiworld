@@ -3,11 +3,13 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonLabel, IonToggle } from '@ionic/vue';
 import FriendPets from './FriendPets.vue';
+import ReportForm from './ReportForm.vue';
 import { act, store } from './store';
 
 const { t } = useI18n();
 const name = ref('');
 const open = ref('');
+const reporting = ref('');
 const friends = computed(() => store.me?.friends ?? []);
 const states = ['', 'requestSent', 'wantsYou', 'blocked'];
 
@@ -40,13 +42,15 @@ const board = (leaderboard: boolean) => { if (leaderboard !== store.me?.leaderbo
         <ion-button v-if="f.state === 0" slot="end" @click="open = open === f.username ? '' : f.username">{{ t('seePets') }}</ion-button>
         <ion-button v-if="f.state !== 3" slot="end" fill="clear" color="danger" @click="block(f.username)">{{ t('block') }}</ion-button>
         <ion-button slot="end" fill="clear" @click="remove(f.username)">{{ t('remove') }}</ion-button>
+        <ion-button slot="end" fill="clear" @click="reporting = reporting === f.username ? '' : f.username">{{ t('report') }}</ion-button>
       </ion-item>
       <FriendPets v-if="open === f.username && f.state === 0" :username="f.username" />
+      <ReportForm v-if="reporting === f.username" :username="f.username" @sent="reporting = ''" />
     </template>
   </div>
   <h3>{{ t('boardTitle') }}</h3>
   <ion-item><ion-toggle :checked="store.me?.leaderboard" @ion-change="board($event.detail.checked)">{{ t('showMe') }}</ion-toggle></ion-item>
   <ol>
-    <li v-for="row in store.me?.board" :key="row.username">{{ row.username }}: {{ row.score }}</li>
+    <li v-for="row in store.me?.board" :key="row.username">{{ row.username }}: {{ row.score }}<span v-if="row.scripted"> · {{ t('scripted') }}</span></li>
   </ol>
 </template>

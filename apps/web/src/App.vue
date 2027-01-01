@@ -3,12 +3,14 @@ import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef
 import { useI18n } from 'vue-i18n';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { newState, tick } from '@creature/core';
+import { abilityFor } from '@creature/domain';
 import profile from '../../../packages/core/config/animal.json';
 import GameWorld from './GameWorld.vue';
 import PetDesigner from './PetDesigner.vue';
 import AppSettings from './AppSettings.vue';
 import MyPets from './MyPets.vue';
 import FriendList from './FriendList.vue';
+import StaffPanel from './StaffPanel.vue';
 import NeedBars from './NeedBars.vue';
 import { refresh, store } from './store';
 import { settings } from './settings';
@@ -48,7 +50,8 @@ const signIn = () => { location.assign('bff/login'); };
 // The player's own pet once they have one; a local demo animal until then.
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
-const screens = ['world', 'pets', 'friends', 'create', 'settings'];
+// The server checks every staff action; this only decides what to show.
+const screens = computed(() => ['world', 'pets', 'friends', 'create', 'settings', ...(store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
 onUnmounted(() => { clearInterval(timer); });
 </script>
 
@@ -59,6 +62,8 @@ onUnmounted(() => { clearInterval(timer); });
       <ion-segment v-model="page" :scrollable="true">
         <ion-segment-button v-for="name in screens" :key="name" :value="name">{{ t(name) }}</ion-segment-button>
       </ion-segment>
+      <p v-if="store.me?.site.announcement" role="note">{{ store.me.site.announcement }}</p>
+      <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
       <template v-if="page === 'world'">
       <GameWorld :action="own ? undefined : state.last" :color="own?.color" :scene="weather?.scene" />
@@ -79,6 +84,7 @@ onUnmounted(() => { clearInterval(timer); });
       <MyPets v-else-if="page === 'pets'" />
       <FriendList v-else-if="page === 'friends'" />
       <PetDesigner v-else-if="page === 'create'" />
+      <StaffPanel v-else-if="page === 'staffScreen'" />
       <AppSettings v-else />
     </ion-content>
   </ion-app>

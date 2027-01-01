@@ -5,7 +5,7 @@ import { SYSTEM, type Call } from './store.ts';
 export interface Sanction { until: number; reason: string; banned: boolean; banRequestedBy?: string; banReason?: string }
 
 export const record = (collection: string, key: string, value: object, userId = SYSTEM): nkruntime.StorageWriteRequest =>
-  ({ collection, key, userId, value: value as Record<string, unknown>, permissionRead: 0, permissionWrite: 0 });
+  ({ collection, key, userId, value, permissionRead: 0, permissionWrite: 0 });
 
 const read = ({ nk }: Call, collection: string, key: string): Record<string, unknown> | undefined =>
   nk.storageRead([{ collection, key, userId: SYSTEM }])[0]?.value;

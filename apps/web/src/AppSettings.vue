@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n';
 import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { world } from '@creature/domain';
+import ApiKeys from './ApiKeys.vue';
 import { settings } from './settings';
 
 const { t } = useI18n();
@@ -21,4 +22,5 @@ const { t } = useI18n();
       <ion-select-option value="fahrenheit">°F</ion-select-option>
     </ion-select>
   </ion-item>
+  <ApiKeys />
 </template>
