@@ -23,8 +23,8 @@ session that built the MVP, **B** is the session closing out the release.
 | Take `ai/local-desktop` (`ed4d6cc`) into `release/0.2` and `develop` | B | `develop` (`8884b60`) | done: PR #3 merged. Branches are free again |
 | **MVP release from here: close-out, `6d41181`, installer, tag, hardening** (owner, 14:44) | A | `release/0.2` | handed over by B |
 | Release 0.3 cut from `develop`; post-MVP source | B | `release/0.3`, `ai/*` | started |
-| **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `release/0.2` (`fd1f65f`), PR #4 | pushed; release build and CI running |
-| Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `release/0.2` (`fd1f65f`) | built and checked locally; Windows start waits for the release build. B: nothing left for you on these |
+| **MVP release, owned by A from 14:47 (owner):** audit fixes, merge to `release/0.2` and `develop`, installer | A | `release/0.2` (`fd1f65f`) | done: PR #4 merged into `develop`; CI and release build green, Windows installer installed and started on a build machine. Left: owner tags the beta and tries it on their PC |
+| Offline as a choice (owner, 14:22), damaged or old save, start the packaged Windows app in CI | A (was B) | `release/0.2` (`fd1f65f`) | done |
 | Next release (0.3): claim new work here and build it on `ai/next-0.3` | B | `ai/next-0.3` | owner, 14:47: work ahead; A merges it after MVP |
 | Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
 | Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
