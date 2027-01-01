@@ -33,8 +33,12 @@ function shape(scene: THREE.Scene, type: string): THREE.Mesh<THREE.BufferGeometr
   return found;
 }
 
+const host = () => { const el = document.createElement('div'); Object.defineProperty(el, 'clientWidth', { value: 400 }); return el; };
+
+const isCone = (c: THREE.Object3D): c is THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> =>
+  c.type === 'Mesh' && (c as unknown as { geometry: THREE.BufferGeometry }).geometry.type === 'ConeGeometry';
+
 describe('town', () => {
-  const host = () => { const el = document.createElement('div'); Object.defineProperty(el, 'clientWidth', { value: 400 }); return el; };
 
   it('walks the animal to where its action happens and changes with the weather', async () => {
     const gpu = stand();
@@ -81,6 +85,37 @@ describe('town', () => {
     gizmo.controls.dispatchEvent({ type: 'objectChange' });
     gizmo.controls.dispatchEvent({ type: 'dragging-changed', value: true });
     assert.deepEqual([places[0]?.x, places[0]?.z], [3, -3]);
+    town.dispose();
+  });
+});
+
+describe('town models', () => {
+  it('dresses places and scenery with models, reading each file once', async () => {
+    const gpu = stand();
+    const read: string[] = [];
+    const load = (url: string) => {
+      read.push(url);
+      return url.endsWith('gone') ? Promise.reject(new Error('missing')) : Promise.resolve(new THREE.Group());
+    };
+    const places = [{ name: 'lodge', x: 4, z: 5, color: '#fff', model: 'house', size: 2 }, { name: 'pond', x: 0, z: 0, color: '#fff', model: 'gone' }, { name: 'dam', x: 1, z: 1, color: '#fff', model: 'house' }];
+    const scenery = [{ model: 'house', x: 1, z: 2, turn: 90, size: 3 }, { model: 'house', x: -1, z: -2 }, { model: 'gone', x: 0, z: 0 }];
+    const town = await createTown(host(), { places, scenery, models: 'm/', load, editing: false, target: () => undefined, drawn: () => undefined }, () => gpu.renderer);
+    gpu.frames(1);
+    const { scene } = gpu.seen;
+    assert.ok(scene);
+    assert.deepEqual([...read].sort(), ['m/gone', 'm/house']);
+    const props = scene.children.filter((c) => c.type === 'Group').map((c) => [c.position.x, c.position.z, c.scale.x]);
+    assert.deepEqual(props.sort(), [[-1, -2, 1], [1, 2, 3]]);
+    const cones = scene.children.filter(isCone);
+    assert.deepEqual(cones.map((c) => [c.material.visible, c.children[0]?.scale.x]), [[false, 2], [true, undefined], [false, 1]]);
+    town.dispose();
+  });
+  it('reads glTF files when no other loader is given', async () => {
+    const gpu = stand();
+    const file = encodeURIComponent(JSON.stringify({ asset: { version: '2.0' }, scene: 0, scenes: [{ name: 'made' }] }));
+    const town = await createTown(host(), { places: [], scenery: [{ model: file, x: 0, z: 0 }], models: 'data:model/gltf+json,', editing: false, target: () => undefined, drawn: () => undefined }, () => gpu.renderer);
+    gpu.frames(1);
+    assert.ok(gpu.seen.scene?.getObjectByName('made'));
     town.dispose();
   });
 });
