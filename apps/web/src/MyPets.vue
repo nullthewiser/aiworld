@@ -29,6 +29,6 @@ const options = computed(() => pets.value.map((p) => ({ value: p.id, text: p.nam
     <TalkBox :key="pet.id" :pet-id="pet.id" :name="pet.name" />
     <MindPanel :key="pet.id + 'mind'" :pet="pet" />
     <MemoryList :key="pet.id + 'memory'" :pet-id="pet.id" />
-    <PetSharing :key="pet.id + 'share'" :pet="pet" />
+    <PetSharing v-if="!store.local" :key="pet.id + 'share'" :pet="pet" />
   </template>
 </template>

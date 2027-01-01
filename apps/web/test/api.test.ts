@@ -48,6 +48,8 @@ describe('web api behind the gateway', () => {
   });
   it('offers no API keys for a game on your own computer', async () => {
     assert.equal(await gateway({ 'bff/user': signedIn }).api.keysHere(), true);
+    assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.isLocal(), true);
+    assert.equal(await gateway({ 'bff/user': signedIn }).api.isLocal(), false);
     assert.equal(await gateway({ 'bff/user': () => json({ local: true }) }).api.keysHere(), false);
     assert.equal(await gateway({}).api.keysHere(), false);
   });
@@ -67,6 +69,15 @@ describe('web api behind the gateway', () => {
 });
 
 describe('what only your own computer offers', () => {
+  it('tells the game on this computer to stay offline, and no other server', async () => {
+    const local = () => json({ local: true });
+    const { api, asked } = gateway({ 'bff/user': local, 'bff/offline': () => new Response(null, { status: 204 }) });
+    await api.tellOffline(true);
+    assert.deepEqual([asked.at(-1)?.url, asked.at(-1)?.init?.body], ['bff/offline', '{"offline":true}']);
+    const shared = gateway({ 'bff/user': signedIn });
+    await shared.api.tellOffline(true);
+    assert.ok(!shared.asked.some((a) => a.url === 'bff/offline'));
+  });
   it('reads memories and passes the weather on, only on your own computer', async () => {
     const local = () => json({ local: true });
     const kept = [{ at: 1, text: 'I chose to eat.' }];

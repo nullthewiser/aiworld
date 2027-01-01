@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import process from 'node:process';
@@ -196,6 +196,30 @@ describe('the desktop background process', () => {
   });
 });
 
+describe('a saved game that cannot be used', () => {
+  const start = (data: string) => startLocal({ data, web: folder(), env: { AIWORLD_AI_MODEL: 'm' }, port: 0, send: model });
+  for (const [what, text, expected] of [['damaged', '{', SyntaxError], ['from a newer app', '{"version":2}', { message: 'this game was saved by a newer version of the app' }]] as const) {
+    it(`is left alone and copied aside when ${what}`, async () => {
+      const data = folder();
+      writeFileSync(join(data, 'game.json'), text);
+      await assert.rejects(start(data), expected);
+      assert.equal(readFileSync(join(data, 'game.json'), 'utf8'), text);
+      assert.equal(readFileSync(join(data, 'game.json.kept'), 'utf8'), text);
+    });
+  }
+  it('still opens a game saved before versions were marked', async () => {
+    const data = folder();
+    writeFileSync(join(data, 'game.json'), JSON.stringify(new LocalNakama(model).snapshot()));
+    await (await start(data)).stop();
+    assert.equal(existsSync(join(data, 'game.json.kept')), false);
+  });
+  it('marks what it saves with the format version', async () => {
+    const data = folder();
+    await (await start(data)).stop();
+    assert.equal((JSON.parse(readFileSync(join(data, 'game.json'), 'utf8')) as { version: number }).version, 1);
+  });
+});
+
 describe('the front door', () => {
   it('serves the screens and answers only the window that holds the key', async () => {
     const web = folder();
@@ -219,6 +243,16 @@ describe('the front door', () => {
     assert.equal((await ai({ provider: 'nobody', model: 'zz' })).status, 400);
     assert.equal((await ai()).status, 400);
     assert.equal(((await (await fetch(run.url + 'bff/ai', { headers: { cookie } })).json()) as { model: string }).model, 'm');
+    const offline = async (body: object) => {
+      const sent = await fetch(run.url + 'bff/offline', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      assert.equal(sent.status, 204);
+      const chosen = await ai({ provider: 'custom', url: 'https://api.example.com/v1', model: 'm' });
+      return chosen.status === 204 ? undefined : ((await chosen.json()) as { message: string }).message;
+    };
+    assert.equal(await offline({ offline: true }), 'that provider needs the internet: turn off Work offline first');
+    // Only a plain true keeps it offline.
+    assert.equal(await offline({ offline: 'yes' }), undefined);
+    assert.equal((await ai({ provider: 'ollama', model: 'm' })).status, 204);
     const weather = (body: object) => fetch(run.url + 'bff/weather', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     assert.equal((await weather({ name: 'snow', temperature: -12 })).status, 204);
     assert.deepEqual(await (await fetch(run.url + 'bff/memories/nobody', { headers: { cookie } })).json(), []);
@@ -226,6 +260,11 @@ describe('the front door', () => {
     assert.equal((await fetch(run.url + 'bff/logout', { method: 'POST', headers: { cookie, 'X-CSRF': '1' } })).status, 204);
     assert.equal((await fetch(run.url + 'bff/login', { headers: { cookie }, redirect: 'manual' })).status, 302);
     const me = await (await post('me', { 'X-CSRF': '1' }, {})).json() as { username: string };
+    const [mine] = (await (await post('me', { 'X-CSRF': '1' }, {})).json() as { pets: { id: string }[] }).pets;
+    const remembered = [{ at: 1, text: 'saw the pond', importance: 2 }];
+    writeFileSync(join(data, `memory-${String(mine?.id)}.json`), JSON.stringify(remembered));
+    const copy = await (await post('account_export', { 'X-CSRF': '1' }, {})).json() as { memories: Record<string, object[]> };
+    assert.deepEqual(copy.memories, { [String(mine?.id)]: remembered });
     assert.equal((await post('account_delete', { 'X-CSRF': '1' }, { confirm: me.username })).status, 200);
     assert.equal((await post('pet_create', { 'X-CSRF': '1' }, { name: 'Willow' })).status, 200);
     assert.equal((await fetch(run.url.replace('127.0.0.1', 'localhost'))).status, 421);

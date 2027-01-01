@@ -8,7 +8,7 @@ import type { Surroundings } from './surroundings.ts';
 
 export const COOKIE = 'aiworld_local';
 
-export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test'>; memory: ReturnType<typeof memories>; around: Surroundings }
+export interface FrontDoor { root: string; token: string; call(name: string, input: object): string; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test' | 'setOffline'>; memory: ReturnType<typeof memories>; around: Surroundings }
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
@@ -40,6 +40,10 @@ export async function frontDoor(door: FrontDoor) {
     return reply.code(204).send();
   });
   app.get('/bff/ai', () => door.model.status());
+  app.post<{ Body: { offline?: unknown } | undefined }>('/bff/offline', (req, reply) => {
+    door.model.setOffline(req.body?.offline === true);
+    return reply.code(204).send();
+  });
   app.post('/bff/ai/test', () => door.model.test());
   app.post<{ Body: object | undefined }>('/bff/ai', async (req, reply) => {
     try {

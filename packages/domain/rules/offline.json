@@ -1,0 +1,8 @@
+{
+  "stops": [
+    "weather",
+    "map",
+    "cloudAi",
+    "onlineWorld"
+  ]
+}
