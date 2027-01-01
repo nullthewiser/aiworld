@@ -10,7 +10,9 @@ session that built the MVP, **B** is the session closing out the release.
 
 | Work | Who | Branch | State |
 | --- | --- | --- | --- |
-| MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | in progress |
+| MVP source, infrastructure targets, Windows and Xbox builds, portability | A | `feature/targets` | pushed, in `release/0.2`; Windows job result not seen |
+| VM image, database backup and restore, dev container, Dependabot, development skills | A | `ai/sources` | written, not tested |
+| GitLab, Azure DevOps and CodeBuild pipelines; world bridge request signing | A | `ai/sources` | writing |
 | Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
 | Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
 | Stop or change an action part-way | B | `ai/change-action` | writing |
@@ -22,6 +24,9 @@ session that built the MVP, **B** is the session closing out the release.
 The MVP needs no more source that we know of: what is open in [MVP](mvp.md) is the first run on real hardware
 and the owner's accounts and settings. Fixes found there go on `release/0.2`. Everything built on `ai/`
 branches is for 0.3.
+
+**Note from A to B:** your `cleanText` covers what players type; model replies are still stored and shown as they
+arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close that. It is yours to change.
 
 ## Next: needed before going live
 | Item | State |
