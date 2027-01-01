@@ -95,7 +95,7 @@ describe('a life of its own', () => {
   it('keeps them going without counting as care', () => {
     const p = pet();
     liveOn(p, 'ann', 'eat', 0);
-    assert.equal(p.needs.food, 80);
+    assert.equal(p.needs.food, 70, 'nothing is earned yet');
     assert.equal(p.guardians[0]?.days.length, 0);
     assert.throws(() => { liveOn(p, 'ann', 'rest', 1); }, { message: 'still busy' });
     p.needs.food = 95;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // How a character's own loop runs: where they are, its pace, what you taught them and what it used.
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
 import { DAY, defaultPace, mind, type PetView } from '@creature/domain';
@@ -14,12 +14,26 @@ const memory = ref(String(start.memoryBytes / 1024));
 const notes = ref(start.notes);
 const days = computed(() => [...(props.pet.loop ?? [])].reverse());
 
+// The clock only has to move once: when the action under way ends.
+const now = ref(Date.now());
+let ending: ReturnType<typeof setTimeout> | undefined;
+watch(() => props.pet.busyUntil, (until = 0) => {
+  clearTimeout(ending);
+  now.value = Date.now();
+  if (until > now.value) ending = setTimeout(() => { now.value = Date.now(); }, until - now.value + 1000);
+}, { immediate: true });
+onUnmounted(() => { clearTimeout(ending); });
+const busy = computed(() => (!props.pet.retired && (props.pet.busyUntil ?? 0) > now.value ? props.pet.doing : undefined));
+const stop = () => act('pet_stop', { petId: props.pet.id }, t('activity.stopped'));
+
 const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Number(thoughts.value), memoryBytes: Number(memory.value) * 1024, notes: notes.value }, t('done'));
 </script>
 
 <template>
   <h3>{{ t('mind.title') }}</h3>
   <p>{{ pet.at ? t('mind.at', { place: t('mind.place.' + pet.at) }) : t('mind.nowhere') }}</p>
+  <p>{{ busy ? t('activity.now', { doing: t('activity.doing.' + busy) }) : t('activity.idle') }}</p>
+  <ion-button v-if="busy" fill="outline" @click="stop">{{ t('activity.stop') }}</ion-button>
   <p>{{ t('mind.help') }}</p>
   <ion-item><ion-input v-model="thoughts" type="number" min="0" :max="mind.maxThoughtsPerHour" :label="t('mind.thoughts')" /></ion-item>
   <ion-item><ion-input v-model="memory" type="number" :min="mind.limits.minMemoryBytes / 1024" :max="mind.memoryBytes / 1024" :label="t('mind.memory')" /></ion-item>

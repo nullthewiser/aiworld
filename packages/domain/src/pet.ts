@@ -2,6 +2,7 @@
 import jsonLogic from 'json-logic-js';
 import game from '../rules/game.json' with { type: 'json' };
 import policies from '../rules/policies.json' with { type: 'json' };
+import { mind } from './mind.ts';
 
 export const DAY = 86400000;
 export const HOUR = 3600000;
@@ -22,6 +23,8 @@ export interface Design {
   traits?: Partial<Record<Trait, number>>;  // leave out for a random personality
   environment?: boolean;               // false: upbringing never changes the personality
 }
+/** The action under way: when the work itself begins (after any journey), and where they set out from. */
+export interface Activity { workFrom: number; from?: string | undefined }
 /** How their guardians want their own AI loop to run. */
 export interface Pace { thoughtsPerHour: number; memoryBytes: number; notes: string }
 /** What a day of their loop used, as reported by whoever runs it. */
@@ -35,6 +38,8 @@ export interface Pet {
   arrangement: Arrangement; guardians: Guardian[]; invites: Invite[];
   purse: number; jobReadyAt: number; achievements: string[];
   doing?: string; busyUntil?: number;
+  /** Present until the action has paid out. */
+  activity?: Activity;
   /** Where they are, or are heading. */
   at?: string; pace?: Pace; loop?: LoopDay[];
 }
@@ -84,8 +89,37 @@ export function stage(pet: Pet, now: number): string {
   return name;
 }
 
-// Time passing. Absence is felt but capped: needs and trust have floors, and nobody dies of neglect.
+const ownActions = mind.actions as Record<string, { needs: Partial<Record<Need, number>> }>;
+
+/** Pays what the action under way has earned by `until`, once. The journey there earns nothing. */
+export function earn(pet: Pet, until: number): void {
+  const { activity, doing = '', busyUntil = 0 } = pet;
+  if (!activity) return;
+  const whole = busyUntil - activity.workFrom;
+  const done = clamp(until - activity.workFrom, 0, whole);
+  const changes = must(ownActions[doing]).needs;
+  for (const key in changes) {
+    const need = key as Need, full = must(changes[need]), value = pet.needs[need];
+    // Rounding down shrinks gains and grows costs, so stopping and starting again never pays more than finishing.
+    const change = Math.floor((full * done) / whole);
+    // On their own they only reach the cap; anything above it, from a guardian, is left alone.
+    pet.needs[need] = full > 0 ? Math.max(value, Math.min(mind.selfCap, value + change)) : Math.max(0, value + change);
+  }
+  delete pet.activity;
+}
+
+// Time passing. An action that has run its course pays out as of the moment it ended.
 export function advance(pet: Pet, now: number): void {
+  const ends = pet.busyUntil ?? 0;
+  if (pet.activity && now >= ends) {
+    elapse(pet, ends);
+    earn(pet, ends);
+  }
+  elapse(pet, now);
+}
+
+// Absence is felt but capped: needs and trust have floors, and nobody dies of neglect.
+function elapse(pet: Pet, now: number): void {
   const hours = Math.floor((now - pet.updatedAt) / HOUR);
   if (hours <= 0) return;
   const floor = (value: number, loss: number, min: number) => Math.max(Math.min(value, min), value - loss);
