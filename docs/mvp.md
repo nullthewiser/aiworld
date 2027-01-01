@@ -44,10 +44,10 @@ Status: **done** = run and checked in CI or a build machine, not yet on your PC;
 - **Your phone:** item 9, below.
 
 ## Try the beta (Windows)
-The [releases page](https://github.com/nullthewiser/aiworld/releases) has the desktop installer and the Android
-package for each beta. They need a server: run the stack from the same version on your PC, then choose
-**Settings**, **World server** in the app and enter its address. Use the steps below with the beta's tag in
-place of `develop`, for example `git clone -b v0.2.0-beta.1 ...`. Nothing is code signed yet, so Windows warns you.
+The installer is a pipeline artifact, `desktop-windows-latest`, on the latest green
+[release run](https://github.com/nullthewiser/aiworld/actions/workflows/release.yml); tagged betas are also on the
+[releases page](https://github.com/nullthewiser/aiworld/releases). It runs the game itself and needs no server.
+Follow the [Windows test checklist](windows-test.md). Nothing is code signed yet, so Windows warns you.
 
 ## Try it from source (Windows)
 Install Docker Desktop, Git and Node 24, then:

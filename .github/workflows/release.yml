@@ -58,6 +58,10 @@ jobs:
         shell: pwsh
         run: npm version $env:GITHUB_REF_NAME.TrimStart('v') --no-git-tag-version --workspaces-update=false -w @creature/desktop
       - run: npm run dist
+      # The test instructions travel with the installer.
+      - if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: Copy-Item docs/windows-test.md apps/desktop/dist/
       # Install it the way a player would and make sure the game inside starts.
       - if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -77,6 +81,7 @@ jobs:
             apps/desktop/dist/*.AppImage
             apps/desktop/dist/*.exe
             apps/desktop/dist/*.dmg
+            apps/desktop/dist/*.md
       - if: matrix.os == 'windows-latest' && inputs.publish_steam
         uses: game-ci/steam-deploy@e7611639217c867b632617692cdfe82aab92e12e # v3
         with:
