@@ -1,1 +1,1 @@
-return { include = { "creature_bridge/init" } }
+return { include = { "creature_bridge/init", "creature_bridge/town" } }

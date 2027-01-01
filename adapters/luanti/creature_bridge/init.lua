@@ -2,6 +2,8 @@
 --   secure.http_mods = creature_bridge
 --   creature_bridge.url, creature_bridge.world, creature_bridge.token
 local core = core or minetest
+-- The town works without the bridge, so it loads first.
+local spot = dofile(core.get_modpath("creature_bridge") .. "/town.lua")
 local http = core.request_http_api()
 local url = core.settings:get("creature_bridge.url") or "http://127.0.0.1:8095"
 local world = core.settings:get("creature_bridge.world") or "luanti"
@@ -20,10 +22,10 @@ core.register_entity("creature_bridge:character", {
     visual_size = { x = 0.8, y = 0.8 }, static_save = false },
 })
 
--- Places are named spots; a world can override them with creature_bridge.place_<name> = x,y,z
+-- Places come from the town; a world can override them with creature_bridge.place_<name> = x,y,z
 local function place(name)
   local s = core.settings:get("creature_bridge.place_" .. name)
-  return (s and core.string_to_pos("(" .. s .. ")")) or { x = 0, y = 10, z = 0 }
+  return (s and core.string_to_pos("(" .. s .. ")")) or spot(name)
 end
 
 local function run(c)

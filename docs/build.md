@@ -7,7 +7,7 @@ the world where they were made.
 | World | Engine and content today | What we still have to make |
 | --- | --- | --- |
 | Town (browser, phone, desktop) | [Three.js](https://threejs.org/) and our own small scene: four places from `levels/town.json` | a real town: buildings and scenery from ready-made packs, paths, more places |
-| Block world ([Luanti](https://www.luanti.org/)) | mature engine, terrain generator, many games and mods | our starter town, and linking the adapter to accounts and AI |
+| Block world ([Luanti](https://www.luanti.org/)) | mature engine, terrain generator, many games and mods | linking the adapter to accounts and AI; the starter town is in [the adapter](../adapters/README.md) |
 
 Neither world has to be modelled from nothing. Both need the same places to exist (grove, lodge, pond, dam), so a
 character knows its way around in either.
