@@ -135,3 +135,16 @@ test('the profile shows characters, AI spend and savings, and links a provider',
   await expect(page.getByRole('status')).toHaveText('Done.');
   expect(calls.filter((c) => c.id === 'ai_link')).toHaveLength(1);
 });
+
+test('a busy character can be stopped', async ({ page }) => {
+  const calls = await gateway(page);
+  const busy = { ...pet, doing: 'eat', busyUntil: Date.now() + 600_000 };
+  await page.route('**/bff/rpc/me', (route) => route.fulfill({ json: { ...me, pets: [calls.length ? pet : busy] } }));
+  await open(page, 'My pets');
+  await expect(page.getByText('Right now: eating.')).toBeVisible();
+  await accessible(page);
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Stopped. Only the time spent counts.');
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0);
+  expect(calls).toEqual([{ id: 'pet_stop', body: { petId: 'p1' } }]);
+});

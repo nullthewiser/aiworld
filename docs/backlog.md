@@ -220,7 +220,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Item | Status |
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
-| Abandon or change an action or journey part-way, with effects earned in proportion | open |
+| Abandon or change an action or journey part-way, with effects earned in proportion | built: stop only; the runner does not yet stop by itself |
 | Ways to travel (walk, car, train, plane): quicker costs more | open |
 | Long journeys can be skipped ahead, but never made instant | open |
 | Money and other resources can rule an option out | open |

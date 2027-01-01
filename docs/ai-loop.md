@@ -52,7 +52,21 @@ what each place is for and how long it takes to reach. Places are in `levels/tow
 | Actions | One at a time, each taking minutes | server |
 
 An action on the character's own initiative changes needs only, up to 80. It never changes upbringing, points
-or coins, so looking after it still matters.
+or coins, so looking after it still matters. The change lands when the action ends.
+
+## Stopping part-way
+
+A guardian can stop a busy character: **Stop** in the app, or the `pet_stop` call, which an API key may use too.
+
+- The time spent on the action earns the same share of its effects. The journey there earns nothing
+- Gains are rounded down and costs up, so stopping and starting again never pays more than finishing
+- Stopped on the way, the character is back where it set out from, so stopping is never a shortcut. Stopped
+  after arriving, it stays there
+- To change what it does, stop it, then start something else with `pet_live`
+
+The runner does not stop an action by itself: it sleeps until the action ends, so it would have to wake and
+look in the meantime to notice a need becoming urgent. After a guardian stops a character, its runner starts
+the next action only when the stopped one would have ended.
 
 ## Teaching it
 
@@ -80,7 +94,7 @@ first.
 ## Limits of this first version
 
 - The character senses its needs, memories and the town. It does not yet see other characters or the weather
-- A started action runs to its end: it cannot yet be abandoned or changed on the way
+- The runner lets each action run to its end; only a guardian stops one
 - Memory is kept on the runner's machine, so the app does not show what is in it
 - The server does not run loops for players who run none
 - It has not been measured on real local hardware; run the benchmark and share the result

@@ -43,6 +43,7 @@ export interface Rpc {
   pet_get: { in: PetRef; out: PetView };
   pet_live: { in: PetRef & { doing: string; used?: Used }; out: PetView };
   pet_mind: { in: PetRef & Pace; out: PetView };
+  pet_stop: { in: PetRef; out: PetView };
   pet_care: { in: PetRef & { action: string }; out: { counted: boolean; points: number; coins: number; pet: PetView } };
   pet_visit: { in: PetRef; out: { counted: boolean; pet: PetView } };
   pet_invite: { in: PetRef & { username: string; share: number; arrangement: Arrangement }; out: Record<string, never> };

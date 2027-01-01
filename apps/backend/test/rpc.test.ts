@@ -133,6 +133,23 @@ describe('sharing a pet', () => {
   });
 });
 
+describe('stopping a character', () => {
+  const at = (seconds: number, who = ann) => server.call(who, Date.UTC(2027, 0, 1, 0, 0, seconds));
+
+  it('keeps the share of the effects the time earned, once', () => {
+    const before = pets.live(a(), { petId: id, doing: 'eat' }).needs?.food ?? 0;
+    const after = pets.stop(at(100), { petId: id });
+    assert.equal(after.needs?.food, before + 5);
+    assert.deepEqual([after.doing, after.busyUntil], [undefined, undefined]);
+    assert.throws(() => pets.stop(at(101), { petId: id }), { message: 'nothing to stop' });
+  });
+  it('is refused to someone who is not a guardian, and saves nothing', () => {
+    pets.live(a(), { petId: id, doing: 'eat' });
+    assert.throws(() => pets.stop(at(100, bo), { petId: id }), { message: 'you are not a guardian' });
+    assert.equal(pets.stop(at(100), { petId: id }).doing, undefined);
+  });
+});
+
 describe('leaderboard', () => {
   it('shows your own row below the top ten', () => {
     for (let i = 0; i < 12; i++) server.leaderboardRecordWrite('', server.player(`p${i}`), '', 100 + i);
