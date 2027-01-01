@@ -1,11 +1,17 @@
 // Storage and social lookups. The rules live in packages/domain; this only reads and writes.
 import * as game from '../../../packages/domain/src/index.ts';
 
-const SYSTEM = '00000000-0000-0000-0000-000000000000';
+export const SYSTEM = '00000000-0000-0000-0000-000000000000';
 export const BOARD = 'care_points';
 
 /** Who is calling, and when. Passed in so tests can supply their own server and clock. */
-export interface Call { nk: nkruntime.Nakama; userId: string; username: string; now: number }
+export interface Call {
+  nk: nkruntime.Nakama; userId: string; username: string; now: number;
+  /** Made with an API key rather than by a signed-in person. */
+  programmatic: boolean;
+  /** Account ids that are always admins. */
+  admins: string[];
+}
 export interface Loaded { pet: game.Pet; version: string }
 
 export function load({ nk }: Call, petId: unknown): Loaded {

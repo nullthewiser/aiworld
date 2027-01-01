@@ -40,7 +40,7 @@ describe('own pet', () => {
     assert.deepEqual(me(a()).board, []);
     social.setPrefs(a(), { leaderboard: true });
     pets.care(a(), { petId: id, action: 'teach' });
-    assert.deepEqual(me(a()).board, [{ username: 'ann', score: 3 }]);
+    assert.deepEqual(me(a()).board, [{ username: 'ann', score: 3, scripted: false }]);
     social.setPrefs(a(), { leaderboard: false });
     assert.deepEqual(me(a()).board, []);
   });
@@ -123,7 +123,7 @@ describe('sharing a pet', () => {
 describe('the call wrapper', () => {
   const lines: string[] = [];
   const logger = { withFields: () => logger, debug: (m: string) => lines.push('debug ' + m), warn: (m: string) => lines.push('warn ' + m) };
-  const host = (userId: string) => ({ ctx: { userId } as nkruntime.Context, logger: logger as unknown as nkruntime.Logger, nk: server as unknown as nkruntime.Nakama });
+  const host = (userId: string) => ({ ctx: { userId, env: {} } as unknown as nkruntime.Context, logger: logger as unknown as nkruntime.Logger, nk: server as unknown as nkruntime.Nakama });
 
   it('refuses the signed out, logs success and failure, and never logs the payload', () => {
     assert.throws(() => handle('x', host(''), '', () => 1), { message: 'sign in first' });

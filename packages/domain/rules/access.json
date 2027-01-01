@@ -1,0 +1,16 @@
+{
+  "roles": {
+    "player": [],
+    "volunteer": [{ "action": "read", "subject": "Report" }],
+    "moderator": [
+      { "action": ["read", "resolve"], "subject": "Report" },
+      { "action": ["read", "suspend", "requestBan"], "subject": "Player" },
+      { "action": "read", "subject": "Audit" }
+    ],
+    "admin": [{ "action": "manage", "subject": "all" }]
+  },
+  "maxSuspendHours": { "moderator": 72, "admin": 720 },
+  "reportKinds": ["abuse", "spam", "cheating", "safety", "other"],
+  "scripts": ["me", "pet_get", "pets_of", "pet_care", "pet_visit", "pet_work", "pet_gesture", "pet_meet", "shop_buy", "report_player"],
+  "readOnly": ["me", "pet_get", "pets_of"]
+}

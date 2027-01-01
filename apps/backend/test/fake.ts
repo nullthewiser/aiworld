@@ -19,8 +19,11 @@ export class FakeServer {
     return id;
   }
 
-  call(userId: string, now = Date.UTC(2027, 0, 1)): Call {
-    return { nk: this as unknown as nkruntime.Nakama, userId, username: this.names.get(userId) ?? '', now };
+  readonly banned = new Set<string>();
+  readonly admins: string[] = [];
+
+  call(userId: string, now = Date.UTC(2027, 0, 1), programmatic = false): Call {
+    return { nk: this as unknown as nkruntime.Nakama, userId, username: this.names.get(userId) ?? '', now, programmatic, admins: this.admins };
   }
 
   uuidv4 = () => randomUUID();
@@ -28,7 +31,10 @@ export class FakeServer {
   private key = (r: { collection: string; key: string; userId?: string }) => `${r.collection}/${r.userId ?? ''}/${r.key}`;
 
   storageRead(reads: { collection: string; key: string; userId: string }[]) {
-    return reads.flatMap((r) => this.objects.get(this.key(r)) ?? []);
+    return reads.flatMap((r) => {
+      const found = this.objects.get(this.key(r));
+      return found ? [{ ...found, userId: r.userId }] : [];
+    });
   }
 
   storageWrite(writes: { collection: string; key: string; userId: string; value: object }[]) {
@@ -55,7 +61,19 @@ export class FakeServer {
   }
 
   accountGetId(userId: string) {
-    return { wallet: { coins: this.wallets.get(userId) ?? 0 } };
+    return { wallet: { coins: this.wallets.get(userId) ?? 0 }, customId: 'dev:' + (this.names.get(userId) ?? '') };
+  }
+
+  usersGetId(ids: string[]) {
+    return ids.flatMap((userId) => (this.names.has(userId) ? [{ userId, username: this.names.get(userId) ?? '' }] : []));
+  }
+
+  usersBanId(ids: string[]) {
+    for (const id of ids) this.banned.add(id);
+  }
+
+  usersUnbanId(ids: string[]) {
+    for (const id of ids) this.banned.delete(id);
   }
 
   usersGetUsername(names: string[]) {
@@ -106,6 +124,6 @@ export class FakeServer {
   }
 
   leaderboardRecordsList() {
-    return { records: [...this.scores].map(([id, score]) => ({ username: this.names.get(id) ?? '', score })) };
+    return { records: [...this.scores].map(([id, score]) => ({ ownerId: id, username: this.names.get(id) ?? '', score })) };
   }
 }

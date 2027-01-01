@@ -17,7 +17,7 @@ static class ConnectEndpoints
         app.MapMethods("/connect/authorize", ["GET", "POST"], (Delegate)AuthorizeAsync);
         app.MapPost("/connect/token", (Delegate)TokenAsync);
         app.MapMethods("/connect/userinfo", ["GET", "POST"], (ClaimsPrincipal user) =>
-                Results.Json(new { sub = user.GetClaim(Claims.Subject), name = user.GetClaim(Claims.Name) }))
+                Results.Json(new { sub = user.GetClaim(Claims.Subject), name = user.GetClaim(Claims.Name), via = user.GetClaim(Keys.Via) }))
             .RequireAuthorization(p => p.AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser());
         app.MapMethods("/connect/logout", ["GET", "POST"], (Delegate)LogoutAsync);
     }
@@ -34,10 +34,21 @@ static class ConnectEndpoints
         return Results.SignIn(person, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
-    private static async Task<IResult> TokenAsync(HttpContext http)
+    private static async Task<IResult> TokenAsync(HttpContext http, IOpenIddictApplicationManager apps)
     {
+        var request = http.GetOpenIddictServerRequest()!;
+        if (request.IsClientCredentialsGrantType()) return await KeyTokenAsync(apps, request.ClientId!);
         var result = await http.AuthenticateAsync(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         return Results.SignIn(result.Principal!, authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+    }
+
+    private static async Task<IResult> KeyTokenAsync(IOpenIddictApplicationManager apps, string clientId)
+    {
+        const string scheme = "OpenIddict.Server.AspNetCore";
+        if (await Keys.PrincipalAsync(apps, clientId, scheme) is not { } person)
+            return Results.Forbid(authenticationSchemes: [scheme]);
+        person.SetDestinations(_ => [Destinations.AccessToken]);
+        return Results.SignIn(person, authenticationScheme: scheme);
     }
 
     private static async Task<IResult> LogoutAsync(HttpContext http)

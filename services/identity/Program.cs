@@ -25,5 +25,6 @@ app.UseAuthorization();
 await app.RegisterGatewayAsync(options);
 app.MapLogin(options);
 app.MapConnect();
+app.MapKeys();
 app.MapGet("/health", () => "ok");
 app.Run();

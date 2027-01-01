@@ -1,5 +1,6 @@
 // Nakama runtime module: the only thing allowed to change game state.
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
+import * as admin from './admin.ts';
 import * as family from './family.ts';
 import * as pets from './pets.ts';
 import * as social from './social.ts';
@@ -63,6 +64,37 @@ function rpcPrefsSet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
   return handle('prefs_set', { ctx, logger, nk }, payload, social.setPrefs);
 }
 
+function rpcReportPlayer(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('report_player', { ctx, logger, nk }, payload, admin.report);
+}
+function rpcAdminOverview(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_overview', { ctx, logger, nk }, payload, admin.overview);
+}
+function rpcAdminPlayer(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_player', { ctx, logger, nk }, payload, admin.player);
+}
+function rpcAdminRole(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_role', { ctx, logger, nk }, payload, admin.setRole);
+}
+function rpcAdminSuspend(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_suspend', { ctx, logger, nk }, payload, admin.suspend);
+}
+function rpcAdminBanRequest(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_ban_request', { ctx, logger, nk }, payload, admin.requestBan);
+}
+function rpcAdminBanApprove(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_ban_approve', { ctx, logger, nk }, payload, admin.approveBan);
+}
+function rpcAdminUnban(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_unban', { ctx, logger, nk }, payload, admin.unban);
+}
+function rpcAdminReportClose(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_report_close', { ctx, logger, nk }, payload, admin.closeReport);
+}
+function rpcAdminSite(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_site', { ctx, logger, nk }, payload, admin.setSite);
+}
+
 // Nakama's open chat would bypass the consent rules, so it stays off until moderated.
 function noChat(): undefined {
   return undefined;
@@ -97,6 +129,16 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('friend_block', rpcFriendBlock);
   initializer.registerRpc('friend_remove', rpcFriendRemove);
   initializer.registerRpc('prefs_set', rpcPrefsSet);
+  initializer.registerRpc('report_player', rpcReportPlayer);
+  initializer.registerRpc('admin_overview', rpcAdminOverview);
+  initializer.registerRpc('admin_player', rpcAdminPlayer);
+  initializer.registerRpc('admin_role', rpcAdminRole);
+  initializer.registerRpc('admin_suspend', rpcAdminSuspend);
+  initializer.registerRpc('admin_ban_request', rpcAdminBanRequest);
+  initializer.registerRpc('admin_ban_approve', rpcAdminBanApprove);
+  initializer.registerRpc('admin_unban', rpcAdminUnban);
+  initializer.registerRpc('admin_report_close', rpcAdminReportClose);
+  initializer.registerRpc('admin_site', rpcAdminSite);
   initializer.registerRtBefore('ChannelJoin', noChat);
   initializer.registerBeforeAuthenticateCustom(beforeCustom);
   initializer.registerAfterAuthenticateCustom(afterAuth);

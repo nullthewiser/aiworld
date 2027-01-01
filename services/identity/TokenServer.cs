@@ -34,6 +34,7 @@ static class TokenServer
         o.SetAuthorizationEndpointUris("connect/authorize").SetTokenEndpointUris("connect/token")
          .SetUserInfoEndpointUris("connect/userinfo").SetEndSessionEndpointUris("connect/logout");
         o.AllowAuthorizationCodeFlow().RequireProofKeyForCodeExchange();
+        o.AllowClientCredentialsFlow(); // API keys
         o.RegisterScopes(Scopes.Profile);
         var aspnet = o.UseAspNetCore().EnableAuthorizationEndpointPassthrough().EnableTokenEndpointPassthrough()
             .EnableUserInfoEndpointPassthrough().EnableEndSessionEndpointPassthrough();

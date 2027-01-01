@@ -1,5 +1,5 @@
 // The messages between clients and the game server. Both sides compile against this one file.
-import type { Arrangement, Design, Need, Settings, Trait } from './index.ts';
+import type { Arrangement, Design, Need, Role, Settings, Trait } from './index.ts';
 
 export interface GuardianView { userId: string; share: number }
 export interface ProposalView { key: keyof Settings; value: unknown; approvals: string[] }
@@ -13,11 +13,18 @@ export interface PetView {
 export interface InviteView { petId: string; petName: string; from: string }
 /** state follows Nakama: 0 friends, 1 request sent, 2 request received, 3 blocked. */
 export interface FriendView { userId: string; username: string; state: number }
-export interface ScoreView { username: string; score: number }
+export interface ScoreView { username: string; score: number; /** This player also plays through an API key. */ scripted: boolean }
 export interface Me {
   userId: string; username: string; coins: number; leaderboard: boolean;
   pets: PetView[]; invites: InviteView[]; friends: FriendView[]; board: ScoreView[];
+  role: Role; programmatic: boolean; suspendedUntil: number; site: Site;
 }
+export interface Site { announcement: string; readOnly: boolean }
+export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
+export interface AuditView { at: number; by: string; action: string; target: string }
+export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string }
+export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[] }
+type Nothing = Record<string, never>;
 
 interface PetRef { petId: string }
 export interface Rpc {
@@ -39,4 +46,14 @@ export interface Rpc {
   friend_block: { in: { username: string }; out: Record<string, never> };
   friend_remove: { in: { username: string }; out: Record<string, never> };
   prefs_set: { in: { leaderboard: boolean }; out: { leaderboard: boolean } };
+  report_player: { in: { username: string; kind: string; note: string }; out: Nothing };
+  admin_overview: { in: Nothing; out: Overview };
+  admin_player: { in: { username: string }; out: PlayerView };
+  admin_role: { in: { username: string; role: Role }; out: Nothing };
+  admin_suspend: { in: { username: string; hours: number; reason: string }; out: Nothing };
+  admin_ban_request: { in: { username: string; reason: string }; out: Nothing };
+  admin_ban_approve: { in: { username: string }; out: Nothing };
+  admin_unban: { in: { username: string }; out: Nothing };
+  admin_report_close: { in: { reportId: string; resolution: string }; out: Nothing };
+  admin_site: { in: Site; out: Site };
 }

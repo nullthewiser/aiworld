@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit && rollup -c",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "mocha test/rpc.test.ts"
+    "test": "mocha test/rpc.test.ts test/admin.test.ts"
   },
   "dependencies": {
     "@creature/domain": "*"

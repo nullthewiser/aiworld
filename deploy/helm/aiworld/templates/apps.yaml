@@ -140,8 +140,10 @@ spec:
                 --session.encryption_key $SESSION_KEY --session.refresh_encryption_key $REFRESH_KEY \
                 --runtime.http_key $HTTP_KEY --console.password $CONSOLE_PASSWORD --console.signing_key $CONSOLE_KEY \
                 --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
-                --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo
+                --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo \
+                --runtime.env "ADMINS=$ADMINS"
           env:
+            - { name: ADMINS, value: {{ $v.adminSubjects | quote }} }
             {{- range $name, $key := dict "DB_PASSWORD" "nakamaDb" "SERVER_KEY" "server" "SESSION_KEY" "session" "REFRESH_KEY" "refresh" "HTTP_KEY" "http" "CONSOLE_PASSWORD" "console" "CONSOLE_KEY" "consoleKey" }}
             {{- include "secretEnv" (dict "root" $ "name" $name "key" $key) | nindent 12 }}
             {{- end }}

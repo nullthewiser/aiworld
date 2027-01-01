@@ -61,6 +61,36 @@ try {
   await ann.rpc('pet_care', { petId: id, action: 'teach' });
   assert.ok((await ann.rpc('me')).board.some((row) => row.username === annCode));
 
+  // Scripts: a key gets its owner's token, for everyday things only.
+  const csrf = { 'X-CSRF': '1' };
+  assert.equal((await ann.page.request.get(base + '/bff/keys')).status(), 403, 'keys need the CSRF header');
+  const made = await ann.page.request.post(base + '/bff/keys', { headers: csrf, data: { name: 'e2e', days: 1 } });
+  assert.equal(made.status(), 200, await made.text());
+  const key = await made.json();
+  const token = () => fetch(base + '/auth/connect/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'client_credentials', client_id: key.id, client_secret: key.secret }) });
+  const bearer = (await (await token()).json()).access_token;
+  assert.ok(bearer, 'a key gets a token');
+  const script = (id, data = {}) => fetch(base + '/api/rpc/' + id, { method: 'POST', headers: { Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+  assert.equal((await (await script('me')).json()).programmatic, true, 'the game knows it is a script');
+  assert.equal((await script('prefs_set', { leaderboard: false })).ok, false, 'a key cannot change privacy');
+  assert.equal((await fetch(base + '/auth/keys', { headers: { Authorization: 'Bearer ' + bearer } })).status, 403, 'a key cannot manage keys');
+  assert.equal((await fetch(base + '/api/rpc/me', { method: 'POST', headers: { Authorization: 'Bearer made-up' } })).status, 401);
+  await script('pet_care', { petId: id, action: 'feed' });
+  assert.equal((await ann.rpc('me')).board.find((row) => row.username === annCode).scripted, true, 'others can tell');
+  assert.equal((await ann.page.request.delete(base + '/bff/keys/' + key.id, { headers: csrf })).status(), 204);
+  assert.equal((await token()).ok, false, 'a removed key gets nothing');
+
+  // Staff: reports reach the admin, and nobody else.
+  await ann.rpc('report_player', { username: boCode, kind: 'spam', note: 'e2e ' + run });
+  assert.equal((await ann.api('/bff/rpc/admin_overview')).status === 200, false, 'players are not staff');
+  const admin = await open();
+  await signIn(admin, 'admin');
+  assert.equal((await admin.rpc('me')).role, 'admin');
+  assert.ok((await admin.rpc('admin_overview')).reports.some((r) => r.note === 'e2e ' + run));
+  await admin.rpc('admin_suspend', { username: boCode, hours: 1, reason: 'e2e' });
+  assert.equal((await bo.api('/bff/rpc/pet_care', { data: { petId: id, action: 'play' } })).status === 200, false, 'suspended');
+  await admin.rpc('admin_suspend', { username: boCode, hours: 0, reason: 'done' });
+
   assert.equal((await ann.api('/bff/logout')).status, 204);
   assert.equal((await ann.api('/bff/rpc/me')).status, 401, 'signed out again');
   console.log('stack e2e passed');

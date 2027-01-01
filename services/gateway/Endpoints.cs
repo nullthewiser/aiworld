@@ -22,6 +22,18 @@ static partial class Endpoints
         app.MapPost("/bff/rpc/{id}", (string id, HttpContext http, NakamaApi.NakamaClient nakama, Sessions sessions) => RpcAsync(id, http, new Upstream(nakama, sessions, options.Required("Nakama:ServerKey"))))
             .RequireAuthorization(p => p.AddAuthenticationSchemes(CookieAuthenticationDefaults.AuthenticationScheme).RequireAuthenticatedUser())
             .RequireRateLimiting("player");
+        // Scripts send the token they got with an API key. The game server checks it with the identity service.
+        app.MapPost("/api/rpc/{id}", (string id, HttpContext http, NakamaApi.NakamaClient nakama, Sessions sessions) => ScriptAsync(id, http, new Upstream(nakama, sessions, options.Required("Nakama:ServerKey"))))
+            .RequireRateLimiting("script");
+        app.MapKeys();
+    }
+
+    private static Task<IResult> ScriptAsync(string id, HttpContext http, Upstream upstream)
+    {
+        var header = http.Request.Headers.Authorization.ToString();
+        return header.StartsWith("Bearer ", StringComparison.Ordinal)
+            ? ForwardAsync(id, header["Bearer ".Length..], http, upstream)
+            : Task.FromResult(Results.StatusCode(401));
     }
 
     // A custom header cannot be sent cross-site without CORS, which is not enabled.
@@ -42,10 +54,15 @@ static partial class Endpoints
     private static async Task<IResult> RpcAsync(string id, HttpContext http, Upstream upstream)
     {
         if (!FromOurPage(http)) return Results.StatusCode(403);
+        return await ForwardAsync(id, await http.GetTokenAsync("access_token") ?? "", http, upstream);
+    }
+
+    private static async Task<IResult> ForwardAsync(string id, string accessToken, HttpContext http, Upstream upstream)
+    {
         if (!RpcName().IsMatch(id)) return Results.NotFound();
         using var reader = new StreamReader(http.Request.Body);
         var body = await reader.ReadToEndAsync();
-        var (code, reply) = await CallAsync(new Rpc { Id = id, Payload = body }, http, upstream);
+        var (code, reply) = await CallAsync(new Rpc { Id = id, Payload = body }, accessToken, http, upstream);
         var status = HttpStatus(code);
         // Only count names Nakama knows, so a caller cannot invent endless series.
         AppMetrics.Actions.Add(1, new("action", status == 404 ? "unknown" : id), new("status", status));
@@ -54,10 +71,9 @@ static partial class Endpoints
 
     private sealed record Upstream(NakamaApi.NakamaClient Nakama, Sessions Sessions, string ServerKey);
 
-    private static async Task<(StatusCode, string)> CallAsync(Rpc rpc, HttpContext http, Upstream upstream)
+    private static async Task<(StatusCode, string)> CallAsync(Rpc rpc, string accessToken, HttpContext http, Upstream upstream)
     {
         var deadline = DateTime.UtcNow.AddSeconds(15);
-        var accessToken = await http.GetTokenAsync("access_token") ?? "";
         try
         {
             var session = await upstream.Sessions.TokenAsync(accessToken, upstream.Nakama, upstream.ServerKey, deadline, http.RequestAborted);

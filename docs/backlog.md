@@ -184,3 +184,7 @@ Specification: [compute](compute.md).
 | Report a player or an AI, by players and by AIs | open |
 | Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | partial: friend block |
 | Recording consent and retention rules | open; legal advice needed |
+
+## Later: community-hosted worlds
+Specification: [worlds](worlds.md). Open: register and link a world, private and listed directory, limited tokens,
+signed releases, central revoke, host terms, travel between worlds, load moved off our servers.

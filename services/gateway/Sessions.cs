@@ -22,9 +22,22 @@ sealed class Sessions(IMemoryCache cache)
         var login = new AuthenticateCustomRequest { Create = true, Account = new AccountCustom { Id = "set-by-server" } };
         login.Account.Vars.Add("token", accessToken);
         var basic = Convert.ToBase64String(Encoding.UTF8.GetBytes(serverKey + ":"));
-        var session = await nakama.AuthenticateCustomAsync(login, new Metadata { { "authorization", "Basic " + basic } }, deadline, cancel);
+        var session = await SignInAsync(nakama, login, new Metadata { { "authorization", "Basic " + basic } }, deadline, cancel);
         cache.Set(key, session.Token, Lifetime);
         return session.Token;
+    }
+
+    // The game server reports a refused token as its own failure; to the caller it is simply not signed in.
+    private static async Task<Session> SignInAsync(NakamaApi.NakamaClient nakama, AuthenticateCustomRequest login, Metadata headers, DateTime deadline, CancellationToken cancel)
+    {
+        try
+        {
+            return await nakama.AuthenticateCustomAsync(login, headers, deadline, cancel);
+        }
+        catch (RpcException e) when (e.StatusCode is not (StatusCode.Unavailable or StatusCode.DeadlineExceeded))
+        {
+            throw new RpcException(new Status(StatusCode.Unauthenticated, "sign-in was not accepted"));
+        }
     }
 
     public void Forget(string accessToken) => cache.Remove(Key(accessToken));

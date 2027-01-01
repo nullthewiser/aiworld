@@ -1,0 +1,1 @@
+{ "extends": "../../../tsconfig.base.json", "compilerOptions": { "types": ["node", "mocha", "nakama-runtime"] }, "include": ["**/*.ts", "../src/**/*.ts"] }

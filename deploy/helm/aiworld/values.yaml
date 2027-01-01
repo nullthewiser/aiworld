@@ -9,6 +9,8 @@ environment: Development
 # Verbosity: debug, info, warn or error for the game server; .NET level names for the services.
 logLevel: info
 dotnetLogLevel: Information
+# Accounts that are always admins, comma separated, for example "google:1234".
+adminSubjects: ""
 # Secret with signing.p12 and encryption.p12, required in Production.
 signingSecret: ""
 images:

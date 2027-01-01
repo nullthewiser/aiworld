@@ -6,6 +6,7 @@ import policies from '../rules/policies.json' with { type: 'json' };
 export const DAY = 86400000;
 export const HOUR = 3600000;
 export { game, policies };
+export * from './access.ts';
 export * from './world.ts';
 export type * from './protocol.ts';
 
