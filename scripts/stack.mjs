@@ -11,6 +11,8 @@ const current = existsSync(env) ? readFileSync(env, 'utf8') : '';
 const missing = names.filter((n) => !current.includes(n + '=')).map((n) => `${n}=${randomBytes(32).toString('hex')}\n`).join('');
 if (missing) appendFileSync(env, missing, { mode: 0o600 });
 const compose = ['compose', '-f', 'infra/stack/compose.yaml', '--env-file', env];
+// Extra compose file, for example to add a proxy or CA to the image builds.
+if (process.env.STACK_OVERRIDE) compose.splice(3, 0, '-f', process.env.STACK_OVERRIDE);
 // --public: Let's Encrypt certificates and production settings (needs DOMAIN and ACME_EMAIL).
 if (args.includes('--public')) compose.splice(3, 0, '-f', 'infra/stack/compose.prod.yaml');
 const run = (cmd, a, extra = {}) => execFileSync(cmd, a, { stdio: 'inherit', env: { ...process.env, ...extra }, shell: process.platform === 'win32' });

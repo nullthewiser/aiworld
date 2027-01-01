@@ -16,6 +16,7 @@
     "dev": "npm run dev -w @creature/web",
     "build": "npm run build -w @creature/web",
     "desktop": "npm run build && npm start -w @creature/desktop",
+    "desktop:stack": "npm start -w @creature/desktop -- --url=http://localhost:8080",
     "server": "node apps/server/main.ts",
     "dist": "npm run build && npm run dist -w @creature/desktop",
     "test:e2e": "turbo run e2e",

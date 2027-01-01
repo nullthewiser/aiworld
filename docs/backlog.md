@@ -1,0 +1,84 @@
+# Backlog
+
+Everything asked for that is not finished. The first release is scoped in [mvp](mvp.md).
+Tags: **built** (works, checked), **partial**, **open**.
+
+## Now (after MVP items)
+| Item | State |
+| --- | --- |
+| Fix all lint findings (strict TypeScript rules) | open |
+| Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, decision needed |
+| Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | open |
+| Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
+| JSON Forms for settings and integration screens | open |
+| HMAC-signed requests for the world bridge (standardwebhooks) | open |
+| Image signing (cosign) and SBOMs in publish | open |
+| Kubernetes install test passing in CI | partial: chart passes schema checks; cluster test failing |
+
+## Events, notifications, integrations
+| Item | State |
+| --- | --- |
+| Event library: CloudEvents; in-memory, Redis-compatible (Valkey) and RabbitMQ transports | open |
+| Cache abstraction: memory, database, Redis (keyv) | open |
+| Notifications: web push, desktop, mobile (local and push) | open |
+| Connectors, off by default, user-configurable: webhooks out (signed, SSRF-guarded) and in, Slack, email, Discord | open |
+| Social: X, Facebook, Instagram, WhatsApp through official APIs (need app keys and platform approval) | open |
+
+## Quality and testing
+| Item | State |
+| --- | --- |
+| Test pyramid everywhere: unit, integration, end to end for services, game, web, Electron, mobile, infrastructure | partial |
+| .NET unit and integration tests | open |
+| Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
+| Coverage measurement with enforced thresholds | open |
+| Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | open |
+| Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
+| Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
+| Custom analyzers and lint rules | partial: layering and test rules in ESLint, latest .NET analyzers |
+
+## Platforms
+| Item | State |
+| --- | --- |
+| Location, microphone, camera on web, desktop, mobile (off by default) | partial: plugins added, Electron permission rule |
+| Biometric app lock and mobile security settings | partial: plugin added |
+| Android and iOS projects committed; server address setting; LAN mode for side-loading | open |
+| Release versus developer builds that limit settings and behaviour | open |
+| Signed Android release, iOS signing, Windows and macOS code signing | open (needs your certificates) |
+| Steam upload and Xbox package | partial: Xbox build failing |
+| PlayStation | open: needs a registered developer agreement |
+
+## Operations
+| Item | State |
+| --- | --- |
+| Packer golden VM image, hardened; local and cloud variants | open |
+| Terraform: local and remote environments, remote state | partial |
+| Machine setup scripts for developers and build machines | open |
+| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea |
+| Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
+| Dagger module shared by every CI system | open |
+| Single-container "monolith" option | open |
+| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned |
+| Database migrations, backups, restore | open |
+
+## Developer experience and AI tooling
+| Item | State |
+| --- | --- |
+| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial |
+| Skills for front end, back end, DevOps, API, game development | open |
+| Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
+| Evals that check agents follow the skills | open |
+| AGENTS.md | built |
+| MkDocs site on GitHub Pages | open |
+
+## Game and community
+| Item | State |
+| --- | --- |
+| Aging, nature and nurture, parent factor, co-parenting, invites, visits, wallet, jobs, leaderboard | built as rules and server calls; screens open |
+| Open world: building, exploring, cities, community content and level editor | partial: town editor only |
+| Luanti adapter | built |
+| Hyperfy adapter | open |
+| Character and personality designer | partial |
+| Real-world map, weather, locality, language | built |
+| Link social accounts; donations; discreet advertising; paid hosted AI with budgets | open |
+| Compute sharing from players' devices (opt in) | open |
+| AI gateway (LiteLLM) and tracing (Langfuse) | open |

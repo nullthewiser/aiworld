@@ -1,0 +1,6 @@
+# Scripts and config must keep LF line endings: Linux containers run them.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary

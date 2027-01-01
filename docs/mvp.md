@@ -1,0 +1,41 @@
+# MVP
+
+**Goal:** you clone the repository on your Windows PC, run one command, sign in, create a character and look
+after it, in a web browser and in the desktop app.
+
+Status: **done** = run and checked in CI or a build machine, not yet on your PC; **open** = still to do.
+
+| # | Item | Status |
+| --- | --- | --- |
+| 1 | One-command local stack (`npm run stack`) with sign-in, game server, database | done on Linux; **open: first run on your PC** |
+| 2 | Test sign-in; create a character; care for it through the gateway (API) | done |
+| 3 | Create and settings screens in the browser | done |
+| 4 | Desktop app pointed at the stack (`npm run desktop:stack`) | open: written, not yet run with a display |
+| 5 | Screens for care, points and wallet, family and invites, friends and visits, privacy, shop | **open** (the rules and server calls exist) |
+| 6 | World screen shows *your* character from the server, not the demo animal | **open** |
+| 7 | Your own AI drives your character (local Ollama or a hosted provider) | open: library and demo server only, not linked to accounts |
+| 8 | Notifications in browser and desktop | **open** |
+| 9 | Android app side-loaded, pointing at your PC over your network | **open** (an APK builds in CI; it has no server setting yet) |
+| 10 | Quality gate green | **open**: lint findings and three cloud Terraform findings |
+
+## Order of work
+4 → 6 → 5 → 10 → 7 → 8 → 9. Items 1 and 4 need your PC.
+
+## Try it (Windows)
+Install Docker Desktop, Git and Node 24, then:
+
+    git clone https://github.com/nullthewiser/aiworld
+    cd aiworld
+    npm ci
+    npm run stack
+
+Open http://localhost:8080, choose **Create**, sign in with any test name. Desktop app: `npm run build`, then
+`npm run desktop:stack`. Report anything that fails with `docker compose -f infra/stack/compose.yaml --env-file infra/stack/.env logs`.
+
+## Before going live
+1. A domain, a server and `--public` mode ([security](security.md#going-public)).
+2. At least one real sign-in provider registered and tested.
+3. Database migrations, backups and a tested restore.
+4. Data export and deletion, a privacy policy and terms.
+5. Age rules and moderation for invites, visits and anything players type.
+6. Quality gate green, load test, and a security review by someone other than the author.

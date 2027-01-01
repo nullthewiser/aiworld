@@ -10,7 +10,16 @@ if ! command -v k3d >/dev/null; then
   curl -sfL "$base/checksums.txt" | grep "k3d-linux-$arch$" | sed 's| .*/| |;s|  *|  |' | (cd "$tools" && sha256sum -c -)
   install -m755 "$tools/k3d-linux-$arch" "$tools/k3d" && PATH="$tools:$PATH"
 fi
-trap 'kill ${forward:-0} 2>/dev/null || true; k3d cluster delete $cluster' EXIT
+cleanup() {
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    echo "::error::$(kubectl -n aiworld get pods --no-headers 2>&1 | tr '\n' ';' | cut -c1-400) $(kubectl -n aiworld get events --sort-by=.lastTimestamp 2>/dev/null | grep Warning | tail -3 | tr '\n' ' ' | cut -c1-500)"
+  fi
+  if [ -n "${forward:-}" ]; then kill "$forward" 2>/dev/null || true; fi
+  k3d cluster delete $cluster
+  exit $status
+}
+trap cleanup EXIT
 k3d cluster create $cluster --no-lb --k3s-arg '--disable=traefik@server:0' --wait
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.22.0/cert-manager.yaml
 kubectl -n cert-manager rollout status deploy/cert-manager-webhook --timeout=5m
