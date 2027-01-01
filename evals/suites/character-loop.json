@@ -1,0 +1,4 @@
+{
+  "files": ["packages/ai/src/mind.ts", "packages/domain/rules/mind.json"],
+  "live": { "hours": 2, "thoughtsPerHour": 6 }
+}

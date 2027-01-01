@@ -23,6 +23,8 @@
     "affected": "turbo run test build e2e --affected",
     "regression": "turbo run test build e2e --force",
     "ai:check": "node scripts/ai-check.mjs",
+    "evals": "node scripts/evals.mjs run",
+    "evals:check": "node scripts/evals.mjs check",
     "test:e2e:ai": "node scripts/e2e-ai.mjs",
     "test:backend": "npm run build -w apps/backend && mocha apps/backend/test/live.e2e.ts",
     "mind": "node scripts/mind.mjs live",

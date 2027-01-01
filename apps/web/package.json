@@ -26,12 +26,12 @@
     "@dimforge/rapier3d-compat": "^0",
     "@heroiclabs/nakama-js": "^2.8.0",
     "@ionic/vue": "^9",
-    "@ionic/vue-router": "^9",
+    "@vueuse/core": "^15.1.0",
+    "ipaddr.js": "^2.5.0",
     "maplibre-gl": "^5.24.2",
     "three": "^0",
     "vue": "^3.5",
-    "vue-i18n": "^11.7.3",
-    "vue-router": "^5"
+    "vue-i18n": "^11.7.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^9",

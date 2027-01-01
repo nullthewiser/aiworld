@@ -10,6 +10,11 @@ Run `npm run affected`, `pwsh scripts/quality.ps1` and `pwsh scripts/ci/test.ps1
 `npm run stack && npm run test:stack && npm run test:zero-trust`. Report what you did not run.
 Skills: `pr-review` before a pull request, `rca` for any failure, then `bug-fix` (in `.claude/skills/`).
 
+## AI spend
+Default tests are free and deterministic: never call a paid model from them. Paid evals need `AI_PAID=1` and are
+run only when the owner asks (`docs/ai-testing.md`). After changing a skill or the character loop, say that its eval
+is out of date, or run it with a local model. A new skill needs a suite in `evals/suites/`.
+
 ## Rules
 - Never silence a checker (no disable comments, ignore files for findings, or `NoWarn`). Fix the cause or ask.
 - Never commit secrets. Keys come from the environment or a secret store; nothing secret goes in front-end code.

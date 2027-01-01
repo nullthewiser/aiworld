@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useIntervalFn } from '@vueuse/core';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { ACTIONS, newState, tick } from '@creature/core';
 import { abilityFor } from '@creature/domain';
@@ -37,10 +38,9 @@ const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c
 watch(() => store.me, (after, before) => {
   if (after && settings.notify) announce(news(before, after), (n) => t('notice.' + n.key, { name: n.name }), notifier());
 });
-let looking: ReturnType<typeof setInterval>;
+useIntervalFn(() => { if (settings.notify && store.me) void refresh(); }, 60_000);
 
 const state = shallowRef(newState());
-let timer: ReturnType<typeof setInterval>;
 // Show the shared animal when a server answers, otherwise simulate locally.
 async function step() {
   try {
@@ -51,10 +51,9 @@ async function step() {
     state.value = tick(state.value, profile);
   }
 }
+useIntervalFn(() => void step(), 2000);
 onMounted(() => {
   void resume(settings.server, browser);
-  timer = setInterval(() => void step(), 2000);
-  looking = setInterval(() => { if (settings.notify && store.me) void refresh(); }, 60_000);
   void refresh();
   void staffHere().then((here) => { portal.value = here; });
 });
@@ -66,7 +65,6 @@ const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // The server checks every staff action; this only decides what to show.
 const screens = computed(() => ['world', 'pets', 'friends', 'profile', 'create', 'settings', ...(portal.value && store.me && abilityFor(store.me.role).can('read', 'Report') ? ['staffScreen'] : [])]);
-onUnmounted(() => { clearInterval(timer); clearInterval(looking); });
 </script>
 
 <template>

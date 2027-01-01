@@ -1,0 +1,7 @@
+{
+  "files": [".claude/skills/rca/SKILL.md"],
+  "cases": [
+    { "task": "A CI run failed. What do you do before changing any code?", "expect": ["evidence", "reproduce"] },
+    { "task": "Which command shows the logs of the failed steps of a GitHub run?", "expect": ["--log-failed"] }
+  ]
+}

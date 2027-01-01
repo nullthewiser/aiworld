@@ -1,14 +1,10 @@
 // Which server ("world") this app plays on: the community platform, or one on your own network.
-
-// The address ranges reserved for your own machine and home network: first number, then the second's limits.
-const HOME = [[127, 0, 255], [10, 0, 255], [192, 168, 168], [172, 16, 31]] as const;
+import ipaddr from 'ipaddr.js';
 
 /** Plain HTTP is only for your own machine and home network; everything else has to be HTTPS. */
 function privateHost(host: string): boolean {
   if (host === 'localhost' || host.endsWith('.local')) return true;
-  const parts = host.split('.').map(Number);
-  const [a = NaN, b = NaN] = parts;
-  return parts.length === 4 && parts.every(Number.isInteger) && HOME.some(([first, low, high]) => a === first && b >= low && b <= high);
+  return ipaddr.IPv4.isValidFourPartDecimal(host) && ['loopback', 'private'].includes(ipaddr.IPv4.parse(host).range());
 }
 
 /** What someone typed, as the server's address; nothing when it may not be used. */

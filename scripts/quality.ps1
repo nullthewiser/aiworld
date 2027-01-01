@@ -16,6 +16,7 @@ Import-Module "$PSScriptRoot/ci/Container.psm1" -Force
 
 $checks = [ordered]@{
     suppressions = { node scripts/no-suppressions.mjs }
+    evals        = { node scripts/evals.mjs check }
     types        = { npx vue-tsc -p tsconfig.json; if ($LASTEXITCODE -eq 0) { npx tsc -p apps/backend/tsconfig.json --noEmit } }
     lint         = { npx eslint . --max-warnings 0 }
     powershell   = {

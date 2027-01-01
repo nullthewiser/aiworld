@@ -1,0 +1,22 @@
+# Paid model evals. Only started by hand, and held for the owner's approval by the "paid-ai" environment,
+# which is also the only place the provider key lives. Nothing else in CI can spend money.
+name: ai-evals
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  evals:
+    if: github.repository_owner == github.actor
+    runs-on: ubuntu-latest
+    environment: paid-ai
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - run: npm run evals -- --model haiku
+        env: { AI_PAID: "1", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+      - if: always()
+        uses: ./.github/actions/artifact
+        with: { name: eval-lock, path: evals/lock.json }

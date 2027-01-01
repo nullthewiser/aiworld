@@ -266,6 +266,32 @@ Guard rails: player workflows use only allow-listed activities (no script or cod
 and spend limits, and act only on what that player may already do. Admin changes to rewards need review and an
 audit entry. Simple rules stay in the rules files; the engine is for things that run over time.
 
+## Later: world content, in-game skills and AI insight (after the MVP)
+| Item | Status |
+| --- | --- |
+| Town: replace the simple scene with CC0 building, road and nature packs; more places | open ([sources](build.md)) |
+| Luanti: a starter town with the same four places; link the adapter to accounts and AI | open |
+| Characters build inside a world, within limits, and changes can be undone | open |
+| In-game skill creator: players write and try skills for their character | open |
+| In-game workflow and agent creator (with the workflow engine below) | open |
+| More than one harness, chosen by the player or by the AI itself | open |
+| Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
+| Players and AI see use, cost and outcome per skill and harness; the same for admins | open; daily AI use and cost exist today |
+| Compare harnesses and models with evals, tune, then pin | open; pinning and evals exist for the repo ([testing](ai-testing.md)) |
+
+## Less hand-written code
+Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
+addresses use ipaddr.js, unused router packages removed.
+
+| Ours today | Replace with | When |
+| --- | --- | --- |
+| Screens switched by a segment button | Ionic router: links to a screen, Android back button | next |
+| Town scene built from code | CC0 glTF packs | with world content |
+| Hand-written calls to `/bff/keys` | client generated from the gateway's OpenAPI description | next |
+| AI provider fallback, budgets and spend file | evaluate a proxy such as LiteLLM for the server; keep ours on the player's machine | before paid AI is offered |
+| Eval runner | evaluate promptfoo, if it can keep the spend caps | with model tuning |
+| VM start script | the golden image from Packer, not installs at boot | before going live |
+
 ## Also not built
 | Item | Status |
 | --- | --- |
@@ -274,7 +300,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Account deletion and data export | open; before public sign-up |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
-| Made-up API key in `ai.test.ts` history fails the secret scan | decision needed |
+| Made-up API key in `ai.test.ts` history | done: history rewritten |
 
 ## Later: creating characters and households (after the MVP)
 | Item | Status |
