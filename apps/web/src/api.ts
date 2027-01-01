@@ -47,7 +47,12 @@ function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
   async function tellWeather(seen: { name: string; temperature: number } | undefined): Promise<void> {
     if (await here()) await fetch('bff/weather', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(seen ?? {}) });
   }
-  return { localAi, chooseModel, testModel, memoriesOf, tellWeather };
+  /** The game on this computer enforces it for AI providers; a shared server has no such choice. */
+  async function tellOffline(offline: boolean): Promise<void> {
+    if (await here()) await fetch('bff/offline', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ offline }) });
+  }
+
+  return { localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline };
 }
 
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
@@ -124,6 +129,6 @@ export function createApi(client: Server, web: Web) {
   return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { localAi, chooseModel, testModel, memoriesOf, tellWeather, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

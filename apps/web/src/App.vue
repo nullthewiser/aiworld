@@ -18,6 +18,7 @@ import { refresh, store } from './store';
 import { staffHere, tellWeather } from './api';
 import { settings } from './settings';
 import { loadWeather, type Weather } from './weather';
+import { tellOffline } from './api';
 import { announce, news, notifier } from './notices';
 import { browser, resume } from './servers';
 import { screensFor, useScreen } from './screens';
@@ -30,12 +31,13 @@ const portal = ref(false);
 const known = ref(false);
 const weather = shallowRef<Weather>();
 async function updateWeather() {
-  weather.value = settings.weather ? await loadWeather(settings.city) : undefined;
+  weather.value = settings.weather && !settings.offline ? await loadWeather(settings.city) : undefined;
   // On your own computer, your character notices it too.
   const seen = weather.value;
   await tellWeather(seen && { name: seen.scene.name, temperature: seen.temperature });
 }
-watch(() => [settings.weather, settings.city], () => void updateWeather(), { immediate: true });
+watch(() => [settings.weather, settings.city, settings.offline], () => void updateWeather(), { immediate: true });
+watch(() => settings.offline, (offline) => void tellOffline(offline), { immediate: true });
 const degrees = (c: number) => settings.units === 'fahrenheit' ? `${Math.round(c * 9 / 5 + 32)} °F` : `${Math.round(c)} °C`;
 
 // While the app is open, look again every minute and tell the player what is new.
