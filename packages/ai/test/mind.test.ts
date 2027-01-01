@@ -1,0 +1,145 @@
+import { describe, it } from 'mocha';
+import assert from 'node:assert/strict';
+import { createPet, mind, liveOn } from '../../domain/src/index.ts';
+import { createMind, habit, type Clock, type Observation, type Step, type World } from '../src/mind.ts';
+import { remember, sizeOf, type Memory } from '../src/memory.ts';
+import { simulate } from '../src/simulate.ts';
+import { serverWorld } from '../src/worlds.ts';
+import type { Answer } from '../src/router.ts';
+
+const give = <T>(value: T) => () => Promise.resolve(value);
+const answer = (text: string): Answer => ({ text, provider: 'p', inputTokens: 10, outputTokens: 1, usd: 0.5 });
+const calm: Observation = { name: 'Willow', species: 'fox', stage: 'baby', needs: { food: 60, energy: 70, joy: 50 }, busyUntil: 0, retired: false };
+
+function setup(seen: Partial<Observation> = {}, reply: () => Promise<Answer | null> = give(answer('explore')), thoughts?: number) {
+  let now = 10_000_000;
+  const slept: number[] = [], acted: string[] = [], prompts: string[] = [];
+  let saved: Memory[] = [];
+  const clock: Clock = { now: () => now, sleep: (ms) => { slept.push(ms); now += ms; return Promise.resolve(); } };
+  const world: World = {
+    observe: () => Promise.resolve({ ...calm, ...seen }),
+    act: (doing) => { acted.push(doing); return Promise.resolve({ busyUntil: now + mind.actions[doing].seconds * 1000 }); },
+  };
+  const subject = createMind({ world, clock, store: { load: () => saved, save: (e) => { saved = e; } }, maxThoughtsPerHour: thoughts,
+    think: (text) => { prompts.push(text); return reply(); } });
+  return { subject, slept, acted, prompts, saved: () => saved, clock };
+}
+
+describe('a mind', () => {
+  it('lets the model choose, waits as long as the action takes, and remembers it', async () => {
+    const s = setup();
+    const step = await s.subject.step() as Step;
+    assert.equal(step.why, 'model');
+    assert.deepEqual(s.acted, ['explore']);
+    assert.deepEqual(s.slept, [mind.actions.explore.seconds * 1000]);
+    await s.subject.step();
+    assert.ok(s.prompts[1]?.includes('I chose to explore.'));
+    assert.equal(s.saved().length, 2);
+  });
+
+  it('looks after a pressing need without asking the model', async () => {
+    const s = setup({ needs: { food: 10, energy: 70, joy: 50 } });
+    assert.equal((await s.subject.step() as Step).why, 'urgent');
+    assert.deepEqual(s.acted, ['eat']);
+    assert.equal(s.prompts.length, 0);
+  });
+
+  it('carries on by habit when the ration is used up or the model does not answer', async () => {
+    const rationed = setup({}, undefined, 1);
+    await rationed.subject.step();
+    assert.equal((await rationed.subject.step() as Step).why, 'ration');
+    assert.equal((await setup({}, give(null)).subject.step() as Step).why, 'no answer');
+    assert.equal((await setup({}, give(answer('fly'))).subject.step() as Step).doing, 'play');
+    assert.equal(habit({ food: 90, energy: 90, joy: 90 }), 'wait');
+  });
+
+  it('waits out an action already running', async () => {
+    const s = setup({ busyUntil: 10_005_000 });
+    assert.equal(await s.subject.step(), undefined);
+    assert.deepEqual(s.slept, [5000]);
+    assert.deepEqual(s.acted, []);
+  });
+
+  it('stops at retirement and backs off after failures', async () => {
+    assert.equal(await setup({ retired: true }).subject.step(), 'retired');
+    await setup({ retired: true }).subject.live(() => { assert.fail('nothing to report'); }, () => false);
+    let failures = 0;
+    const s = setup({}, () => Promise.reject(new Error('down')));
+    await s.subject.live((seen) => { assert.ok(seen instanceof Error); failures++; }, () => failures === 3);
+    const first = mind.retrySeconds.first * 1000;
+    assert.deepEqual(s.slept, [first, first * 2, first * 4]);
+  });
+});
+
+describe('memory', () => {
+  const limit = { bytes: 200, halfLifeHours: 24 };
+  it('stays within its allowance, forgetting what matters least', () => {
+    let kept: Memory[] = [{ at: 0, text: 'my first day', importance: 9 }];
+    for (let at = 1; at <= 20; at++) kept = remember(kept, { at, text: `nap ${at}`, importance: 0 }, limit);
+    assert.ok(sizeOf(kept) <= limit.bytes);
+    assert.equal(kept[0]?.text, 'my first day');
+    assert.equal(kept.at(-1)?.text, 'nap 20');
+  });
+});
+
+describe('a life of its own', () => {
+  const pet = () => createPet('id', 'Willow', 'ann', 0);
+  it('keeps them going without counting as care', () => {
+    const p = pet();
+    liveOn(p, 'ann', 'eat', 0);
+    assert.equal(p.needs.food, 80);
+    assert.equal(p.guardians[0]?.days.length, 0);
+    assert.throws(() => { liveOn(p, 'ann', 'rest', 1); }, { message: 'still busy' });
+    p.needs.food = 95;
+    liveOn(p, 'ann', 'eat', 3_600_000);
+    assert.ok(p.needs.food > mind.selfCap);
+  });
+  it('is only for guardians and listed actions', () => {
+    assert.throws(() => { liveOn(pet(), 'bo', 'eat', 0); }, { message: 'you are not a guardian' });
+    assert.throws(() => { liveOn(pet(), 'ann', 'toString', 0); }, { message: 'unknown action' });
+    assert.throws(() => { liveOn(pet(), 'ann', 'eat', 1e12); }, { message: /retired/ });
+  });
+});
+
+describe('simulation', () => {
+  it('measures a day, with the pace set by answer and action time', async () => {
+    const run = (latencySeconds: number) => simulate({ hours: 24, start: 1_000_000, think: give(answer('explore')), latency: async (call) => [await call(), latencySeconds] });
+    const quick = await run(1), slow = await run(600);
+    assert.ok(quick.actions > slow.actions);
+    assert.equal(quick.inputTokens, quick.thoughts * 10);
+    assert.ok(quick.memories > 0 && quick.memoryBytes <= mind.memoryBytes);
+  });
+});
+
+describe('a character on a server', () => {
+  const pet = { id: 'p1', name: 'Willow', species: 'fox', stage: 'baby', needs: calm.needs, retired: false };
+  function server(statuses: number[] = [], pets = [pet], view: object = pet) {
+    const calls: string[] = [];
+    const fake = ((url: string, init: RequestInit) => {
+      const name = url.split('/').at(-1) ?? '';
+      calls.push(name);
+      if (name === 'token') return Promise.resolve(new Response(JSON.stringify({ access_token: 't' }), { status: statuses.shift() ?? 200 }));
+      if (name === 'me') return Promise.resolve(Response.json({ pets }));
+      const body = name === 'pet_live' ? { ...view, busyUntil: 5, ...(JSON.parse(init.body as string) as object) } : view;
+      return Promise.resolve(new Response(JSON.stringify(body), { status: statuses.shift() ?? 200 }));
+    }) as typeof fetch;
+    return { calls, world: serverWorld({ url: 'http://s', id: 'k', secret: 's', fetch: fake }) };
+  }
+
+  it('signs in with the key, finds the character and acts', async () => {
+    const s = server();
+    assert.equal((await s.world.observe()).name, 'Willow');
+    assert.deepEqual(await s.world.act('eat'), { busyUntil: 5 });
+    assert.deepEqual(s.calls, ['token', 'me', 'pet_get', 'pet_live']);
+  });
+
+  it('signs in again when the token has expired, and gives up on other refusals', async () => {
+    const s = server([200, 401, 200, 200]);
+    await s.world.observe();
+    assert.equal(s.calls.filter((c) => c === 'token').length, 2);
+    await assert.rejects(server([401]).world.observe(), /API key was not accepted/);
+    await assert.rejects(server([200, 500]).world.observe(), /pet_get was refused/);
+    await assert.rejects(server([], []).world.observe(), /create a character/);
+    await assert.rejects(server([], [pet], { ...pet, needs: undefined }).world.observe(), /only a guardian/);
+  });
+});

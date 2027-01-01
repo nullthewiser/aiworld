@@ -22,6 +22,8 @@ export interface AiConfig {
 }
 interface Spend { day: string; month: string; dayUsd: number; monthUsd: number; dayCalls: number }
 
+export interface Answer { text: string; provider: string; inputTokens: number; outputTokens: number; usd: number }
+
 export function validate(config: AiConfig): AiConfig {
   if (!config.providers?.length) throw new Error('ai config: add at least one provider');
   const names = new Set<string>();
@@ -86,7 +88,7 @@ export function createRouter(config: AiConfig, options: { usageFile?: string; no
     if (c && c.until > now().getTime()) return c.reason;
   }
 
-  async function call(p: Provider, prompt: string): Promise<string> {
+  async function call(p: Provider, prompt: string): Promise<Omit<Answer, 'provider'>> {
     const client = createOpenAICompatible({ name: p.name, baseURL: p.baseURL, apiKey: p.apiKeyEnv ? process.env[p.apiKeyEnv] : undefined });
     const s = spend(p.name);
     s.dayCalls++;
@@ -101,7 +103,7 @@ export function createRouter(config: AiConfig, options: { usageFile?: string; no
     s.dayUsd += cost;
     s.monthUsd += cost;
     save();
-    return result.text;
+    return { text: result.text, inputTokens: input, outputTokens: output, usd: cost };
   }
 
   function order(): Provider[] {
@@ -112,13 +114,13 @@ export function createRouter(config: AiConfig, options: { usageFile?: string; no
 
   return {
     // Tries each usable provider in turn. Returns null when none can answer.
-    async ask(prompt: string): Promise<{ text: string; provider: string } | null> {
+    async ask(prompt: string): Promise<Answer | null> {
       for (const p of order()) {
         if (blocked(p)) continue;
         try {
-          const text = await call(p, prompt);
+          const answer = await call(p, prompt);
           cooling.delete(p.name);
-          return { text, provider: p.name };
+          return { ...answer, provider: p.name };
         } catch (error) {
           const { statusCode, message = '' } = error as { statusCode?: number; message?: string };
           cooling.set(p.name, { until: now().getTime() + cooldownMs(statusCode, message), reason: `failed (${statusCode ?? 'no response'})` });

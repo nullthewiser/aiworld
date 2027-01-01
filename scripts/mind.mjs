@@ -1,0 +1,73 @@
+// Runs a character's mind.
+//   node scripts/mind.mjs sim    [--hours 24] [--latency 3] [--tokens 200]   pretend model, no network
+//   node scripts/mind.mjs bench  [--hours 24]                                your model (ai.config.json), virtual actions
+//   node scripts/mind.mjs live                                               your character on a server, with an API key
+// live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { repoRoot, routerFromEnv } from '../packages/ai/src/config.ts';
+import { createMind } from '../packages/ai/src/mind.ts';
+import { simulate } from '../packages/ai/src/simulate.ts';
+import { serverWorld } from '../packages/ai/src/worlds.ts';
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' } },
+});
+const mode = positionals[0] ?? 'sim';
+const limits = {
+  maxThoughtsPerHour: values.thoughts === undefined ? undefined : Number(values.thoughts),
+  memoryBytes: values.memory === undefined ? undefined : Number(values.memory),
+};
+function router() {
+  const found = routerFromEnv();
+  if (!found) throw new Error('no model configured: copy ai.config.ollama.json to ai.config.json');
+  return found;
+}
+
+if (mode === 'sim') {
+  const tokens = Number(values.tokens);
+  console.log(await simulate({
+    ...limits, hours: Number(values.hours), start: Date.now(),
+    think: async () => ({ text: 'explore', provider: 'pretend', inputTokens: tokens, outputTokens: 5, usd: 0 }),
+    latency: async (run) => [await run(), Number(values.latency)],
+  }));
+} else if (mode === 'bench') {
+  const ai = router();
+  console.log(await simulate({
+    ...limits, hours: Number(values.hours), start: Date.now(),
+    think: (text) => ai.ask(text),
+    latency: async (run) => {
+      const from = performance.now();
+      return [await run(), (performance.now() - from) / 1000];
+    },
+  }));
+} else if (mode === 'live') {
+  const { AIWORLD_URL = 'http://localhost:8080', AIWORLD_KEY_ID: id, AIWORLD_KEY_SECRET: secret, AIWORLD_PET: petId } = process.env;
+  if (!id || !secret) throw new Error('set AIWORLD_KEY_ID and AIWORLD_KEY_SECRET (Settings, API keys)');
+  const ai = router();
+  const dir = resolve(repoRoot, '.data');
+  const file = resolve(dir, 'memory.json');
+  const store = {
+    load() {
+      try { return JSON.parse(readFileSync(file, 'utf8')); } catch (error) {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      }
+    },
+    save(entries) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(file + '.tmp', JSON.stringify(entries));
+      renameSync(file + '.tmp', file);
+    },
+  };
+  let stopped = false;
+  // A second Ctrl+C ends the wait for the current action.
+  process.once('SIGINT', () => { stopped = true; console.log('stopping after this action; press Ctrl+C again to quit now'); });
+  const clock = { now: Date.now, sleep: (ms) => new Promise((done) => setTimeout(done, ms)) };
+  const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, think: (text) => ai.ask(text) });
+  await mind.live((step) => console.log(step instanceof Error ? `waiting: ${step.message}` : `${step.doing} (${step.why}) until ${new Date(step.until).toLocaleTimeString()}`), () => stopped);
+} else {
+  throw new Error('use sim, bench or live');
+}

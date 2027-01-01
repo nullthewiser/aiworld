@@ -28,6 +28,13 @@ export function work(call: Call, req: In<'pet_work'>): Out<'pet_work'> {
   return { pay, pet: view(pet, call) };
 }
 
+export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
+  const { pet, version } = load(call, req.petId);
+  game.liveOn(pet, call.userId, String(req.doing), call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
 export function buy(call: Call, req: In<'shop_buy'>): Out<'shop_buy'> {
   const { pet, version } = load(call, req.petId);
   const price = game.buy(pet, call.userId, String(req.item), req.from === 'purse' ? 'purse' : 'wallet', call.now);

@@ -8,6 +8,7 @@ export interface PetView {
   stage: string; ageDays: number; temperament: Record<Trait, number>; retired: boolean; achievements: string[];
   // Present for guardians only.
   settings?: Settings; proposals?: ProposalView[]; environment?: boolean; needs?: Record<Need, number>;
+  doing?: string; busyUntil?: number;
   purse?: number; jobReadyAt?: number; arrangement?: Arrangement; parentFactor?: number; guardians?: GuardianView[];
 }
 export interface InviteView { petId: string; petName: string; from: string }
@@ -38,6 +39,7 @@ export interface Rpc {
   me: { in: Record<string, never>; out: Me };
   pet_create: { in: { name: string; design: Design }; out: PetView };
   pet_get: { in: PetRef; out: PetView };
+  pet_live: { in: PetRef & { doing: string }; out: PetView };
   pet_care: { in: PetRef & { action: string }; out: { counted: boolean; points: number; coins: number; pet: PetView } };
   pet_visit: { in: PetRef; out: { counted: boolean; pet: PetView } };
   pet_invite: { in: PetRef & { username: string; share: number; arrangement: Arrangement }; out: Record<string, never> };

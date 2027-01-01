@@ -188,3 +188,19 @@ Specification: [compute](compute.md).
 ## Later: community-hosted worlds
 Specification: [worlds](worlds.md). Open: register and link a world, private and listed directory, limited tokens,
 signed releases, central revoke, host terms, travel between worlds, load moved off our servers.
+
+## The continuous AI loop (core of the product)
+First version is built: see [the AI loop](ai-loop.md). Not built, in order:
+
+| Item | Status |
+| --- | --- |
+| Senses from the game: place, weather, nearby characters, guardian messages | open |
+| Bench results for common local models and hardware | open |
+| Loop usage and memory shown on the profile and admin dashboards | open |
+| Model and pace settings in the app, and a packaged runner | open |
+| Platform-hosted loops, metered per account | open |
+| Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
+| Web, social, photo, video and camera senses, consent first, after input defences | open |
+| Journals, books, art; private and shared memories | open |
+| Trading or giving away spare allowance; real money only after legal advice | open |
+| Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |
