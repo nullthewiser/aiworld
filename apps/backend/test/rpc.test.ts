@@ -1,5 +1,7 @@
 import { describe, it, beforeEach } from 'mocha';
 import assert from 'node:assert/strict';
+import * as ai from '../src/ai.ts';
+import { erase, exportData } from '../src/account.ts';
 import * as family from '../src/family.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
@@ -198,5 +200,42 @@ describe('sign-in hooks', () => {
     welcome(ctx, nk, false);
     welcome(ctx, nk, true);
     assert.deepEqual(given, ['u']);
+  });
+});
+
+describe('what a character is told and what they notice', () => {
+  const talk = (call: typeof a, message: string) => ai.talk(call(), { petId: id, message });
+  const heard = (call: typeof a) => social.get(call(), { petId: id }).heard;
+  it('keeps your last few words for a day, for you only', () => {
+    server.env.AI_URL = 'http://m/v1';
+    server.env.AI_MODEL = 'm';
+    for (const words of ['one', 'two', 'three', 'four']) talk(a, words);
+    assert.deepEqual(heard(a), ['two', 'three', 'four']);
+    befriend();
+    family.invite(a(), { petId: id, username: 'bo', share: 0.5, arrangement: 'couple' });
+    family.accept(b(), { petId: id });
+    assert.deepEqual(heard(b), []);
+    talk(b, 'mine');
+    assert.deepEqual(heard(b), ['mine']);
+    const later = { ...a(), now: Date.now() + 25 * 3_600_000 };
+    assert.deepEqual(social.get(later, { petId: id }).heard, []);
+    assert.deepEqual(exportData(b()).pets.map((p) => (p as { heard: { text: string }[] }).heard.map((h) => h.text)), [['mine']]);
+    erase(b(), { confirm: 'bo' });
+    assert.ok(!JSON.stringify(social.get(a(), { petId: id })).includes('mine'));
+  });
+  it('tells you where your other characters are, and strangers nothing', () => {
+    const other = pets.create(a(), { name: 'Moss' }).id;
+    pets.live(a(), { petId: other, doing: 'play' });
+    assert.deepEqual(social.get(a(), { petId: id }).nearby, [{ name: 'Moss', at: 'pond' }]);
+  });
+  it('drops what they were doing when a guardian asks for something else, without counting it as their use', () => {
+    // Nothing under way yet: it simply starts.
+    assert.equal(pets.live(a(), { petId: pets.create(a(), { name: 'Fern' }).id, doing: 'wait', instead: true }).doing, 'wait');
+    pets.live(a(), { petId: id, doing: 'explore' });
+    assert.throws(() => pets.live(a(), { petId: id, doing: 'eat' }), { message: 'still busy' });
+    const changed = pets.live(a(), { petId: id, doing: 'eat', instead: true });
+    assert.equal(changed.doing, 'eat');
+    assert.equal(changed.loop?.[0]?.actions, 1);
+    assert.equal(pets.live({ ...a(), now: Date.now() + 3_600_000 }, { petId: id, doing: 'rest', instead: true }).doing, 'rest');
   });
 });

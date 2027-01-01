@@ -54,6 +54,11 @@ test('plays alone: create, care, shop, talk and set their loop', async ({ page }
   await page.getByLabel('Say something to Willow').fill('hello');
   await page.getByRole('button', { name: 'Say' }).click();
   await expect(page.getByText('Willow: Hello from the local model')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What they remember' })).toBeVisible();
+  await page.getByRole('button', { name: 'Explore' }).click();
+  await expect(page.getByText('Right now: exploring.')).toBeVisible();
+  await page.getByRole('button', { name: 'Eat', exact: true }).click();
+  await expect(page.getByText('Right now: eating.')).toBeVisible();
   await page.getByRole('button', { name: 'Save loop settings' }).click();
   await page.getByRole('button', { name: 'Treat for 10' }).click();
   await expect(page.getByRole('banner')).toContainText('45 coins');

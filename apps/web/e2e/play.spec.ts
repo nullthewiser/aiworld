@@ -49,7 +49,7 @@ test('my pet can be cared for and put to work, and refusals are explained', asyn
   const calls = await gateway(page);
   await open(page, 'My pets');
   await expect(page.getByRole('heading', { name: 'Willow' })).toBeVisible();
-  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByRole('button', { name: 'Chores' }).click();
   await expect(page.getByRole('status')).toHaveText('Earned 5 coins.');
   await page.getByRole('button', { name: 'Toy for 25', exact: true }).click();

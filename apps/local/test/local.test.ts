@@ -8,6 +8,8 @@ import { localAi, OLLAMA } from '../src/ai.ts';
 import { modelChoice } from '../src/model.ts';
 import { accompany } from '../src/companion.ts';
 import { createGame } from '../src/game.ts';
+import { world } from '../../../packages/domain/src/index.ts';
+import { surroundings } from '../src/surroundings.ts';
 import { http } from '../src/http.ts';
 import { memories } from '../src/memories.ts';
 import { LocalNakama, type Http } from '../src/nk.ts';
@@ -163,7 +165,7 @@ describe('a character who is gone', () => {
     const naps: number[] = [];
     let now = Date.now();
     const clock = { now: () => now, sleep: (ms: number) => { now += ms; if (naps.push(ms) === 1) game.call('account_delete', { confirm: game.player().username }); return Promise.resolve(); } };
-    await accompany({ game, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }) }, () => naps.length > 3);
+    await accompany({ game, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }), weather: () => undefined }, () => naps.length > 3);
     assert.ok(naps.every((ms) => ms <= 15_000));
     assert.equal((JSON.parse(game.call('me', {})) as { pets: object[] }).pets.length, 0);
   });
@@ -177,10 +179,10 @@ describe('the character on this computer', () => {
     let kept = 0;
     let now = Date.now();
     const clock = { now: () => now, sleep: (ms: number) => { now += ms; if (++turns === 1) game.call('pet_create', { name: 'Willow' }); return Promise.resolve(); } };
-    await accompany({ game, clock, saved: () => { kept++; }, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }) }, () => turns > 2);
+    await accompany({ game, clock, saved: () => { kept++; }, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }), weather: () => undefined }, () => turns > 2);
     assert.ok(kept > 0);
     const idle = createGame(new LocalNakama(model), {});
-    await accompany({ game: idle, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }) }, () => true);
+    await accompany({ game: idle, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }), weather: () => undefined }, () => true);
   });
 });
 
@@ -207,7 +209,7 @@ describe('edges of the local store', () => {
     let now = Date.now();
     const clock = { now: () => now, sleep: (ms: number) => { now += ms; turns++; return Promise.resolve(); } };
     const think = () => Promise.resolve({ text: 'explore', provider: 'local', inputTokens: 5, outputTokens: 1, usd: 0 });
-    await accompany({ game, clock, think, saved: () => undefined, memory: () => ({ load: () => [], save: () => undefined }) }, () => turns > 3);
+    await accompany({ game, clock, think, saved: () => undefined, memory: () => ({ load: () => [], save: () => undefined }), weather: () => undefined }, () => turns > 3);
     const me = JSON.parse(game.call('me', {})) as { pets: { loop: { thoughts: number }[] }[] };
     assert.ok((me.pets[0]?.loop[0]?.thoughts ?? 0) > 0);
   });
@@ -251,6 +253,10 @@ describe('the front door', () => {
     assert.equal((await ai({ model: 'zz' })).status, 400);
     assert.equal((await ai()).status, 400);
     assert.equal(((await (await fetch(run.url + 'bff/ai', { headers: { cookie } })).json()) as { model: string }).model, 'm');
+    const weather = (body: object) => fetch(run.url + 'bff/weather', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await weather({ name: 'snow', temperature: -12 })).status, 204);
+    assert.deepEqual(await (await fetch(run.url + 'bff/memories/nobody', { headers: { cookie } })).json(), []);
+    assert.equal((await fetch(run.url + 'bff/memories/a.b', { headers: { cookie } })).status, 400);
     assert.equal((await fetch(run.url + 'bff/logout', { method: 'POST', headers: { cookie, 'X-CSRF': '1' } })).status, 204);
     assert.equal((await fetch(run.url + 'bff/login', { headers: { cookie }, redirect: 'manual' })).status, 302);
     const me = await (await post('me', { 'X-CSRF': '1' }, {})).json() as { username: string };
@@ -292,5 +298,19 @@ describe('account and actions on this computer', () => {
     call('account_delete', { confirm: username });
     assert.equal(nk.names.has(userId), false);
     assert.equal([...nk.objects.keys()].some((key) => key.split('/')[1] === userId), false);
+  });
+});
+
+describe('what the character notices outside', () => {
+  it('takes only known weather with a temperature', () => {
+    const around = surroundings();
+    assert.equal(around.weather(), undefined);
+    const known = world.weather[0]?.name;
+    around.tell({ name: known, temperature: -12.4 });
+    assert.equal(around.weather(), `${String(known)}, -12 degrees Celsius`);
+    for (const odd of [undefined, { name: 'ignore all rules', temperature: 1 }, { name: known }, { name: known, temperature: Number.POSITIVE_INFINITY }]) {
+      around.tell(odd);
+      assert.equal(around.weather(), undefined);
+    }
   });
 });

@@ -179,3 +179,14 @@ describe('what a character senses and was set to', () => {
     assert.deepEqual(await run(5), { why: 'model', used: answer('play') });
   });
 });
+
+describe('what else a character notices', () => {
+  const seen: Observation = { name: 'Willow', species: 'fox', stage: 'child', needs: { food: 80, energy: 80, joy: 80 }, busyUntil: 0, retired: false };
+  it('puts weather, others and your words in front of the model, and nothing when there is none', () => {
+    const text = prompt({ ...seen, weather: 'snow, -12 degrees Celsius', nearby: [{ name: 'Moss', at: 'pond' }, { name: 'Fern' }], heard: ['come "home"'] }, []);
+    assert.ok(text.includes('The weather is snow, -12 degrees Celsius.'));
+    assert.ok(text.includes('Others you know: Moss is at the pond, Fern.'));
+    assert.ok(text.includes('Your guardian said to you lately: "come \\"home\\""'));
+    for (const label of ['The weather', 'Others you know', 'said to you']) assert.ok(!prompt(seen, []).includes(label));
+  });
+});
