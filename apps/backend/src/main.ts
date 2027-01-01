@@ -2,6 +2,7 @@
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
 import * as admin from './admin.ts';
 import * as ai from './ai.ts';
+import * as edge from './edge.ts';
 import * as family from './family.ts';
 import * as pets from './pets.ts';
 import * as social from './social.ts';
@@ -39,6 +40,12 @@ function rpcPetWork(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 }
 function rpcPetLive(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_live', { ctx, logger, nk }, payload, pets.live);
+}
+function rpcAdminEdge(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_edge', { ctx, logger, nk }, payload, edge.status);
+}
+function rpcAdminEdgeSet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_edge_set', { ctx, logger, nk }, payload, edge.change);
 }
 function rpcShopBuy(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('shop_buy', { ctx, logger, nk }, payload, pets.buy);
@@ -160,6 +167,8 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('admin_unban', rpcAdminUnban);
   initializer.registerRpc('admin_report_close', rpcAdminReportClose);
   initializer.registerRpc('admin_site', rpcAdminSite);
+  initializer.registerRpc('admin_edge', rpcAdminEdge);
+  initializer.registerRpc('admin_edge_set', rpcAdminEdgeSet);
   initializer.registerRtBefore('ChannelJoin', noChat);
   initializer.registerBeforeAuthenticateCustom(beforeCustom);
   initializer.registerAfterAuthenticateCustom(afterAuth);

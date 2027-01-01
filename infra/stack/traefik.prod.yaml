@@ -1,6 +1,7 @@
 http:
   routers:
     secure: { rule: 'Host(`{{ env "DOMAIN" }}`)', service: gateway, entryPoints: [secure], tls: { certResolver: le } }
+    admin: { rule: 'Host(`admin.{{ env "DOMAIN" }}`)', service: gateway, entryPoints: [secure], tls: { certResolver: le } }
   services:
     gateway: { loadBalancer: { servers: [{ url: "https://gateway:8443" }], passHostHeader: true, serversTransport: mesh } }
   serversTransports:

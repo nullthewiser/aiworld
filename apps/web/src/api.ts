@@ -18,6 +18,13 @@ export const hasGateway = () => (behindGateway ??= fetch('bff/user')
   .then((res) => res.ok && (res.headers.get('content-type')?.includes('json') ?? false))
   .catch(() => false));
 
+/** Whether this address is the one the staff screen lives on. The server enforces it either way. */
+export async function staffHere(): Promise<boolean> {
+  if (!await hasGateway()) return true;
+  const user = await (await fetch('bff/user')).json() as { staffHere?: boolean };
+  return user.staffHere !== false;
+}
+
 async function viaGateway(id: string, input: object): Promise<unknown> {
   const res = await fetch('bff/rpc/' + id, { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
   if (res.status === 401) throw new SignInNeeded();

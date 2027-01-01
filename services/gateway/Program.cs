@@ -8,6 +8,7 @@ var mtls = builder.AddMtls();
 var options = GatewayOptions.From(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddSignIn(options, mtls);
 builder.Services.AddBackends(options, mtls);
+builder.Services.AddAdminPortal(options);
 
 var app = builder.Build();
 app.UseForwardedHeaders();
@@ -24,6 +25,7 @@ app.Use((http, next) =>
 app.UseDefaultFiles();
 app.UseStaticFiles(Caching.Files());
 app.UsePrivateResponses();
+app.UseAdminPortal(options);
 app.UseRouting();
 app.UseAuthentication();
 app.UseRateLimiter();

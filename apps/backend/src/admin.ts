@@ -5,13 +5,13 @@ import { SYSTEM, userId, type Call } from './store.ts';
 
 const HOUR = game.HOUR;
 
-function need(call: Call, deed: game.Deed, thing: game.Thing): game.Role {
+export function need(call: Call, deed: game.Deed, thing: game.Thing): game.Role {
   const role = roleOf(call, call.userId);
   if (!game.abilityFor(role).can(deed, thing)) throw Error('your role does not allow this');
   return role;
 }
 
-function audit({ nk, username, now }: Call, action: string, target: string): void {
+export function audit({ nk, username, now }: Call, action: string, target: string): void {
   nk.storageWrite([record('audit', `${now}-${nk.uuidv4()}`, { at: now, by: username, action, target })]);
 }
 

@@ -40,6 +40,7 @@ nav:
       - Local stack: stack.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md
+      - Admin portal and Cloudflare: cloudflare.md
       - Platforms: platforms.md
   - Build:
       - Architecture: architecture.md

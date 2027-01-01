@@ -13,6 +13,11 @@ static class GatewayClient
         await scope.ServiceProvider.GetRequiredService<DbContext>().Database.EnsureCreatedAsync();
         var manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
         var client = Describe(options);
+        if (options.AdminUrl is { } admin)
+        {
+            client.RedirectUris.Add(new Uri(admin + "/signin-oidc"));
+            client.PostLogoutRedirectUris.Add(new Uri(admin + "/signout-callback-oidc"));
+        }
         var existing = await manager.FindByClientIdAsync("gateway");
         if (existing is null) await manager.CreateAsync(client); else await manager.UpdateAsync(existing, client);
     }

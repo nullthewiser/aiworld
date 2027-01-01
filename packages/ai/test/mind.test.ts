@@ -1,7 +1,7 @@
 import { describe, it } from 'mocha';
 import assert from 'node:assert/strict';
 import { createPet, mind, liveOn } from '../../domain/src/index.ts';
-import { createMind, habit, type Clock, type Observation, type Step, type World } from '../src/mind.ts';
+import { createMind, habit, prompt, type Clock, type Observation, type Step, type World } from '../src/mind.ts';
 import { remember, sizeOf, type Memory } from '../src/memory.ts';
 import { simulate } from '../src/simulate.ts';
 import { serverWorld } from '../src/worlds.ts';
@@ -68,6 +68,14 @@ describe('a mind', () => {
     await s.subject.live((seen) => { assert.ok(seen instanceof Error); failures++; }, () => failures === 3);
     const first = mind.retrySeconds.first * 1000;
     assert.deepEqual(s.slept, [first, first * 2, first * 4]);
+  });
+});
+
+describe('what a guardian teaches', () => {
+  it('goes into the prompt, within a limit', () => {
+    assert.ok(prompt(calm, [], 'You love ponds.').startsWith('Your guardian taught you: You love ponds.'));
+    assert.ok(prompt(calm, [], 'x'.repeat(10_000)).length < 4500);
+    assert.ok(prompt(calm, []).startsWith('You are Willow'));
   });
 });
 

@@ -5,6 +5,7 @@ import { IonButton, IonInput, IonItem, IonLabel, IonToggle } from '@ionic/vue';
 import { abilityFor, type Overview } from '@creature/domain';
 import StaffPlayer from './StaffPlayer.vue';
 import StaffReports from './StaffReports.vue';
+import EdgePanel from './EdgePanel.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 
@@ -35,6 +36,7 @@ const saveSite = async () => { if (await act('admin_site', { announcement: annou
       <h2>{{ t('staff.banRequests') }}</h2>
       <ion-item v-for="b in overview.banRequests" :key="b.username"><ion-label>{{ b.username }}<p>{{ b.reason }} · {{ b.by }}</p></ion-label></ion-item>
     </template>
+    <EdgePanel v-if="can.can('update', 'Site')" />
     <template v-if="can.can('update', 'Site')">
       <h2>{{ t('staff.site') }}</h2>
       <ion-item><ion-input v-model="announcement" :label="t('staff.announcement')" :maxlength="200" /></ion-item>
