@@ -18,7 +18,7 @@ Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally)
 ## Next: measure, cost, operate
 | Item | State |
 | --- | --- |
-| Developer setup script (PowerShell, with Pester tests) that installs the local tooling | open |
+| Developer setup script (PowerShell, with Pester tests) that installs the local tooling | built; not yet run on Windows |
 | Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | open |
 | Capacity and cost projections per hosting vendor from measured numbers, published; cost alerts per vendor | open |
 | Logging: levels, tenant and correlation ids on every line, central collection, AI traffic through our proxy | partial: levels and per-call server logs |

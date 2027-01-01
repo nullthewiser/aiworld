@@ -2,6 +2,9 @@
 
 Install only what your target needs.
 
+Quickest way: install PowerShell 7, then `pwsh scripts/setup.ps1` (add `-IncludeAi` for Ollama, `-CheckOnly` to only
+look). It installs with winget or Homebrew and lists what Linux users must install by hand.
+
 ## Everyone
 | Tool | Version | Check |
 | --- | --- | --- |
