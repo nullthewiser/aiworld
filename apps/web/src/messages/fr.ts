@@ -1,0 +1,15 @@
+export default {
+  world: 'Monde', create: 'Créer', settings: 'Réglages', map: 'Afficher la vraie carte', animal: 'Animal', person: 'Personne', name: 'Nom', species: 'Espèce', color: 'Couleur', random: 'Au hasard', personality: 'Personnalité au hasard', environment: 'L’éducation façonne la personnalité', save: 'Créer', saved: 'Créé. Les visites et messages restent désactivés jusqu’à votre accord.', offline: 'Le serveur de jeu est inaccessible.', language: 'Langue', units: 'Température', city: 'Ville pour la météo', weather: 'Utiliser la météo locale', trust: 'Confiance', confidence: 'Assurance', kindness: 'Gentillesse', sociability: 'Sociabilité',
+  pets: 'Mes animaux', friends: 'Amis', coins: '{n} pièces', purse: 'Bourse : {n}', noPets: 'Vous n’avez pas encore d’animal. Créez-en un pour commencer.', needSignIn: 'Connectez-vous pour voir vos animaux.', signIn: 'Se connecter',
+  age: '{n} jours', parentFactor: 'Note de soin : {n} sur 1', retired: 'Retiré au jardin du souvenir',
+  need: { food: 'Nourriture', energy: 'Énergie', joy: 'Joie' },
+  stage: { baby: 'Bébé', child: 'Enfant', teen: 'Adolescent', adult: 'Adulte', elder: 'Aîné' },
+  careTitle: 'Soins', care: { visit: 'Dire bonjour', forage: 'Nourrir', play: 'Jouer', teach: 'Enseigner', comfort: 'Réconforter', scold: 'Gronder' }, enough: 'C’est assez pour aujourd’hui.',
+  jobsTitle: 'Métiers', job: { chores: 'Corvées', delivery: 'Livraison', builder: 'Bâtisseur', stories: 'Conteur' }, noJobs: 'Trop jeune pour travailler.', earned: '{n} pièces gagnées.',
+  shopTitle: 'Boutique', item: { treat: 'Friandise', toy: 'Jouet', book: 'Livre' }, buy: '{item} pour {n}', fromPurse: '{item} avec la bourse',
+  privacyTitle: 'Confidentialité', visits: 'Qui peut visiter', visitsLevel: { nobody: 'Personne', friends: 'Les amis', anyone: 'Tout le monde' }, gestures: 'Les amis peuvent envoyer des gestes', meet: 'Peut rencontrer d’autres animaux', waiting: 'En attente de l’accord des autres responsables.',
+  familyTitle: 'Famille', invite: 'Inviter à partager', friend: 'Ami', share: 'Sa part des soins', arrangement: 'Organisation', couple: 'Couple', coParents: 'Coparents', send: 'Envoyer l’invitation', sent: 'Invitation envoyée.', leave: 'Ne plus être responsable',
+  code: 'Votre code ami : {code}', addFriend: 'Ajouter un ami par code', add: 'Ajouter', requestSent: 'Demande envoyée', wantsYou: 'Demande à être votre ami', accept: 'Accepter', block: 'Bloquer', blocked: 'Bloqué', remove: 'Retirer', noFriends: 'Pas encore d’amis.',
+  invitesTitle: 'Invitations', inviteFrom: '{from} vous invite à élever {pet}', seePets: 'Voir ses animaux', nothingOpen: 'Rien ne vous est ouvert.', visit: 'Visiter', gesture: { wave: 'Saluer', compliment: 'Complimenter', encourage: 'Encourager' }, introduce: 'Présenter mon {pet}', done: 'C’est fait.', alreadyToday: 'Déjà fait aujourd’hui.',
+  boardTitle: 'Classement', showMe: 'M’afficher dans le classement',
+};

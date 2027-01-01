@@ -1,30 +1,26 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { createAvatar } from '@dicebear/core';
 import * as openPeeps from '@dicebear/open-peeps';
 import { IonButton, IonInput, IonItem, IonRange, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { game, type Design } from '@creature/domain';
-import { createPet, Refused, SignInNeeded } from './api';
+import { act, store } from './store';
 
 const { t } = useI18n();
 const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
 const [min, max] = game.pet.natureRange;
-const form = reactive({ name: '', kind: 'animal' as 'animal' | 'person', species: '', color: '#6b4226', randomTraits: true, environment: true, traits: { trust: 50, confidence: 50, kindness: 50, sociability: 50 } });
-const status = ref('');
+interface Form { name: string; kind: NonNullable<Design['kind']>; species: string; color: string; randomTraits: boolean; environment: boolean; traits: Record<typeof traits[number], number> }
+const blank: Form = { name: '', kind: 'animal', species: '', color: '#6b4226', randomTraits: true, environment: true, traits: { trust: 50, confidence: 50, kindness: 50, sociability: 50 } };
+const form = reactive(blank);
 const portrait = computed(() => createAvatar(openPeeps, { seed: form.name || 'friend', backgroundColor: [form.color.slice(1)] }).toDataUri());
 
 async function save() {
   const design: Design = { kind: form.kind, color: form.color, environment: form.environment };
   if (form.species) design.species = form.species;
   if (!form.randomTraits) design.traits = { ...form.traits };
-  try {
-    await createPet(form.name, design);
-    status.value = t('saved');
-  } catch (e) {
-    if (e instanceof SignInNeeded) location.assign('bff/login');
-    else status.value = e instanceof Refused ? e.message : t('offline');
-  }
+  await act('pet_create', { name: form.name, design }, t('saved'));
+  if (store.signedOut) location.assign('bff/login');
 }
 </script>
 
@@ -50,5 +46,4 @@ async function save() {
   </template>
   <ion-item><ion-toggle v-model="form.environment">{{ t('environment') }}</ion-toggle></ion-item>
   <ion-button expand="block" @click="save">{{ t('save') }}</ion-button>
-  <p role="status">{{ status }}</p>
 </template>

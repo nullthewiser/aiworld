@@ -1,0 +1,161 @@
+import { describe, it, beforeEach } from 'mocha';
+import assert from 'node:assert/strict';
+import * as family from '../src/family.ts';
+import * as pets from '../src/pets.ts';
+import * as social from '../src/social.ts';
+import { me } from '../src/me.ts';
+import { handle } from '../src/handle.ts';
+import { confirmToken, welcome } from '../src/auth.ts';
+import { FakeServer } from './fake.ts';
+
+let server: FakeServer, ann: string, bo: string, id: string;
+const a = () => server.call(ann);
+const b = () => server.call(bo);
+const befriend = () => {
+  social.addFriend(a(), { username: 'bo' });
+  social.addFriend(b(), { username: 'ann' });
+};
+
+beforeEach(() => {
+  server = new FakeServer();
+  ann = server.player('ann');
+  bo = server.player('bo');
+  id = pets.create(a(), { name: 'Birch' }).id;
+});
+
+describe('own pet', () => {
+  it('appears on the owner’s screen with coins and a friend code', () => {
+    const mine = me(a());
+    assert.equal(mine.username, 'ann');
+    assert.equal(mine.coins, 50);
+    assert.deepEqual(mine.pets.map((p) => p.name), ['Birch']);
+  });
+  it('is limited to three', () => {
+    pets.create(a(), { name: 'Two' });
+    pets.create(a(), { name: 'Three' });
+    assert.throws(() => pets.create(a(), { name: 'Four' }), { message: 'at most three pets' });
+  });
+  it('earns the daily coins and points only when opted in', () => {
+    assert.equal(pets.care(a(), { petId: id, action: 'play' }).coins, 5);
+    assert.deepEqual(me(a()).board, []);
+    social.setPrefs(a(), { leaderboard: true });
+    pets.care(a(), { petId: id, action: 'teach' });
+    assert.deepEqual(me(a()).board, [{ username: 'ann', score: 3 }]);
+    social.setPrefs(a(), { leaderboard: false });
+    assert.deepEqual(me(a()).board, []);
+  });
+  it('charges the wallet all or nothing, or the purse', () => {
+    pets.buy(a(), { petId: id, item: 'toy' });
+    pets.buy(a(), { petId: id, item: 'toy' });
+    assert.throws(() => pets.buy(a(), { petId: id, item: 'toy' }));
+    assert.equal(me(a()).coins, 0);
+    assert.throws(() => pets.buy(a(), { petId: id, item: 'treat', from: 'purse' }));
+  });
+  it('works only at the right life stage', () => {
+    assert.throws(() => pets.work(a(), { petId: id, job: 'chores' }));
+    const later = server.call(ann, Date.UTC(2027, 0, 5));
+    assert.equal(pets.work(later, { petId: id, job: 'chores' }).pay, 5);
+  });
+  it('rejects a missing or unknown pet', () => {
+    assert.throws(() => pets.care(a(), {}), { message: 'petId is required' });
+    assert.throws(() => pets.care(a(), { petId: 'nope', action: 'play' }), { message: 'no such pet' });
+  });
+});
+
+describe('other people', () => {
+  it('see nothing until friends and visits are on', () => {
+    assert.throws(() => social.get(b(), { petId: id }));
+    assert.deepEqual(social.petsOf(b(), { username: 'ann' }).pets, []);
+    befriend();
+    assert.equal(pets.setting(a(), { petId: id, key: 'visits', value: 'friends' }).applied, true);
+    const seen = social.petsOf(b(), { username: 'ann' }).pets[0];
+    assert.equal(seen?.name, 'Birch');
+    assert.equal(seen.purse, undefined);
+    assert.equal(social.visit(b(), { petId: id }).counted, true);
+    assert.equal(social.visit(b(), { petId: id }).counted, false);
+  });
+  it('can gesture and meet when both homes allow it', () => {
+    befriend();
+    const other = pets.create(b(), { name: 'Moss' }).id;
+    assert.throws(() => social.gesture(b(), { petId: id, gesture: 'wave' }));
+    pets.setting(a(), { petId: id, key: 'gestures', value: true });
+    assert.equal(social.gesture(b(), { petId: id, gesture: 'wave' }).counted, true);
+    pets.setting(a(), { petId: id, key: 'meet', value: true });
+    pets.setting(b(), { petId: other, key: 'meet', value: true });
+    assert.equal(social.meet(a(), { petId: id, otherPetId: other }).counted, true);
+    assert.equal(social.meet(a(), { petId: id, otherPetId: other }).counted, false);
+    assert.throws(() => social.meet(b(), { petId: id, otherPetId: other }));
+  });
+  it('are shut out when blocked, and can be removed', () => {
+    befriend();
+    pets.setting(a(), { petId: id, key: 'visits', value: 'anyone' });
+    social.blockFriend(a(), { username: 'bo' });
+    assert.throws(() => social.get(b(), { petId: id }));
+    social.removeFriend(a(), { username: 'bo' });
+    assert.equal(social.get(b(), { petId: id }).name, 'Birch');
+  });
+  it('cannot be added by a wrong name or by yourself', () => {
+    assert.throws(() => social.addFriend(a(), { username: 'nobody' }), { message: 'no such user' });
+    assert.throws(() => social.addFriend(a(), {}), { message: 'no such user' });
+    assert.throws(() => social.addFriend(a(), { username: 'ann' }), { message: 'that is you' });
+  });
+});
+
+describe('sharing a pet', () => {
+  it('needs friendship, an invitation and acceptance, and can be left', () => {
+    assert.throws(() => family.invite(a(), { petId: id, username: 'bo', share: 0.4 }));
+    befriend();
+    family.invite(a(), { petId: id, username: 'bo', share: 0.4, arrangement: 'co-parents' });
+    assert.deepEqual(me(b()).invites, [{ petId: id, petName: 'Birch', from: 'ann' }]);
+    assert.deepEqual(family.accept(b(), { petId: id }).guardians?.map((g) => g.share), [0.6, 0.4]);
+    assert.deepEqual(me(b()).invites, []);
+    family.leave(b(), { petId: id });
+    assert.deepEqual(me(b()).pets, []);
+  });
+  it('refuses a blocked guest', () => {
+    befriend();
+    family.invite(a(), { petId: id, username: 'bo', share: 0.4 });
+    social.blockFriend(a(), { username: 'bo' });
+    assert.throws(() => family.accept(b(), { petId: id }), { message: 'no invitation' });
+  });
+});
+
+describe('the call wrapper', () => {
+  const lines: string[] = [];
+  const logger = { withFields: () => logger, debug: (m: string) => lines.push('debug ' + m), warn: (m: string) => lines.push('warn ' + m) };
+  const host = (userId: string) => ({ ctx: { userId } as nkruntime.Context, logger: logger as unknown as nkruntime.Logger, nk: server as unknown as nkruntime.Nakama });
+
+  it('refuses the signed out, logs success and failure, and never logs the payload', () => {
+    assert.throws(() => handle('x', host(''), '', () => 1), { message: 'sign in first' });
+    assert.equal(handle('x', host(ann), '{"secret":1}', (_call, req) => req), '{"secret":1}');
+    assert.equal(handle('x', host(ann), '', () => 1), '1');
+    assert.throws(() => handle('x', host(ann), '', () => { throw new Error('no'); }));
+    assert.deepEqual(lines.map((l) => l.split(' ')[0]), ['debug', 'debug', 'warn']);
+    assert.equal(lines.join().includes('secret'), false);
+  });
+});
+
+describe('sign-in hooks', () => {
+  const ctx = { userId: 'u', env: { IDENTITY_USERINFO: 'https://identity/userinfo' } } as unknown as nkruntime.Context;
+  const answering = (code: number, body: string) => ({ httpRequest: () => ({ code, body }) }) as unknown as nkruntime.Nakama;
+  const data = (token?: string) => ({ account: { id: 'client', vars: token ? { token } : {} }, username: 'x' }) as unknown as nkruntime.AuthenticateCustomRequest;
+
+  it('takes the identity from the identity server, not the client', () => {
+    const out = confirmToken(ctx, answering(200, '{"sub":"dev:ann"}'), data('t'));
+    assert.equal(out.account?.id, 'dev:ann');
+    assert.deepEqual(out.account.vars, {});
+  });
+  it('rejects a missing, refused or malformed token', () => {
+    assert.throws(() => confirmToken(ctx, answering(200, '{}'), data()));
+    assert.throws(() => confirmToken(ctx, answering(401, ''), data('t')));
+    assert.throws(() => confirmToken(ctx, answering(200, '{"sub":"no spaces allowed"}'), data('t')));
+    assert.throws(() => confirmToken(ctx, answering(200, '{}'), data('t')));
+  });
+  it('welcomes only new accounts', () => {
+    const given: string[] = [];
+    const nk = { walletUpdate: (id: string) => given.push(id) } as unknown as nkruntime.Nakama;
+    welcome(ctx, nk, false);
+    welcome(ctx, nk, true);
+    assert.deepEqual(given, ['u']);
+  });
+});

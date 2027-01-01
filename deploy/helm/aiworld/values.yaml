@@ -6,6 +6,9 @@ publicUrl: http://localhost:8080
 devLogin: false
 # ASP.NET environment. Production needs HTTPS and signingSecret.
 environment: Development
+# Verbosity: debug, info, warn or error for the game server; .NET level names for the services.
+logLevel: info
+dotnetLogLevel: Information
 # Secret with signing.p12 and encryption.p12, required in Production.
 signingSecret: ""
 images:

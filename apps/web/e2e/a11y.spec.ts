@@ -8,7 +8,7 @@ for (const screen of ['World', 'Create', 'Settings']) {
     await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     await page.goto('/');
     await expect(page.getByText('Birch the beaver')).toBeVisible();
-    if (screen !== 'World') await page.getByText(screen, { exact: true }).click();
+    await page.getByText(screen, { exact: true }).first().click();
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(violations.map((v) => ({ id: v.id, help: v.help, targets: v.nodes.map((n) => n.target.join(' ')) }))).toEqual([]);
   });

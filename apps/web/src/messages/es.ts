@@ -1,0 +1,15 @@
+export default {
+  world: 'Mundo', create: 'Crear', settings: 'Ajustes', map: 'Ver el mapa real', animal: 'Animal', person: 'Persona', name: 'Nombre', species: 'Especie', color: 'Color', random: 'Al azar', personality: 'Personalidad al azar', environment: 'La crianza moldea la personalidad', save: 'Crear', saved: 'Creado. Las visitas y mensajes están desactivados hasta que los actives.', offline: 'No se puede conectar con el servidor del juego.', language: 'Idioma', units: 'Temperatura', city: 'Ciudad del clima', weather: 'Usar el clima local', trust: 'Confianza', confidence: 'Seguridad', kindness: 'Amabilidad', sociability: 'Sociabilidad',
+  pets: 'Mis mascotas', friends: 'Amigos', coins: '{n} monedas', purse: 'Bolsa: {n}', noPets: 'Aún no tienes mascota. Crea una para empezar.', needSignIn: 'Inicia sesión para ver tus mascotas.', signIn: 'Iniciar sesión',
+  age: '{n} días', parentFactor: 'Puntuación de cuidado: {n} de 1', retired: 'Retirado al jardín del recuerdo',
+  need: { food: 'Comida', energy: 'Energía', joy: 'Alegría' },
+  stage: { baby: 'Bebé', child: 'Niño', teen: 'Adolescente', adult: 'Adulto', elder: 'Anciano' },
+  careTitle: 'Cuidado', care: { visit: 'Saludar', forage: 'Alimentar', play: 'Jugar', teach: 'Enseñar', comfort: 'Consolar', scold: 'Regañar' }, enough: 'Ya es suficiente por hoy.',
+  jobsTitle: 'Trabajos', job: { chores: 'Tareas', delivery: 'Reparto', builder: 'Constructor', stories: 'Cuentacuentos' }, noJobs: 'Demasiado joven para trabajar.', earned: 'Ganaste {n} monedas.',
+  shopTitle: 'Tienda', item: { treat: 'Premio', toy: 'Juguete', book: 'Libro' }, buy: '{item} por {n}', fromPurse: '{item} con la bolsa',
+  privacyTitle: 'Privacidad', visits: 'Quién puede visitar', visitsLevel: { nobody: 'Nadie', friends: 'Amigos', anyone: 'Cualquiera' }, gestures: 'Los amigos pueden enviar gestos', meet: 'Puede conocer otras mascotas', waiting: 'Esperando el acuerdo de los otros responsables.',
+  familyTitle: 'Familia', invite: 'Invitar a compartir', friend: 'Amigo', share: 'Su parte del cuidado', arrangement: 'Acuerdo', couple: 'Pareja', coParents: 'Copadres', send: 'Enviar invitación', sent: 'Invitación enviada.', leave: 'Dejar de ser responsable',
+  code: 'Tu código de amigo: {code}', addFriend: 'Añadir un amigo por código', add: 'Añadir', requestSent: 'Solicitud enviada', wantsYou: 'Quiere ser tu amigo', accept: 'Aceptar', block: 'Bloquear', blocked: 'Bloqueado', remove: 'Quitar', noFriends: 'Aún no hay amigos.',
+  invitesTitle: 'Invitaciones', inviteFrom: '{from} te invita a criar a {pet}', seePets: 'Ver sus mascotas', nothingOpen: 'No hay nada abierto para ti.', visit: 'Visitar', gesture: { wave: 'Saludar', compliment: 'Halagar', encourage: 'Animar' }, introduce: 'Presentar a mi {pet}', done: 'Hecho.', alreadyToday: 'Ya hecho hoy.',
+  boardTitle: 'Clasificación', showMe: 'Mostrarme en la clasificación',
+};
