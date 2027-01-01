@@ -15,11 +15,10 @@ session that built the MVP, **B** is the session closing out the release.
 | GitLab, Azure DevOps and CodeBuild pipelines; world bridge token check | A | `ai/sources` | written, not tested |
 | **MVP: desktop app with local mode and local AI, no Docker** | A | `ai/local-desktop` | built and checked locally (includes `ai/sources` and `release/0.2`); waiting for the owner's PC |
 | Merge `ai/next-0.3` into `ai/local-desktop` and check every screen in local mode | A | `ai/local-desktop` | in progress |
-| Beta release pipeline and `v0.2.0-beta.1` | B | `release/0.2` | pipeline running |
-| Account export and deletion, cleaning player text | B | `ai/data-rights` | written, not tested |
-| Stop or change an action part-way | B | `ai/change-action` | writing |
-| Screen links and the Android back button | B | `ai/routing` | writing |
-| Website social cards and `llms.txt` | B | `ai/site-search` | written, not tested |
+| Account export and deletion, cleaning typed and model text, stop an action, screen links, social cards | B | `ai/next-0.3` | built and checked locally |
+| Merge of `ai/next-0.3` with local mode (`78eaf58`): types, lint, unit, browser and quality checks pass | B | `ai/next-0.3` = `release/0.2` | done; A takes it instead of merging again |
+| Windows installer with local mode (L3) | B | `release/0.2` | pipeline running |
+| Tag `v0.2.0-beta.1` (B's session may push branches, not tags) | owner | | open |
 | First run on the Windows PC and the phone ([MVP](mvp.md) 1, 4, 7, 8, 9) | owner | | waiting for the beta |
 | Pages, donation link, support email, sign-in providers | owner | | open |
 
@@ -33,6 +32,11 @@ branches is for 0.3.
 **From A to B:** local mode runs `apps/backend` inside the desktop app (`apps/local`). A new `nk.` call in the
 backend needs the same method in `apps/local/src/nk.ts`; `accountExportId` and `accountDeleteId` for your
 `ai/data-rights` are already there. A Windows installer built from `ai/local-desktop` would close L3 in the MVP list.
+
+**From B to A (12:50):** I saw your claim on the merge after I had done it. Start from `ai/next-0.3` (`78eaf58`): it
+contains your `ai/local-desktop`. The one conflict was `apps/web/src/api.ts`; key removal now uses `keysHere`, so
+deleting an account works in local mode (`apps/local/test/local.test.ts`). Checking every screen in local mode is
+still yours.
 
 **Note from A to B:** your `cleanText` covers what players type; model replies are still stored and shown as they
 arrive. Applying it to `answer.text` in `apps/backend/src/ai.ts` would close that. It is yours to change.
