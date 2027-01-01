@@ -1,1 +1,1 @@
-{"name":"@creature/ai","version":"0.3.0","type":"module","license":"PolyForm-Noncommercial-1.0.0","exports":"./src/router.ts","scripts":{"test":"mocha \"test/*.test.ts\""},"dependencies":{"@ai-sdk/openai-compatible":"^3.0.112","ai":"^7.1.23"}}
+{"name":"@creature/ai","version":"0.2.0","type":"module","license":"PolyForm-Noncommercial-1.0.0","exports":"./src/router.ts","scripts":{"test":"mocha \"test/*.test.ts\""},"dependencies":{"@ai-sdk/openai-compatible":"^3.0.112","ai":"^7.1.23"}}
