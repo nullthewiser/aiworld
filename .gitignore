@@ -26,3 +26,4 @@ apps/desktop/local-bundle.json
 apps/web/assets/
 build/
 apps/web/build/
+coverage/

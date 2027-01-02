@@ -5,7 +5,7 @@ import { createRouter, type Answer, type Provider, type Router } from './router.
 import { simulate } from './simulate.ts';
 
 export interface EvalConfig { maxUsd: number; maxCalls: number; models: Provider[] }
-export interface Case { task: string; expect: string[] }
+interface Case { task: string; expect: string[] }
 /** files: what is being judged. cases: questions about it. live: run the character's loop for this long. */
 export interface Suite { files: string[]; cases?: Case[]; live?: { hours: number; thoughtsPerHour: number } }
 /** What each suite last passed with. */
@@ -13,7 +13,7 @@ export type Lock = Record<string, { sha: string; model: string; date: string }>;
 
 export const digest = (contents: readonly string[]): string => createHash('sha256').update(contents.join('\0').replaceAll('\r\n', '\n')).digest('hex');
 
-export const isPaid = (p: Provider): boolean => p.inputPerM + p.outputPerM > 0;
+const isPaid = (p: Provider): boolean => p.inputPerM + p.outputPerM > 0;
 
 /** Only pinned models are allowed, and paid ones only with AI_PAID=1. */
 export function chooseModel(config: EvalConfig, name: string, env: Record<string, string | undefined>): Provider {

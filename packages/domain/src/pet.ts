@@ -30,7 +30,7 @@ export interface Pace { thoughtsPerHour: number; memoryBytes: number; notes: str
 /** What a day of their loop used, as reported by whoever runs it. */
 export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number }
 /** Something a guardian said to them lately. */
-export interface Heard { at: number; by: string; text: string }
+interface Heard { at: number; by: string; text: string }
 export interface Pet {
   heard?: Heard[];
   kind: 'animal' | 'person'; species: string; color: string; environment: boolean;
@@ -51,7 +51,7 @@ export class RuleError extends Error {
   constructor(message: string) { super(message); Object.setPrototypeOf(this, RuleError.prototype); }
 }
 
-export const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
+const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
 /** Rule data that must exist; a missing entry is a broken rules file. */
 export function must<T>(value: T | undefined): T {
   if (value === undefined) throw new Error('missing rule data');
@@ -70,7 +70,7 @@ export const actions: Record<string, Action> = game.actions;
 export const items: Record<string, Effect & { price: number }> = game.items;
 export const jobs: Record<string, Job> = game.jobs;
 export const gestures: Record<string, Effect> = game.social.gestures;
-export const hourly: Record<string, { change: number; floor?: number }> = game.time.hourly;
+const hourly: Record<string, { change: number; floor?: number }> = game.time.hourly;
 export const settingLevels: Record<string, unknown[]> = policies.settings;
 export const holds = (rule: object, facts: object): boolean => Boolean(jsonLogic.apply(rule, facts));
 export const own = (table: object, key: string) => Object.prototype.hasOwnProperty.call(table, key);
