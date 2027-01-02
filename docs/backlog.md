@@ -16,9 +16,9 @@ step-by-step guides in [setup](setup/index.md).
 | Open items | Count |
 | --- | --- |
 | Ready to build now | 116 |
-| Needs you | 44 |
+| Needs you | 43 |
 | Needs Docker | 16 |
-| Waits on another item | 21 |
+| Waits on another item | 22 |
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -369,7 +369,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | The player or server owner chooses from the providers that work in their country and currency | open, after: payment adapter |
 | Shared payment package (Stripe and PayPal, .NET) in the private packages repository | source done |
 | List of shared packages this project references, with build links | built |
-| Replace the built-in Stripe adapter with the shared TypeScript package | open, needs you: make the payments package public |
+| Replace the built-in Stripe adapter with the shared library | open, after: direct charges in the library, and a payment service for Nakama |
 | Direct charges with no fee, and a real Alipay adapter, in the shared package | open, ready |
 | Hourly contracts and attachments | open, ready |
 | Age limit, terms and legal review before real money | open: a person must do this |
