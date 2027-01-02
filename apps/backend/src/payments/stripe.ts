@@ -31,19 +31,18 @@ function ask(call: Call, path: string, args: unknown[]): unknown {
 }
 
 // The service answers 200 with succeeded false when Stripe says no.
-function done<T extends { succeeded?: boolean }>(answer: unknown): T {
-  const result = answer as T;
-  if (!result.succeeded) throw Error('the payment provider refused the request');
-  return result;
+function done(answer: unknown): unknown {
+  if (!(answer as { succeeded?: boolean }).succeeded) throw Error('the payment provider refused the request');
+  return answer;
 }
 
 function onboard(call: Call, existing?: string): { account: string; url: string } {
-  const account = existing ?? done<{ succeeded: boolean; connectedAccountId: string }>(ask(call, '/v1/stripe/createConnectedAccount', [{
+  const account = existing ?? (done(ask(call, '/v1/stripe/createConnectedAccount', [{
     tenantId: call.userId, businessName: '', country: '', defaultCurrency: '', email: '', feeModel: '',
     platformFeePercent: 0, idempotencyKey: 'account-' + call.userId,
-  }])).connectedAccountId;
+  }])) as { connectedAccountId: string }).connectedAccountId;
   const back = String(call.env.MARKET_RETURN_URL);
-  const { url } = done<{ succeeded: boolean; url: string }>(ask(call, '/v1/stripe/createOnboardingLink', [account, back, back]));
+  const { url } = done(ask(call, '/v1/stripe/createOnboardingLink', [account, back, back])) as { url: string };
   return { account, url };
 }
 
