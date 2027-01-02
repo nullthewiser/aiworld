@@ -26,7 +26,8 @@ describe('screen log', () => {
     for (let i = 0; i < 3; i++) log.warn('net', 'refused key sk-abcdefghijklmnopqrstuvwxyz123456\nagain');
     assert.equal(written.length, 1);
     assert.deepEqual([written[0]?.repeats, written[0]?.screen, written[0]?.at], [2, 'world', '1970-01-01T00:00:00.000Z']);
-    assert.doesNotMatch(String(written[0]?.text), /sk-abc|\n/);
+    const text = String(written[0]?.text);
+    assert.deepEqual([text.includes('sk-abc'), text.includes('\n')], [false, false]);
     log.error('net', 'refused');
     log.warn('net', new TypeError('bad'));
     assert.deepEqual(written.slice(1).map((e) => e.text), ['refused', 'TypeError: bad']);

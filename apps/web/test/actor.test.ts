@@ -49,11 +49,12 @@ describe('actor', () => {
   it('keeps the latest look when an earlier model arrives late', async () => {
     const mesh = ball();
     const first = model(), second = model();
-    let release: (body: THREE.Object3D) => void = () => undefined;
-    const a = actor(mesh, (name) => name === 'slow' ? new Promise((done) => { release = done; }) : Promise.resolve(second));
+    const gate = new EventTarget();
+    const slow = new Promise<THREE.Object3D>((done) => { gate.addEventListener('ready', () => { done(first); }); });
+    const a = actor(mesh, (name) => name === 'slow' ? slow : Promise.resolve(second));
     const early = a.wear({ ...look, model: 'slow' });
     await a.wear({ ...look, model: 'quick', idle: 'none', walk: 'none' });
-    release(first);
+    gate.dispatchEvent(new Event('ready'));
     await early;
     assert.deepEqual(mesh.children, [second]);
     a.move(3, 0);

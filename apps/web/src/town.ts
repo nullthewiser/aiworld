@@ -1,5 +1,7 @@
-// The 3D town: three.js draws it, Rapier moves the animal. No Vue here.
+// The 3D town: three.js draws it, Rapier moves the animal. No screens here.
 import * as THREE from 'three';
+import { useEventListener, useGamepad } from '@vueuse/core';
+import { effectScope } from 'vue';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
@@ -15,7 +17,7 @@ import type { Probe } from './perf.ts';
 export interface Place { name: string; x: number; z: number; color: string; model?: string; size?: number }
 /** A ready-made model that only decorates. `turn` is in degrees. */
 export interface Prop { model: string; x: number; z: number; turn?: number; size?: number }
-export type LoadModel = (url: string) => Promise<THREE.Object3D>;
+type LoadModel = (url: string) => Promise<THREE.Object3D>;
 export interface Town {
   setScene: (scene: Scene) => void;
   /** How well each place is known, which wears the ground around it. */
@@ -217,9 +219,8 @@ function shadowed(made: THREE.Object3D) {
 }
 
 // The right stick of a controller turns the view around the town. True while it is turning.
-function turnWithStick(camera: THREE.Camera): boolean {
-  const pads = (globalThis.navigator as Partial<Navigator>).getGamepads?.() ?? [];
-  const stick = pads.find((pad) => pad)?.axes[2] ?? 0;
+function turnWithStick(camera: THREE.Camera, pads: readonly Pick<Gamepad, 'axes'>[]): boolean {
+  const stick = pads[0]?.axes[2] ?? 0;
   // Sticks rarely rest exactly in the middle.
   if (Math.abs(stick) < 0.2) return false;
   camera.position.applyAxisAngle(camera.up, stick * 0.03);
@@ -313,14 +314,17 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   });
   const disposeControls = controls(scene, camera, renderer.domElement, markers, { ...options, changed: time.wake });
   const resized = () => { fit(); time.wake(); };
-  globalThis.addEventListener('resize', resized);
+  const stopResizing = useEventListener(globalThis, 'resize', resized);
+  // Controllers are watched until the town is taken down.
+  const watching = effectScope();
+  const pads = watching.run(() => useGamepad().gamepads);
 
   const step = () => {
     characters.walk(options.places, route);
     world.step();
     weather.animate();
     characters.draw();
-    const turning = turnWithStick(camera);
+    const turning = turnWithStick(camera, pads?.value ?? []);
     return turning || weather.falling() || characters.busy();
   };
   const render = () => {
@@ -338,7 +342,8 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     },
     dispose: () => {
       renderer.setAnimationLoop(null);
-      globalThis.removeEventListener('resize', resized);
+      stopResizing();
+      watching.stop();
       disposeControls();
       free(scene);
       weather.dispose();

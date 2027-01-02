@@ -11,7 +11,7 @@ import { recall, remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
 /** What else they can notice; each is left out when there is nothing to tell. */
-export interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
+interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
 export interface Observation extends Senses { name: string; species: string; stage: string; manners?: string[]; leaning?: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace; loop?: LoopDay[]; familiar?: Record<string, number>; routine?: Doing; told?: string[] }
 export interface World {
   observe(): Promise<Observation>;
@@ -39,7 +39,7 @@ const NEEDS: NeedName[] = ['food', 'energy', 'joy'];
 
 // What they do without thinking, as a behaviour tree in the rules: look after the lowest need, otherwise what they lean towards.
 export function habit(needs: Observation['needs'], leaning?: string): Doing {
-  const lowest = NEEDS.reduce((a, b) => (needs[b] < needs[a] ? b : a));
+  const lowest = NEEDS.reduce<NeedName>((a, b) => (needs[b] < needs[a] ? b : a), 'food');
   let chosen: Doing = 'wait';
   const agent = {
     Lowest: (need: NeedName) => need === lowest && needs[need] < mind.selfCap,
@@ -77,7 +77,8 @@ export function prompt(seen: Observation, memories: readonly Memory[], notes = '
   const recent = recalled ? `${recalled} Do something different from what you just did.` : 'Nothing yet.';
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
-  return guidance(seen, notes) + knows(seen) + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : ''} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
+  const manners = seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : '';
+  return guidance(seen, notes) + knows(seen) + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${manners} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
     `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 

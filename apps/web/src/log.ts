@@ -1,7 +1,7 @@
 // One log for the screens: levels, no secrets, repeats said once, and only as loud as asked.
 import { withoutSecrets } from '@creature/domain';
 
-export const LEVELS = ['debug', 'info', 'warn', 'error'] as const;
+const LEVELS = ['debug', 'info', 'warn', 'error'] as const;
 export type Level = (typeof LEVELS)[number];
 export interface Entry { at: string; level: Level; event: string; text: string; screen: string; repeats: number }
 

@@ -26,7 +26,7 @@ export interface Entry {
 }
 export interface Actor { id: string; name: string; staff: boolean }
 /** An entry as one person may see it, with what they may do to it. */
-export interface Seen { id: string; byName: string; mine: boolean; at: number; status: string; fields: Entry['fields']; counts: Record<string, number>; moves: string[]; result?: string | undefined }
+export interface Seen { id: string; byName: string; mine: boolean; at: number; status: string; fields: Entry['fields']; counts: Record<string, number>; moves: string[]; result?: string }
 
 export const collections = rules.collections as unknown as Record<string, Collection>;
 export const collection = (id: unknown): Collection => pick(collections, String(id), 'collection');
@@ -47,7 +47,8 @@ function chosen(value: unknown, field: Field): string {
   return picked as string;
 }
 
-function read(value: unknown, field: Field, actor: Actor): string | number {
+type Value = string | number;
+function read(value: unknown, field: Field, actor: Actor): Value {
   if (field.type === 'choice') return chosen(value, field);
   if (field.type !== 'number') return words(value, field, actor);
   const [min, max] = [field.min ?? 0, must(field.max)];

@@ -87,9 +87,9 @@ describe('town models', () => {
     gpu.frames(1);
     const { scene } = gpu.seen;
     assert.ok(scene);
-    assert.deepEqual([...read].sort(), ['m/gone', 'm/house']);
+    assert.deepEqual(read.toSorted((a, b) => a.localeCompare(b)), ['m/gone', 'm/house']);
     const props = scene.children.filter((c) => c.type === 'Group').map((c) => [c.position.x, c.position.z, c.scale.x]);
-    assert.deepEqual(props.sort(), [[-1, -2, 1], [1, 2, 3]]);
+    assert.deepEqual(props.toSorted((a, b) => (a[0] ?? 0) - (b[0] ?? 0)), [[-1, -2, 1], [1, 2, 3]]);
     const cones = scene.children.filter(isCone);
     assert.deepEqual(cones.map((c) => [c.material.visible, c.children[0]?.scale.x]), [[false, 2], [true, undefined], [false, 1]]);
     town.dispose();

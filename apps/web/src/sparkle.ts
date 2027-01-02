@@ -12,7 +12,7 @@ export function sparkle(on: THREE.Object3D): { seen: (used: number) => void; dra
   let points: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | undefined;
   const burst = () => {
     if (still()) return;
-    const spread = Array.from({ length: 180 }, (_, i) => (i % 3 === 1 ? Math.random() * 2 : Math.random() * 3 - 1.5));
+    const spread = Array.from({ length: 180 }, (_, i) => (i % 3 === 1 ? THREE.MathUtils.randFloat(0, 2) : THREE.MathUtils.randFloatSpread(3)));
     points ??= new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: '#ffd45c', size: 0.18, transparent: true }));
     points.geometry.setAttribute('position', new THREE.Float32BufferAttribute(spread, 3));
     on.add(points);

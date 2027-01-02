@@ -2,7 +2,7 @@
 import town from '../../../levels/town.json' with { type: 'json' };
 import { withoutSecrets } from './ai.ts';
 import { record } from './events.ts';
-import { limitOn } from './life.ts';
+import { limitOn, whole } from './life.ts';
 import { conditions, encounter } from './surroundings.ts';
 import { journey } from './travel.ts';
 import { isDoing, mind, DOINGS } from './mind.ts';
@@ -70,11 +70,6 @@ export function stopDoing(pet: Pet, userId: string, now: number): void {
   delete pet.busyUntil;
 }
 
-const within = (value: unknown, min: number, max: number, what: string): number => {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${what} must be from ${min} to ${max}`);
-  return value;
-};
-
 const recent = (pet: Pet, now: number) => (pet.heard ?? []).filter((h) => h.at > now - mind.limits.heardHours * HOUR);
 
 /** A guardian's words stay with them for a while, so they can act on what they were told. */
@@ -93,10 +88,10 @@ export function setPace(pet: Pet, userId: string, wanted: Partial<Record<keyof P
   const { notes } = wanted;
   if (typeof notes !== 'string' || notes.length > mind.limits.notes) throw new RuleError(`notes can be up to ${mind.limits.notes} characters`);
   pet.pace = {
-    thoughtsPerHour: within(wanted.thoughtsPerHour, 0, mind.maxThoughtsPerHour, 'thoughts an hour'),
-    memoryBytes: within(wanted.memoryBytes, mind.limits.minMemoryBytes, mind.memoryBytes, 'memory'),
+    thoughtsPerHour: whole(wanted.thoughtsPerHour, 0, mind.maxThoughtsPerHour, 'thoughts an hour'),
+    memoryBytes: whole(wanted.memoryBytes, mind.limits.minMemoryBytes, mind.memoryBytes, 'memory'),
     notes: withoutSecrets(notes),
-    ...(wanted.thoughtsPerDay === undefined ? {} : { thoughtsPerDay: within(wanted.thoughtsPerDay, 0, mind.maxThoughtsPerHour * 24, 'thoughts a day') }),
+    ...(wanted.thoughtsPerDay === undefined ? {} : { thoughtsPerDay: whole(wanted.thoughtsPerDay, 0, mind.maxThoughtsPerHour * 24, 'thoughts a day') }),
   };
   return pet.pace;
 }

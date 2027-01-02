@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { fromTiled, toTiled, townFile, type Scene, type TownFile } from '@creature/domain';
 import { useI18n } from 'vue-i18n';
+import { useIntervalFn, useTimeoutFn } from '@vueuse/core';
 import looks from './characters.json';
 import level from '../../../levels/town.json';
 import { save } from './download.ts';
@@ -78,7 +79,6 @@ let town: Town | undefined;
 const perf = plan(location.search, import.meta.env.VITE_BENCH as string | undefined, settings.perf);
 let recording: ReturnType<typeof session> | undefined;
 let sink: Sink | undefined;
-const timers: ReturnType<typeof setInterval>[] = [];
 async function record(): Promise<ReturnType<typeof session> | undefined> {
   if (!perf.record) return undefined;
   const gpu = chip(document.createElement('canvas'));
@@ -92,20 +92,24 @@ async function record(): Promise<ReturnType<typeof session> | undefined> {
 function saveReport() {
   if (recording) download('aiworld-performance.json', recording.report());
 }
-/** A benchmark walks its own crowd round the town, then writes what it saw. */
+// A benchmark walks its own crowd round the town, then writes what it saw.
+let walk = (): void => undefined;
+const turns = useIntervalFn(() => { walk(); }, 3000, { immediate: false });
+const finish = useTimeoutFn(() => {
+  turns.pause();
+  (window as { aiworldBench?: unknown }).aiworldBench = recording?.finish();
+}, () => perf.seconds * 1000, { immediate: false });
 function bench(run: ReturnType<typeof session>) {
   let turn = 0;
-  const move = () => {
+  walk = () => {
     void town?.setCast(run.characters(turn++).map((c) => ({ ...c, look: (looks as Record<string, Look>)[c.species] })));
   };
-  move();
-  timers.push(setInterval(move, 3000), setTimeout(() => {
-    (window as { aiworldBench?: unknown }).aiworldBench = run.finish();
-    timers.forEach(clearInterval);
-  }, perf.seconds * 1000));
+  walk();
+  turns.resume();
+  finish.start();
 }
 
-const download = (name: string, content: object) => save(name, JSON.stringify(content, null, 2));
+const download = (name: string, content: object) => { save(name, JSON.stringify(content, null, 2)); };
 const current = (): TownFile => ({ places, scenery, ...(ground ? { ground } : {}) });
 
 onMounted(async () => {
@@ -128,7 +132,6 @@ onMounted(async () => {
   }, { immediate: true, deep: true });
 });
 onUnmounted(() => {
-  timers.forEach(clearInterval);
   sendLogsTo(undefined);
   void sink?.stop();
   town?.dispose();

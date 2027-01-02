@@ -52,7 +52,7 @@ describe('things Nakama or a person may leave out', () => {
     const kept = load(a(), id).pet;
     delete kept.diary;
     delete kept.companions;
-    server.storageWrite([petWrite(kept, load(a(), id).version) as never]);
+    server.storageWrite([petWrite(kept, load(a(), id).version)]);
     const [mine] = me(a()).pets;
     assert.deepEqual([mine?.diary, mine?.companions], [[], []]);
     assert.doesNotThrow(() => { connect.tell(a(), load(a(), id).pet); });
@@ -101,7 +101,7 @@ describe('safety nets', () => {
     delete kept.pet.diary;
     delete kept.pet.companions;
     delete kept.pet.loop;
-    server.storageWrite([petWrite(kept.pet, kept.version) as never]);
+    server.storageWrite([petWrite(kept.pet, kept.version)]);
     assert.deepEqual(me(a()).pets[0]?.companions, []);
   });
 });
@@ -111,7 +111,7 @@ describe('a character with a past', () => {
     const kept = load(a(), id);
     kept.pet.history = [{ day: 1, form: 'sage' }] as never;
     kept.pet.companions = [{ kind: 'otter', metAt: 1 }] as never;
-    server.storageWrite([petWrite(kept.pet, kept.version) as never]);
+    server.storageWrite([petWrite(kept.pet, kept.version)]);
     assert.ok(me(a()).pets[0]?.history?.some((h) => (h as { form?: string }).form === 'sage'));
     assert.equal(me(a()).pets[0]?.companions?.length, 1);
   });

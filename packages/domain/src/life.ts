@@ -16,7 +16,7 @@ export interface Life {
 export const lifeRules = rules;
 
 const life = (pet: Pet): Life => (pet.life ??= {});
-const whole = (value: unknown, min: number, max: number, what: string): number => {
+export const whole = (value: unknown, min: number, max: number, what: string): number => {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${what} must be from ${min} to ${max}`);
   return value;
 };

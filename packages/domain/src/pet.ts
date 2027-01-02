@@ -34,7 +34,7 @@ export interface Pace { thoughtsPerHour: number; /** Their allowance for one day
 /** What a day of their loop used, as reported by whoever runs it. */
 export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number }
 /** Something a guardian said to them lately. */
-export interface Heard { at: number; by: string; text: string }
+interface Heard { at: number; by: string; text: string }
 export interface Companion { kind: string; since: number }
 /** How they came across on a day. */
 export interface Past { day: number; temperament: Record<Trait, number> }

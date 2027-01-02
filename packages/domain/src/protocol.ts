@@ -16,7 +16,7 @@ export interface PetView {
   doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[]; told?: string[]; certificates?: string[]; nextCourse?: { course: string; left: number };
   /** How they come across, and what they have grown into. */
   manners: string[]; leaning: string; form?: string;
-  diary?: Happening[]; scene?: string; skills?: Record<string, number>; familiar?: Record<string, number>; favourite?: string; asks?: { wants: string[]; shy: boolean }; life?: Life; mood?: string; festival?: string | undefined; event?: string | undefined; calling?: Calling | undefined; routine?: string | undefined; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
+  diary?: Happening[]; scene?: string; skills?: Record<string, number>; familiar?: Record<string, number>; favourite?: string; asks?: { wants: string[]; shy: boolean }; life?: Life; mood?: string; festival?: string; event?: string; calling?: Calling; routine?: string; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
   /** What you said to them lately. */
   heard?: string[];
   /** Your other characters and where they are; only when one is asked for. */
