@@ -183,8 +183,8 @@ their names, characters or art.
 | Personality engine: manner and leanings from nature and nurture, used when a character talks | own rules, as data | built on `ai/0.2` ([details](growth.md)) |
 | Personality drives what a character does by itself, with and without an AI model | `mistreevous` (MIT) behaviour trees | built on `ai/0.2` ([details](growth.md)) |
 | Personality history: how a character has changed | | built on `ai/0.2` ([details](growth.md)) |
-| Characters evolve new forms from upbringing and where they spend time | | partial: forms from upbringing ([details](growth.md)); where they spend time is not counted yet |
-| The environment evolves: seasons, and places that run low, regrow and develop with use | `simplex-noise`, `pure-rand` (MIT) | partial: seasons and places that run low and regrow; developing with use is open |
+| Characters evolve new forms from upbringing and where they spend time | | built on `ai/0.2` ([details](growth.md)) |
+| The environment evolves: seasons, and places that run low, regrow and develop with use | `simplex-noise`, `pure-rand` (MIT) | partial: seasons, places that run low and regrow, and characters getting better at places they use; places visibly changing is open |
 | Characters find their own way around places | `recast-navigation` (MIT) | built on `ai/0.2` ([details](growth.md)) |
 | Wild creatures to meet, befriend and bring home | own rules | partial: in the game and town; not in Luanti |
 | Companions with work skills who help at places | | built on `ai/0.2` ([details](growth.md)) |

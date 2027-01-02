@@ -39,6 +39,8 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
   <h3>{{ t('growth.title') }}</h3>
   <p>{{ t('growth.manners', { words: pet.manners.join(', ') }) }}</p>
   <p v-if="pet.form">{{ t('growth.form', { form: t('growth.forms.' + pet.form) }) }}</p>
+  <p v-if="pet.favourite">{{ t('growth.favourite', { place: t('mind.place.' + pet.favourite) }) }}</p>
+  <ul><li v-for="(level, place) in pet.familiar" v-show="level > 0" :key="place">{{ t('growth.familiar', { place: t('mind.place.' + place), level }) }}</li></ul>
   <p v-if="pet.season">{{ t('growth.season', { season: t('growth.seasons.' + pet.season) }) }} <span v-if="pet.here">{{ t('growth.here.' + pet.here) }}</span></p>
   <template v-if="pet.wild && !pet.retired">
     <p>{{ t('growth.wild', { kind: t('growth.kinds.' + pet.wild) }) }}</p>

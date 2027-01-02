@@ -9,6 +9,8 @@ What is built on `ai/0.2`, which open-source parts it uses, and what is left. It
 - Seasons, and places that run low and recover by themselves.
 - Wild creatures to befriend, up to three companions who help and walk with their character.
 - Two grown characters of yours can have young, who inherit from both.
+- Where a character spends its time gives it a favourite place, which can shape its form, and
+  it gets more from places it knows well.
 - A school, workshop and library with opening hours: lessons build skills that raise job pay.
 
 ## Where the rules are

@@ -1,4 +1,5 @@
 // A character and what time does to it. Everything else in the rules builds on this.
+import { familiarity, spendTime } from './places.ts';
 import jsonLogic from 'json-logic-js';
 import game from '../rules/game.json' with { type: 'json' };
 import policies from '../rules/policies.json' with { type: 'json' };
@@ -37,6 +38,8 @@ export interface Companion { kind: string; since: number }
 export interface Past { day: number; temperament: Record<Trait, number> }
 export interface Happening { type: 'born' | 'befriended' | 'young' | 'went'; at: number; about: string }
 export interface Pet {
+  /** Finished visits of their own, by place. */
+  visits?: Record<string, number>;
   /** Lessons taken, by skill. */
   lessons?: Record<string, number>; lessonReadyAt?: number;
   diary?: Happening[];
@@ -101,14 +104,16 @@ export function stage(pet: Pet, now: number): string {
   return name;
 }
 
-const ownActions = mind.actions as Record<string, { needs: Partial<Record<Need, number>> }>;
+const ownActions = mind.actions as Record<string, { at?: string; needs: Partial<Record<Need, number>> }>;
 
 /** Pays what the action under way has earned by `until`, once. The journey there earns nothing. */
 export function earn(pet: Pet, activity: Activity, until: number): void {
   const doing = String(pet.doing);
   const whole = Number(pet.busyUntil) - activity.workFrom;
   const done = clamp(until - activity.workFrom, 0, whole);
-  const changes = helped(pet, must(ownActions[doing]).needs);
+  const { at, needs } = must(ownActions[doing]);
+  const changes = helped(pet, needs, familiarity(pet, at));
+  if (at && done === whole) spendTime(pet, at);
   for (const key in changes) {
     const need = key as Need, full = must(changes[need]), value = pet.needs[need];
     // Rounding down shrinks gains and grows costs, so stopping and starting again never pays more than finishing.
@@ -121,9 +126,13 @@ export function earn(pet: Pet, activity: Activity, until: number): void {
 
 const helpers = growth.creatures as Record<string, { skill: string; bonus: number }>;
 
-// A companion adds to whatever it is good at, when that is being gained.
-function helped(pet: Pet, needs: Partial<Record<Need, number>>): Partial<Record<Need, number>> {
+// Knowing the place adds to every gain there; a companion adds to whatever it is good at.
+function helped(pet: Pet, needs: Partial<Record<Need, number>>, known: number): Partial<Record<Need, number>> {
   const more = { ...needs };
+  for (const key in more) {
+    const need = key as Need, by = must(more[need]);
+    if (by > 0) more[need] = by + known;
+  }
   for (const c of pet.companions ?? []) {
     const { skill, bonus } = must(helpers[c.kind]);
     const need = skill as Need, gain = more[need] ?? 0;

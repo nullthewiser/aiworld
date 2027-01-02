@@ -17,6 +17,7 @@ export * from './integrations.ts';
 export * from './townfile.ts';
 export * from './offline.ts';
 export * from './personality.ts';
+export * from './places.ts';
 export * from './living.ts';
 export * from './mind.ts';
 export * from './social.ts';

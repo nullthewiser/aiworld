@@ -2,6 +2,7 @@
 import rules from '../rules/personality.json' with { type: 'json' };
 import growth from '../rules/growth.json' with { type: 'json' };
 import { DOINGS, type Doing } from './mind.ts';
+import { favourite } from './places.ts';
 import { holds, stage, temperament, type Pet, type Trait } from './pet.ts';
 
 const manner = rules.manner as Record<Trait, { high: string; low: string }>;
@@ -27,5 +28,5 @@ export function leanings(pet: Pet): Doing[] {
 export function form(pet: Pet, now: number): string | undefined {
   if (!growth.formsFrom.includes(stage(pet, now))) return undefined;
   const mix = temperament(pet);
-  return growth.forms.find((f) => holds(f.when, mix))?.name;
+  return growth.forms.find((f) => holds(f.when, { ...mix, favourite: favourite(pet) }))?.name;
 }
