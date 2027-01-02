@@ -3,6 +3,8 @@ import * as game from '../../../packages/domain/src/index.ts';
 
 export const SYSTEM = '00000000-0000-0000-0000-000000000000';
 export const BOARD = 'care_points';
+/** How often everyone's characters have spent time at each place. */
+export const TOWN_VISITS = { collection: 'town', key: 'visits', userId: SYSTEM };
 
 /** Who is calling, and when. Passed in so tests can supply their own server and clock. */
 export interface Call {

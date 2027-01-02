@@ -3,7 +3,7 @@ import * as game from '../../../packages/domain/src/index.ts';
 import { lend, townRules } from './commons.ts';
 import { announce } from './world.ts';
 import { tell } from './connect.ts';
-import { link, load, petIdsOf, petWrite, score, view, type Call, SYSTEM } from './store.ts';
+import { link, load, petIdsOf, petWrite, score, view, type Call, SYSTEM, TOWN_VISITS } from './store.ts';
 
 type In<K extends keyof game.Rpc> = Partial<game.Rpc[K]['in']>;
 type Out<K extends keyof game.Rpc> = game.Rpc[K]['out'];
@@ -32,16 +32,24 @@ export function work(call: Call, req: In<'pet_work'>): Out<'pet_work'> {
   return { pay, pet: view(pet, call) };
 }
 
+// A rough count is enough to wear the ground, so the last write wins rather than turning a player away.
+function trodden({ nk }: Call, before: game.Pet['visits'], after: game.Pet['visits']): nkruntime.StorageWriteRequest[] {
+  const counted = nk.storageRead([TOWN_VISITS])[0]?.value;
+  const value = game.treadTown(counted ?? {}, before, after);
+  return value ? [{ ...TOWN_VISITS, value, permissionRead: 0, permissionWrite: 0 }] : [];
+}
+
 export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   const { pet, version } = load(call, req.petId);
   const instead = req.instead === true;
+  const { visits } = pet;
   if (instead && pet.activity && call.now < Number(pet.busyUntil)) game.stopDoing(pet, call.userId, call.now);
   game.liveOn(pet, call.userId, String(req.doing), call.now, { way: typeof req.by === 'string' ? req.by : 'walk', voted: townRules(call) });
   // Only their own loop counts as use; being asked by a person does not.
   if (!instead) game.tally(pet, req.used, call.now);
   // Only what it chose itself: being sent somewhere does not make it lend a hand.
   const lent = instead ? [] : lend(call, pet);
-  call.nk.storageWrite([...lent, petWrite(pet, version)]);
+  call.nk.storageWrite([...lent, ...trodden(call, visits, pet.visits), petWrite(pet, version)]);
   announce(call, pet);
   tell(call, pet);
   return view(pet, call);
@@ -49,8 +57,9 @@ export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
 
 export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
   const { pet, version } = load(call, req.petId);
+  const { visits } = pet;
   game.stopDoing(pet, call.userId, call.now);
-  call.nk.storageWrite([petWrite(pet, version)]);
+  call.nk.storageWrite([...trodden(call, visits, pet.visits), petWrite(pet, version)]);
   return view(pet, call);
 }
 

@@ -6,16 +6,30 @@ export function spendTime(pet: Pet, place: string): void {
   pet.visits = { ...pet.visits, [place]: (pet.visits?.[place] ?? 0) + 1 };
 }
 
-const level = (visits: number) => Math.min(growth.familiar.most, Math.floor(visits / growth.familiar.visitsPerLevel));
+const level = (visits: number, each = growth.familiar.visitsPerLevel) => Math.min(growth.familiar.most, Math.floor(visits / each));
+
+function levels(visits: Record<string, number>, each?: number): Record<string, number> {
+  const found: Record<string, number> = {};
+  for (const [place, count] of Object.entries(visits)) found[place] = level(count, each);
+  return found;
+}
 
 /** What familiarity adds to each gain made there. */
 export const familiarity = (pet: Pet, place: string | undefined): number => level(pet.visits?.[String(place)] ?? 0);
 
-export function familiarPlaces(pet: Pet): Record<string, number> {
-  const levels: Record<string, number> = {};
-  for (const [place, visits] of Object.entries(pet.visits ?? {})) levels[place] = level(visits);
-  return levels;
+export const familiarPlaces = (pet: Pet): Record<string, number> => levels(pet.visits ?? {});
+
+/** Everyone's visits with those one character has just finished added; nothing when there were none. */
+export function treadTown(town: Record<string, number>, before: Pet['visits'], after: Pet['visits']): Record<string, number> | undefined {
+  const added = Object.entries(after ?? {}).filter(([place, count]) => count > (before?.[place] ?? 0));
+  if (!added.length) return undefined;
+  const next = { ...town };
+  for (const [place, count] of added) next[place] = (next[place] ?? 0) + count - (before?.[place] ?? 0);
+  return next;
 }
+
+/** How worn the ground is from everyone's visits together. */
+export const townWear = (town: Record<string, number>): Record<string, number> => levels(town, growth.townWear.visitsPerLevel);
 
 /** The place they keep going back to, once they have been often enough to have one. */
 export function favourite(pet: Pet): string | undefined {

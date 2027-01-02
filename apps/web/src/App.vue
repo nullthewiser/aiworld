@@ -78,10 +78,10 @@ const COMPANION_COLOURS: Record<string, string> = { firefly: '#f5e663', otter: '
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // Everyone of yours is in the town together; before that, the demo animal.
-// The best any of your characters knows each place.
+// The more worn of what the whole town has done and what your own characters know.
 const trodden = computed(() => {
   const levels: Record<string, number> = {};
-  for (const known of (store.me?.pets ?? []).map((p) => p.familiar ?? {})) {
+  for (const known of [store.me?.trodden ?? {}, ...(store.me?.pets ?? []).map((p) => p.familiar ?? {})]) {
     for (const [place, level] of Object.entries(known)) levels[place] = Math.max(level, levels[place] ?? 0);
   }
   return levels;

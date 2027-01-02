@@ -12,6 +12,7 @@
   ],
   "favouriteAfter": 20,
   "familiar": { "visitsPerLevel": 10, "most": 3 },
+  "townWear": { "visitsPerLevel": 50 },
   "formsFrom": ["adult", "elder"],
   "seasons": ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"],
   "conditions": { "lowBelow": -0.35, "plentyAbove": 0.35, "changesEveryDays": 3 },

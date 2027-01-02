@@ -6,6 +6,7 @@ import * as family from '../src/family.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
 import { me } from '../src/me.ts';
+import { TOWN_VISITS } from '../src/store.ts';
 import { handle } from '../src/handle.ts';
 import { confirmToken, welcome } from '../src/auth.ts';
 import { befriend as makeFriends, FakeServer, household } from './fake.ts';
@@ -68,6 +69,23 @@ describe('a character’s own loop', () => {
     assert.equal(now.at, 'lodge');
     assert.deepEqual([now.loop?.[0]?.actions, now.loop?.[0]?.thoughts, now.loop?.[0]?.inputTokens], [2, 1, 7]);
     assert.throws(() => pets.mind(b(), { petId: id, thoughtsPerHour: 5, memoryBytes: 8192, notes: '' }), { message: 'you are not a guardian' });
+  });
+});
+
+describe('the ground around places', () => {
+  it('wears as everyone’s characters spend time there', () => {
+    assert.deepEqual(me(a()).trodden, {});
+    pets.live(a(), { petId: id, doing: 'play' });
+    pets.live(server.call(ann, Date.UTC(2027, 0, 1, 2)), { petId: id, doing: 'rest' });
+    const counted = () => server.storageRead([TOWN_VISITS])[0]?.value;
+    assert.deepEqual(counted(), { pond: 1 });
+    pets.stop(server.call(ann, Date.UTC(2027, 0, 1, 2) + 1000), { petId: id });
+    assert.deepEqual(counted(), { pond: 1 }, 'cut short, so the lodge is no more trodden');
+    pets.live(server.call(ann, Date.UTC(2027, 0, 1, 5)), { petId: id, doing: 'rest' });
+    pets.live(server.call(ann, Date.UTC(2027, 0, 1, 8)), { petId: id, doing: 'wait' });
+    assert.deepEqual(counted(), { pond: 1, lodge: 1 });
+    server.storageWrite([{ ...TOWN_VISITS, value: { pond: 120, lodge: 1 } }]);
+    assert.deepEqual(me(b()).trodden, { pond: 2, lodge: 0 });
   });
 });
 

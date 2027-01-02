@@ -11,7 +11,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**56% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**57% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
@@ -31,7 +31,7 @@ step-by-step guides in [setup](setup/index.md).
 | Operations | 7 | 1 | 8 | 47% |
 | Developer experience and AI tooling | 5 | 1 | 3 | 61% |
 | Game and community | 6 | 2 | 5 | 54% |
-| 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
+| 0.2: evolution, personality and creature collecting | 13 | 0 | 1 | 93% |
 | Integrations, community building and AI as a service | 6 | 0 | 4 | 60% |
 | Community making things | 7 | 0 | 2 | 78% |
 | Magic and abilities | 4 | 0 | 1 | 80% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 192 | 31 | 145 | 56% |
+| Whole backlog | 193 | 30 | 145 | 57% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -236,7 +236,7 @@ their names, characters or art.
 | Personality history: how a character has changed | | built on `ai/0.2` ([details](growth.md)) |
 | Characters evolve new forms from upbringing and where they spend time | | built on `ai/0.2` ([details](growth.md)) |
 | Seasons, regrowth and familiar places | `simplex-noise`, `pure-rand` (MIT) | source done |
-| Places visibly changing with use | Ground wears around places your own characters know; not shared between players | partial |
+| Places visibly changing with use | Ground wears around places your own characters know and places the whole town uses | source done |
 | Characters find their own way around places | `recast-navigation` (MIT) | built on `ai/0.2` ([details](growth.md)) |
 | In the game and the town | own rules | source done |
 | Wild creatures in Luanti (`creature_bridge.wild = true`) | | source done |

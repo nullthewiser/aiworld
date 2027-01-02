@@ -35,6 +35,8 @@ export interface Me {
   role: Role; programmatic: boolean; suspendedUntil: number; site: Site;
   /** Jobs waiting on this player: proposals to read, work to do or accept, payments to make. */
   waiting?: number;
+  /** How worn each place is from everyone's visits. */
+  trodden?: Record<string, number>;
 }
 export interface Site { announcement: string; readOnly: boolean; /** Staff have stopped the platform's AI for now. */ aiPaused?: boolean }
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
