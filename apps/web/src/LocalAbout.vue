@@ -20,6 +20,11 @@ async function showNotices() {
   <section :aria-label="t('about.title')">
     <h2>{{ t('about.title') }}</h2>
     <p>{{ t('about.privacy') }}</p>
+    <p>
+      <a href="https://github.com/nullthewiser/aiworld/issues/new" target="_blank" rel="noopener">{{ t('about.problem') }}</a>
+      {{ t('about.public') }}
+    </p>
+    <p><a href="https://github.com/nullthewiser/aiworld/releases" target="_blank" rel="noopener">{{ t('about.newer') }}</a></p>
     <ion-button fill="outline" @click="showReport">{{ t('about.show') }}</ion-button>
     <template v-if="report">
       <p>{{ t('about.safe') }}</p>

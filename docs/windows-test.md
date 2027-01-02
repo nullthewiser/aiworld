@@ -20,6 +20,7 @@ info**, **Run anyway**.
 | 11 | **Download my data** | save a file with your character in it |
 | 12 | **Settings**, **Backup**, **Save a backup**, then restore that file | save a file; the same character afterwards |
 | 13 | Uninstall, install again | tell us whether your character is still there |
+| 14 | **Settings**, **Privacy and help**, both links | open in your web browser |
 
 ## What to send back
 For each thing that went wrong: the row number, what you saw, and a screenshot if it helps. Add the diagnostics
