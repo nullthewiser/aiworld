@@ -67,6 +67,7 @@
   "beyond": {
     "forest": { "hours": 2, "fare": 0, "energy": 20, "joy": 10, "finds": ["acorn", "feather", "mushroom"] },
     "hills": { "hours": 4, "fare": 2, "energy": 30, "joy": 15, "finds": ["quartz", "fossil", "wildflower"] },
-    "coast": { "hours": 6, "fare": 4, "energy": 35, "joy": 20, "finds": ["shell", "seaglass", "driftwood"] }
+    "coast": { "hours": 6, "fare": 4, "energy": 35, "joy": 20, "finds": ["shell", "seaglass", "driftwood"] },
+    "city": { "hours": 8, "fare": 6, "energy": 30, "joy": 25, "finds": ["postcard", "ribbon", "button"] }
   }
 }

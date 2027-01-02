@@ -93,6 +93,19 @@ describe('expeditions', () => {
   });
 });
 
+describe('a day in the city', () => {
+  it('takes longer and costs more, and something from it comes home', () => {
+    const p = pet();
+    p.purse = 10;
+    decide(p, 'venture', 'city');
+    assert.equal(p.purse, 4);
+    assert.throws(() => { decide(p, 'back', undefined, 7 * game.HOUR); }, { message: 'they are not back yet' });
+    decide(p, 'back', undefined, 8 * game.HOUR);
+    const [found] = Object.keys(p.life?.finds ?? {});
+    assert.ok(['postcard', 'ribbon', 'button'].includes(found ?? ''), found);
+  });
+});
+
 describe('outings that are refused', () => {
   it('needs them free, home and rested, and asks only what someone teaches', () => {
     const p = pet();
