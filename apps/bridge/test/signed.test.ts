@@ -24,3 +24,12 @@ describe('signed requests', () => {
     assert.equal((await send('shared-secret', body, body.replace('ann', 'eve'))).statusCode, 401);
   });
 });
+
+describe('a body that is not JSON', () => {
+  it('is refused as a bad request', async () => {
+    const app = await buildApp({ luanti: 'w' }, 'a');
+    const reply = await app.inject({ method: 'POST', url: '/v1/worlds/luanti/events', headers: { authorization: 'Bearer w', 'content-type': 'application/json' }, payload: '{' });
+    assert.equal(reply.statusCode, 400);
+    await app.close();
+  });
+});

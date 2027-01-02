@@ -1,0 +1,72 @@
+// The town with a controller, a headset, a pack texture and a graphics card that counts.
+import './dom.ts';
+import assert from 'node:assert/strict';
+import { describe, it } from 'mocha';
+import * as THREE from 'three';
+import level from '../../../levels/town.json' with { type: 'json' };
+import type { Renderer } from '../src/town.ts';
+import type { Sample } from '../src/perf.ts';
+
+const { createTown } = await import('../src/town.ts');
+const { host, stand } = await import('./stage.ts');
+
+describe('town devices', () => {
+  const put = (on: object, name: string, value: unknown) => {
+    const before = Object.getOwnPropertyDescriptor(on, name);
+    Object.defineProperty(on, name, { configurable: true, value });
+    return () => { if (before) Object.defineProperty(on, name, before); else Reflect.deleteProperty(on, name); };
+  };
+  const pictured = async (renderer: Renderer, more: object = {}) =>
+    createTown(host(), { places: structuredClone(level.places), editing: false, drawn: () => undefined, ...more }, () => renderer);
+
+  it('turns the view with the right stick, and ignores one resting near the middle', async () => {
+    let tilt = 0.1;
+    const undo = put(navigator, 'getGamepads', () => [null, { axes: [0, 0, tilt] }]);
+    const gpu = stand();
+    const town = await pictured(gpu.renderer);
+    gpu.frames(1);
+    const still = gpu.seen.camera?.position.clone();
+    assert.ok(still);
+    tilt = 1;
+    gpu.frames(30);
+    assert.ok((gpu.seen.camera?.position.distanceTo(still) ?? 0) > 5);
+    town.dispose();
+    undo();
+  });
+  it('lays a pack texture on the ground once it has loaded', async () => {
+    const map = new THREE.Texture();
+    const loader = THREE.TextureLoader.prototype;
+    const undo = put(loader, 'load', (_: string, loaded: (t: THREE.Texture) => void) => { queueMicrotask(() => { loaded(map); }); return map; });
+    const gpu = stand();
+    let drawn = 0;
+    const town = await pictured(gpu.renderer, { models: 'm/', ground: 'grass.png', load: () => Promise.resolve(new THREE.Group()), drawn: () => { drawn++; } });
+    gpu.frames(1);
+    assert.equal(map.wrapS, THREE.RepeatWrapping);
+    assert.ok(drawn > 0);
+    town.dispose();
+    undo();
+  });
+  it('offers VR where a headset can be used, and enters it when asked', async () => {
+    const sessions: string[] = [];
+    let entered: unknown;
+    const undo = put(navigator, 'xr', { isSessionSupported: () => Promise.resolve(true), requestSession: (mode: string) => { sessions.push(mode); return Promise.resolve(mode); } });
+    const gpu = stand();
+    const xr = { enabled: false, setSession: (s: unknown) => { entered = s; return Promise.resolve(); } };
+    let enter: (() => Promise<void>) | undefined;
+    const town = await pictured(Object.assign(gpu.renderer, { xr }), { vr: (go: () => Promise<void>) => { enter = go; } });
+    await new Promise((resolve) => { setImmediate(resolve); });
+    await enter?.();
+    assert.deepEqual([xr.enabled, sessions, entered], [true, ['immersive-vr'], 'immersive-vr']);
+    town.dispose();
+    undo();
+  });
+  it('records what the graphics card says each picture cost', async () => {
+    const samples: Sample[] = [];
+    const gpu = stand();
+    const info = { render: { calls: 7, triangles: 900 }, memory: { geometries: 3, textures: 2 } };
+    const town = await pictured(Object.assign(gpu.renderer, { info }), { probe: (s: Sample) => { samples.push(s); } });
+    gpu.frames(2);
+    assert.deepEqual([samples[0]?.calls, samples[0]?.triangles, samples[0]?.textures], [7, 900, 2]);
+    town.dispose();
+  });
+});

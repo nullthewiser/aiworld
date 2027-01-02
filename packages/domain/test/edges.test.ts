@@ -111,3 +111,40 @@ describe('town files and maps', () => {
     assert.throws(() => game.fromTiled(undefined), /not a Tiled map/);
   });
 });
+
+describe('shared entries', () => {
+  const rule = (name: string) => game.collection(name);
+  const ann: game.Actor = { id: 'a', name: 'ann', staff: false };
+  const other = (id: string, staff = false): game.Actor => ({ id, name: id, staff });
+  const made = (name: string, fields: Record<string, string | number>) => game.add([], rule(name), ann, fields, { id: 'e', now: NOW });
+  const act = (entries: game.Entry[], name: string, who: game.Actor, move: string, value?: string) => game.act(entries, rule(name), who, { id: 'e', name: move }, value);
+
+  it('pays whoever claimed a job, and frees it when reopened', () => {
+    let jobs = game.add([], rule('jobs'), other('s', true), { name: 'Docs', body: 'Write them.', kind: 'code', pay: 5 }, { id: 'e', now: NOW });
+    jobs = act(jobs, 'jobs', ann, 'claim');
+    jobs = act(jobs, 'jobs', ann, 'submit');
+    jobs = act(jobs, 'jobs', other('t', true), 'reopen');
+    assert.deepEqual(jobs[0]?.joined.claim, []);
+    assert.deepEqual(game.payout(jobs, rule('jobs'), { id: 'e', name: 'approve' }), []);
+    jobs = act(act(jobs, 'jobs', ann, 'claim'), 'jobs', ann, 'submit');
+    assert.deepEqual(game.payout(jobs, rule('jobs'), { id: 'e', name: 'approve' }), [{ userId: 'a', coins: 5 }]);
+  });
+  it('charges nothing for a thing with no price', () => {
+    assert.equal(game.costOf(rule('projects'), { what: 'castle' }), 0);
+    assert.equal(game.costOf(rule('library'), {}), 0);
+  });
+  it('agrees a result only when two people send the same, and forgets what one of them sent', () => {
+    let tasks = made('compute', { body: 'Add 1 and 1.' });
+    tasks = act(tasks, 'compute', other('b'), 'result', '2');
+    tasks = act(tasks, 'compute', other('c'), 'result', '3');
+    assert.equal(tasks[0]?.status, 'queued');
+    tasks = act(tasks, 'compute', other('d'), 'result', '2');
+    assert.equal(game.look(tasks, rule('compute'), ann)[0]?.result, '2');
+    assert.equal(Object.keys(game.forget(tasks, 'b')[0]?.results ?? {}).length, 2);
+  });
+  it('names a badge for what has been verified', () => {
+    const verified = (amount: number) => made('contributions', { kind: 'code', body: 'Did it.', amount, show: 'yes' }).map((e) => ({ ...e, status: 'verified' }));
+    assert.equal(game.board(verified(30), rule('contributions'))[0]?.badge, 'builder');
+    assert.equal(game.board(verified(0), rule('contributions'))[0]?.badge, undefined);
+  });
+});
