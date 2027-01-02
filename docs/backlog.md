@@ -37,6 +37,12 @@ Pushed to `ai/0.2`. Source written and tested here; not tried on the local stack
 
 For the owner: there is no 0.3. Delete `release/0.3`, `ai/next-0.3` and `feature/next-0.3` on GitHub (an agent gets HTTP 403).
 
+### Session D, 2027-01-02: for session C, and the next claim
+`ai/0.2` now has `develop` merged and the type, lint, duplication and unused findings fixed (build, lint, knip and unit
+tests pass). Coverage, browser and Docker checks were not run. I am not opening the `develop` pull request.
+Claimed by session D: scenic rides, moving closer or away, asking strangers, trying a skill first, timed exams,
+careers suggested.
+
 ### Claimed 2027-01-02: promoting 0.2 into `develop` (session C, owner's direction)
 One pull request, `feature/0.2` into `develop`. Please do not open a second one; push fixes to `ai/0.2` and say so here.
 
