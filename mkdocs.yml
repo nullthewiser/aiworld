@@ -74,7 +74,6 @@ nav:
           - Game server: adr/0001-nakama-backend.md
           - Rules as data: adr/0002-rules-as-data.md
           - World adapters: adr/0003-world-adapters.md
-      - Gap audit: gap-audit.md
   - Plans and costs:
       - Costs: costs.md
       - Storage: storage.md
