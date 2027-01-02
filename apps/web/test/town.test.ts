@@ -88,11 +88,33 @@ describe('town models', () => {
     const { scene } = gpu.seen;
     assert.ok(scene);
     assert.deepEqual(read.toSorted((a, b) => a.localeCompare(b)), ['m/gone', 'm/house']);
+    // A model with no shapes is copied as it is.
     const props = scene.children.filter((c) => c.type === 'Group').map((c) => [c.position.x, c.position.z, c.scale.x]);
     assert.deepEqual(props.toSorted((a, b) => (a[0] ?? 0) - (b[0] ?? 0)), [[-1, -2, 1], [1, 2, 3]]);
     const cones = scene.children.filter(isCone);
     assert.deepEqual(cones.map((c) => [c.material.visible, c.children[0]?.scale.x]), [[false, 2], [true, undefined], [false, 1]]);
     town.dispose();
+  });
+  it('draws a repeated model once, standing at every spot', async () => {
+    const gpu = stand();
+    const load = () => Promise.resolve(new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial())));
+    const scenery = [{ model: 'rock', x: 3, z: 4, size: 2 }, { model: 'rock', x: -5, z: 6, turn: 90 }];
+    const town = await createTown(host(), { places: [], scenery, models: 'm/', load, editing: false, drawn: () => undefined }, () => gpu.renderer);
+    gpu.frames(1);
+    const many = gpu.seen.scene?.children.filter((c): c is THREE.InstancedMesh => c instanceof THREE.InstancedMesh) ?? [];
+    assert.deepEqual(many.map((m) => [m.count, m.castShadow]), [[2, true]]);
+    const spot = (i: number) => {
+      const matrix = new THREE.Matrix4();
+      many[0]?.getMatrixAt(i, matrix);
+      const at = new THREE.Vector3(), turned = new THREE.Quaternion(), size = new THREE.Vector3();
+      matrix.decompose(at, turned, size);
+      return [at.x, at.z, Math.round(size.x), Math.round(THREE.MathUtils.radToDeg(new THREE.Euler().setFromQuaternion(turned).y))];
+    };
+    assert.deepEqual([spot(0), spot(1)], [[3, 4, 2, 0], [-5, 6, 1, 90]]);
+    let released = false;
+    many[0]?.addEventListener('dispose' as never, () => { released = true; });
+    town.dispose();
+    assert.ok(released);
   });
   it('reads glTF files when no other loader is given', async () => {
     const gpu = stand();

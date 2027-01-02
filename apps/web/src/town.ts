@@ -12,6 +12,7 @@ import { cast, type Character } from './cast.ts';
 import { navigator } from './nav.ts';
 import { pace } from './pace.ts';
 import { free } from './free.ts';
+import { placed } from './scenery.ts';
 import type { Probe } from './perf.ts';
 
 export interface Place { name: string; x: number; z: number; color: string; model?: string; size?: number }
@@ -87,6 +88,8 @@ async function headset(renderer: Renderer, { vr }: TownOptions) {
   vr(async () => { await xr.setSession(await device.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] })); });
 }
 
+const byModel = (scenery: Prop[]) => scenery.reduce((all, prop) => all.set(prop.model, [...(all.get(prop.model) ?? []), prop]), new Map<string, Prop[]>());
+
 /** Puts the models in, and says what is in the way. */
 async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions): Promise<THREE.Box3[]> {
   const blocks: THREE.Box3[] = [];
@@ -106,16 +109,13 @@ async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions)
     marker.add(made);
     marker.material.visible = false;
   }));
-  await Promise.all((options.scenery ?? []).map(async (prop) => {
-    const made = await copy(prop.model);
+  await Promise.all([...byModel(options.scenery ?? [])].map(async ([name, props]) => {
+    const made = await copy(name);
     if (!made) return;
-    made.position.set(prop.x, 0, prop.z);
-    made.rotation.y = THREE.MathUtils.degToRad(prop.turn ?? 0);
-    made.scale.setScalar(prop.size ?? 1);
-    scene.add(made);
+    const { drawn, boxes } = placed(made, props);
+    scene.add(...drawn);
     // Roads are for walking on; anything else that stands up is walked around.
-    const box = new THREE.Box3().setFromObject(made);
-    if (box.max.y > 0.5) blocks.push(box);
+    blocks.push(...boxes.filter((box) => box.max.y > 0.5));
   }));
   return blocks;
 }

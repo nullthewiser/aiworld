@@ -655,7 +655,7 @@ benchmark, browser logs and OpenTelemetry. See [diagnostics](diagnostics.md).
 | --- | --- |
 | Targets: 60 frames a second on desktop, 30 on a low-end Android, playable in 5 s on 4G | open; owner to confirm |
 | Measure on real devices and a device farm; run the benchmark from the pipeline | open; needs devices or accounts |
-| Instancing, a shadow budget and a quality setting, guided by those numbers | partial: a simpler-picture setting turns off shadows and extra pixels; instancing not done |
+| Instancing, a shadow budget and a quality setting, guided by those numbers | partial: repeated scenery is drawn once per model, and a simpler-picture setting turns off shadows and extra pixels; not yet tuned from device measurements |
 | Load the 3D view and physics only when needed | source done: loaded the first time the world is shown |
 | Tracing from a screen to the server; review server and game server log messages and their added details | open |
 | Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | partial: a window or helper that stops is written to the local log; no tracing or sending |
