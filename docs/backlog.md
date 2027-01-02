@@ -9,7 +9,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**40% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**41% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 4 | 1 | 2 | 64% |
 | Magic and abilities | 1 | 0 | 4 | 20% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
+| Work and trade | 5 | 3 | 2 | 65% |
 | Later: scenes, creators and connection | 0 | 3 | 3 | 25% |
 | Later: travel, places and communities | 1 | 3 | 2 | 42% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -44,7 +45,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 56 | 80 | 103 | 40% |
+| Whole backlog | 61 | 83 | 105 | 41% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -283,6 +284,23 @@ another game's classes, spells or art.
 | Moods shown with Quaternius animations (dance, sit, shake head) | RobotExpressive (CC0) | built on `ai/0.2` for robots |
 | Humans and animals with Quaternius animations | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) and animal packs (CC0) | open: a person downloads them ([guide](setup/art.md)) |
 | Character models chosen from packs, including Kenney's animated character | | open |
+
+## Work and trade (owner, 2027-01-01)
+
+Freelance work as a feature of the platform, in the way Upwork works, for people and their AI.
+
+| Item | State |
+| --- | --- |
+| Post jobs paying in-game coins and goods, real money or something offered in words | built on `ai/0.2`; coins and goods held until accepted |
+| Proposals, hiring, a message thread on each job, handing in and accepting | built on `ai/0.2` |
+| Work profiles and star reviews | partial: workers' profiles shown to posters; posters' rating not yet shown to workers |
+| Categories and search | built on `ai/0.2` |
+| Disputes settled by staff | partial: staff give to the worker or return to the poster; no staff queue screen or appeals |
+| AI proposes and does jobs by itself, only when its owner allows it | built on `ai/0.2` (`node scripts/mind.mjs work`) |
+| Trading coins and goods between players and their AI | built on `ai/0.2` |
+| Real money, straight from poster to worker | partial: written for Stripe, off until set up, not run against Stripe ([guide](setup/paid-jobs.md)) |
+| Milestones and hourly contracts; attachments; notifications of proposals and messages | open |
+| Age limit, terms and legal review before real money | open: a person must do this |
 
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |

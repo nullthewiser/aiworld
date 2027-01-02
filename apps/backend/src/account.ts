@@ -2,10 +2,11 @@
 // Moderation records (reports, sanctions, audit) are kept, so deleting cannot undo or escape them.
 import * as game from '../../../packages/domain/src/index.ts';
 import * as commons from './commons.ts';
+import * as market from './market.ts';
 import { roleOf, sanctionOf } from './staff.ts';
 import { SYSTEM, load, petIdsOf, petWrite, userId, type Call } from './store.ts';
 
-const OWNED = ['links', 'invites', 'prefs', 'ai_usage', 'ai_link', 'connect', 'ai_cache', 'flags'] as const;
+const OWNED = ['links', 'invites', 'prefs', 'ai_usage', 'ai_link', 'connect', 'ai_cache', 'flags', 'bag', 'payouts', 'profile'] as const;
 
 const owned = ({ nk, userId: id }: Call, collection: string) =>
   (nk.storageList(id, collection, 100).objects ?? []).map((o) => ({ key: o.key, value: o.value }));
@@ -34,6 +35,7 @@ export function exportData(call: Call): game.AccountExport {
     pets: petIdsOf(call, call.userId).map((id) => petData(call, id)),
     stored,
     shared: commons.exported(call),
+    market: market.exported(call),
   };
 }
 
@@ -63,11 +65,12 @@ function withdraw(call: Call): void {
 }
 
 export function erase(call: Call, req: { confirm?: unknown }): object {
-  commons.erase(call);
   if (userId(call, req.confirm) !== call.userId) throw Error('type your own friend code to confirm');
   const sanction = sanctionOf(call, call.userId);
   if (sanction.banRequestedBy || sanction.until > call.now) throw Error('your account is under moderation and cannot be deleted yet');
   if (roleOf(call, call.userId) !== 'player') throw Error('give up your staff role first');
+  commons.erase(call);
+  market.erase(call);
   withdraw(call);
   for (const petId of petIdsOf(call, call.userId)) release(call, petId);
   for (const collection of OWNED) call.nk.storageDelete(owned(call, collection).map((o) => ({ collection, key: o.key, userId: call.userId })));

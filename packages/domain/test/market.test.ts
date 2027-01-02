@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'mocha';
+import { leaveMarket, marketView, moveListing, postListing, reviewListing, type Listing, type Trader } from '../src/index.ts';
+
+const ann: Trader = { id: 'a', name: 'ann' };
+const bo: Trader = { id: 'b', name: 'bo' };
+const made = { id: 'l1', now: 1 };
+const job = { kind: 'job', title: 'Write a poem', give: { coins: 10 }, forAi: true };
+const posted = (given: object = job) => postListing([], ann, { ...given }, made).listings;
+const step = (listings: Listing[], who: Trader, name: string, more = {}) => moveListing(listings, who, { id: 'l1', name }, more);
+const hired = (listings: Listing[]) => step(step(listings, bo, 'apply', { note: 'I can.' }).listings, ann, 'hire', { applicant: 'bo' }).listings;
+
+describe('the market', () => {
+  it('holds what is offered until the work is accepted, then gives it to the worker', () => {
+    const first = postListing([], ann, job, made);
+    assert.deepEqual(first.moved, [{ userId: 'a', coins: -10, goods: {} }]);
+    const handed = step(hired(first.listings), bo, 'submit', { work: 'Roses are red.' }).listings;
+    assert.deepEqual(step(handed, ann, 'accept').moved, [{ userId: 'b', coins: 10, goods: {} }]);
+  });
+  it('gives it back when cancelled, once only', () => {
+    const gone = step(posted(), ann, 'cancel');
+    assert.deepEqual(gone.moved, [{ userId: 'a', coins: 10, goods: {} }]);
+    assert.throws(() => step(gone.listings, ann, 'cancel'), /cannot/);
+  });
+  it('lets nobody act for another', () => {
+    assert.throws(() => step(posted(), ann, 'apply'), /cannot/);
+    assert.throws(() => step(posted(), bo, 'cancel'), /cannot/);
+    assert.throws(() => step(posted(), bo, 'remove'), /cannot/);
+  });
+  it('swaps both sides of a trade at once', () => {
+    const offered = posted({ kind: 'trade', title: 'Toy for coins', give: { goods: { toy: 1 } }, want: { coins: 20 } });
+    assert.deepEqual(step(offered, bo, 'take').moved, [
+      { userId: 'b', coins: -20, goods: {} }, { userId: 'b', coins: 0, goods: { toy: 1 } }, { userId: 'a', coins: 20, goods: {} },
+    ]);
+  });
+  it('waits for the money before releasing a paid job', () => {
+    const paid = posted({ ...job, cents: 500, currency: 'cad' });
+    const handed = step(hired(paid), bo, 'submit', { work: 'Done.' }).listings;
+    const accepted = step(handed, ann, 'accept');
+    assert.equal(accepted.listings[0]?.status, 'payment');
+    assert.deepEqual(accepted.moved, []);
+  });
+  it('holds an AI acting by itself to what its guardian allowed', () => {
+    const key: Trader = { ...bo, script: true };
+    assert.throws(() => step(posted(), key, 'apply'), /not been allowed/);
+    assert.throws(() => step(posted({ ...job, forAi: false }), { ...key, auto: true }, 'apply'), /for a person/);
+    assert.throws(() => postListing([], { ...key, auto: true }, job, made), /only a person/);
+    const dear = posted({ kind: 'trade', title: 'Dear', give: { coins: 1 }, want: { coins: 400 } });
+    assert.throws(() => step(dear, { ...key, auto: true }, 'take'), /too large/);
+  });
+  it('refuses negative, huge and hidden contact details', () => {
+    assert.throws(() => posted({ ...job, give: { coins: -5 } }), /coins/);
+    assert.throws(() => posted({ ...job, give: { coins: 10_000 } }), /coins/);
+    assert.throws(() => posted({ ...job, details: 'write to me at ann@example.com' }), /contact/);
+    assert.throws(() => posted({ ...job, give: {} }), /offer something/);
+  });
+  it('shows handed-in work only to the two involved', () => {
+    const handed = step(hired(posted()), bo, 'submit', { work: 'Secret.' }).listings;
+    assert.equal(marketView(handed, { id: 'c', name: 'cy' }).length, 0);
+    assert.equal(marketView(handed, ann)[0]?.work, 'Secret.');
+  });
+  it('opens a job again when its worker leaves', () => {
+    const taken = hired(posted());
+    assert.equal(leaveMarket(taken, 'b').listings[0]?.status, 'open');
+  });
+});
+
+describe('hiring and reviews', () => {
+  it('lets only the poster choose, from those who applied', () => {
+    const applied = step(posted(), bo, 'apply', { note: 'Me.' }).listings;
+    assert.throws(() => step(applied, bo, 'hire', { applicant: 'bo' }), /cannot/);
+    assert.throws(() => step(applied, ann, 'hire', { applicant: 'cy' }), /proposal/);
+    assert.equal(marketView(applied, { id: 'c', name: 'cy' })[0]?.proposals.length, 0);
+  });
+  it('takes one review from each side of a finished job', () => {
+    const done = step(step(hired(posted()), bo, 'submit', { work: 'Done.' }).listings, ann, 'accept').listings;
+    const rated = reviewListing(done, ann, 'l1', 5);
+    assert.deepEqual(rated.review, { userId: 'b', stars: 5 });
+    assert.throws(() => reviewListing(rated.listings, ann, 'l1', 1), /cannot/);
+    assert.throws(() => reviewListing(done, { id: 'c', name: 'cy' }, 'l1', 5), /cannot/);
+  });
+  it('lets staff settle a dispute, but not one of their own', () => {
+    const disputed = step(hired(posted()), bo, 'dispute').listings;
+    assert.throws(() => step(disputed, ann, 'decline'), /cannot/);
+    assert.throws(() => step(disputed, { ...ann, staff: true }, 'award'), /cannot/);
+    assert.deepEqual(step(disputed, { id: 's', name: 'sam', staff: true }, 'award').moved, [{ userId: 'b', coins: 10, goods: {} }]);
+  });
+});

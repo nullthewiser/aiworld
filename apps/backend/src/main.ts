@@ -1,6 +1,7 @@
 // Nakama runtime module: the only thing allowed to change game state.
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
 import * as commons from './commons.ts';
+import * as market from './market.ts';
 import * as account from './account.ts';
 import * as admin from './admin.ts';
 import * as connect from './connect.ts';
@@ -105,6 +106,12 @@ function rpcPrefsSet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
   return handle('prefs_set', { ctx, logger, nk }, payload, social.setPrefs);
 }
 
+function rpcMarketList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('market_list', { ctx, logger, nk }, payload, market.list);
+}
+function rpcMarketDo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('market_do', { ctx, logger, nk }, payload, market.change);
+}
 function rpcReportPlayer(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('report_player', { ctx, logger, nk }, payload, admin.report);
 }
@@ -183,6 +190,8 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('shop_buy', rpcShopBuy);
   initializer.registerRpc('pet_live', rpcPetLive);
   initializer.registerRpc('pet_mind', rpcPetMind);
+  initializer.registerRpc('market_list', rpcMarketList);
+  initializer.registerRpc('market_do', rpcMarketDo);
   initializer.registerRpc('pet_stop', rpcPetStop);
   initializer.registerRpc('pet_befriend', rpcPetBefriend);
   initializer.registerRpc('pet_attend', rpcPetAttend);

@@ -2,18 +2,20 @@
 //   node scripts/mind.mjs sim    [--hours 24] [--latency 3] [--tokens 200]   pretend model, no network
 //   node scripts/mind.mjs bench  [--hours 24]                                your model (ai.config.json), virtual actions
 //   node scripts/mind.mjs live                                               your character on a server, with an API key
+//   node scripts/mind.mjs work  [--paid]                                     one market job, with an API key
 // live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { repoRoot, routerFromEnv } from '../packages/ai/src/config.ts';
+import { workOnce } from '../packages/ai/src/worker.ts';
 import { createMind } from '../packages/ai/src/mind.ts';
 import { simulate } from '../packages/ai/src/simulate.ts';
-import { serverWorld } from '../packages/ai/src/worlds.ts';
+import { keySession, serverWorld } from '../packages/ai/src/worlds.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' } },
+  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' } },
 });
 const mode = positionals[0] ?? 'sim';
 const limits = {
@@ -73,6 +75,14 @@ if (mode === 'sim') {
   const clock = { now: Date.now, sleep: (ms) => new Promise((done) => setTimeout(done, ms)) };
   const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, notes, think: (text) => ai.ask(text) });
   await mind.live((step) => console.log(step instanceof Error ? `waiting: ${step.message}` : `${step.doing} (${step.why}) until ${new Date(step.until).toLocaleTimeString()}`), () => stopped);
+} else if (mode === 'work') {
+  const { AIWORLD_URL = 'http://localhost:8080', AIWORLD_KEY_ID: id, AIWORLD_KEY_SECRET: secret } = process.env;
+  if (!id || !secret) throw new Error('set AIWORLD_KEY_ID and AIWORLD_KEY_SECRET (Settings, API keys)');
+  const ai = router();
+  const rpc = keySession({ url: AIWORLD_URL, id, secret });
+  const petId = process.env.AIWORLD_PET ?? (await rpc('me', {})).pets[0]?.id;
+  if (!petId) throw new Error('create a character first');
+  console.log(await workOnce({ rpc, petId, paid: values.paid, think: (text) => ai.ask(text) }));
 } else {
-  throw new Error('use sim, bench or live');
+  throw new Error('use sim, bench, live or work');
 }

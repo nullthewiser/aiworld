@@ -146,7 +146,7 @@ spec:
                 --runtime.path /nakama/modules --runtime.js_entrypoint index.js \
                 --runtime.env IDENTITY_USERINFO=http://127.0.0.1:9080/connect/userinfo \
                 --runtime.env "ADMINS=$ADMINS" \
-                --runtime.env "AI_URL=$AI_URL" --runtime.env "AI_MODEL=$AI_MODEL" --runtime.env "AI_INPUT_PER_M=$AI_INPUT_PER_M" --runtime.env "AI_OUTPUT_PER_M=$AI_OUTPUT_PER_M" --runtime.env "CLOUDFLARE_ZONE_ID=$CLOUDFLARE_ZONE_ID" --runtime.env "AI_API_KEY=$AI_API_KEY" --runtime.env "AI_KEY_SECRET=$AI_KEY_SECRET" --runtime.env "CLOUDFLARE_API_TOKEN=$CLOUDFLARE_API_TOKEN"
+                --runtime.env "AI_URL=$AI_URL" --runtime.env "AI_MODEL=$AI_MODEL" --runtime.env "AI_INPUT_PER_M=$AI_INPUT_PER_M" --runtime.env "AI_OUTPUT_PER_M=$AI_OUTPUT_PER_M" --runtime.env "CLOUDFLARE_ZONE_ID=$CLOUDFLARE_ZONE_ID" --runtime.env "AI_API_KEY=$AI_API_KEY" --runtime.env "AI_KEY_SECRET=$AI_KEY_SECRET" --runtime.env "CLOUDFLARE_API_TOKEN=$CLOUDFLARE_API_TOKEN" --runtime.env "STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY" --runtime.env "MARKET_LIVE_MONEY=$MARKET_LIVE_MONEY" --runtime.env "MARKET_RETURN_URL=$MARKET_RETURN_URL"
           env:
             - { name: ADMINS, value: {{ $v.adminSubjects | quote }} }
             - { name: AI_URL, value: {{ $v.ai.url | quote }} }
@@ -154,6 +154,9 @@ spec:
             - { name: AI_INPUT_PER_M, value: {{ $v.ai.inputPerM | quote }} }
             - { name: AI_OUTPUT_PER_M, value: {{ $v.ai.outputPerM | quote }} }
             - { name: CLOUDFLARE_ZONE_ID, value: {{ $v.cloudflareZoneId | quote }} }
+            - { name: MARKET_LIVE_MONEY, value: {{ $v.market.liveMoney | quote }} }
+            - { name: MARKET_RETURN_URL, value: {{ $v.market.returnUrl | quote }} }
+            - { name: STRIPE_SECRET_KEY, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: stripeKey, optional: true } } }
             - { name: AI_KEY_SECRET, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: aiKey, optional: true } } }
             - { name: AI_API_KEY, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: aiApiKey, optional: true } } }
             - { name: CLOUDFLARE_API_TOKEN, valueFrom: { secretKeyRef: { name: {{ include "secretName" $ }}, key: cloudflareToken, optional: true } } }

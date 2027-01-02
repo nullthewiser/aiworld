@@ -1,0 +1,47 @@
+{
+  "titleMost": 80,
+  "detailsMost": 1000,
+  "otherMost": 200,
+  "workMost": 2000,
+  "coinsMost": 500,
+  "goodsMost": 20,
+  "openEach": 5,
+  "kept": 300,
+  "money": {
+    "leastCents": 100,
+    "mostCents": 20000,
+    "currencies": [
+      "cad",
+      "usd",
+      "eur",
+      "gbp"
+    ]
+  },
+  "script": {
+    "mostCoins": 50,
+    "mostGoods": 3,
+    "moves": [
+      "apply",
+      "submit",
+      "drop",
+      "take",
+      "message"
+    ]
+  },
+  "proposalsMost": 20,
+  "noteMost": 600,
+  "messageMost": 500,
+  "threadMost": 50,
+  "headlineMost": 80,
+  "skillsMost": 200,
+  "categories": [
+    "writing",
+    "art",
+    "code",
+    "translation",
+    "research",
+    "worldbuilding",
+    "helping",
+    "other"
+  ]
+}

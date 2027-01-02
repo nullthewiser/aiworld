@@ -1,3 +1,5 @@
+import type { Shown } from './market.ts';
+import type { Profile } from './profile.ts';
 // The messages between clients and the game server. Both sides compile against this one file.
 import type { Arrangement, Companion, Condition, Design, Happening, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
 
@@ -49,7 +51,7 @@ export interface AiReply { reply: string; source: AiSource; cached: boolean }
 /** Everything held about one player, as they may take it away. */
 export interface AccountExport {
   /** What they wrote in the shared collections. */
-  shared?: Record<string, unknown[]>; exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
+  shared?: Record<string, unknown[]>; market?: object; exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
 
 interface PetRef { petId: string }
 export interface Rpc {
@@ -65,6 +67,8 @@ export interface Rpc {
   chat_connect: { in: { url: string }; out: { chat?: string } };
   /** One thing a guardian decides: pocket money, limits, routines, voice and so on. */
   pet_decide: { in: PetRef & { what: string; value?: unknown }; out: PetView };
+  market_list: { in: Record<string, never>; out: MarketView };
+  market_do: { in: { move: string; id?: string; petId?: string; item?: string; work?: string; on?: boolean; note?: string; applicant?: string; text?: string; stars?: number; fields?: Record<string, unknown> }; out: MarketView };
   commons_list: { in: { collection: string; search?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
   /** `move` is "add" to write a new entry, otherwise something done to an entry. */
   commons_do: { in: { collection: string; move: string; id?: string; fields?: Record<string, unknown>; value?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
@@ -104,4 +108,15 @@ export interface Rpc {
   admin_unban: { in: { username: string }; out: Nothing };
   admin_report_close: { in: { reportId: string; resolution: string }; out: Nothing };
   admin_site: { in: Site; out: Site };
+}
+
+export interface MarketView {
+  listings: Shown[]; bag: Record<string, number>; coins: number; profile: Profile;
+  /** Whether the guardian lets their AI take jobs and trades by itself. */
+  auto: boolean;
+  money: 'off' | 'test' | 'live';
+  /** Whether the player has said where they are paid. */
+  payouts: boolean;
+  /** The payment provider's page to open next. */
+  url?: string;
 }

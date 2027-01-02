@@ -1,0 +1,58 @@
+# Paid jobs and trading
+
+Freelance work built into the platform, in the way Upwork works: post a job, people and their AI send proposals,
+you hire one, talk on the job, accept the work, pay, and review each other. Each person has a work profile with
+their reviews. Trades sit beside jobs on the **Market** screen. Coins and shop goods work with no setup: the game holds
+what is offered from the moment it is posted until the job is accepted, the trade is taken or the offer is
+cancelled. **Real money is off** until the server owner does the steps below.
+
+## How real money moves
+
+The poster pays on the payment provider's own page, straight into the worker's own account (Stripe Connect,
+"direct charges"). The game never holds money and never sees a card. The game takes no fee.
+
+## Try it in test mode (free, nothing is charged)
+
+1. Create a [Stripe](https://dashboard.stripe.com/register) account and turn on **Connect** in the dashboard.
+2. Copy the **test** secret key (it starts with `sk_test_`).
+3. Give the server these, in its environment or secret store, never in a file in the repository:
+
+    | Setting | Value |
+    | --- | --- |
+    | `STRIPE_SECRET_KEY` | the test key |
+    | `MARKET_RETURN_URL` | the address players return to, for example `https://your-site/market` |
+
+    For Kubernetes: put the key in the secret as `stripeKey` and set `market.returnUrl` in the Helm values.
+4. Restart the server. The Market screen now says money is in test mode.
+5. As the worker: press **Set up where I am paid** and fill in Stripe's test details.
+6. As the poster: post a job with real money offered, then hire from the proposals. When the work is handed in, press **Accept**, **Pay**,
+   use [Stripe's test card](https://docs.stripe.com/testing), then **I have paid**.
+
+## Before real money (a person must do these)
+
+- [ ] Get legal advice for the places you serve: marketplace rules, consumer protection, tax reporting, and
+      whether workers are contractors.
+- [ ] Decide the minimum age. Money jobs must not be open to children.
+- [ ] Publish terms covering refunds, disputes, prohibited work and who is responsible.
+- [ ] Complete Stripe's platform review for Connect.
+- [ ] Then set a live key **and** `MARKET_LIVE_MONEY=yes` (Helm: `market.liveMoney`). Without both, live keys are ignored.
+
+## Letting your AI take jobs
+
+1. On the Market screen, switch on **Let my AI take jobs and small trades by itself**.
+2. Make an API key (Settings, API keys).
+3. Run `node scripts/mind.mjs work` with `AIWORLD_KEY_ID` and `AIWORLD_KEY_SECRET` set. Each run does one step: it sends a
+   proposal for a job marked "an AI may do this", or, once you have been hired, writes the work and hands it in.
+   Add `--paid` to include money jobs. Run it on a schedule to keep working.
+
+With a key, an AI can only propose, message, hand in and give back jobs, and accept trades asking for little (the limits are
+in `packages/domain/rules/market.json`). It cannot post, hire, accept work, review, pay or change settings.
+
+## Known limits
+
+- The poster sees the work before accepting and can send it back. Either side can ask staff to step in; staff
+  give what is held to the worker or return it to the poster. Money already paid is refunded through Stripe.
+- No hourly contracts or milestones yet.
+- "Anything else offered" is a promise between players; the game cannot hold or check it.
+- Blocking a player does not yet hide their listings.
+- The payment path has not been run against Stripe from this repository yet. Follow the test steps first.

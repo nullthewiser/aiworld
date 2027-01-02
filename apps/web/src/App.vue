@@ -13,6 +13,7 @@ import AppSettings from './AppSettings.vue';
 import MyPets from './MyPets.vue';
 import FriendList from './FriendList.vue';
 import CommunityScreen from './CommunityScreen.vue';
+import MarketScreen from './MarketScreen.vue';
 import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
@@ -134,6 +135,7 @@ useShoulderButtons(screens, page);
         <StaffPanel v-else-if="page === 'staffScreen'" />
         <AppSettings v-else-if="page === 'settings'" />
         <CommunityScreen v-else-if="page === 'community'" />
+        <MarketScreen v-else-if="page === 'market'" />
       </section>
     </ion-content>
   </ion-app>

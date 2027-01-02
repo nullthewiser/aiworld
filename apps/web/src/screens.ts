@@ -3,7 +3,7 @@ import { computed, nextTick, onScopeDispose, watch, watchEffect, type WritableCo
 import { createRouter, START_LOCATION, type Router, type RouterHistory } from 'vue-router';
 import { abilityFor, type Me } from '@creature/domain';
 
-export const PATHS = { world: '/', pets: '/pets', friends: '/friends', profile: '/profile', create: '/create', settings: '/settings', community: '/community', staffScreen: '/staff' } as const;
+export const PATHS = { world: '/', pets: '/pets', friends: '/friends', profile: '/profile', create: '/create', settings: '/settings', community: '/community', market: '/market', staffScreen: '/staff' } as const;
 export type Screen = keyof typeof PATHS;
 
 /** The screens offered to this player. The server checks every staff action; this only decides what to show. */

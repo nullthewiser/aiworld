@@ -3,7 +3,7 @@ import rules from '../rules/life.json' with { type: 'json' };
 import { choosePath, useAbility } from './abilities.ts';
 import { cleanText } from './input.ts';
 import { DOINGS, isDoing, type Doing } from './mind.ts';
-import { RuleError, advance, alive, dayOf, guardian, must, pick, type Need, type Pet } from './pet.ts';
+import { RuleError, advance, alive, apply, dayOf, guardian, items as shop, must, pick, type Need, type Pet } from './pet.ts';
 
 export interface Routine { need: Need; below: number; do: Doing }
 export interface Limit { doing: Doing; awareness: string; by: string }
@@ -110,4 +110,12 @@ export function decide(pet: Pet, userId: string, what: string, value: unknown, n
   alive(pet, now);
   guardian(pet, userId);
   pick(changes, what, 'change')(pet, value, userId, now);
+}
+
+/** Goods held in a player's bag, used on a character they look after. */
+export function useGoods(pet: Pet, userId: string, item: string, now: number): void {
+  guardian(pet, userId);
+  advance(pet, now);
+  alive(pet, now);
+  apply(pet, pick(shop, item, 'item'));
 }
