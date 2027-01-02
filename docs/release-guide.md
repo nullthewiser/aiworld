@@ -3,6 +3,8 @@
 For the person releasing 0.1, doing it for the first time. Follow the parts in order; part 1 and part 2 are needed
 by everything else. What to tick off is in the [checklist](gtm-checklist.md).
 
+**Only want to try it?** Do part 2.
+
 ## 1. Set up your computer (once)
 1. Install [Git](https://git-scm.com/downloads), [GitHub CLI](https://cli.github.com/) and
    [PowerShell 7](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
@@ -29,6 +31,11 @@ because GitHub builds everything.
 | Mac | `desktop-macos-latest` | open the `.dmg`, drag to Applications | right-click the app, **Open**; on newer macOS use **System Settings**, **Privacy & Security**, **Open Anyway** |
 | Linux | `desktop-ubuntu-latest` | `sudo apt install ./AIWorld-*.deb`, or make the `.AppImage` executable and run it | none |
 | Android phone | `android-debug` | copy the `.apk` to the phone, open it, allow installing from that app | Play Protect may ask |
+| iPhone, iPad | none | no installable build until you have an Apple account (part 7) | |
+
+A phone on its own shows only a demo animal: playing properly needs a world server ([deploy](deploy.md)). On an
+Android phone, also turn on **TalkBack** and check that it reads the text on each screen; the automated check could
+only see the title and tabs.
 
 3. For the AI, install [Ollama](https://ollama.com) and run `ollama pull llama3.2`.
 4. Work through the [Windows checklist](windows-test.md). The same steps apply on Mac and Linux.
@@ -36,6 +43,18 @@ because GitHub builds everything.
    **Settings**, **Privacy and help**, **Show diagnostics**.
 
 Artifacts are kept for 30 days. Run the workflow again (**Run workflow**, branch `release/0.1`) for a fresh one.
+
+### Who can download these builds
+Nothing is released to the public, but this repository is public, so **anyone signed in to GitHub can download a
+run's artifacts** until they expire. The owner chose on 2027-01-02 to leave it that way for now. To lock the builds
+down later, either:
+
+- keep the source public and send installers to a second, private repository (needs that repository, an access token
+  added as a secret, and a change to the `release` workflow), or
+- make this repository private (**Settings**, **General**, **Change visibility**). Build minutes are then limited,
+  and Pages and branch rules need a paid GitHub plan.
+
+Either way, delete older runs under **Actions** to remove the installers they already hold.
 
 ## 3. Decide before publishing
 Publisher name, whether you sell anything, the name's trademark risk, a support email, the privacy text and the
@@ -62,12 +81,20 @@ age rating. The [handoff](gtm-handoff.md) says what turns on each.
     git tag v0.1.0-beta.1 origin/release/0.1
     git push origin v0.1.0-beta.1
 
+Uninstall any test build from part 2 first: it calls itself `0.1.0`, which counts as newer than a beta, so it will
+not update to one.
+
 Watch the run under **Actions**. It publishes a pre-release with installers, `SHA256SUMS` and the
 [release notes](release-notes/v0.1.0-beta.1.md). Download from the **Releases** page, install once more, then
 announce with the [launch kit](launch-kit.md).
 
 If something is wrong: on the release page choose **Delete**, fix it on `release/0.1`, and tag the next number
 (`v0.1.0-beta.2`). Do not move a tag people may already have.
+
+**Check automatic updates** (possible only once there are two releases): keep `beta.1` installed, publish `beta.2`,
+open the app with **Work offline** off, wait for the notice that an update is ready, close the app and open it again.
+**Show diagnostics** should then report `beta.2`. This works for the Windows installer and the Linux AppImage; it has
+never been tried.
 
 ## 6. Turn on the website
 1. On GitHub, **Settings**, **Pages**, set the source to **GitHub Actions**.
