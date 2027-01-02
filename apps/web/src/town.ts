@@ -181,6 +181,16 @@ function shadowed(made: THREE.Object3D) {
   return made;
 }
 
+// The right stick of a controller turns the view around the town.
+function turnWithStick(camera: THREE.Camera) {
+  const pads = (globalThis.navigator as Partial<Navigator>).getGamepads?.() ?? [];
+  const stick = pads.find((pad) => pad)?.axes[2] ?? 0;
+  // Sticks rarely rest exactly in the middle.
+  if (Math.abs(stick) < 0.2) return;
+  camera.position.applyAxisAngle(camera.up, stick * 0.03);
+  camera.lookAt(0, 0, 0);
+}
+
 /** What draws the picture. The browser's graphics card by default; tests pass a stand-in. */
 export type Renderer = Pick<THREE.WebGLRenderer, 'domElement' | 'setSize' | 'setAnimationLoop' | 'render' | 'dispose'>;
 
@@ -230,6 +240,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     world.step();
     weather.animate();
     characters.draw();
+    turnWithStick(camera);
     renderer.render(scene, camera);
     options.drawn();
   });

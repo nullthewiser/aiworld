@@ -287,7 +287,7 @@ another game's classes, spells or art.
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |
-| Expressions and special animations, richer scenes, shadows | partial: robots act out moods; faces and shadows of richer scenes open |
+| Expressions and special animations, richer scenes, shadows | partial: robots act out moods and the town casts shadows; faces open |
 | Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
 | Alerts, updates and sharing of those scenes for owners and their network | open |
 | AI video journal and diary: the character may choose to take part; subscriptions | open |
@@ -507,7 +507,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Item | Status |
 | --- | --- |
 | VR through the 3D world | partial: Enter VR button on headsets; not tried on one, no hand controls |
-| Gamepad controls (needed for Xbox) | partial: shoulder buttons change screens |
+| Gamepad controls (needed for Xbox) | partial: shoulder buttons change screens and the right stick turns the town |
 | Account deletion and data export | built |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
