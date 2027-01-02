@@ -93,7 +93,7 @@ test('deletes everything on request and starts over', async ({ page }) => {
   await create(page);
   await show(page, 'Settings');
   const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
-  await page.getByLabel('Friend code').fill(code);
+  await page.getByLabel('Code to confirm').fill(code);
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(page.getByText('Your account has been deleted.')).toBeVisible();
   await page.reload();
@@ -125,6 +125,8 @@ test('says what is private, and gives a report to send when asking for help', as
   await show(page, 'Settings');
   const about = page.getByRole('region', { name: 'Privacy and help' });
   await expect(about).toContainText('nothing is tracked');
+  await expect(about.getByRole('link', { name: 'Report a problem or a bad reply' })).toHaveAttribute('href', 'https://github.com/nullthewiser/aiworld/issues/new');
+  await expect(about.getByRole('link', { name: 'Check for a newer version' })).toHaveAttribute('href', 'https://github.com/nullthewiser/aiworld/releases');
   await about.getByRole('button', { name: 'Show diagnostics' }).click();
   await expect.poll(() => about.getByRole('textbox', { name: 'Diagnostics' }).inputValue()).toContain('AI: ');
   await about.getByRole('button', { name: 'Show third-party licences' }).click();
@@ -141,7 +143,7 @@ test('saves a backup, and brings the character back after it is deleted', async 
   await page.getByRole('button', { name: 'Save a backup' }).click();
   const copy = await (await saved).path();
   const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
-  await page.getByLabel('Friend code').fill(code);
+  await page.getByLabel('Code to confirm').fill(code);
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(page.getByText('Your account has been deleted.')).toBeVisible();
   await page.reload();
