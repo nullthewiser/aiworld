@@ -21,7 +21,8 @@ $checks = [ordered]@{
     lint         = { npx eslint . --max-warnings 0 }
     powershell   = {
         Import-Module PSScriptAnalyzer
-        $found = @(Invoke-ScriptAnalyzer -Path scripts -Recurse)
+        Import-Module ./scripts/ci/Analyzer.psm1 -Force
+        $found = @(Find-ScriptProblem -Path scripts)
         $found | Format-Table ScriptName, Line, RuleName, Message -Wrap | Out-String | Write-Output
         $global:LASTEXITCODE = [int] ($found.Count -gt 0)
     }
