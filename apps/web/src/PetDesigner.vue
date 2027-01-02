@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { createAvatar } from '@dicebear/core';
 import * as openPeeps from '@dicebear/open-peeps';
 import { IonButton, IonInput, IonItem, IonRange, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { game, quizItems, traitsFrom, type Design } from '@creature/domain';
+import { game, quizItems, stockCharacters, traitsFrom, type Design } from '@creature/domain';
+import ChoiceSelect from './ChoiceSelect.vue';
+import { settings } from './settings';
 import { act, store } from './store';
 
 const { t } = useI18n();
@@ -14,6 +16,15 @@ interface Form { name: string; kind: NonNullable<Design['kind']>; species: strin
 const blank: Form = { name: '', kind: 'animal', species: '', color: '#6b4226', randomTraits: true, environment: true, traits: { trust: 50, confidence: 50, kindness: 50, sociability: 50 } };
 const form = reactive(blank);
 const portrait = computed(() => createAvatar(openPeeps, { seed: form.name || 'friend', backgroundColor: [form.color.slice(1)] }).toDataUri());
+
+// Picking a ready-made one fills the form, which stays open to change.
+const start = ref('');
+const starts = computed(() => [{ value: '', text: t('stock.own') }, ...stockCharacters.map((c) => ({ value: c.id, text: c.title[Math.max(0, ['en', 'fr', 'es'].indexOf(settings.language))] ?? c.id }))]);
+watch(start, (id) => {
+  const chosen = stockCharacters.find((c) => c.id === id);
+  if (!chosen) return;
+  Object.assign(form, { kind: chosen.kind, species: chosen.species ?? '', color: chosen.color, randomTraits: false, traits: { ...chosen.traits } });
+});
 
 const answers = reactive<Record<string, number>>({});
 function useQuiz() {
@@ -31,6 +42,7 @@ async function save() {
 </script>
 
 <template>
+  <ChoiceSelect v-model="start" :label="t('stock.start')" :options="starts" />
   <ion-item><ion-input v-model="form.name" :label="t('name')" /></ion-item>
   <ion-item>
     <ion-select v-model="form.kind" :label="t('animal') + ' / ' + t('person')">

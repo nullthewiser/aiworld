@@ -1,0 +1,8 @@
+[
+  {"id": "builder", "title": ["Steady builder", "Bâtisseur patient", "Constructor paciente"], "kind": "animal", "color": "#8a5a2b", "traits": {"trust": 60, "confidence": 65, "kindness": 55, "sociability": 45}, "species": "beaver"},
+  {"id": "scout", "title": ["Curious scout", "Éclaireur curieux", "Explorador curioso"], "kind": "animal", "color": "#c8641e", "traits": {"trust": 45, "confidence": 75, "kindness": 50, "sociability": 65}, "species": "fox"},
+  {"id": "thinker", "title": ["Quiet thinker", "Penseur discret", "Pensador tranquilo"], "kind": "animal", "color": "#7a6a55", "traits": {"trust": 55, "confidence": 45, "kindness": 65, "sociability": 30}, "species": "owl"},
+  {"id": "gentle", "title": ["Gentle soul", "Âme douce", "Alma tierna"], "kind": "animal", "color": "#4f7d52", "traits": {"trust": 70, "confidence": 40, "kindness": 75, "sociability": 40}, "species": "turtle"},
+  {"id": "helper", "title": ["Keen helper", "Assistant zélé", "Ayudante entusiasta"], "kind": "animal", "color": "#7d8a99", "traits": {"trust": 65, "confidence": 60, "kindness": 70, "sociability": 60}, "species": "robot"},
+  {"id": "host", "title": ["Warm host", "Hôte chaleureux", "Anfitrión cálido"], "kind": "person", "color": "#a0522d", "traits": {"trust": 65, "confidence": 60, "kindness": 70, "sociability": 75}}
+]

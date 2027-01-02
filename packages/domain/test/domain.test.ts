@@ -108,3 +108,13 @@ describe('privacy and social', () => {
     assert.equal(d.meet(a, b, T, friend), false);
   });
 });
+
+describe('ready-made characters', () => {
+  it('each make a character as designed', () => {
+    for (const { id, kind, species, color, traits } of d.stockCharacters) {
+      const pet = d.createPet(id, 'Bo', 'ann', 0, { kind, color, traits, ...(species ? { species } : {}) });
+      assert.deepEqual([pet.species, pet.color, pet.nature], [species ?? 'person', color, traits]);
+    }
+    assert.equal(new Set(d.stockCharacters.map((c) => c.id)).size, d.stockCharacters.length);
+  });
+});

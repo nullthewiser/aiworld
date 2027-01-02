@@ -171,3 +171,4 @@ export function buy(pet: Pet, userId: string, item: string, from: 'wallet' | 'pu
   apply(pet, it);
   return from === 'purse' ? 0 : it.price;
 }
+export * from './stock.ts';

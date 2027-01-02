@@ -38,9 +38,10 @@ function problems(page: Page): string[] {
   return seen;
 }
 
-async function create(page: Page) {
+async function create(page: Page, choose?: () => Promise<void>) {
   await page.goto(at.url);
   await show(page, 'Create');
+  await choose?.();
   await page.getByLabel('Name').fill('Willow');
   await page.getByRole('button', { name: 'Create' }).click();
   await show(page, 'My pets');
@@ -168,4 +169,15 @@ test('offers to fetch an AI when none answers, and notices once one does', async
   running = true;
   await page.getByRole('button', { name: 'Check again' }).click();
   await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
+});
+
+test('a ready-made character fills the form and can be made', async ({ page }) => {
+  const seen = problems(page);
+  await create(page, async () => {
+    await page.getByText('My own design').last().click();
+    await page.getByRole('radio', { name: 'Curious scout' }).click();
+    await page.getByRole('button', { name: 'OK' }).click();
+    await expect(page.getByRole('slider', { name: 'confidence' })).toHaveAttribute('aria-valuenow', '75');
+  });
+  expect(seen).toEqual([]);
 });

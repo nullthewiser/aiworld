@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 81 |
+| Ready to build now | 80 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -51,12 +51,12 @@ step-by-step guides in [setup](setup/index.md).
 | Later: recognising supporters | 8 | 1 | 4 | 65% |
 | Later: the world as the interface | 7 | 1 | 3 | 68% |
 | Also not built | 6 | 0 | 3 | 67% |
-| Later: creating characters and households | 5 | 0 | 4 | 56% |
+| Later: creating characters and households | 6 | 0 | 3 | 67% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 182 | 25 | 161 | 53% |
+| Whole backlog | 183 | 25 | 160 | 53% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -608,7 +608,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Item | Status |
 | --- | --- |
 | Make an animal avatar from uploaded photos or video (digitised), or a person from photos, video or text | open |
-| Character creator plus a stock library, with configurable features | open |
+| Character creator plus a stock library, with configurable features | source done (six ready-made characters, `rules/stock.json`, picked in the character creator and then changed freely) |
 | Several characters per player, people and animals, each configured alone or all together | built on `ai/0.2`: up to three, each alone or one pace for all |
 | Partners, names, pronouns and preferred name | built on `ai/0.2` |
 | Your digital twin | open |
