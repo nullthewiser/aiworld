@@ -125,4 +125,24 @@ public sealed class KeyTests
         var reply = await Host.Token(client, ("grant_type", "client_credentials"), ("client_id", "old"), ("client_secret", "old-secret"));
         Assert.False(reply.IsSuccessStatusCode);
     }
+
+    [Fact]
+    public async Task AKeyMadeBeforePermissionsCouldBeChosenIsListedAsLookOnly()
+    {
+        using var host = new Host();
+        var (browser, token) = await Person(host, "Early");
+        var id = (await Host.Json(await Create(browser, token, "old", 1, "care"))).GetProperty("id").GetString()!;
+        await using (var scope = host.Services.CreateAsyncScope())
+        {
+            var apps = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+            var app = (await apps.FindByClientIdAsync(id))!;
+            var kept = new OpenIddictApplicationDescriptor();
+            await apps.PopulateAsync(kept, app);
+            kept.Properties.Remove("may");
+            await apps.PopulateAsync(app, kept);
+            await apps.UpdateAsync(app);
+        }
+        var listed = await Host.Json(await browser.SendAsync(Host.Bearer(HttpMethod.Get, "/auth/keys", token)));
+        Assert.Equal("look", Assert.Single(listed[0].GetProperty("scopes").EnumerateArray()).GetString());
+    }
 }
