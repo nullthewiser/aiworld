@@ -22,6 +22,10 @@ ai:
   model: ""
   inputPerM: ""
   outputPerM: ""
+  # Daily limits on the free AI; empty keeps the game's own numbers (docs/ai.md).
+  dailyTokens: ""
+  characterDailyTokens: ""
+  totalDailyTokens: ""
 # Paid jobs with real money, off while returnUrl or paymentsUrl is empty.
 # paymentsUrl is your deployment of the payments service; its token goes in the secret as paymentsToken.
 # See docs/setup/paid-jobs.md. liveMoney must be "yes" before a live key is accepted.

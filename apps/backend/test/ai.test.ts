@@ -39,6 +39,19 @@ describe('talking', () => {
     assert.throws(() => ai.talk(a(), { petId, message: 5 }), /say something/);
     assert.throws(() => ai.talk(a(), { petId, message: 'x'.repeat(10_000) }), /say something/);
   });
+  it('limits the free AI for each character and for everyone together', () => {
+    // A deployment passes settings nobody made as empty strings.
+    Object.assign(server.env, { AI_DAILY_TOKENS: '', AI_CHARACTER_DAILY_TOKENS: '', AI_TOTAL_DAILY_TOKENS: '' });
+    assert.equal(ai.overview(a()).platformDailyTokens, domain.ai.platformDailyTokens);
+    server.env.AI_CHARACTER_DAILY_TOKENS = '1';
+    ai.talk(a(), { petId, message: 'one' });
+    assert.throws(() => ai.talk(a(), { petId, message: 'two' }), { message: 'they have talked enough for today' });
+    const other = pets.create(server.call(bo), { name: 'Moss' }).id;
+    server.env.AI_TOTAL_DAILY_TOKENS = '1';
+    assert.throws(() => ai.talk(server.call(bo), { petId: other, message: 'one' }), { message: 'the free AI is used up for everyone today' });
+    server.env.AI_DAILY_TOKENS = '0';
+    assert.equal(ai.talk(a(), { petId, message: 'two' }).reply, 'Hello!');
+  });
   it('stops at the daily allowance', () => {
     server.answer = { code: 200, body: JSON.stringify({ choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: 20000, completion_tokens: 1 } }) };
     ai.talk(a(), { petId, message: 'one' });

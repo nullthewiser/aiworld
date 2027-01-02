@@ -1,7 +1,7 @@
 // How much AI each player used, per day and source, and what the cache saved.
 import type * as game from '../../../packages/domain/src/index.ts';
 import { record } from './staff.ts';
-import type { Call } from './store.ts';
+import { SYSTEM, type Call } from './store.ts';
 
 const dayOf = (now: number): string => new Date(now).toISOString().slice(0, 10);
 
@@ -23,4 +23,28 @@ export function add(call: Call, source: game.AiSource, change: Partial<game.AiTo
 export function history({ nk, userId }: Call, days: number): game.AiDay[] {
   const found = nk.storageList(userId, 'ai_usage', 100).objects ?? [];
   return found.map((o) => ({ ...(o.value as Omit<game.AiDay, 'day'>), day: o.key })).sort((a, b) => b.day.localeCompare(a.day)).slice(0, days);
+}
+
+// The platform's free AI is also limited for each character, whoever talks to them, and for everyone together.
+const shares = (petId: string) => [{ collection: 'ai_pet_usage', key: petId, userId: SYSTEM }, { collection: 'ai_total', key: 'all', userId: SYSTEM }];
+
+/** Tokens used today against one of those limits. */
+function spent(value: unknown, day: string): number {
+  const kept = value as { day?: string; tokens?: number } | undefined;
+  return kept?.day === day ? Number(kept.tokens) : 0;
+}
+
+export function used({ nk, now }: Call, petId: string): { character: number; total: number } {
+  // One at a time: a read of nothing returns nothing, so several together cannot be told apart.
+  const [character, total] = shares(petId).map((share) => spent(nk.storageRead([share])[0]?.value, dayOf(now))) as [number, number];
+  return { character, total };
+}
+
+export function count(call: Call, petId: string, tokens: number): void {
+  const before = used(call, petId), day = dayOf(call.now);
+  const [character, total] = shares(petId) as [nkruntime.StorageReadRequest, nkruntime.StorageReadRequest];
+  call.nk.storageWrite([
+    { ...character, value: { day, tokens: before.character + tokens }, permissionRead: 0, permissionWrite: 0 },
+    { ...total, value: { day, tokens: before.total + tokens }, permissionRead: 0, permissionWrite: 0 },
+  ]);
 }

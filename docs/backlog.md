@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**54% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**55% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 76 |
+| Ready to build now | 75 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 1 | 3 | 50% |
 | Later: society and world rules | 5 | 1 | 2 | 69% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 19 | 1 | 13 | 59% |
+| The continuous AI loop | 20 | 1 | 12 | 62% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 188 | 24 | 156 | 54% |
+| Whole backlog | 189 | 24 | 155 | 55% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -479,7 +479,7 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 | Item | Status |
 | --- | --- |
 | Size-limited memory that forgets the least important, oldest first | built, on the runner |
-| Separate, limited allowances for the platform, each environment and each character | open |
+| Separate, limited allowances for the platform, each environment and each character | source done: a daily limit for each player, each character and everyone together, set per environment ([how](ai.md)) |
 | Recall of related memories | source done |
 | Knowledge graph behind one interface | open, ready |
 | Choose what to keep or forget, pay for more, or trade | partial: keep or forget memories in the desktop app; paying for more and trading not built |

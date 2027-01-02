@@ -59,6 +59,10 @@ Ollama on the same machine:
 `AI_URL`, `AI_MODEL` and `AI_KEY_SECRET` go in `infra/stack/.env` or your shell before `npm run stack`.
 `AI_KEY_SECRET` is generated for you.
 
+**Limits on the free AI.** Each player has `AI_DAILY_TOKENS` a day, each character `AI_CHARACTER_DAILY_TOKENS`
+(20,000) and everyone together `AI_TOTAL_DAILY_TOKENS` (2,000,000). Each environment sets its own.
+`AI_DAILY_TOKENS=0` turns all three off, for a model on your own computer.
+
 **Your own provider.** Link OpenAI, OpenRouter, Mistral or Groq from **Profile**. Players choose from that list
 (`packages/domain/rules/ai.json`) rather than typing an address, so the server cannot be made to call anything
 else. Your key is encrypted and never returned. Costs use the prices you enter.

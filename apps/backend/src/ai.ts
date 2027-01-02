@@ -3,7 +3,7 @@ import * as game from '../../../packages/domain/src/index.ts';
 import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } from './provider.ts';
 import { record } from './staff.ts';
 import { isGuardian, load, type Call, petWrite } from './store.ts';
-import { add, history, today } from './usage.ts';
+import { add, count, history, today, used } from './usage.ts';
 import { announce } from './world.ts';
 
 export function overview(call: Call): game.AiOverview {
@@ -44,19 +44,30 @@ function persona(pet: game.Pet, now: number): string {
 }
 
 // A server may set its own allowance; 0 means no limit (a model on your own computer).
-const dailyTokens = ({ env }: Call): number => Number(env.AI_DAILY_TOKENS ?? game.ai.platformDailyTokens);
+// Deployments pass a setting nobody made as an empty string, which keeps the usual number.
+const limit = (set: string | undefined, usual: number): number => (set ? Number(set) : usual);
+const dailyTokens = ({ env }: Call): number => limit(env.AI_DAILY_TOKENS, game.ai.platformDailyTokens);
 
-function withinBudget(call: Call, to: Provider): void {
-  const used = today(call, to.source);
+// A server that sets no limit for a player (AI_DAILY_TOKENS=0) sets none for characters or for everyone either.
+function freeShare(call: Call, petId: string, mine: game.AiTotals): void {
   const allowance = dailyTokens(call);
-  if (to.source === 'platform' && allowance > 0 && used.inputTokens + used.outputTokens >= allowance) throw Error('today’s free AI allowance is used up');
-  if (to.source === 'own' && to.dailyUsd > 0 && used.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
+  if (allowance <= 0) return;
+  if (mine.inputTokens + mine.outputTokens >= allowance) throw Error('today’s free AI allowance is used up');
+  const shared = used(call, petId);
+  if (shared.character >= limit(call.env.AI_CHARACTER_DAILY_TOKENS, game.ai.characterDailyTokens)) throw Error('they have talked enough for today');
+  if (shared.total >= limit(call.env.AI_TOTAL_DAILY_TOKENS, game.ai.totalDailyTokens)) throw Error('the free AI is used up for everyone today');
+}
+
+function withinBudget(call: Call, to: Provider, petId: string): void {
+  const mine = today(call, to.source);
+  if (to.source === 'platform') freeShare(call, petId, mine);
+  else if (to.dailyUsd > 0 && mine.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
 }
 
 const cost = (to: Provider, input: number, output: number) => (input * to.inputPerM + output * to.outputPerM) / 1e6;
 
 // Asking the same thing of the same character again today costs nothing.
-function ask(call: Call, to: Provider, system: string, message: string): game.AiReply {
+function ask(call: Call, to: Provider, petId: string, { system, message }: { system: string; message: string }): game.AiReply {
   const { nk, userId, now } = call;
   const key = nk.sha256Hash([to.source, to.model, system, message, new Date(now).toISOString().slice(0, 10)].join('\n'));
   const hit = nk.storageRead([{ collection: 'ai_cache', key, userId }])[0]?.value as { text: string; tokens: number; usd: number } | undefined;
@@ -64,10 +75,11 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
     add(call, to.source, { cached: 1, savedTokens: hit.tokens, savedUsd: hit.usd });
     return { reply: hit.text, source: to.source, cached: true };
   }
-  withinBudget(call, to);
+  withinBudget(call, to, petId);
   const answer = complete(call, to, system, message);
   const text = game.withoutSecrets(game.safeReply(answer.text));
   const usd = cost(to, answer.inputTokens, answer.outputTokens);
+  if (to.source === 'platform') count(call, petId, answer.inputTokens + answer.outputTokens);
   add(call, to.source, { calls: 1, inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, usd });
   nk.storageWrite([record('ai_cache', key, { text, tokens: answer.inputTokens + answer.outputTokens, usd }, userId)]);
   return { reply: text, source: to.source, cached: false };
@@ -87,7 +99,7 @@ export function talk(call: Call, req: { petId?: unknown; message?: unknown }): g
   const words = game.withoutSecrets(said);
   game.hear(pet, call.userId, words, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
-  const answer = ask(call, providerFor(call), persona(pet, call.now), asSaid(words));
+  const answer = ask(call, providerFor(call), pet.id, { system: persona(pet, call.now), message: asSaid(words) });
   announce(call, pet, answer.reply);
   return answer;
 }

@@ -52,7 +52,7 @@ function release(call: Call, petId: string): void {
     return;
   }
   const invites = pet.invites.map((i) => ({ collection: 'invites', key: pet.id, userId: i.userId }));
-  call.nk.storageDelete([...invites, { collection: 'pets', key: pet.id, userId: SYSTEM }]);
+  call.nk.storageDelete([...invites, { collection: 'pets', key: pet.id, userId: SYSTEM }, { collection: 'ai_pet_usage', key: pet.id, userId: SYSTEM }]);
 }
 
 // Invitations this player has not answered are still written on other people's characters.

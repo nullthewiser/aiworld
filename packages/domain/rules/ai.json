@@ -1,5 +1,7 @@
 {
   "platformDailyTokens": 20000,
+  "characterDailyTokens": 20000,
+  "totalDailyTokens": 2000000,
   "maxReplyTokens": 120,
   "maxMessage": 300,
   "timeoutMs": 20000,
