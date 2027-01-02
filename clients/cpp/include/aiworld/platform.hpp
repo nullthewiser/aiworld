@@ -23,8 +23,11 @@ class Http {
     Http() = default;
     Http(const Http&) = delete;
     Http& operator=(const Http&) = delete;
-    virtual ~Http() = default;
     virtual Response post(const Request& request) = 0;
+
+  protected:
+    // Whoever made an adapter destroys it; the client only borrows it, so nothing deletes through this type.
+    ~Http() = default;
 };
 
 }  // namespace aiworld
