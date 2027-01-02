@@ -105,6 +105,7 @@ test('starts with a welcome of your own, not a demo animal', async ({ page }) =>
   await page.goto(at.url);
   await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
   await expect(page.getByText('Birch the beaver')).toHaveCount(0);
+  await expect(page.getByText('written by AI and not checked by a person')).toBeVisible();
   // The stand-in model answers, so nothing asks you to fetch one.
   await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Create your character' }).click();
