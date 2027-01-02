@@ -23,6 +23,15 @@ export function showTown(town: TownFile | undefined): void {
   location.reload();
 }
 
+/** A town someone shared as text, if it is one the game can draw. */
+export function sharedTown(text: string): TownFile | undefined {
+  try {
+    return townFile(JSON.parse(text));
+  } catch {
+    return undefined;
+  }
+}
+
 export async function visitTown(id: string): Promise<void> {
   const file = await (await fetch(`${import.meta.env.BASE_URL}towns/${id}.json`)).json() as object;
   showTown(townFile(file));

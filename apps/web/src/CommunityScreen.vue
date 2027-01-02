@@ -8,6 +8,7 @@ import ChoiceSelect from './ChoiceSelect.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 import { settings } from './settings';
+import { sharedTown, showTown } from './towns';
 
 const { t, d } = useI18n();
 const language = computed(() => Math.max(0, ['en', 'fr', 'es'].indexOf(settings.language)));
@@ -38,6 +39,15 @@ const load = () => run(() => call('commons_list', { collection: which.value, sea
 const value = (f: Field) => (f.type === 'number' ? Number(form.value[f.name] ?? 0) : form.value[f.name] ?? f.choices?.[0]?.value ?? '');
 const add = () => run(() => call('commons_do', { collection: which.value, move: 'add', fields: Object.fromEntries(rule.value.fields.map((f) => [f.name, value(f)])) }));
 const move = (id: string, name: string) => run(() => call('commons_do', { collection: which.value, id, move: name, value: answer.value }));
+// A gallery of one kind at a time, for the collections that have kinds.
+const kind = ref('');
+const kinds = computed(() => {
+  const choices = rule.value.fields.find((f) => f.name === 'kind')?.choices ?? [];
+  return choices.length ? [{ value: '', text: t('commons.all') }, ...choices.map((c) => ({ value: c.value, text: word(c.title) }))] : [];
+});
+const listed = computed(() => shown.value.entries.filter((e) => !kind.value || e.fields.kind === kind.value));
+const townOf = (entry: Rpc['commons_list']['out']['entries'][number]) =>
+  (entry.fields.kind === 'town' && entry.status === 'published' ? sharedTown(String(entry.fields.body)) : undefined);
 const shownValue = (name: string, v: string | number) => {
   const choice = rule.value.fields.find((f) => f.name === name)?.choices?.find((c) => c.value === v);
   return choice ? word(choice.title) : String(v);
@@ -54,6 +64,7 @@ function teach(text: string) {
 }
 watch(which, () => {
   form.value = {};
+  kind.value = '';
   search.value = '';
   void load();
 }, { immediate: true });
@@ -72,12 +83,14 @@ watch(which, () => {
   </form>
   <ion-item><ion-input v-model="search" :label="t('commons.search')" @ion-change="load" /></ion-item>
   <ion-item v-if="which === 'compute'"><ion-input v-model="answer" :label="word(rule.moves.result?.title ?? [])" /></ion-item>
-  <p v-if="!shown.entries.length">{{ t('commons.none') }}</p>
-  <article v-for="entry in shown.entries" :key="entry.id">
+  <ChoiceSelect v-if="kinds.length" v-model="kind" :label="t('commons.show')" :options="kinds" />
+  <p v-if="!listed.length">{{ t('commons.none') }}</p>
+  <article v-for="entry in listed" :key="entry.id">
     <p><strong>{{ entry.byName }}</strong> · {{ d(entry.at) }} · {{ entry.status }}</p>
     <p v-for="(v, name) in entry.fields" :key="name">{{ shownValue(String(name), v) }}</p>
     <p v-if="entry.result">{{ entry.result }}</p>
     <ion-button v-if="pet && entry.fields.kind === 'skill' && entry.status === 'published'" fill="clear" @click="teach(String(entry.fields.body))">{{ t('commons.teach', { name: pet.name }) }}</ion-button>
+    <ion-button v-if="townOf(entry)" fill="clear" @click="showTown(townOf(entry))">{{ t('commons.visit') }}</ion-button>
     <ion-button v-for="name in entry.moves" :key="name" fill="outline" @click="move(entry.id, name)">{{ word(rule.moves[name]!.title) }}<template v-if="entry.counts[name]"> ({{ entry.counts[name] }})</template></ion-button>
   </article>
   <template v-if="shown.board.length">
