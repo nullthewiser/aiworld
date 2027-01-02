@@ -5,7 +5,7 @@ project references. None is wired into the code yet.
 
 | Family | What it gives | Guide |
 | --- | --- | --- |
-| `payments` | .NET: Stripe and PayPal. TypeScript: Stripe, paying the worker directly | [payments](https://github.com/nullthewiser/packages/blob/main/docs/payments.md) |
+| `payments` | .NET: Stripe and PayPal. Also built for Node as WebAssembly, from the same code | [payments](https://github.com/nullthewiser/packages/blob/main/docs/payments.md) |
 
 ## Build artifacts
 
