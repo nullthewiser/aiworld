@@ -13,3 +13,10 @@ export function stream(seed: string): () => number {
   const generator = xoroshiro128plus(hash(seed));
   return () => uniformFloat64(generator);
 }
+
+/** Like `stream`, for one-off rolls: the first numbers of near-identical seeds run together, so they are skipped. */
+export function roll(seed: string): () => number {
+  const next = stream(seed);
+  for (let i = 0; i < 6; i++) next();
+  return next;
+}

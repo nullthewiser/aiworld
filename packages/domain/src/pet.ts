@@ -38,7 +38,7 @@ export interface Heard { at: number; by: string; text: string }
 export interface Companion { kind: string; since: number }
 /** How they came across on a day. */
 export interface Past { day: number; temperament: Record<Trait, number> }
-export interface Happening { type: 'born' | 'befriended' | 'young' | 'went'; at: number; about: string }
+export interface Happening { type: 'born' | 'befriended' | 'young' | 'went' | 'met'; at: number; about: string }
 export interface Pet {
   calling?: Calling;
   /** What their guardians decided about daily life. */

@@ -603,6 +603,58 @@
       "Detalles"
      ],
      "max": 2000
+    },
+    {
+     "name": "rule",
+     "type": "choice",
+     "optional": true,
+     "title": [
+      "Town rule",
+      "Règle du village",
+      "Norma del pueblo"
+     ],
+     "choices": [
+      {
+       "value": "none",
+       "title": [
+        "Just an idea",
+        "Juste une idée",
+        "Solo una idea"
+       ]
+      },
+      {
+       "value": "no-running",
+       "title": [
+        "No running in town",
+        "Pas de course en ville",
+        "No correr en el pueblo"
+       ]
+      },
+      {
+       "value": "running-allowed",
+       "title": [
+        "Running allowed again",
+        "Courir est de nouveau permis",
+        "Se puede volver a correr"
+       ]
+      },
+      {
+       "value": "free-bus",
+       "title": [
+        "Free buses",
+        "Bus gratuits",
+        "Autobuses gratis"
+       ]
+      },
+      {
+       "value": "bus-fares",
+       "title": [
+        "Bus fares again",
+        "Bus de nouveau payants",
+        "Autobuses de pago otra vez"
+       ]
+      }
+     ]
     }
    ],
    "moves": {

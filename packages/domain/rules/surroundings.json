@@ -1,0 +1,19 @@
+{
+  "local": {
+    "none": {},
+    "no-running": { "topic": "running", "forbid": "run" },
+    "running-allowed": { "topic": "running" },
+    "free-bus": { "topic": "bus", "free": "bus" },
+    "bus-fares": { "topic": "bus" }
+  },
+  "events": {
+    "everyDays": 7,
+    "chance": 0.35,
+    "kinds": {
+      "storm": { "time": 1.5, "fare": 1 },
+      "fairwind": { "time": 0.8, "fare": 1 },
+      "openday": { "time": 1, "fare": 0 }
+    }
+  },
+  "encounters": { "chance": 0.15, "who": ["heron", "fox", "traveller", "busker"] }
+}

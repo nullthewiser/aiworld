@@ -33,6 +33,8 @@ function pay(call: Call, id: string, entries: game.Entry[], version: string, pri
 const shown = (call: Call, rule: game.Collection, entries: game.Entry[], search?: string): Out =>
   ({ entries: game.look(entries, rule, actor(call), search), board: game.board(entries, rule) });
 
+export const townRules = (call: Call): string[] => game.inForce(kept(call, 'votes').entries);
+
 export function list(call: Call, req: Partial<game.Rpc['commons_list']['in']>): Out {
   const id = String(req.collection);
   const rule = game.collection(id);

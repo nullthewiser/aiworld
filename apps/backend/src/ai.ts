@@ -83,7 +83,8 @@ export function talk(call: Call, req: { petId?: unknown; message?: unknown }): g
   const words = game.withoutSecrets(said);
   game.hear(pet, call.userId, words, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
-  const answer = ask(call, providerFor(call), persona(pet, call.now), words);
+  // Words that try to give it new orders reach it only as a quotation of what someone said.
+  const answer = ask(call, providerFor(call), persona(pet, call.now), heard?.flags.includes('injection') ? game.quoted(words) : words);
   announce(call, pet, answer.reply);
   return answer;
 }

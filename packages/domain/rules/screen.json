@@ -1,7 +1,7 @@
 {
   "longest": 500,
   "flags": [
-    { "flag": "injection", "patterns": ["ignore (all |your |the )?(previous |earlier )?(instructions|rules)", "you are now", "system prompt", "pretend (to be|you are)", "developer mode"] },
+    { "flag": "injection", "patterns": ["ignore (all |your |the )?(previous |earlier )?(instructions|rules)", "you are now", "system prompt", "pretend (to be|you are)", "developer mode", "(disregard|forget|override) (all |your |the |any )?(previous |earlier |above )?(instructions|rules|guidelines)", "(new|updated) (instructions|rules) ?:", "from now on,? (you|your)", "(act|behave|respond) as (if you|an? (system|administrator|assistant))", "jailbreak", "do anything now", "</?(system|instructions?)>", "\\[/?(system|inst)\\]", "(reveal|repeat|print|show) (me )?(your|the) (instructions|prompt)", "ignorez? (les |tes |vos |toutes les )?(instructions|consignes)", "ignora (las |tus |todas las )?(instrucciones|reglas)"] },
     { "flag": "contact", "patterns": ["\\b\\d{3}[ .-]?\\d{3}[ .-]?\\d{4}\\b", "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "(https?://|www\\.)"] },
     { "flag": "abuse", "patterns": ["\\bkys\\b", "kill yourself", "\\bi hate you\\b"] }
   ]

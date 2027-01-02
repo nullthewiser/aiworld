@@ -22,6 +22,7 @@ export * from './places.ts';
 export * from './asks.ts';
 export * from './connectors.ts';
 export * from './travel.ts';
+export * from './surroundings.ts';
 export * from './life.ts';
 export * from './abilities.ts';
 export * from './screen.ts';

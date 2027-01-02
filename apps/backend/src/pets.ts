@@ -1,5 +1,6 @@
 // What a guardian does with their own pet.
 import * as game from '../../../packages/domain/src/index.ts';
+import { townRules } from './commons.ts';
 import { announce } from './world.ts';
 import { tell } from './connect.ts';
 import { link, load, petIdsOf, petWrite, score, view, type Call } from './store.ts';
@@ -35,7 +36,7 @@ export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   const { pet, version } = load(call, req.petId);
   const instead = req.instead === true;
   if (instead && pet.activity && call.now < Number(pet.busyUntil)) game.stopDoing(pet, call.userId, call.now);
-  game.liveOn(pet, call.userId, String(req.doing), call.now, typeof req.by === 'string' ? req.by : 'walk');
+  game.liveOn(pet, call.userId, String(req.doing), call.now, typeof req.by === 'string' ? req.by : 'walk', townRules(call));
   // Only their own loop counts as use; being asked by a person does not.
   if (!instead) game.tally(pet, req.used, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);

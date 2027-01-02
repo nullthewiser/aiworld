@@ -42,6 +42,8 @@ function words(value: unknown, field: Field, actor: Actor): string {
 
 function read(value: unknown, field: Field, actor: Actor): string | number {
   if (field.type === 'choice') {
+    // Left out of an optional choice means the first, which changes nothing.
+    if (field.optional && value === undefined) return must(field.choices?.[0]).value;
     if (!field.choices?.some((c) => c.value === value)) throw new RuleError(`choose ${must(field.title[0])}`);
     return value as string;
   }

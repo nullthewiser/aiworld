@@ -11,6 +11,7 @@ const props = defineProps<{ pet: PetView }>();
 const { t, n, d } = useI18n();
 const words = ({ type, about }: Happening) => {
   if (type === 'befriended') return t('growth.kinds.' + about);
+  if (type === 'met') return t('met.' + about);
   return type === 'went' ? t('mind.place.' + about) : about;
 };
 const other = ref('');
@@ -39,6 +40,7 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
   <h3>{{ t('growth.title') }}</h3>
   <p v-if="pet.mood" :class="['mood', pet.mood]">{{ t('mood.' + pet.mood) }}</p>
   <p v-if="pet.festival">{{ t('festival.' + pet.festival) }}</p>
+  <p v-if="pet.event">{{ t('townEvent.' + pet.event) }}</p>
   <p>{{ t('growth.manners', { words: pet.manners.join(', ') }) }}</p>
   <p v-if="pet.form">{{ t('growth.form', { form: t('growth.forms.' + pet.form) }) }}</p>
   <p v-if="pet.favourite">{{ t('growth.favourite', { place: t('mind.place.' + pet.favourite) }) }}</p>

@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**43% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**44% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 116 |
+| Ready to build now | 121 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -24,7 +24,7 @@ step-by-step guides in [setup](setup/index.md).
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 6 | 0 | 8 | 43% |
 | Next: measure, cost, operate | 6 | 0 | 13 | 32% |
-| Required before public launch: AI and input security | 3 | 0 | 5 | 38% |
+| Required before public launch: AI and input security | 5 | 0 | 3 | 63% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
 | Platforms | 3 | 0 | 8 | 27% |
@@ -37,12 +37,12 @@ step-by-step guides in [setup](setup/index.md).
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
 | Work and trade | 15 | 0 | 12 | 56% |
-| Later: scenes, creators and connection | 3 | 0 | 8 | 27% |
+| Later: scenes, creators and connection | 4 | 0 | 7 | 36% |
 | Later: travel, places and communities | 4 | 0 | 5 | 44% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 1 | 0 | 9 | 10% |
 | Later: economy, jobs and money | 3 | 0 | 4 | 43% |
-| Later: society and world rules | 3 | 1 | 4 | 44% |
+| Later: society and world rules | 5 | 1 | 2 | 69% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
 | The continuous AI loop | 17 | 0 | 16 | 52% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
@@ -54,7 +54,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 3 | 0 | 5 | 38% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 150 | 7 | 197 | 43% |
+| 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
+| 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
+| Whole backlog | 155 | 7 | 202 | 44% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -164,13 +166,13 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Item | State |
 | --- | --- |
 | Screening of words to a character | source done |
-| Defences against goal hijacking by other AIs and social text | open, ready |
+| Defences against goal hijacking by other AIs and social text | source done |
 | One screen in, clean-up out | source done |
 | Schema checks at the screen | open, ready |
 | Model-based guards | open, needs you: a model budget |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open, needs Docker |
 | Plain replies, tests for known attacks | source done |
-| Red-team test set in CI | open, ready |
+| Red-team test set in CI | source done |
 
 Pattern matching alone does not stop prompt injection. The limit on what an AI is able to do is the real control.
 
@@ -387,7 +389,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Donations and creator earnings | open, needs you: payments and legal |
 | Screened messages between players | source done |
 | Calls | open, needs you: a voice service |
-| Random encounters in the world | open, ready |
+| Random encounters in the world | source done |
 
 Before any of the social and creator items: opt-in consent from every guardian, age rules, moderation and
 reporting, licensing for audio and video, and safety rules for contact between strangers and meeting in person.
@@ -447,13 +449,13 @@ Specification: [compute](compute.md).
 | Item | State |
 | --- | --- |
 | Local rules by vote | source done |
-| Game enforces voted local rules | open, ready |
+| Game enforces voted local rules | source done |
 | Local rules pass by vote | source done |
 | Other political systems and influence | open, after: enforced local rules |
 | Manage rules and settings from the admin portal; decide what stays in code | open |
 | Rules engine from an existing library (today: json-logic) with versioning, preview and rollback | partial |
 | Invented festivals | source done |
-| World events and disasters | open, ready |
+| World events and disasters | source done |
 
 ## Required before public launch: voice, video and moderation
 | Item | State |
