@@ -62,7 +62,7 @@ describe('shared work and safety', () => {
     list = make('contributions', bo, { kind: 'code', body: 'A fix', amount: 9, show: 'no' }, list);
     move(list, 'contributions', mod, 'verify');
     game.act(list, of('contributions'), mod, { id: 'e1', name: 'verify' });
-    assert.deepEqual(game.board(list, of('contributions')), [{ name: 'ann', total: 3 }]);
+    assert.deepEqual(game.board(list, of('contributions')), [{ name: 'ann', total: 3, badge: 'helper' }]);
     assert.deepEqual(game.board(list, of('library')), []);
   });
   it('refuses unkind words, contact details, bad fields and too many', () => {

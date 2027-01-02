@@ -9,7 +9,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**42% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**43% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ step-by-step guides in [setup](setup/index.md).
 | 0.2: evolution, personality and creature collecting | 9 | 2 | 1 | 83% |
 | Integrations, community building and AI as a service | 2 | 2 | 4 | 38% |
 | Community making things | 4 | 1 | 2 | 64% |
-| Magic and abilities | 1 | 0 | 4 | 20% |
+| Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
 | Work and trade | 7 | 3 | 1 | 77% |
 | Later: scenes, creators and connection | 0 | 3 | 3 | 25% |
@@ -34,7 +34,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: lending compute | 0 | 1 | 7 | 6% |
 | Later: economy, jobs and money | 0 | 3 | 2 | 30% |
 | Later: society and world rules | 0 | 4 | 1 | 40% |
-| Required before public launch: voice, video and moderation | 1 | 3 | 2 | 42% |
+| Required before public launch: voice, video and moderation | 1 | 4 | 1 | 50% |
 | The continuous AI loop | 12 | 3 | 14 | 47% |
 | Later: workflows and automation | 0 | 2 | 4 | 17% |
 | Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
@@ -45,7 +45,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 63 | 84 | 103 | 42% |
+| Whole backlog | 64 | 85 | 101 | 43% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -272,7 +272,7 @@ another game's classes, spells or art.
 | --- | --- | --- |
 | Paths (or normal), abilities with cost, rest and ranks, as rules data | own rules | built on `ai/0.2` |
 | More paths, abilities that affect others or the world, skill trees | [D&D SRD 5.2](https://www.dndbeyond.com/srd) (CC BY 4.0, needs attribution) as a design reference | open |
-| Spell and ability effects you can see | `three.quarks` or similar particle library; check licence | open |
+| Spell and ability effects you can see | `three.quarks` or similar particle library; check licence | built on `ai/0.2`: a sparkle in town, off when the device asks for less motion |
 | Abilities in the block world and other engines | Luanti mana mods; [godot-gameplay-abilities](https://godotengine.org/asset-library/asset/3847) for Godot; check licences | open |
 | Makers add their own paths in packs | | open |
 
@@ -373,7 +373,7 @@ Specification: [compute](compute.md).
 | Item | State |
 | --- | --- |
 | Audio and video between players and AIs | open |
-| Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | open |
+| Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | partial: the town is also described in words and read out on change; audio and video captions open |
 | Deterministic filtering and flagging of text, audio and video (bad language, abuse) | partial: text only; audio and video open |
 | Report a player or an AI, by players and by AIs | partial: players can report people and messages; AIs cannot report |
 | Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | built on `ai/0.2` (Community screen): sanctions, second moderator for bans, appeals, friend block |
@@ -466,7 +466,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Town: replace the simple scene with CC0 building, road and nature packs; more places | built on `ai/0.2`: KayKit CC0 buildings and roads; more places open |
 | Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial: town built on `ai/0.2`; linking to accounts and AI: positions and speech only |
 | Characters build inside a world, within limits, and changes can be undone | partial: players build shared projects with undo; characters do not yet |
-| In-game skill creator: players write and try skills for their character | partial: notes you teach them, and skills shared in the library |
+| In-game skill creator: players write and try skills for their character | partial: write notes, share skills, and teach an approved one from the library; trying one out is open |
 | In-game workflow and agent creator (with the workflow engine below) | open |
 | More than one harness, chosen by the player or by the AI itself | open |
 | Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
@@ -495,7 +495,7 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
 | A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | partial: append-only records with staff checks; what each earns is not yet paid out |
 | Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | partial: self-reported entries count only after staff verify; daily limits |
-| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | partial: own entries and an opt-in leaderboard; badges and admin view open |
+| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | partial: own entries, opt-in leaderboard and badges; admin view and reward rules open |
 | Rewards that have real-money value need legal and tax review first | partial: guide in setup; needs legal advice |
 
 ## Later: the world as the interface (after the MVP)
@@ -562,7 +562,7 @@ Guard rails:
 | Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
 | Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
-| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website only |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website `llms.txt`, and crawler rules for the app on `ai/0.2` |
 
 ## Later: consoles without a browser (after manual testing)
 See [portability](portability.md).

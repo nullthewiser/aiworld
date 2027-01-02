@@ -348,7 +348,21 @@
    "board": {
     "amount": "amount",
     "show": "show",
-    "status": "verified"
+    "status": "verified",
+    "badges": [
+     {
+      "name": "pillar",
+      "from": 100
+     },
+     {
+      "name": "builder",
+      "from": 20
+     },
+     {
+      "name": "helper",
+      "from": 1
+     }
+    ]
    },
    "fields": [
     {

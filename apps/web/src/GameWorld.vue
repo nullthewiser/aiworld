@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { fromTiled, toTiled, townFile, type Scene, type TownFile } from '@creature/domain';
 import { useI18n } from 'vue-i18n';
 import looks from './characters.json';
@@ -8,7 +8,7 @@ import type { Look } from './actor';
 import { call } from './api';
 import { createTown, type Place, type Prop, type Town } from './town';
 
-const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string }[]; scene?: Scene }>();
+const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string; power?: number; name?: string }[]; scene?: Scene }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
 const { t } = useI18n();
@@ -62,6 +62,7 @@ const built: Record<string, { model: string; size: number }> = {
   fountain: { model: 'packs/kenney-city/pavement-fountain.glb', size: 2 }, grove: { model: 'packs/kenney-city/grass-trees.glb', size: 2 },
   house: { model: 'packs/kenney-city/building-small-a.glb', size: 2 }, flag: { model: 'packs/kenney-play/flag.glb', size: 2 },
 };
+const whereabouts = computed(() => props.characters.flatMap((c) => (c.name && c.place ? [{ name: c.name, place: c.place }] : [])));
 function standard() {
   localStorage.removeItem(KEY);
   location.reload();
@@ -96,6 +97,10 @@ onUnmounted(() => town?.dispose());
 
 <template>
   <div ref="host" role="img" aria-label="Town" />
+  <!-- The same thing in words, for anyone who cannot see the picture. -->
+  <ul v-if="whereabouts.length" aria-live="polite">
+    <li v-for="who in whereabouts" :key="who.name">{{ t('town.isAt', { name: who.name, place: t('mind.place.' + who.place) }) }}</li>
+  </ul>
   <button v-if="enterVr" type="button" @click="enterVr()">{{ t('town.vr') }}</button>
   <details>
     <summary>{{ t('town.build') }}</summary>

@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { actor, type Look } from './actor.ts';
+import { sparkle } from './sparkle.ts';
 
-export interface Character { id: string; place?: string; color?: string; look?: Look; /** 1 is full size. */ size?: number }
+export interface Character { id: string; place?: string; color?: string; look?: Look; /** 1 is full size. */ size?: number; /** Abilities used so far: one more shows a sparkle. */ power?: number }
 interface Spot { name: string; x: number; z: number }
 /** The next point to head for on the way somewhere. */
 export type Route = (from: { x: number; z: number }, to: { x: number; z: number }) => { x: number; z: number };
@@ -22,9 +23,11 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
   const skin = actor(ball, load);
   let target: string | undefined;
   let worn: Look | undefined;
+  const light = sparkle(ball);
 
   const become = async (c: Character) => {
     target = c.place;
+    light.seen(c.power ?? 0);
     ball.material.color.set(c.color ?? FUR);
     ball.scale.setScalar(c.size ?? 1);
     if (c.look?.model === worn?.model && c.look?.idle === worn?.idle) return;
@@ -46,6 +49,7 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
     ball.position.y -= (1 - ball.scale.y) * 0.8;
     const speed = body.linvel();
     skin.move(speed.x, speed.z);
+    light.draw();
   };
   const leave = () => {
     scene.remove(ball);

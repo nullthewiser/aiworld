@@ -71,9 +71,9 @@ export interface Rpc {
   pet_decide: { in: PetRef & { what: string; value?: unknown }; out: PetView };
   market_list: { in: Record<string, never>; out: MarketView };
   market_do: { in: { move: string; id?: string; petId?: string; item?: string; work?: string; note?: string; applicant?: string; text?: string; stars?: number; fields?: Record<string, unknown> }; out: MarketView };
-  commons_list: { in: { collection: string; search?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
+  commons_list: { in: { collection: string; search?: string }; out: { entries: Seen[]; board: { name: string; total: number; badge?: string }[] } };
   /** `move` is "add" to write a new entry, otherwise something done to an entry. */
-  commons_do: { in: { collection: string; move: string; id?: string; fields?: Record<string, unknown>; value?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
+  commons_do: { in: { collection: string; move: string; id?: string; fields?: Record<string, unknown>; value?: string }; out: { entries: Seen[]; board: { name: string; total: number; badge?: string }[] } };
   pet_attend: { in: PetRef & { place: string; offsetMinutes: number }; out: PetView };
   pet_befriend: { in: PetRef; out: { joined: boolean; kind: string; pet: PetView } };
   pet_breed: { in: PetRef & { otherPetId: string; name: string }; out: PetView };

@@ -14,7 +14,7 @@ export interface Move {
 export interface Collection {
   title: string[]; create: 'anyone' | 'staff'; start: string; visible: 'all' | 'approved' | 'own' | 'shared' | 'parties';
   perDay: number; private?: boolean; fields: Field[]; moves: Record<string, Move>;
-  board?: { amount: string; show: string; status: string };
+  board?: { amount: string; show: string; status: string; badges?: { name: string; from: number }[] };
 }
 export interface Entry {
   id: string; by: string; byName: string; at: number; status: string;
@@ -129,14 +129,20 @@ export function look(entries: Entry[], rule: Collection, actor: Actor, search = 
 }
 
 /** Verified amounts added up, only for people who asked to be shown. */
-export function board(entries: Entry[], rule: Collection): { name: string; total: number }[] {
+export function board(entries: Entry[], rule: Collection): { name: string; total: number; badge?: string }[] {
   const { board: by } = rule;
   if (!by) return [];
   const totals: Record<string, number> = {}, hidden: Record<string, boolean> = {};
   // The latest choice about being shown wins.
   for (const e of entries) hidden[e.byName] = e.fields[by.show] !== 'yes';
   for (const e of entries) if (e.status === by.status) totals[e.byName] = (totals[e.byName] ?? 0) + Number(e.fields[by.amount]);
-  return Object.keys(totals).filter((name) => !hidden[name]).map((name) => ({ name, total: must(totals[name]) })).sort((a, b) => b.total - a.total).slice(0, 20);
+  return Object.keys(totals).filter((name) => !hidden[name]).map((name) => ({ name, total: must(totals[name]), ...badge(by.badges, must(totals[name])) })).sort((a, b) => b.total - a.total).slice(0, 20);
+}
+
+// Badges are listed highest first.
+function badge(badges: { name: string; from: number }[] | undefined, total: number): { badge?: string } {
+  const found = badges?.find((b) => total >= b.from);
+  return found ? { badge: found.name } : {};
 }
 
 /** Everything of one person's, for their own copy of their data. */

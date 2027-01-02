@@ -3,10 +3,10 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
-import { collection, collections, type Field, type Rpc } from '@creature/domain';
+import { collection, collections, defaultPace, mind, type Field, type Rpc } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { call } from './api';
-import { explain, store } from './store';
+import { act, explain, store } from './store';
 import { settings } from './settings';
 
 const { t, d } = useI18n();
@@ -37,6 +37,16 @@ const shownValue = (name: string, v: string | number) => {
   const choice = rule.value.fields.find((f) => f.name === name)?.choices?.find((c) => c.value === v);
   return choice ? word(choice.title) : String(v);
 };
+// A skill someone shared and staff approved becomes part of what your own character has been taught.
+const pet = computed(() => store.me?.pets[0]);
+function teach(text: string) {
+  const own = pet.value;
+  if (!own) return;
+  const pace = own.pace ?? defaultPace();
+  const notes = [pace.notes, text].filter(Boolean).join('\n');
+  if (notes.length > mind.limits.notes) store.status = t('commons.full', { name: own.name });
+  else void act('pet_mind', { petId: own.id, ...pace, notes }, t('commons.taught', { name: own.name }));
+}
 watch(which, () => {
   form.value = {};
   search.value = '';
@@ -61,10 +71,11 @@ watch(which, () => {
     <p><strong>{{ entry.byName }}</strong> · {{ d(entry.at) }} · {{ entry.status }}</p>
     <p v-for="(v, name) in entry.fields" :key="name">{{ shownValue(String(name), v) }}</p>
     <p v-if="entry.result">{{ entry.result }}</p>
+    <ion-button v-if="pet && entry.fields.kind === 'skill' && entry.status === 'published'" fill="clear" @click="teach(String(entry.fields.body))">{{ t('commons.teach', { name: pet.name }) }}</ion-button>
     <ion-button v-for="name in entry.moves" :key="name" fill="outline" @click="move(entry.id, name)">{{ word(rule.moves[name]!.title) }}<template v-if="entry.counts[name]"> ({{ entry.counts[name] }})</template></ion-button>
   </article>
   <template v-if="shown.board.length">
     <h3>{{ t('commons.board') }}</h3>
-    <ol><li v-for="row in shown.board" :key="row.name">{{ row.name }}: {{ row.total }}</li></ol>
+    <ol><li v-for="row in shown.board" :key="row.name">{{ row.name }}: {{ row.total }}<template v-if="row.badge"> · {{ t('commons.badge.' + row.badge) }}</template></li></ol>
   </template>
 </template>
