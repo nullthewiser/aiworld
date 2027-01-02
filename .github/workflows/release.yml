@@ -96,6 +96,18 @@ jobs:
           if ($app.ExitCode) { throw "The installed app could not start its game (exit $($app.ExitCode))." }
           node scripts/desktop-play.mjs $installed.FullName apps/desktop/dist
           if ($LASTEXITCODE) { throw 'The installed app could not be played.' }
+      # The same on Linux and macOS: install what a player would download, then play it.
+      - if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ./apps/desktop/dist/*.deb
+          xvfb-run -a node scripts/desktop-play.mjs /opt/AIWorld/aiworld apps/desktop/dist
+      - if: matrix.os == 'macos-latest'
+        run: |
+          hdiutil attach apps/desktop/dist/*.dmg -mountpoint /Volumes/aiworld -nobrowse
+          cp -R /Volumes/aiworld/AIWorld.app /Applications/
+          hdiutil detach /Volumes/aiworld
+          node scripts/desktop-play.mjs /Applications/AIWorld.app/Contents/MacOS/AIWorld apps/desktop/dist
       # The Microsoft Store package, once Partner Center has given the app its identity. The store signs it.
       - if: matrix.os == 'windows-latest' && vars.STORE_IDENTITY != ''
         shell: pwsh
@@ -115,17 +127,37 @@ jobs:
             apps/desktop/dist/*.deb
             apps/desktop/dist/*.appx
             apps/desktop/dist/*.md
-      - if: failure() && matrix.os == 'windows-latest'
+      - if: failure()
         uses: ./.github/actions/artifact
-        with: { name: windows-play-failure, path: apps/desktop/dist/*.png }
-      - if: matrix.os == 'windows-latest' && inputs.publish_steam
-        uses: game-ci/steam-deploy@e7611639217c867b632617692cdfe82aab92e12e # v3
+        with: { name: "play-failure-${{ matrix.os }}", path: apps/desktop/dist/*.png }
+      # Steam takes the unpacked app. Packed as one file so that Linux and macOS keep their permissions.
+      - if: inputs.publish_steam
+        shell: bash
+        run: tar -cf "steam-$RUNNER_OS.tar" -C apps/desktop/dist "$(cd apps/desktop/dist && ls -d *-unpacked mac* | head -1)"
+      - if: inputs.publish_steam
+        uses: ./.github/actions/artifact
+        with: { name: "steam-${{ matrix.os }}", path: steam-*.tar }
+  # One upload holding a depot per desktop system. It stays a draft in Steamworks until someone sets it live.
+  steam:
+    if: inputs.publish_steam
+    needs: desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with: { pattern: steam-*, merge-multiple: true, path: steam }
+      - run: |
+          for system in Windows Linux macOS; do
+            mkdir -p "steam/$system" && tar -xf "steam/steam-$system.tar" -C "steam/$system" --strip-components=1
+          done
+      - uses: game-ci/steam-deploy@e7611639217c867b632617692cdfe82aab92e12e # v3
         with:
           username: ${{ secrets.STEAM_USERNAME }}
           configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
           appId: ${{ vars.STEAM_APP_ID }}
-          rootPath: apps/desktop/dist
-          depot1Path: win-unpacked
+          rootPath: steam
+          depot1Path: Windows
+          depot2Path: Linux
+          depot3Path: macOS
   xbox:
     needs: regression
     runs-on: windows-latest

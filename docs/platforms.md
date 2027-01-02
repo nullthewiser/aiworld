@@ -12,7 +12,9 @@
 1. Register as a partner and apply to ID@Xbox (NDA, concept approval).
 2. `apps/xbox` is a UWP WebView2 shell around the web build. On Windows with Visual Studio's UWP workload: `npm run build`, open `apps/xbox/Creature.Xbox.csproj`, and deploy to a console in Dev Mode.
    To publish: set the identity in `Package.appxmanifest` to the values from Partner Center, build with the `release` workflow and submit the package there.
-3. Add gamepad controls. Keep SDK files in a private repo.
+3. Controllers work in the app: shoulder buttons change screen, the direction pad moves between controls, A presses
+   and B goes back (tested with a simulated pad, not yet on a console). Typing still needs the console's keyboard.
+   Keep SDK files in a private repo.
 
 ## PlayStation
 1. Register with PlayStation Partners and submit a concept.
