@@ -1,11 +1,11 @@
 # Shared packages
 
 Generic library code lives in one repository shared across projects, not in this one. These are the families this
-project references. None is wired into the code yet.
+project references.
 
 | Family | What it gives | Guide |
 | --- | --- | --- |
-| `payments` | .NET: Stripe and PayPal. Also built for Node as WebAssembly, from the same code | [payments](https://github.com/nullthewiser/packages/blob/main/docs/payments.md) |
+| `payments` | Stripe and PayPal. Paid jobs call its service (`apps/backend/src/payments/stripe.ts`) | [payments](https://github.com/nullthewiser/packages/blob/main/docs/payments.md) |
 
 ## Build artifacts
 

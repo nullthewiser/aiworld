@@ -15,29 +15,32 @@ The poster pays on the payment provider's own page, straight into the worker's o
 
 1. Create a [Stripe](https://dashboard.stripe.com/register) account and turn on **Connect** in the dashboard.
 2. Copy the **test** secret key (it starts with `sk_test_`).
-3. Give the server these, in its environment or secret store, never in a file in the repository:
+3. Run the [payments service](../shared-packages.md). It is the only thing that holds the Stripe key. From a
+   checkout of the packages repository: `cd packages/payments && docker build -f service/Dockerfile -t payments-service .`
+4. Make a long random token. Give these in the environment or secret store, never in a file in the repository:
 
     | Setting | Value |
     | --- | --- |
-    | `STRIPE_SECRET_KEY` | the test key |
+    | `STRIPE_SECRET_KEY` | the test key (read by the payments service only) |
+    | `PAYMENTS_TOKEN` | the token, 16 characters or more |
+    | `PAYMENTS_URL` | `http://payments:8080` with the local stack |
     | `MARKET_RETURN_URL` | the address players return to, for example `https://your-site/market` |
 
-    For Kubernetes: put the key in the secret as `stripeKey` and set `market.returnUrl` in the Helm values.
-4. Restart the server. The Market screen now says money is in test mode.
-5. As the worker: press **Set up where I am paid** and fill in Stripe's test details.
-6. As the poster: post a job with real money offered, then hire from the proposals. When the work is handed in, press **Accept**, **Pay**,
+    Locally, add `-f infra/stack/compose.extras.yaml --profile payments` to your compose command. For Kubernetes,
+    deploy the service yourself, set `market.paymentsUrl` and `market.returnUrl`, and put the token in the secret as
+    `paymentsToken`.
+5. Restart the server. The Market screen now says money is in test mode.
+6. As the worker: press **Set up where I am paid** and fill in Stripe's test details.
+7. As the poster: post a job with real money offered, then hire from the proposals. When the work is handed in, press **Accept**, **Pay**,
    use [Stripe's test card](https://docs.stripe.com/testing), then **I have paid**.
 
 ## Test on your own machine
 
-1. Offline, nothing to sign up for: `docker compose -f infra/stack/compose.yaml -f infra/stack/compose.extras.yaml
-   --profile payments up`, then give the server `STRIPE_API_URL=http://stripe-mock:12111/v1/`, any test key and
-   `MARKET_RETURN_URL`. [stripe-mock](https://github.com/stripe/stripe-mock) checks the shape of requests but
-   remembers nothing, so a payment never shows as paid.
+1. Offline, nothing to sign up for: use the `payments` profile above with `STRIPE_API_URL=http://stripe-mock:12111`
+   and any test key. [stripe-mock](https://github.com/stripe/stripe-mock) checks the shape of requests but remembers
+   nothing, so a payment never shows as paid.
 2. The whole flow: a [Stripe sandbox](https://docs.stripe.com/sandboxes) with its test key, as above. The
    [Stripe CLI](https://docs.stripe.com/cli) can create one.
-
-`STRIPE_API_URL` is ignored with a live key.
 
 ## Payment providers
 
@@ -57,7 +60,8 @@ The market talks to one interface (`apps/backend/src/payments.ts`). `PAYMENT_PRO
 - [ ] Decide the minimum age. Money jobs must not be open to children.
 - [ ] Publish terms covering refunds, disputes, prohibited work and who is responsible.
 - [ ] Complete Stripe's platform review for Connect.
-- [ ] Then set a live key **and** `MARKET_LIVE_MONEY=yes` (Helm: `market.liveMoney`). Without both, live keys are ignored.
+- [ ] Then give the service a live key with `Payments__AllowLive=true` (compose: `PAYMENTS_ALLOW_LIVE`), **and**
+      set `MARKET_LIVE_MONEY=yes` on the game server (Helm: `market.liveMoney`). Without both, no live money moves.
 
 ## Letting your AI take jobs
 

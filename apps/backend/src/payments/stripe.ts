@@ -1,54 +1,65 @@
-// Stripe Connect, "direct charges": the payer pays on Stripe's page, into the worker's own account.
+// Stripe Connect through the shared payments service: the payer pays on Stripe's page, into the worker's own account.
+// The Stripe code and the secret key live in that service, not here. See docs/shared-packages.md.
 import type { Charge, MoneyMode, PaymentProvider } from '../payments.ts';
 import type { Call } from '../store.ts';
 
-const API = 'https://api.stripe.com/v1/';
-// A local stand-in may be used with a test key only: a live key is never sent anywhere but Stripe.
-const api = ({ env }: Call): string => (env.STRIPE_API_URL && env.STRIPE_SECRET_KEY?.startsWith('sk_test_') ? env.STRIPE_API_URL : API);
-// Live keys need a second switch: real money has legal duties. See docs/setup/paid-jobs.md.
-function mode({ env }: Call): MoneyMode {
-  const { STRIPE_SECRET_KEY: key = '', MARKET_LIVE_MONEY: live, MARKET_RETURN_URL: back } = env;
-  if (!back) return 'off';
-  if (key.startsWith('sk_test_')) return 'test';
-  return key.startsWith('sk_live_') && live === 'yes' ? 'live' : 'off';
-}
+const ready = ({ env }: Call): boolean => Boolean(env.PAYMENTS_URL && env.PAYMENTS_TOKEN && env.MARKET_RETURN_URL);
 
-const form = (fields: Record<string, string>) =>
-  Object.keys(fields).map((name) => `${encodeURIComponent(name)}=${encodeURIComponent(String(fields[name]))}`).join('&');
-
-interface Ask { account?: string; once?: string; fields?: Record<string, string> }
-
-function ask(call: Call, path: string, { account, once, fields }: Ask = {}): unknown {
-  if (mode(call) === 'off') throw Error('real money is not set up on this server');
-  const headers: Record<string, string> = { Authorization: 'Bearer ' + String(call.env.STRIPE_SECRET_KEY), 'Content-Type': 'application/x-www-form-urlencoded' };
-  if (account) headers['Stripe-Account'] = account;
-  if (once) headers['Idempotency-Key'] = once;
-  const res = call.nk.httpRequest(api(call) + path, fields ? 'post' : 'get', headers, fields ? form(fields) : '', 10000);
+function request(call: Call, path: string, args?: unknown[]): unknown {
+  const headers = { Authorization: 'Bearer ' + String(call.env.PAYMENTS_TOKEN), 'Content-Type': 'application/json' };
+  const res = call.nk.httpRequest(String(call.env.PAYMENTS_URL) + path, args ? 'post' : 'get', headers, args ? JSON.stringify(args) : '', 10000);
   if (res.code !== 200) throw Error('the payment provider refused the request');
   return JSON.parse(res.body) as unknown;
 }
 
+// Live keys need a second switch here as well as in the service: real money has legal duties. See docs/setup/paid-jobs.md.
+function mode(call: Call): MoneyMode {
+  if (!ready(call)) return 'off';
+  let found: unknown;
+  try {
+    found = (request(call, '/v1/mode') as { mode?: unknown }).mode;
+  } catch {
+    return 'off';
+  }
+  if (found === 'test') return 'test';
+  return found === 'live' && call.env.MARKET_LIVE_MONEY === 'yes' ? 'live' : 'off';
+}
+
+function ask(call: Call, path: string, args: unknown[]): unknown {
+  if (mode(call) === 'off') throw Error('real money is not set up on this server');
+  return request(call, path, args);
+}
+
+// The service answers 200 with succeeded false when Stripe says no.
+function done<T extends { succeeded?: boolean }>(answer: unknown): T {
+  const result = answer as T;
+  if (!result.succeeded) throw Error('the payment provider refused the request');
+  return result;
+}
+
 function onboard(call: Call, existing?: string): { account: string; url: string } {
-  const account = existing ?? (ask(call, 'accounts', { once: 'account-' + call.userId, fields: { type: 'express' } }) as { id: string }).id;
+  const account = existing ?? done<{ succeeded: boolean; connectedAccountId: string }>(ask(call, '/v1/stripe/createConnectedAccount', [{
+    tenantId: call.userId, businessName: '', country: '', defaultCurrency: '', email: '', feeModel: '',
+    platformFeePercent: 0, idempotencyKey: 'account-' + call.userId,
+  }])).connectedAccountId;
   const back = String(call.env.MARKET_RETURN_URL);
-  const { url } = ask(call, 'account_links', { fields: { account, type: 'account_onboarding', refresh_url: back, return_url: back } }) as { url: string };
+  const { url } = done<{ succeeded: boolean; url: string }>(ask(call, '/v1/stripe/createOnboardingLink', [account, back, back]));
   return { account, url };
 }
 
 function checkout(call: Call, charge: Charge): { id: string; url: string } {
   const back = String(call.env.MARKET_RETURN_URL);
-  return ask(call, 'checkout/sessions', { account: charge.account, fields: {
-    mode: 'payment', success_url: back, cancel_url: back, 'metadata[listing]': charge.listing,
-    'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': charge.currency,
-    'line_items[0][price_data][unit_amount]': String(charge.cents), 'line_items[0][price_data][product_data][name]': charge.title,
-  } }) as { id: string; url: string };
+  return ask(call, '/v1/checkout/open', [{
+    reference: charge.listing, amountMinor: charge.cents, currency: charge.currency, description: charge.title,
+    successUrl: back, cancelUrl: back, connectedAccountId: charge.account,
+  }]) as { id: string; url: string };
 }
 
-interface Session { payment_status?: string; amount_total?: number; currency?: string; metadata?: { listing?: string } }
+interface Session { paymentStatus?: string; amountMinor?: number; currency?: string; reference?: string }
 
 function isPaid(call: Call, session: string, charge: Charge): boolean {
-  const found = ask(call, 'checkout/sessions/' + encodeURIComponent(session), { account: charge.account }) as Session;
-  return found.payment_status === 'paid' && found.amount_total === charge.cents && found.currency === charge.currency && found.metadata?.listing === charge.listing;
+  const found = ask(call, '/v1/checkout/get', [session, charge.account]) as Session;
+  return found.paymentStatus === 'paid' && found.amountMinor === charge.cents && found.currency === charge.currency && found.reference === charge.listing;
 }
 
 export const stripe: PaymentProvider = { mode, onboard, checkout, isPaid };

@@ -371,7 +371,9 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | The player or server owner chooses from the providers that work in their country and currency | open, after: payment adapter |
 | Shared payment package (Stripe and PayPal, .NET) in the private packages repository | source done |
 | List of shared packages this project references, with build links | built |
-| Replace the built-in Stripe adapter with the shared library | open, after: direct charges in the library, and a payment service for Nakama |
+| Replace the built-in Stripe adapter with the shared library | done in source; not run against Stripe or a built service image |
+| Encrypt the link between the game server and the payments service (rule: internal calls use TLS) | open |
+| Publish a payments service image that people outside the project can pull | open, after: owner approves a public release |
 | Direct charges with no fee, and a real Alipay adapter, in the shared package | open, ready |
 | Hourly contracts and attachments | open, ready |
 | Age limit, terms and legal review before real money | open: a person must do this |

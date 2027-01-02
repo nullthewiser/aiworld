@@ -12,10 +12,24 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
-  # Stands in for Stripe's API, offline. Set STRIPE_API_URL=http://stripe-mock:12111/v1/ with a test key.
+  # The shared payments service; it alone holds the Stripe key. Build its image first: docs/setup/paid-jobs.md.
+  payments:
+    image: ${PAYMENTS_IMAGE:-payments-service}
+    profiles: [payments]
+    networks: [app]
+    environment:
+      Payments__Token: ${PAYMENTS_TOKEN:-}
+      Payments__Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Payments__Stripe__BaseUrl: ${STRIPE_API_URL:-https://api.stripe.com}
+      Payments__AllowLive: ${PAYMENTS_ALLOW_LIVE:-false}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  # Stands in for Stripe's API, offline. Set STRIPE_API_URL=http://stripe-mock:12111 with a test key.
   stripe-mock:
     image: stripe/stripe-mock:latest
     profiles: [payments]
+    networks: [app]
     ports: ["127.0.0.1:12111:12111"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
