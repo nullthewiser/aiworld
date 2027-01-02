@@ -10,7 +10,8 @@
   "dependencies": {
     "@casl/ability": "7.1.4",
     "json-logic-js": "^2.0.5",
-    "simplex-noise": "^4.0.3"
+    "simplex-noise": "^4.0.3",
+    "pure-rand": "^8.4.2"
   },
   "devDependencies": {
     "ajv": "^8.21.0"

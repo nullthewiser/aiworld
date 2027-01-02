@@ -1,5 +1,7 @@
 // The endless loop: look around, decide, act, and look again when the action is done.
 // How fast it goes is the model's answer time plus the time the action takes.
+import { BehaviourTree, State } from 'mistreevous';
+import behaviour from '../../domain/rules/behaviour.json' with { type: 'json' };
 import { around } from '../../domain/src/living.ts';
 import { DOINGS, mind, type Doing } from '../../domain/src/mind.ts';
 import type { Pace } from '../../domain/src/pet.ts';
@@ -32,13 +34,20 @@ export interface MindOptions {
   notes?: string;
 }
 
-const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies Record<string, Doing>;
+type NeedName = keyof Observation['needs'];
+const NEEDS: NeedName[] = ['food', 'energy', 'joy'];
 
-// What they do without thinking: look after the lowest need, and otherwise what they lean towards.
+// What they do without thinking, as a behaviour tree in the rules: look after the lowest need, otherwise what they lean towards.
 export function habit(needs: Observation['needs'], leaning?: string): Doing {
-  const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a));
-  if (needs[lowest] < mind.selfCap) return restores[lowest];
-  return DOINGS.find((d) => d === leaning) ?? 'wait';
+  const lowest = NEEDS.reduce((a, b) => (needs[b] < needs[a] ? b : a));
+  let chosen: Doing = 'wait';
+  const agent = {
+    Lowest: (need: NeedName) => need === lowest && needs[need] < mind.selfCap,
+    Do: (doing: Doing) => { chosen = doing; return State.SUCCEEDED; },
+    Lean: () => { chosen = DOINGS.find((d) => d === leaning) ?? 'wait'; return State.SUCCEEDED; },
+  };
+  new BehaviourTree(behaviour.tree, agent).step();
+  return chosen;
 }
 
 function senses({ weather, heard = [], nearby = [] }: Senses): string {

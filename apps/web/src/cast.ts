@@ -5,6 +5,9 @@ import { actor, type Look } from './actor.ts';
 
 export interface Character { id: string; place?: string; color?: string; look?: Look }
 interface Spot { name: string; x: number; z: number }
+/** The next point to head for on the way somewhere. */
+export type Route = (from: { x: number; z: number }, to: { x: number; z: number }) => { x: number; z: number };
+const straight: Route = (_, to) => to;
 
 const FUR = '#6b4226';
 
@@ -27,13 +30,13 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
     worn = c.look;
     await skin.wear(c.look);
   };
-  const walk = (places: Spot[]) => {
+  const walk = (places: Spot[], route: Route) => {
     const to = places.find((p) => p.name === target);
     if (!to) return;
     const at = body.translation();
-    const dx = to.x - at.x, dz = to.z - at.z;
-    const length = Math.hypot(dx, dz);
-    const speed = length > 2.5 ? 6 / length : 0;
+    const next = route(at, to);
+    const dx = next.x - at.x, dz = next.z - at.z;
+    const speed = Math.hypot(to.x - at.x, to.z - at.z) > 2.5 ? 6 / (Math.hypot(dx, dz) || 1) : 0;
     body.setLinvel({ x: dx * speed, y: body.linvel().y, z: dz * speed }, true);
   };
   const draw = () => {
@@ -64,7 +67,7 @@ export function cast(scene: THREE.Scene, world: RAPIER.World, load: (name: strin
       return m.become(c);
     }));
   };
-  const walk = (places: Spot[]) => { for (const m of members.values()) m.walk(places); };
+  const walk = (places: Spot[], route: Route = straight) => { for (const m of members.values()) m.walk(places, route); };
   const draw = () => { for (const m of members.values()) m.draw(); };
   return { set, walk, draw };
 }

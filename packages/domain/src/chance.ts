@@ -1,3 +1,6 @@
+import { uniformFloat64 } from 'pure-rand/distribution/uniformFloat64';
+import { xoroshiro128plus } from 'pure-rand/generator/xoroshiro128plus';
+
 // Repeatable chance: the same words always give the same number, so nobody can reroll by asking again.
 export function hash(text: string): number {
   let h = 2166136261;
@@ -7,9 +10,6 @@ export function hash(text: string): number {
 
 /** A repeatable stream of numbers from 0 up to 1. */
 export function stream(seed: string): () => number {
-  let state = hash(seed);
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
+  const generator = xoroshiro128plus(hash(seed));
+  return () => uniformFloat64(generator);
 }

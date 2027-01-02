@@ -7,6 +7,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
 import { cast, type Character } from './cast.ts';
+import { navigator } from './nav.ts';
 
 export interface Place { name: string; x: number; z: number; color: string; model?: string; size?: number }
 /** A ready-made model that only decorates. `turn` is in degrees. */
@@ -48,7 +49,9 @@ async function model(name: string | undefined, { models, load = gltf }: TownOpti
   return name && models ? load(models + name).catch(() => undefined) : undefined;
 }
 
-async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions) {
+/** Puts the models in, and says what is in the way. */
+async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions): Promise<THREE.Box3[]> {
+  const blocks: THREE.Box3[] = [];
   // Each file is read once; every use of it is a copy.
   const read = new Map<string | undefined, Promise<THREE.Object3D | undefined>>();
   const copy = async (name: string | undefined) => {
@@ -72,7 +75,11 @@ async function dress(scene: THREE.Scene, markers: Solid[], options: TownOptions)
     made.rotation.y = THREE.MathUtils.degToRad(prop.turn ?? 0);
     made.scale.setScalar(prop.size ?? 1);
     scene.add(made);
+    // Roads are for walking on; anything else that stands up is walked around.
+    const box = new THREE.Box3().setFromObject(made);
+    if (box.max.y > 0.5) blocks.push(box);
   }));
+  return blocks;
 }
 
 // Sky shader from three.js; colours and particles come from rules/world.json.
@@ -183,7 +190,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     m.position.set(p.x, 1, p.z);
     return m;
   });
-  await dress(scene, markers, options);
+  const route = await navigator(await dress(scene, markers, options));
   const world = physicsWorld();
   const weather = weatherLayer(scene, ground, light);
   const characters = cast(scene, world, async (name) => {
@@ -193,7 +200,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   const disposeControls = controls(scene, camera, renderer.domElement, markers, options);
 
   renderer.setAnimationLoop(() => {
-    characters.walk(options.places);
+    characters.walk(options.places, route);
     world.step();
     weather.animate();
     characters.draw();

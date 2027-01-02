@@ -26,6 +26,8 @@
     "@dimforge/rapier3d-compat": "^0",
     "@heroiclabs/nakama-js": "^2.8.0",
     "@ionic/vue": "^9",
+    "@recast-navigation/core": "^0.44.0",
+    "@recast-navigation/generators": "^0.44.0",
     "@vueuse/core": "^15.1.0",
     "ipaddr.js": "^2.5.0",
     "maplibre-gl": "^5.24.2",

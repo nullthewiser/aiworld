@@ -10,10 +10,9 @@ const drives = rules.drives as Record<Doing, Partial<Record<Trait, number>>>;
 /** A few words for each trait that stands out. */
 export function manners(pet: Pet): string[] {
   const mix = temperament(pet);
-  const words = (Object.keys(manner) as Trait[]).flatMap((t) => {
-    if (mix[t] >= rules.high) return [manner[t].high];
-    return mix[t] <= rules.low ? [manner[t].low] : [];
-  });
+  const words = (Object.keys(manner) as Trait[])
+    .filter((t) => mix[t] >= rules.high || mix[t] <= rules.low)
+    .map((t) => (mix[t] >= rules.high ? manner[t].high : manner[t].low));
   return words.length ? words : [rules.even];
 }
 
