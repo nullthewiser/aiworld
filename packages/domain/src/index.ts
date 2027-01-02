@@ -10,6 +10,8 @@ export * from './creatures.ts';
 export * from './environment.ts';
 export * from './events.ts';
 export * from './scene.ts';
+export * from './integrations.ts';
+export * from './townfile.ts';
 export * from './offline.ts';
 export * from './personality.ts';
 export * from './living.ts';

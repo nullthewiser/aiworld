@@ -1,0 +1,9 @@
+[
+  { "id": "local-ai", "name": "AI on your own computer", "group": "talk", "pays": "free", "state": "ready" },
+  { "id": "own-ai", "name": "Your own AI account", "group": "talk", "pays": "provider", "state": "ready" },
+  { "id": "hosted-ai", "name": "AI included with the service", "group": "talk", "pays": "us", "state": "planned" },
+  { "id": "town-files", "name": "Town files you build and share", "group": "world", "pays": "free", "state": "ready" },
+  { "id": "luanti", "name": "Block world on Luanti", "group": "world", "pays": "free", "state": "partial" },
+  { "id": "genie", "name": "Google Genie 4 scenes", "group": "world", "pays": "provider", "state": "planned" },
+  { "id": "matrix-game", "name": "Matrix-Game scenes on your own graphics card", "group": "world", "pays": "free", "state": "planned" }
+]

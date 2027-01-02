@@ -193,6 +193,19 @@ their names, characters or art.
 | Picture this moment: description for any generator | | built on `ai/0.2` ([world models](world-models.md)) |
 | Optional world model view (Genie 4, Matrix-Game) | [world models](world-models.md) | open: needs price and terms; try Matrix-Game on a strong PC |
 
+## Integrations, community building and AI as a service (owner, 2027-01-01)
+
+| Item | State |
+| --- | --- |
+| Catalogue of integrations: what each costs whom and whether it works | partial: data in `rules/integrations.json` and [page](integrations.md); not in the app yet |
+| Town files: build, share and load | built on `ai/0.2`; no browser test yet |
+| Shared gallery of towns and models, with review and licence checks | open |
+| One setup screen as the entry point: pick how your character talks and which world you use | open |
+| World generators as opt-in add-ons with your own key (Genie 4) or your own hardware (Matrix-Game) | open; [notes](world-models.md) |
+| AI as a service: cheaper included AI by routing to small models, caching and shared capacity | partial: routing, caching and per-player limits exist; no hosted service |
+| Paying for add-ons or hosted AI | open; needs legal advice, provider terms on reselling, tax and a payment provider |
+| Revenue or credit for people who build worlds | open; needs the above |
+
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |

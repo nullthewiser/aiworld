@@ -11,6 +11,14 @@ The design is one set of rules and one saved character, shown by different world
 
 Buildings and scenery stay in the world where they were made. Your character and progress are meant to travel.
 
+## Help build the world
+
+| Way in | State |
+| --- | --- |
+| Move places around in the town editor and share the file | Next version |
+| Build in the block world on Luanti | Starter town next version; not yet linked to accounts |
+| Models and art under a free licence, by pull request ([how](build.md)) | Open now |
+
 ## Platforms
 
 | Platform | State |
