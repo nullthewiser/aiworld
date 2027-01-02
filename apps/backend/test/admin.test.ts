@@ -5,6 +5,7 @@ import * as admin from '../src/admin.ts';
 import { petWrite } from '../src/store.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
+import { load, petWrite } from '../src/store.ts';
 import { me } from '../src/me.ts';
 import { gate, markScripted } from '../src/staff.ts';
 import { FakeServer } from './fake.ts';
@@ -73,6 +74,13 @@ describe('sanctions', () => {
     assert.throws(() => admin.revoke(as(mod), { username: 'bo', course: 'apprentice' }), { message: 'they have not passed that' });
     admin.suspend(as(mod), { username: 'bo', hours: 0, reason: 'lifted' });
     gate(as(bo), 'pet_care');
+  });
+  it('takes a pass away, so the exam is sat again', () => {
+    const kept = pets.create(as(bo), { name: 'Birch' });
+    const held = load(as(bo), kept.id);
+    server.storageWrite([petWrite({ ...held.pet, life: { passed: ['apprentice', 'guide'] } }, held.version)]);
+    admin.revoke(as(mod), { username: 'bo', course: 'apprentice' });
+    assert.deepEqual(load(as(bo), kept.id).pet.life?.passed, ['guide']);
   });
   it('bans only with a second person', () => {
     assert.throws(() => admin.approveBan(as(root), { username: 'bo' }), { message: 'ask for the ban first' });

@@ -65,4 +65,16 @@ describe('app log', () => {
     assert.deepEqual(seen, ['[test] x', 'test']);
     assert.equal(log.recent()[0]?.screen, 'world');
   });
+  it('names no screen when there is none', async () => {
+    const { log, sendLogsTo } = await import('../src/app-log.ts');
+    const seen: string[] = [];
+    const error = console.error;
+    console.error = () => undefined;
+    sendLogsTo((e) => seen.push(e.screen));
+    location.hash = '';
+    log.error('where', 'nowhere');
+    sendLogsTo(undefined);
+    console.error = error;
+    assert.deepEqual(seen, ['']);
+  });
 });

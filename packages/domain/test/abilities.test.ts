@@ -28,3 +28,24 @@ describe('paths and abilities', () => {
     assert.throws(() => { game.choosePath(p, 'wizard', 99 * game.DAY); }, /unknown path/);
   });
 });
+
+describe('trying an ability', () => {
+  it('costs energy without taking the path, and needs enough of it', () => {
+    const first = Object.values(game.paths).flat().filter((a) => a.rank === 0);
+    const able = first.find((a) => a.needs);
+    assert.ok(able);
+    const p = game.createPet('p9', 'Bo', 'ann', 0);
+    p.needs.energy = 100;
+    p.needs.joy = 50;
+    game.tryAbility(p, able.name);
+    assert.deepEqual([p.needs.energy < 100 || 'energy' in (able.needs ?? {}), p.calling], [true, undefined]);
+    p.needs.energy = 0;
+    assert.throws(() => { game.tryAbility(p, able.name); }, { message: 'too tired' });
+    const free = first.find((a) => !a.needs);
+    assert.ok(free);
+    p.needs.energy = 100;
+    game.tryAbility(p, free.name);
+    assert.equal(p.needs.energy, 100 - free.energy);
+    assert.throws(() => { game.tryAbility(p, 'nothing like it'); }, { message: 'that cannot be tried' });
+  });
+});

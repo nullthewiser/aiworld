@@ -8,7 +8,7 @@ import level from '../../../levels/town.json' with { type: 'json' };
 import type { Renderer } from '../src/town.ts';
 import type { Sample } from '../src/perf.ts';
 
-const { createTown } = await import('../src/town.ts');
+const { createTown, webgl } = await import('../src/town.ts');
 const { cast } = await import('../src/cast.ts');
 const { navigator: navigator_ } = await import('../src/nav.ts');
 const { host, stand } = await import('./stage.ts');
@@ -110,5 +110,28 @@ describe('ways and tall things', () => {
     const broken = await navigator_([new THREE.Box3(new THREE.Vector3(NaN, 0, NaN), new THREE.Vector3(NaN, 9, NaN))]);
     const to = { x: 10, z: 0 };
     assert.equal(broken({ x: -10, z: 0 }, to), to);
+  });
+});
+
+describe('the graphics card', () => {
+  it('is asked for the simpler picture when the device is set to it', async () => {
+    const asked: (boolean | undefined)[] = [];
+    const gpu = stand();
+    const town = await createTown(host(), { places: structuredClone(level.places), editing: false, plain: true, drawn: () => undefined }, (plain) => {
+      asked.push(plain);
+      return gpu.renderer;
+    });
+    town.dispose();
+    assert.deepEqual([asked, gpu.seen.ratio], [[true], 1]);
+  });
+  it('smooths edges and draws shadows, unless a simpler picture is asked for', () => {
+    const asked: boolean[] = [];
+    const make = (antialias: boolean) => {
+      asked.push(antialias);
+      return { shadowMap: { enabled: false } } as THREE.WebGLRenderer;
+    };
+    const full = webgl(false, make) as unknown as THREE.WebGLRenderer;
+    const plain = webgl(true, make) as unknown as THREE.WebGLRenderer;
+    assert.deepEqual([asked, full.shadowMap.enabled, plain.shadowMap.enabled], [[true, false], true, false]);
   });
 });

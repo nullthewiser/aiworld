@@ -273,13 +273,14 @@ function run({ renderer, step, render, time, probe }: Drawing) {
   });
 }
 
-function webgl(plain = false): Renderer {
-  const renderer = new THREE.WebGLRenderer({ antialias: !plain });
+/** The graphics card: smoothed edges and shadows, unless a simpler picture is asked for. */
+export function webgl(plain = false, make = (antialias: boolean): THREE.WebGLRenderer => new THREE.WebGLRenderer({ antialias })): Renderer {
+  const renderer = make(!plain);
   renderer.shadowMap.enabled = !plain;
   return renderer;
 }
 
-export async function createTown(host: HTMLElement, options: TownOptions, draw: (plain?: boolean) => Renderer = webgl): Promise<Town> {
+export async function createTown(host: HTMLElement, options: TownOptions, draw: (plain?: boolean) => Renderer = (plain) => webgl(plain)): Promise<Town> {
   await RAPIER.init();
   const { camera, renderer, fit, scene } = stage(host, draw(options.plain), options.plain ? 1 : SHARPEST);
   const time = pace();

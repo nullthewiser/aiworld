@@ -91,3 +91,20 @@ describe('expeditions', () => {
     assert.throws(() => { decide(p, 'venture', 'coast'); }, /cannot cover/);
   });
 });
+
+describe('asking a stranger', () => {
+  it('takes some courage, and does not always teach', () => {
+    const shy = game.createPet('p2', 'Mo', 'ann', 0, { traits: { sociability: 20 } });
+    shy.nurture.sociability = 20;
+    assert.throws(() => { decide(shy, 'ask', 'lore'); }, { message: 'Mo is too shy to ask' });
+    const p = pet();
+    const heard = new Set<string>();
+    for (let day = 0; day < 40; day++) {
+      decide(p, 'ask', 'lore', day * DAY);
+      heard.add(String(p.life?.answered));
+    }
+    assert.deepEqual([...heard].toSorted((a, b) => a.localeCompare(b)), ['learned', 'nothing']);
+    // What is heard adds up from none.
+    assert.ok((p.lessons?.lore ?? 0) > 1);
+  });
+});
