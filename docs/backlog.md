@@ -9,7 +9,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**44% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**45% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -43,9 +43,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: the world as the interface | 0 | 4 | 3 | 29% |
 | Also not built | 2 | 2 | 2 | 50% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
-| Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
+| Before go-live: performance, client offload and reach | 2 | 1 | 4 | 36% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 70 | 82 | 98 | 44% |
+| Whole backlog | 71 | 81 | 98 | 45% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -562,7 +562,7 @@ Guard rails:
 | Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
 | Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
-| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website `llms.txt`, and crawler rules for the app on `ai/0.2` |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | built on `ai/0.2`: [crawling policy](crawlers.md), website `llms.txt` and `robots.txt` for the app |
 
 ## Later: consoles without a browser (after manual testing)
 See [portability](portability.md).

@@ -35,6 +35,7 @@ nav:
   - Worlds: editions.md
   - Integrations: integrations.md
   - Events and actions: events.md
+  - Crawling policy: crawlers.md
   - Make things: modding.md
   - Setup guides:
       - Overview: setup/index.md
