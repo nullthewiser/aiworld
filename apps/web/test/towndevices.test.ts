@@ -62,12 +62,33 @@ describe('town devices', () => {
     let entered: unknown;
     const undo = put(navigator, 'xr', { isSessionSupported: () => Promise.resolve(true), requestSession: (mode: string) => { sessions.push(mode); return Promise.resolve(mode); } });
     const gpu = stand();
-    const xr = { enabled: false, setSession: (s: unknown) => { entered = s; return Promise.resolve(); } };
+    const points = [new THREE.Group(), new THREE.Group()], held = [new THREE.Group(), new THREE.Group()];
+    const xr = Object.assign(new THREE.EventDispatcher<{ sessionend: object }>(), { enabled: false, setSession: (s: unknown) => { entered = s; return Promise.resolve(); },
+      getController: (i: number) => points[i], getHand: (i: number) => held[i] });
     let enter: (() => Promise<void>) | undefined;
     const town = await pictured(Object.assign(gpu.renderer, { xr }), { vr: (go: () => Promise<void>) => { enter = go; } });
     await new Promise((resolve) => { setImmediate(resolve); });
     await enter?.();
     assert.deepEqual([xr.enabled, sessions, entered], [true, ['immersive-vr'], 'immersive-vr']);
+    gpu.frames(1);
+    // Each hand is drawn and points; pinching at the ground moves the player over that spot.
+    const [pointer] = points, rig = pointer?.parent;
+    assert.ok(pointer && rig && held.every((hand) => hand.parent === rig && hand.children.length === 1));
+    const camera = rig.children.find((c) => c instanceof THREE.Camera);
+    assert.ok(camera);
+    camera.position.set(1, 2, 3);
+    const pinch = (x: number, pitch: number) => {
+      pointer.position.set(x, 2, 0);
+      pointer.rotation.x = pitch;
+      pointer.updateMatrixWorld(true);
+      pointer.dispatchEvent({ type: 'select' } as never);
+      return [Math.round(rig.position.x), Math.round(rig.position.z)];
+    };
+    assert.deepEqual(pinch(5, -Math.PI / 2), [4, -3]);
+    // Pointing at the sky goes nowhere.
+    assert.deepEqual(pinch(-5, Math.PI / 2), [4, -3]);
+    xr.dispatchEvent({ type: 'sessionend' });
+    assert.deepEqual(rig.position.toArray(), [0, 0, 0]);
     town.dispose();
     undo();
   });

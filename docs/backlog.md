@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 75 |
+| Ready to build now | 74 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -50,13 +50,13 @@ step-by-step guides in [setup](setup/index.md).
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
 | Later: recognising supporters | 8 | 1 | 4 | 65% |
 | Later: the world as the interface | 8 | 1 | 2 | 77% |
-| Also not built | 6 | 0 | 3 | 67% |
+| Also not built | 7 | 0 | 2 | 78% |
 | Later: creating characters and households | 6 | 0 | 3 | 67% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 189 | 24 | 155 | 55% |
+| Whole backlog | 190 | 24 | 154 | 55% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -595,7 +595,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Item | Status |
 | --- | --- |
 | Enter VR button | source done |
-| Hand controls | open, ready |
+| Hand controls | source done: in a headset, point at the ground and pinch or pull the trigger to move there; trying it on a headset is its own row |
 | Try on a headset | open, needs you: a headset |
 | Shoulder buttons and right stick | source done |
 | Full menu navigation by gamepad | source done: direction pad, A, B and shoulder buttons; not tried on a device |

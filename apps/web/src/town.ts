@@ -12,6 +12,7 @@ import { cast, type Character } from './cast.ts';
 import { navigator } from './nav.ts';
 import { pace } from './pace.ts';
 import { free } from './free.ts';
+import { hands } from './hands.ts';
 import { placed } from './scenery.ts';
 import type { Probe } from './perf.ts';
 
@@ -80,12 +81,13 @@ function texture(ground: Solid, { models, ground: name }: TownOptions, loaded: (
 }
 
 // three.js does the VR; we only say how to enter it where a headset can be used.
-async function headset(renderer: Renderer, { vr }: TownOptions) {
+async function headset(renderer: Renderer, { vr }: TownOptions, view: Parameters<typeof hands>[1]) {
   const { xr } = renderer as Partial<THREE.WebGLRenderer>;
   const device = (globalThis.navigator as Partial<Navigator>).xr;
   if (!vr || !xr || !device || !(await device.isSessionSupported('immersive-vr'))) return;
   xr.enabled = true;
-  vr(async () => { await xr.setSession(await device.requestSession('immersive-vr', { optionalFeatures: ['local-floor'] })); });
+  hands(xr, view);
+  vr(async () => { await xr.setSession(await device.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] })); });
 }
 
 const byModel = (scenery: Prop[]) => scenery.reduce((all, prop) => all.set(prop.model, [...(all.get(prop.model) ?? []), prop]), new Map<string, Prop[]>());
@@ -289,7 +291,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   ground.position.y = -0.5;
   ground.receiveShadow = true;
   texture(ground, options, time.wake);
-  void headset(renderer, options);
+  void headset(renderer, options, { scene, camera, ground });
   sun(scene);
   const markers = options.places.map((p) => {
     const m = solid(scene, new THREE.ConeGeometry(2, 2, 6), p.color);
