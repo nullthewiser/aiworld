@@ -54,8 +54,13 @@ jobs:
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
       - run: npx playwright install --with-deps chromium
+      - name: Build the console client, so the stack test can use it
+        run: |
+          sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+          cmake -S clients/cpp -B build/cpp -DAIWORLD_TESTS=OFF && cmake --build build/cpp
       - run: npm run stack
       - run: npm run test:stack
+        env: { AIWORLD_CONSOLE: build/cpp/aiworld-console }
       - run: npm run test:zero-trust
       # Fails the build if errors reach 1% or 95th percentile latency reaches 500 ms.
       - run: ./scripts/load.ps1 -Scenario smoke
@@ -116,6 +121,19 @@ jobs:
       - if: always()
         uses: ./.github/actions/artifact
         with: { name: test-reports, path: reports }
+  # The native console client: build, tests, and every line covered.
+  native:
+    if: ${{ !startsWith(github.head_ref, 'ai/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24 }
+      - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev && pipx install gcovr==8.4
+      - run: cmake -S clients/cpp -B build/cpp -DCMAKE_CXX_FLAGS=--coverage -DCMAKE_EXE_LINKER_FLAGS=--coverage
+      - run: cmake --build build/cpp
+      - run: ctest --test-dir build/cpp --output-on-failure
+      - run: gcovr -r clients/cpp build/cpp --filter 'clients/cpp/(src|include)/' --exclude-noncode-lines --exclude-throw-branches --fail-under-line 100 --print-summary
   container:
     if: ${{ !startsWith(github.head_ref, 'ai/') }}
     runs-on: ubuntu-latest
@@ -147,6 +165,11 @@ jobs:
       - run: npm ci
         env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
       - run: npm test
+      - name: Console client core with the Microsoft compiler
+        run: |
+          cmake -S clients/cpp -B build/cpp -DAIWORLD_HOST=OFF
+          cmake --build build/cpp --config Release
+          ctest --test-dir build/cpp -C Release --output-on-failure
       - run: ./scripts/ci/windows.ps1
         shell: pwsh
       - run: npm run build
@@ -156,7 +179,7 @@ jobs:
   # The one check branch rules require: green only when every job above succeeded.
   gate:
     if: always()
-    needs: [affected, backend, stack, kubernetes, quality, tests, container, windows]
+    needs: [affected, backend, stack, kubernetes, quality, tests, native, container, windows]
     runs-on: ubuntu-latest
     steps:
       - shell: pwsh
