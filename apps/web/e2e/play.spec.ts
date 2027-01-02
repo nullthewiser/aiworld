@@ -194,13 +194,15 @@ test('the market shows offers, the bag and how to post', async ({ page }) => {
   await accessible(page);
 });
 
-test('places, courses and careers can be searched', async ({ page }) => {
+test('places, courses, careers and guidelines can be searched', async ({ page }) => {
   await gateway(page);
   await open(page, 'Community');
-  await page.getByRole('textbox', { name: 'Search places, courses and careers' }).fill('archivist');
+  await page.getByRole('textbox', { name: 'Search places, courses, careers and guidelines' }).fill('archivist');
   await expect(page.getByRole('listitem').filter({ hasText: 'archivist, levels needed: Lore 2' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Workshop' })).toHaveCount(0);
-  await page.getByRole('textbox', { name: 'Search places, courses and careers' }).fill('zzz');
+  await page.getByRole('textbox', { name: 'Search places, courses, careers and guidelines' }).fill('be kind');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Draft guideline, community: Be kind.' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Search places, courses, careers and guidelines' }).fill('zzz');
   await expect(page.getByText('Nothing matches.')).toBeVisible();
 });
 

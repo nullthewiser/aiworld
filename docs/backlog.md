@@ -49,14 +49,14 @@ step-by-step guides in [setup](setup/index.md).
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
 | Later: recognising supporters | 8 | 1 | 4 | 65% |
-| Later: the world as the interface | 8 | 1 | 2 | 77% |
+| Later: the world as the interface | 9 | 0 | 2 | 82% |
 | Also not built | 7 | 0 | 2 | 78% |
 | Later: creating characters and households | 6 | 0 | 3 | 67% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 190 | 25 | 153 | 55% |
+| Whole backlog | 191 | 24 | 153 | 55% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -570,7 +570,7 @@ Design: [the world is the interface](world-design.md).
 | --- | --- |
 | Hours and fees | source done |
 | Capacity and travel time | source done: journeys take time, and the school, workshop and library each have room for only so many an hour |
-| Library: search over versioned, cached guidelines, place rules and careers, available offline | partial: places, courses, careers and trips can be searched offline on the Community screen; the guidelines text is not included |
+| Library: search over versioned, cached guidelines, place rules and careers, available offline | source done: places, courses, careers, trips and the draft guidelines can be searched offline on the Community screen; the guidelines still need the owner’s approval |
 | Courses and certificates | source done |
 | Timed exams and revoking access | source done: timed exams, and staff can take back a pass |
 | Workshop: the sandbox as a bookable place with metered tools | open, after: sandbox |
