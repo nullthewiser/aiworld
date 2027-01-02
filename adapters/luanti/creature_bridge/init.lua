@@ -5,6 +5,7 @@ local core = core or minetest
 -- The town works without the bridge, so it loads first.
 creature_bridge = dofile(core.get_modpath("creature_bridge") .. "/api.lua")
 local api = creature_bridge
+dofile(core.get_modpath("creature_bridge") .. "/wild.lua")
 local spot = dofile(core.get_modpath("creature_bridge") .. "/town.lua")
 local http = core.request_http_api()
 local url = core.settings:get("creature_bridge.url") or "http://127.0.0.1:8095"

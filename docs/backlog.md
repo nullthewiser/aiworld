@@ -284,7 +284,7 @@ their names, characters or art.
 | Places visibly changing with use | | open, ready |
 | Characters find their own way around places | `recast-navigation` (MIT) | built on `ai/0.2` ([details](growth.md)) |
 | In the game and the town | own rules | source done |
-| Wild creatures in Luanti | | open, ready |
+| Wild creatures in Luanti (`creature_bridge.wild = true`) | | source done |
 | Companions with work skills who help at places | | built on `ai/0.2` ([details](growth.md)) |
 | Breeding: young inherit traits and looks | | built on `ai/0.2` ([details](growth.md)) |
 | Diary of life events, in CloudEvents shape | own rules | built on `ai/0.2`; not yet sent anywhere |
@@ -314,8 +314,8 @@ their names, characters or art.
 | Model and texture packs with licence and file checks; starter pack | `gltf-validator` | built on `ai/0.2` |
 | Calls other block world mods can use | Luanti | built on `ai/0.2`; Lua tests not run |
 | Python sample and Godot script | bridge contract, Godot | source done |
-| Run the Godot sample | | open, needs you: a Godot install |
-| Unity and Unreal samples | | open, ready |
+| Run the Godot, Unity and Unreal samples | | open, needs you: the three editors |
+| Unity and Unreal samples (`examples/engines`) | | source done |
 | Guide for makers and an issue form for sending art | | built on `ai/0.2` |
 | Publish the block world mod on ContentDB | ContentDB | open, needs you: choose a licence |
 | Character models from packs | Blockbench, Blender | open |
@@ -374,7 +374,8 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Replace the built-in Stripe adapter with the shared library | done in source; not run against Stripe or a built service image |
 | Encrypt the link between the game server and the payments service (rule: internal calls use TLS) | open |
 | Publish a payments service image that people outside the project can pull | open, after: owner approves a public release |
-| Direct charges with no fee, and a real Alipay adapter, in the shared package | open, ready |
+| Direct charges with no fee in the shared package | source done |
+| A real Alipay adapter in the shared package | | open, ready |
 | Hourly contracts and attachments | open, ready |
 | Age limit, terms and legal review before real money | open: a person must do this |
 
