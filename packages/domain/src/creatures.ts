@@ -1,6 +1,7 @@
 // Wild creatures met around the town, and the companions a character brings home.
 import growth from '../rules/growth.json' with { type: 'json' };
 import { hash } from './chance.ts';
+import { record } from './events.ts';
 import { RuleError, advance, alive, dayOf, guardian, must, temperament, type Companion, type Pet } from './pet.ts';
 
 const kinds = growth.creatures as Record<string, { skill: string; bonus: number }>;
@@ -28,6 +29,9 @@ export function befriend(pet: Pet, userId: string, now: number): { joined: boole
   const mix = temperament(pet), rule = growth.befriend;
   const chance = rule.baseChance + mix.kindness * rule.kindnessWeight + mix.trust * rule.trustWeight;
   const joined = hash(`${pet.id} ${kind} ${day}`) % 100 < chance;
-  if (joined) pet.companions = [...friends, { kind, since: now }];
+  if (joined) {
+    pet.companions = [...friends, { kind, since: now }];
+    record(pet, 'befriended', now, kind);
+  }
   return { joined, kind };
 }

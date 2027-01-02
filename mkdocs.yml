@@ -55,6 +55,7 @@ nav:
       - Windows test checklist: windows-test.md
       - Build the world: build.md
       - Growth and creatures: growth.md
+      - World models: world-models.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md
       - Admin portal and Cloudflare: cloudflare.md

@@ -1,5 +1,5 @@
 // The messages between clients and the game server. Both sides compile against this one file.
-import type { Arrangement, Companion, Condition, Design, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
+import type { Arrangement, Companion, Condition, Design, Happening, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
 
 export interface GuardianView { userId: string; share: number }
 export interface ProposalView { key: keyof Settings; value: unknown; approvals: string[] }
@@ -11,7 +11,7 @@ export interface PetView {
   doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[];
   /** How they come across, and what they have grown into. */
   manners: string[]; leaning: string; form?: string;
-  companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
+  diary?: Happening[]; scene?: string; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
   /** What you said to them lately. */
   heard?: string[];
   /** Your other characters and where they are; only when one is asked for. */

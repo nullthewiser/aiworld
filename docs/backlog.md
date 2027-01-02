@@ -189,6 +189,9 @@ their names, characters or art.
 | Wild creatures to meet, befriend and bring home | own rules | partial: in the game and town; not in Luanti |
 | Companions with work skills who help at places | | built on `ai/0.2` ([details](growth.md)) |
 | Breeding: young inherit traits and looks | | built on `ai/0.2` ([details](growth.md)) |
+| Diary of life events, in CloudEvents shape | own rules | built on `ai/0.2`; not yet sent anywhere |
+| Picture this moment: description for any generator | | built on `ai/0.2` ([world models](world-models.md)) |
+| Optional world model view (Genie 4, Matrix-Game) | [world models](world-models.md) | open: needs price and terms; try Matrix-Game on a strong PC |
 
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |

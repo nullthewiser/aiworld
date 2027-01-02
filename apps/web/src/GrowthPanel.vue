@@ -3,16 +3,27 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem } from '@ionic/vue';
-import type { PetView } from '@creature/domain';
+import type { Happening, PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { act, store } from './store';
 
 const props = defineProps<{ pet: PetView }>();
-const { t, n } = useI18n();
+const { t, n, d } = useI18n();
+const words = ({ type, about }: Happening) => {
+  if (type === 'befriended') return t('growth.kinds.' + about);
+  return type === 'went' ? t('mind.place.' + about) : about;
+};
 const other = ref('');
 const childName = ref('');
 const partners = computed(() => (store.me?.pets ?? []).filter((p) => p.id !== props.pet.id && p.kind === props.pet.kind).map((p) => ({ value: p.id, text: p.name })));
 const history = computed(() => [...(props.pet.history ?? [])].reverse());
+const diary = computed(() => [...(props.pet.diary ?? [])].reverse().slice(0, 10));
+const copied = ref(false);
+// Made from the game alone, so it holds nothing anyone typed. Pasting it somewhere is the player's choice.
+async function copyScene() {
+  await navigator.clipboard.writeText(props.pet.scene ?? '');
+  copied.value = true;
+}
 const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
 
 async function befriend() {
@@ -39,6 +50,15 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
     <ChoiceSelect :label="t('growth.young')" :model-value="other || partners[0]!.value" :options="partners" @update:model-value="other = $event" />
     <ion-item><ion-input v-model="childName" :maxlength="20" :label="t('growth.childName')" /></ion-item>
     <ion-button @click="breed">{{ t('growth.breed') }}</ion-button>
+  </template>
+  <template v-if="diary.length">
+    <h4>{{ t('growth.diary') }}</h4>
+    <ul><li v-for="entry in diary" :key="entry.type + entry.at">{{ d(entry.at) }} · {{ t('growth.happened.' + entry.type, { about: words(entry) }) }}</li></ul>
+  </template>
+  <template v-if="pet.scene">
+    <h4>{{ t('growth.moment') }}</h4>
+    <p>{{ pet.scene }}</p>
+    <ion-button fill="outline" @click="copyScene">{{ t(copied ? 'growth.copied' : 'growth.copy') }}</ion-button>
   </template>
   <table v-if="history.length > 1">
     <caption>{{ t('growth.history') }}</caption>

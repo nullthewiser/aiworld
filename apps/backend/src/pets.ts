@@ -9,6 +9,7 @@ type Out<K extends keyof game.Rpc> = game.Rpc[K]['out'];
 export function create(call: Call, req: In<'pet_create'>): Out<'pet_create'> {
   if (petIdsOf(call, call.userId).length >= 3) throw Error('at most three pets');
   const pet = game.createPet(call.nk.uuidv4(), req.name ?? '', call.userId, call.now, req.design ?? {});
+  game.record(pet, 'born', call.now);
   call.nk.storageWrite([petWrite(pet, '*'), link(call.userId, pet.id)]);
   return view(pet, call);
 }
@@ -62,6 +63,9 @@ export function breed(call: Call, req: In<'pet_breed'>): Out<'pet_breed'> {
   const design = game.breed(a.pet, b.pet, call.userId, id, call.now);
   const young = game.createPet(id, req.name ?? '', call.userId, call.now, design);
   young.parents = [a.pet.id, b.pet.id];
+  game.record(young, 'born', call.now);
+  game.record(a.pet, 'young', call.now, young.name);
+  game.record(b.pet, 'young', call.now, young.name);
   call.nk.storageWrite([petWrite(a.pet, a.version), petWrite(b.pet, b.version), petWrite(young, '*'), link(call.userId, young.id)]);
   return view(young, call);
 }

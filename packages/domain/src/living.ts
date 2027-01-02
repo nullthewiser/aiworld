@@ -1,6 +1,7 @@
 // A character's own life: where they are, what they do by themselves, and how their loop is paced.
 import town from '../../../levels/town.json' with { type: 'json' };
 import { withoutSecrets } from './ai.ts';
+import { record } from './events.ts';
 import { isDoing, mind, DOINGS } from './mind.ts';
 import { HOUR, RuleError, advance, alive, earn, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
 
@@ -35,6 +36,8 @@ export function liveOn(pet: Pet, userId: string, doing: string, now: number): vo
   const travel = travelSeconds(pet.at, rule.at);
   // Nothing is earned yet: needs change when the action ends, or in part when it is stopped.
   pet.activity = { workFrom: now + travel * 1000, from: pet.at };
+  // Going somewhere new is worth writing down.
+  if (rule.at && rule.at !== pet.at) record(pet, 'went', now, rule.at);
   pet.at = [rule.at, pet.at].find(Boolean);
   pet.doing = doing;
   pet.busyUntil = now + (travel + rule.seconds) * 1000;
