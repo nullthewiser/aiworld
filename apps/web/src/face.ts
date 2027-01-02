@@ -1,11 +1,8 @@
 // A face on anyone without a model of their own, so their mood shows. Two eyes and a mouth, from three.js shapes.
 import * as THREE from 'three';
+import { moments } from '@creature/domain';
 
-// How far the mouth curves up (positive) or down, and how far the eyes are open.
-const FACES: Record<string, { curve: number; open: number }> = {
-  happy: { curve: 1, open: 1 }, content: { curve: 0.4, open: 1 }, hungry: { curve: -0.4, open: 1 },
-  tired: { curve: 0, open: 0.25 }, sad: { curve: -1, open: 0.8 },
-};
+const FACES: Record<string, { curve: number; open: number }> = moments.moods;
 
 export function face(on: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>): { feel: (mood?: string) => void; draw: () => void } {
   const whole = new THREE.Group();

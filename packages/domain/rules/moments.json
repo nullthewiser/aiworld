@@ -1,0 +1,10 @@
+{
+  "lineSeconds": 1.5,
+  "moods": {
+    "happy": { "curve": 1, "open": 1, "notes": [523, 659, 784, 1047] },
+    "content": { "curve": 0.4, "open": 1, "notes": [392, 494, 587] },
+    "hungry": { "curve": -0.4, "open": 1, "notes": [330, 262, 330] },
+    "tired": { "curve": 0, "open": 0.25, "notes": [294, 247, 196] },
+    "sad": { "curve": -1, "open": 0.8, "notes": [440, 349, 294] }
+  }
+}

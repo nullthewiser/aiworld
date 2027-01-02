@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 56 |
+| Ready to build now | 55 |
 | Needs you | 42 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -37,7 +37,7 @@ step-by-step guides in [setup](setup/index.md).
 | Magic and abilities | 4 | 0 | 1 | 80% |
 | Ready-made art and animation | 3 | 0 | 1 | 75% |
 | Work and trade | 17 | 1 | 12 | 58% |
-| Later: scenes, creators and connection | 5 | 1 | 5 | 50% |
+| Later: scenes, creators and connection | 5 | 2 | 4 | 55% |
 | Later: travel, places and communities | 6 | 1 | 2 | 72% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 1 | 1 | 8 | 15% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 195 | 38 | 135 | 58% |
+| Whole backlog | 195 | 39 | 134 | 58% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -339,7 +339,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | --- | --- |
 | Mood animations and shadows | source done |
 | Faces | source done: anyone without a model has eyes and a mouth that follow their mood |
-| Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
+| Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | partial: a character’s screen plays a short moment for how it feels (its face, three lines with its name, a few notes made on the device); not a drawn montage, and no angry or disappointed moods |
 | Alerts, updates and sharing of those scenes for owners and their network | open |
 | AI video journal and diary: the character may choose to take part; subscriptions | open |
 | Linking between players with roles | source done |

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const pet = {
-  id: 'p1', name: 'Willow', kind: 'animal', species: 'fox', color: '#6b4226', stage: 'child', ageDays: 4, retired: false, achievements: [],
+  id: 'p1', name: 'Willow', kind: 'animal', species: 'fox', color: '#6b4226', stage: 'child', ageDays: 4, retired: false, achievements: [], manners: [], leaning: 'gentle',
   temperament: { trust: 50, confidence: 50, kindness: 50, sociability: 50 }, needs: { food: 70, energy: 70, joy: 60 }, purse: 30, parentFactor: 0.8,
   settings: { visits: 'nobody', gestures: false, meet: false }, guardians: [{ userId: 'u1', share: 1 }],
 };
@@ -239,6 +239,16 @@ test('what your own harness decided is shown beside the thoughts', async ({ page
   await open(page, 'My pets');
   await expect(page.getByRole('columnheader', { name: 'By your own harness' })).toBeVisible();
   await expect(page.getByRole('cell', { name: '3', exact: true })).toBeVisible();
+});
+
+test('a moment shows how a character feels, line by line', async ({ page }) => {
+  await gateway(page);
+  await page.route('**/bff/rpc/me', (route) => route.fulfill({ json: { ...me, role: 'player', pets: [{ ...pet, mood: 'sad' }] } }));
+  await open(page, 'My pets');
+  await page.getByRole('button', { name: 'Play the moment' }).click();
+  await expect(page.getByRole('img', { name: `${pet.name}’s face` })).toBeVisible();
+  await expect(page.getByText(`Some time with you would help.`)).toBeVisible();
+  await accessible(page);
 });
 
 test('the market shows offers, the bag and how to post', async ({ page }) => {

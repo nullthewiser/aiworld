@@ -6,6 +6,7 @@ import { IonButton, IonInput, IonItem } from '@ionic/vue';
 import { useShare } from '@vueuse/core';
 import { lessons, type Happening, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
+import MoodMoment from './MoodMoment.vue';
 import { act, store } from './store';
 
 const props = defineProps<{ pet: PetView }>();
@@ -43,6 +44,7 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
 <template>
   <h3>{{ t('growth.title') }}</h3>
   <p v-if="pet.mood" :class="['mood', pet.mood]">{{ t('mood.' + pet.mood) }}</p>
+  <MoodMoment :key="pet.id + (pet.mood ?? '')" :pet="pet" />
   <p v-if="pet.festival">{{ t('festival.' + pet.festival) }}</p>
   <p v-if="pet.event">{{ t('townEvent.' + pet.event) }}</p>
   <p>{{ t('growth.manners', { words: pet.manners.join(', ') }) }}</p>
