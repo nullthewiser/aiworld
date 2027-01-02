@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**55% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**56% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 72 |
+| Ready to build now | 71 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -23,7 +23,7 @@ step-by-step guides in [setup](setup/index.md).
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 6 | 1 | 7 | 46% |
-| Next: measure, cost, operate | 6 | 3 | 10 | 39% |
+| Next: measure, cost, operate | 6 | 4 | 9 | 42% |
 | Required before public launch: AI and input security | 6 | 0 | 2 | 75% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 192 | 24 | 152 | 55% |
+| Whole backlog | 192 | 25 | 151 | 56% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -112,7 +112,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Queuing, survival mode and graceful degradation | partial: staff can pause the free AI and the rest carries on; requests are not queued |
 | Load balancer and slow-request protection | open, needs Docker |
 | Canary, blue-green and rolling deployments with alarms | open, needs you: a cluster |
-| Offline mode with SQLite and batched sync; smaller payloads | open |
+| Offline mode with SQLite and batched sync; smaller payloads | partial: the gateway sends the app’s scripts, styles and models compressed; offline mode and batched sync are not built |
 | Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | built |
 | AI review in the pipeline | open, needs you: budget |
 

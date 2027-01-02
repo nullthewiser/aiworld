@@ -12,6 +12,7 @@ builder.Services.AddSignIn(options, mtls);
 builder.Services.AddBackends(options, mtls);
 builder.Services.AddClientMetrics(options, mtls);
 builder.Services.AddAdminPortal(options);
+builder.Services.AddCompressedFiles();
 
 var app = builder.Build();
 app.UseForwardedHeaders();
@@ -26,6 +27,7 @@ app.Use((http, next) =>
     if (http.Request.IsHttps && !options.Development) h.StrictTransportSecurity = "max-age=31536000; includeSubDomains";
     return next();
 });
+app.UseResponseCompression();
 app.UseDefaultFiles();
 app.UseStaticFiles(Caching.Files());
 app.UsePrivateResponses();

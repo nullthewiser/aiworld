@@ -46,6 +46,18 @@ public sealed class FrontDoorTests : IDisposable
     }
 
     [Fact]
+    public async Task TheAppsFilesTravelCompressedButAnswersDoNot()
+    {
+        await File.WriteAllTextAsync(System.IO.Path.Combine(_web, "app.js"), new string('/', 2000));
+        using var host = new Host();
+        host.Settings["webroot"] = _web;
+        var browser = host.Browser("https://play.test");
+        browser.DefaultRequestHeaders.Add("Accept-Encoding", "br, gzip");
+        Assert.Equal("br", Assert.Single((await browser.GetAsync(Path("/app.js"))).Content.Headers.ContentEncoding));
+        Assert.Empty((await browser.GetAsync(Path("/bff/user"))).Content.Headers.ContentEncoding);
+    }
+
+    [Fact]
     public async Task ModelsTownsAndIconsAreKeptForADay()
     {
         var web = Directory.CreateTempSubdirectory();

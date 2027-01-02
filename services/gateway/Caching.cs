@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
 
@@ -14,6 +15,14 @@ static class Caching
     private const string Never = "no-store";
     // Models, towns and icons keep their names between releases: kept a day, then used while checked for a week.
     private const string Lasting = "public, max-age=86400, stale-while-revalidate=604800";
+
+    // The app's own files travel compressed. Pages and JSON are left alone: compressing an answer that holds a
+    // secret beside text a caller chose can give the secret away (BREACH).
+    public static void AddCompressedFiles(this IServiceCollection services) => services.AddResponseCompression(o =>
+    {
+        o.EnableForHttps = true;
+        o.MimeTypes = ["text/javascript", "text/css", "application/wasm", "image/svg+xml", "model/gltf+json", "model/gltf-binary"];
+    });
 
     public static StaticFileOptions Files() => new()
     {

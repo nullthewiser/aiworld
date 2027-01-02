@@ -54,6 +54,10 @@ At 60 pictures a second there are 16.7 ms for each.
 
 Drawing more pixels on dense screens costs graphics time. It has not been measured on a phone.
 
+## Smaller downloads
+The gateway sends the app's scripts, styles and 3D models compressed (Brotli or gzip). Pages and answers to calls are
+sent as they are, because compressing a secret beside text a caller chose can give it away.
+
 ## By platform
 | Platform | Outlook | Watch |
 | --- | --- | --- |
