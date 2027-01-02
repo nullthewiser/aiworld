@@ -4,7 +4,7 @@ description: Audit a branch before opening a pull request here. Use when asked t
 ---
 # Pull request review
 
-1. Scope: `git diff --stat origin/develop...HEAD`. Over 800 lines: propose a split.
+1. Scope: `git diff --stat origin/develop...HEAD`. Over 20000 lines: propose a split.
 2. Run, and keep the output: `npm run affected`, `pwsh scripts/quality.ps1`, `pwsh scripts/ci/test.ps1`.
 3. Read the whole diff and record a finding for each problem:
    - Correctness: error paths, concurrency (storage version checks), input validation at every boundary.

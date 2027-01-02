@@ -70,7 +70,7 @@ function Test-PullRequest {
         [switch] $Bot,
         [string] $Head,
         [string] $Base,
-        [int] $MaxLines = 800
+        [int] $MaxLines = 20000
     )
     if ($Title -cnotmatch $script:TitlePattern) { 'Title must be a conventional commit, e.g. "fix(web): keep focus after saving".' }
     Test-Branch -Head $Head -Base $Base

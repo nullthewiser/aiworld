@@ -43,9 +43,12 @@ Describe 'Test-PullRequest' {
     It 'rejects open review findings' { Check @{ Body = $script:good.Replace('| closed |', '| open |') } | Should -Match 'none left open' }
     It 'rejects code without tests' { Check @{ Files = @($script:files[0]) } | Should -Match 'no test' }
     It 'rejects oversized changes but ignores lock files' {
-        $big = $script:files + [pscustomobject]@{ Path = 'apps/web/src/x.ts'; Changed = 900 }
-        Check @{ Files = $big } | Should -Match 'split it'
-        $lock = $script:files + [pscustomobject]@{ Path = 'package-lock.json'; Changed = 9000 }
+        # The two files above are 13 lines, so 19987 more is exactly the limit.
+        $full = $script:files + [pscustomobject]@{ Path = 'apps/web/src/x.ts'; Changed = 19987 }
+        Check @{ Files = $full } | Should -BeNullOrEmpty
+        $big = $script:files + [pscustomobject]@{ Path = 'apps/web/src/x.ts'; Changed = 19988 }
+        Check @{ Files = $big } | Should -Match 'limit 20000'
+        $lock = $script:files + [pscustomobject]@{ Path = 'package-lock.json'; Changed = 90000 }
         Check @{ Files = $lock } | Should -BeNullOrEmpty
     }
     It 'enforces gitflow directions' {

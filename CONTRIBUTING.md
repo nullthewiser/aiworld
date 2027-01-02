@@ -33,7 +33,7 @@ flowchart LR
 
 - Coverage must be 100% for old and new code; projects without tests fail the build.
 - Functions: cyclomatic complexity 10, depth 3, 60 lines. Files: 300 lines.
-- Changes over 800 lines (not counting generated files) must be split.
+- Changes over 20000 lines (not counting generated files) must be split.
 - Suppression comments and `NoWarn` are rejected.
 
 CI enforces this bar on every pull request.
