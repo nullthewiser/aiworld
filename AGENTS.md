@@ -26,6 +26,18 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
 - **Do what was asked.** Ask before deleting branches, closing or merging pull requests, or changing a release.
 - **Report plainly:** say which version and branch you mean, and keep the two versions apart.
 
+## Finishing a release
+- **Finish the whole release.** Whoever owns a version closes everything in its scope, including what getting it to
+  people needs, and takes no work from another version. Nothing is left out to call it done.
+- **Do not wait on the owner** for what does not need them. Keep going while they test, and gather what only they can
+  do into one list (`docs/gtm-handoff.md`).
+- **The owner tests a proper release build only:** from `release/x.y`, carrying that version number, from the
+  pipeline. Do not ask them to test an older or differently numbered build.
+- **Everything lives in GitHub:** code, documentation and instructions; builds are pipeline artifacts. Do not hand
+  over files any other way.
+- **Status in plain words:** what is done, what is not, and what the owner must do, each with its version, branch and
+  pull request. Check the branch and version before saying either.
+
 ## Before you say it is done
 On `ai/`, this is due before promoting, not after each change.
 Run `npm run affected`, `pwsh scripts/quality.ps1` and `pwsh scripts/ci/test.ps1`. For service or deployment changes also run
