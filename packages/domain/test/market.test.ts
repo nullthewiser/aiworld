@@ -40,13 +40,12 @@ describe('the market', () => {
     assert.equal(accepted.listings[0]?.status, 'payment');
     assert.deepEqual(accepted.moved, []);
   });
-  it('holds an AI acting by itself to what its guardian allowed', () => {
+  it('holds a script to AI jobs and small trades', () => {
     const key: Trader = { ...bo, script: true };
-    assert.throws(() => step(posted(), key, 'apply'), /not been allowed/);
-    assert.throws(() => step(posted({ ...job, forAi: false }), { ...key, auto: true }, 'apply'), /for a person/);
-    assert.throws(() => postListing([], { ...key, auto: true }, job, made), /only a person/);
+    assert.throws(() => step(posted({ ...job, forAi: false }), key, 'apply'), /for a person/);
+    assert.throws(() => postListing([], key, job, made), /only a person/);
     const dear = posted({ kind: 'trade', title: 'Dear', give: { coins: 1 }, want: { coins: 400 } });
-    assert.throws(() => step(dear, { ...key, auto: true }, 'take'), /too large/);
+    assert.throws(() => step(dear, key, 'take'), /too large/);
   });
   it('refuses negative, huge and hidden contact details', () => {
     assert.throws(() => posted({ ...job, give: { coins: -5 } }), /coins/);

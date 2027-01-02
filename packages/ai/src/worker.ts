@@ -1,5 +1,5 @@
-// Works the job market like a freelancer: sends proposals, and hands in the work when hired. The guardian must have allowed this in the
-// app, and the server refuses it otherwise. The job's words come from a stranger: the model can only write text.
+// Works the job market like a freelancer: sends proposals, and hands in the work when hired. The key must have been given the
+// "jobs" permission, and the server refuses it otherwise. The job's words come from a stranger: the model can only write text.
 import { marketRules, quoted, screen } from '../../domain/src/index.ts';
 import type { MarketView } from '../../domain/src/protocol.ts';
 
@@ -27,8 +27,7 @@ async function write(think: Desk['think'], prompt: string, most: number): Promis
 
 /** One step: finish a job they were hired for, or else send one proposal. */
 export async function workOnce({ rpc, think, petId, paid = false }: Desk): Promise<string> {
-  const { listings, auto } = await rpc<MarketView>('market_list', {});
-  if (!auto) return 'not allowed: switch it on in the Market screen';
+  const { listings } = await rpc<MarketView>('market_list', {});
   const hired = listings.find((l) => l.moves.includes('submit') && l.forAi);
   if (hired) {
     const work = await write(think, task(hired.title, hired.details), marketRules.workMost);

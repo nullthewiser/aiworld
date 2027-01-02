@@ -20,7 +20,7 @@ public sealed class PostgresTests : IAsyncLifetime
         using var host = new Host { Settings = { ["ConnectionStrings:Identity"] = _database.GetConnectionString() } };
         var browser = await Host.SignedIn(host, "Durable");
         var token = await Host.AccessToken(browser);
-        var made = await Host.Json(await browser.SendAsync(Host.Bearer(HttpMethod.Post, "/auth/keys", token, JsonContent.Create(new { name = "script", days = 1 }))));
+        var made = await Host.Json(await browser.SendAsync(Host.Bearer(HttpMethod.Post, "/auth/keys", token, JsonContent.Create(new { name = "script", days = 1, scopes = new[] { "look" } }))));
         var id = made.GetProperty("id").GetString();
 
         var removed = await browser.SendAsync(Host.Bearer(HttpMethod.Delete, "/auth/keys/" + id, token));

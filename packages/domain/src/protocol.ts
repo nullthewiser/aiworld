@@ -70,7 +70,7 @@ export interface Rpc {
   /** One thing a guardian decides: pocket money, limits, routines, voice and so on. */
   pet_decide: { in: PetRef & { what: string; value?: unknown }; out: PetView };
   market_list: { in: Record<string, never>; out: MarketView };
-  market_do: { in: { move: string; id?: string; petId?: string; item?: string; work?: string; on?: boolean; note?: string; applicant?: string; text?: string; stars?: number; fields?: Record<string, unknown> }; out: MarketView };
+  market_do: { in: { move: string; id?: string; petId?: string; item?: string; work?: string; note?: string; applicant?: string; text?: string; stars?: number; fields?: Record<string, unknown> }; out: MarketView };
   commons_list: { in: { collection: string; search?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
   /** `move` is "add" to write a new entry, otherwise something done to an entry. */
   commons_do: { in: { collection: string; move: string; id?: string; fields?: Record<string, unknown>; value?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
@@ -114,8 +114,6 @@ export interface Rpc {
 
 export interface MarketView {
   listings: Shown[]; bag: Record<string, number>; coins: number; profile: Profile;
-  /** Whether the guardian lets their AI take jobs and trades by itself. */
-  auto: boolean;
   money: 'off' | 'test' | 'live';
   /** Whether the player has said where they are paid. */
   payouts: boolean;

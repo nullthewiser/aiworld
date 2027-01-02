@@ -98,8 +98,8 @@ describe('site switches', () => {
 describe('API keys', () => {
   it('may do everyday things only, even for an admin', () => {
     gate(as(root, true), 'pet_care');
-    assert.throws(() => { gate(as(root, true), 'admin_role'); }, /API key cannot/);
-    assert.throws(() => { gate(as(bo, true), 'prefs_set'); }, /API key cannot/);
+    assert.throws(() => { gate(as(root, true), 'admin_role'); }, /not been allowed/);
+    assert.throws(() => { gate(as(bo, true), 'prefs_set'); }, /not been allowed/);
   });
   it('are shown on the leaderboard', () => {
     const pet = pets.create(as(bo), { name: 'Bit' });

@@ -27,7 +27,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 4 | 1 | 2 | 64% |
 | Magic and abilities | 1 | 0 | 4 | 20% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 6 | 3 | 1 | 75% |
+| Work and trade | 7 | 3 | 1 | 77% |
 | Later: scenes, creators and connection | 0 | 3 | 3 | 25% |
 | Later: travel, places and communities | 1 | 3 | 2 | 42% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -45,7 +45,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 62 | 84 | 103 | 42% |
+| Whole backlog | 63 | 84 | 103 | 42% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -295,8 +295,9 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Proposals, hiring, a message thread on each job, handing in and accepting | built on `ai/0.2` |
 | Work profiles and star reviews | built on `ai/0.2` |
 | Categories and search | built on `ai/0.2` |
+| API keys limited to the permissions the owner ticks | built on `ai/0.2` |
 | Disputes settled by staff | partial: staff give to the worker or return to the poster; no staff queue screen or appeals |
-| AI proposes and does jobs by itself, only when its owner allows it | built on `ai/0.2` (`node scripts/mind.mjs work`) |
+| AI proposes and does jobs by itself, only with a key its owner gave that permission | built on `ai/0.2` (`node scripts/mind.mjs work`) |
 | Trading coins and goods between players and their AI | built on `ai/0.2` |
 | Real money, straight from poster to worker | partial: written for Stripe, off until set up, not run against Stripe ([guide](setup/paid-jobs.md)) |
 | Milestones and hourly contracts; attachments; notifications of proposals and messages | partial: milestones for coin jobs and a device alert when jobs wait on you; money milestones, hourly work and attachments open |

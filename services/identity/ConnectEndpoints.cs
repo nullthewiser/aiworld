@@ -17,7 +17,7 @@ static class ConnectEndpoints
         app.MapMethods("/connect/authorize", ["GET", "POST"], (Delegate)AuthorizeAsync);
         app.MapPost("/connect/token", (Delegate)TokenAsync);
         app.MapMethods("/connect/userinfo", ["GET", "POST"], (ClaimsPrincipal user) =>
-                Results.Json(new { sub = user.GetClaim(Claims.Subject), name = user.GetClaim(Claims.Name), via = user.GetClaim(Keys.Via) }))
+                Results.Json(new { sub = user.GetClaim(Claims.Subject), name = user.GetClaim(Claims.Name), via = user.GetClaim(Keys.Via), may = user.GetClaim(Keys.May) }))
             .RequireAuthorization(p => p.AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme).RequireAuthenticatedUser());
         app.MapMethods("/connect/logout", ["GET", "POST"], (Delegate)LogoutAsync);
     }

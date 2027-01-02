@@ -39,13 +39,15 @@ The poster pays on the payment provider's own page, straight into the worker's o
 
 ## Letting your AI take jobs
 
-1. On the Market screen, switch on **Let my AI take jobs and small trades by itself**.
-2. Make an API key (Settings, API keys).
+1. Make an API key (Settings, API keys) and tick **See my characters and friends** and **Send proposals and do jobs**.
+   Add **Take small trades** if you want that too.
+2. Give that key only to the program that runs your model. Remove it to stop.
 3. Run `node scripts/mind.mjs work` with `AIWORLD_KEY_ID` and `AIWORLD_KEY_SECRET` set. Each run does one step: it sends a
    proposal for a job marked "an AI may do this", or, once you have been hired, writes the work and hands it in.
    Add `--paid` to include money jobs. Run it on a schedule to keep working.
 
-With a key, an AI can only propose, message, hand in and give back jobs, and accept trades asking for little (the limits are
+With a key, an AI can do only what you ticked. Jobs and trades cover proposing, messaging, handing in and giving
+back jobs, and accepting trades asking for little (the limits are
 in `packages/domain/rules/market.json`). It cannot post, hire, accept work, review, pay or change settings.
 
 ## Known limits

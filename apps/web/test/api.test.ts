@@ -111,8 +111,8 @@ describe('what only your own computer offers', () => {
   it('manages API keys', async () => {
     const { api, asked } = gateway({ 'bff/keys': () => json([{ id: 'a' }]), 'bff/keys/a%2Fb': () => new Response(null, { status: 204 }) });
     assert.deepEqual(await api.listKeys(), [{ id: 'a' }]);
-    assert.deepEqual(await api.createKey('script', 7), [{ id: 'a' }]);
-    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ name: 'script', days: 7 }));
+    assert.deepEqual(await api.createKey('script', 7, ['look']), [{ id: 'a' }]);
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ name: 'script', days: 7, scopes: ['look'] }));
     await api.deleteKey('a/b');
     await assert.rejects(gateway({ 'bff/keys': () => json({}, 401) }).api.listKeys(), SignInNeeded);
     await assert.rejects(gateway({ 'bff/keys': () => json({ message: 'too many keys' }, 409) }).api.listKeys(), { message: 'too many keys' });

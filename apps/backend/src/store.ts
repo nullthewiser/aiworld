@@ -9,6 +9,8 @@ export interface Call {
   nk: nkruntime.Nakama; userId: string; username: string; now: number;
   /** Made with an API key rather than by a signed-in person. */
   programmatic: boolean;
+  /** What the key's owner allowed it to do. */
+  scopes: string[];
   /** Account ids that are always admins. */
   admins: string[];
   /** Server settings, such as where the platform’s AI is. */

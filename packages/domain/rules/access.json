@@ -11,6 +11,15 @@
   },
   "maxSuspendHours": { "moderator": 72, "admin": 720 },
   "reportKinds": ["abuse", "spam", "cheating", "safety", "other"],
-  "scripts": ["me", "pet_get", "pets_of", "pet_care", "pet_visit", "pet_work", "pet_live", "pet_stop", "pet_befriend", "pet_attend", "pet_gesture", "pet_meet", "shop_buy", "report_player", "ai_overview", "pet_talk", "market_list", "market_do"],
+  "keyScopes": {
+    "look": ["me", "pet_get", "pets_of", "ai_overview", "market_list"],
+    "care": ["pet_care", "pet_visit", "pet_gesture", "pet_attend"],
+    "live": ["pet_live", "pet_stop", "pet_work", "pet_befriend", "pet_meet"],
+    "spend": ["shop_buy", "market_do:use"],
+    "talk": ["pet_talk"],
+    "jobs": ["market_list", "market_do:apply", "market_do:withdraw", "market_do:submit", "market_do:drop", "market_do:message"],
+    "trade": ["market_list", "market_do:take"],
+    "report": ["report_player"]
+  },
   "readOnly": ["me", "account_export", "market_list", "pet_get", "pets_of", "ai_overview"]
 }

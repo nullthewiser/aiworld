@@ -22,6 +22,7 @@
     "mostGoods": 3,
     "moves": [
       "apply",
+      "withdraw",
       "submit",
       "drop",
       "take",

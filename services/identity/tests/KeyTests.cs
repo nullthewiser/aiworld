@@ -13,8 +13,8 @@ public sealed class KeyTests
         return (browser, await Host.AccessToken(browser));
     }
 
-    private static Task<HttpResponseMessage> Create(HttpClient client, string token, string? name, int days) =>
-        client.SendAsync(Host.Bearer(HttpMethod.Post, "/auth/keys", token, JsonContent.Create(new { name, days })));
+    private static Task<HttpResponseMessage> Create(HttpClient client, string token, string? name, int days, params string[] scopes) =>
+        client.SendAsync(Host.Bearer(HttpMethod.Post, "/auth/keys", token, JsonContent.Create(new { name, days, scopes })));
 
     private static Task<HttpResponseMessage> Delete(HttpClient client, string token, string id) =>
         client.SendAsync(Host.Bearer(HttpMethod.Delete, "/auth/keys/" + id, token));
@@ -24,7 +24,7 @@ public sealed class KeyTests
     {
         using var host = new Host();
         var (browser, token) = await Person(host, "Keyholder");
-        var made = await Host.Json(await Create(browser, token, "script", 30));
+        var made = await Host.Json(await Create(browser, token, "script", 30, "look", "care"));
         var (id, secret) = (made.GetProperty("id").GetString()!, made.GetProperty("secret").GetString()!);
         Assert.StartsWith("aws_", secret, StringComparison.Ordinal);
 
@@ -35,8 +35,8 @@ public sealed class KeyTests
         var reply = await Host.Json(await Host.Token(script, ("grant_type", "client_credentials"), ("client_id", id), ("client_secret", secret)));
         var keyToken = reply.GetProperty("access_token").GetString()!;
         var me = await Host.Json(await script.SendAsync(Host.Bearer(HttpMethod.Get, "/auth/connect/userinfo", keyToken)));
-        Assert.Equal(("dev:keyholder", "key"), (me.GetProperty("sub").GetString(), me.GetProperty("via").GetString()));
-        Assert.Equal(HttpStatusCode.Forbidden, (await Create(script, keyToken, "more", 1)).StatusCode);
+        Assert.Equal(("dev:keyholder", "key", "look care"), (me.GetProperty("sub").GetString(), me.GetProperty("via").GetString(), me.GetProperty("may").GetString()));
+        Assert.Equal(HttpStatusCode.Forbidden, (await Create(script, keyToken, "more", 1, "look")).StatusCode);
 
         var (other, theirs) = await Person(host, "Other");
         Assert.Equal(HttpStatusCode.NotFound, (await Delete(other, theirs, id)).StatusCode);
@@ -62,7 +62,19 @@ public sealed class KeyTests
     {
         using var host = new Host();
         var (browser, token) = await Person(host, "Careless");
-        Assert.Equal(HttpStatusCode.BadRequest, (await Create(browser, token, name, days)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Create(browser, token, name, days, "look")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData]
+    [InlineData("")]
+    [InlineData("look care")]
+    [InlineData("Everything")]
+    public async Task AKeyMustSayPlainlyWhatItMayDo(params string[] scopes)
+    {
+        using var host = new Host();
+        var (browser, token) = await Person(host, "Vague");
+        Assert.Equal(HttpStatusCode.BadRequest, (await Create(browser, token, "k", 1, scopes)).StatusCode);
     }
 
     [Fact]
@@ -70,8 +82,8 @@ public sealed class KeyTests
     {
         using var host = new Host();
         var (browser, token) = await Person(host, "Collector");
-        for (var i = 0; i < 5; i++) Assert.Equal(HttpStatusCode.OK, (await Create(browser, token, "k" + i, 1)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Create(browser, token, "k5", 1)).StatusCode);
+        for (var i = 0; i < 5; i++) Assert.Equal(HttpStatusCode.OK, (await Create(browser, token, "k" + i, 1, "look")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Create(browser, token, "k5", 1, "look")).StatusCode);
     }
 
     [Theory]

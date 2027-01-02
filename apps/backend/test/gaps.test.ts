@@ -94,6 +94,7 @@ describe('remaining rules', () => {
     const nk = { httpRequest: () => ({ code: 200, body: JSON.stringify({ sub: 'dev:ann', via: 'key' }) }) } as unknown as nkruntime.Nakama;
     const out = confirmToken({ env: { IDENTITY_USERINFO: 'http://id' } } as unknown as nkruntime.Context, nk, data);
     assert.deepEqual(out.account?.vars, { via: 'key' });
+    assert.deepEqual(confirmToken({ env: { IDENTITY_USERINFO: 'http://id' } } as unknown as nkruntime.Context, { httpRequest: () => ({ code: 200, body: JSON.stringify({ sub: 'dev:ann', via: 'key', may: 'care' }) }) } as unknown as nkruntime.Nakama, { account: { id: 'x', vars: { token: 't' } } }).account?.vars, { via: 'key', may: 'care' });
   });
   it('copes with a Cloudflare answer that has no level', () => {
     const call = as(root);

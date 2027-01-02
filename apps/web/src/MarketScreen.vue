@@ -2,7 +2,7 @@
 // Jobs and trades with other players and their AI, and the bag of goods they are made with.
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { IonButton, IonInput, IonItem, IonToggle } from '@ionic/vue';
+import { IonButton, IonInput, IonItem } from '@ionic/vue';
 import { items, marketRules, type MarketView } from '@creature/domain';
 import ListingCard from './ListingCard.vue';
 import ListingForm from './ListingForm.vue';
@@ -38,7 +38,6 @@ onMounted(() => run(() => call('market_list', {})));
   <template v-if="view">
     <p>{{ t('trading.have', { coins: view.coins }) }}</p>
     <p v-if="view.money === 'test'" role="note">{{ t('trading.testMoney') }}</p>
-    <ion-item><ion-toggle :checked="view.auto" @ion-change="act('allow', { on: $event.detail.checked })">{{ t('trading.auto') }}</ion-toggle></ion-item>
     <ion-button v-if="view.money !== 'off'" fill="outline" @click="act('payouts')">{{ t('trading.payouts') }}</ion-button>
     <ProfileForm :profile="view.profile" @save="act('profile', { fields: $event })" />
     <h3>{{ t('trading.bag') }}</h3>

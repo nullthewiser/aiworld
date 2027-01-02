@@ -7,7 +7,7 @@ import { SYSTEM, load, petWrite, type Call } from './store.ts';
 
 type Out = game.Rpc['market_do']['out'];
 type Req = Partial<game.Rpc['market_do']['in']>;
-interface Bag { goods: Record<string, number>; auto: boolean; version: string }
+interface Bag { goods: Record<string, number>; version: string }
 
 const write = (collection: string, key: string, userId: string, value: object, version?: string): nkruntime.StorageWriteRequest =>
   ({ collection, key, userId, value: value, ...(version === undefined ? {} : { version }), permissionRead: 0, permissionWrite: 0 });
@@ -20,13 +20,13 @@ function market(call: Call): { listings: game.Listing[]; version: string } {
 function bagOf(call: Call, userId: string): Bag {
   const found = read(call, 'bag', 'goods', userId);
   const value = found?.value as Partial<Bag> | undefined;
-  return { goods: value?.goods ?? {}, auto: value?.auto === true, version: found ? found.version : '*' };
+  return { goods: value?.goods ?? {}, version: found ? found.version : '*' };
 }
-const bagWrite = (userId: string, { goods, auto, version }: Bag) => write('bag', 'goods', userId, { goods, auto }, version);
+const bagWrite = (userId: string, { goods, version }: Bag) => write('bag', 'goods', userId, { goods }, version);
 const payoutsOf = (call: Call, userId: string) => (read(call, 'payouts', 'stripe', userId)?.value as { account?: string } | undefined)?.account;
 
 const trader = (call: Call): game.Trader =>
-  ({ id: call.userId, name: call.username, script: call.programmatic, auto: bagOf(call, call.userId).auto, staff: roleOf(call, call.userId) !== 'player' });
+  ({ id: call.userId, name: call.username, script: call.programmatic, staff: roleOf(call, call.userId) !== 'player' });
 
 const profileOf = (call: Call, userId: string): game.Profile => ({ ...game.newProfile(), ...(read(call, 'profile', 'work', userId)?.value as Partial<game.Profile> | undefined) });
 
@@ -67,10 +67,10 @@ function withProfiles(call: Call, listings: game.Shown[]): game.Shown[] {
   return listings.map((l) => ({ ...l, poster: known(l.byName), proposals: l.proposals.map((p) => ({ ...p, profile: known(p.name) })) }));
 }
 function view(call: Call, url?: string): Out {
-  const { goods, auto } = bagOf(call, call.userId);
+  const { goods } = bagOf(call, call.userId);
   const coins = (call.nk.accountGetId(call.userId).wallet as { coins?: number }).coins ?? 0;
   const listings = withProfiles(call, game.marketView(market(call).listings, trader(call)));
-  return { listings, bag: goods, coins, auto, profile: profileOf(call, call.userId), money: payments.moneyMode(call), payouts: !!payoutsOf(call, call.userId), ...(url ? { url } : {}) };
+  return { listings, bag: goods, coins, profile: profileOf(call, call.userId), money: payments.moneyMode(call), payouts: !!payoutsOf(call, call.userId), ...(url ? { url } : {}) };
 }
 export const list = (call: Call): game.Rpc['market_list']['out'] => view(call);
 
@@ -132,10 +132,6 @@ const own: Record<string, (call: Call, req: Req) => unknown> = {
   profile: (call, req) => {
     personOnly(call);
     call.nk.storageWrite([write('profile', 'work', call.userId, game.describeProfile(profileOf(call, call.userId), req.fields ?? {}))]);
-  },
-  allow: (call, req) => {
-    personOnly(call);
-    call.nk.storageWrite([bagWrite(call.userId, { ...bagOf(call, call.userId), auto: req.on === true })]);
   },
   payouts: (call) => {
     personOnly(call);

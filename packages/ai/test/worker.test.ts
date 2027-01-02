@@ -4,11 +4,11 @@ import { workOnce } from '../src/worker.ts';
 
 const job = { id: 'l1', title: 'Poem', details: 'About rain', forAi: true, cents: 0, mine: false, proposals: [], moves: ['apply'] };
 
-function desk(listings: object[], reply: string, auto = true) {
+function desk(listings: object[], reply: string) {
   const moves: string[] = [], prompts: string[] = [];
   const rpc = <T>(_: string, input: object) => {
     if ('move' in input) moves.push(String(input.move));
-    return Promise.resolve({ listings, auto } as T);
+    return Promise.resolve({ listings } as T);
   };
   const think = (prompt: string) => { prompts.push(prompt); return Promise.resolve({ text: reply }); };
   return { moves, prompts, run: () => workOnce({ rpc, think, petId: 'p1' }) };
@@ -28,8 +28,7 @@ describe('the market worker', () => {
     await bad.run();
     assert.deepEqual([good.moves, bad.moves], [['submit'], ['drop']]);
   });
-  it('does nothing unless allowed, and leaves money jobs alone by default', async () => {
-    assert.match(await desk([job], 'x', false).run(), /not allowed/);
+  it('leaves money jobs alone by default', async () => {
     assert.equal(await desk([{ ...job, cents: 500 }], 'x').run(), 'no jobs');
   });
 });

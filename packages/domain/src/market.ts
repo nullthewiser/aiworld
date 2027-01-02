@@ -35,7 +35,7 @@ export interface Listing {
   /** The payment provider's reference. */
   session?: string;
 }
-export interface Trader { id: string; name: string; script?: boolean; auto?: boolean; staff?: boolean }
+export interface Trader { id: string; name: string; script?: boolean; staff?: boolean }
 export interface Proposal { userId: string; name: string; petId?: string; note: string; at: number }
 export interface Review { userId: string; stars: number }
 export interface Transfer { userId: string; coins: number; goods: Record<string, number> }
@@ -224,11 +224,10 @@ const allowed: Record<Who, (l: Listing, actor: Trader) => boolean> = {
   party: (l, a) => l.by === a.id || l.worker?.userId === a.id,
 };
 
-// An AI acting by itself is held to what its guardian opted in to, and to small amounts.
+// A script is held to small amounts and to AI jobs, whatever its key was allowed.
 function forScript(l: Listing, actor: Trader, name: string): void {
   if (!actor.script) return;
   if (!rules.script.moves.includes(name)) throw new RuleError('only a person can do that');
-  if (!actor.auto) throw new RuleError('your AI has not been allowed to take jobs and trades');
   if (name === 'apply' && !l.forAi) throw new RuleError('that job is for a person');
   const goods = Object.keys(l.want.goods).reduce((sum, item) => sum + must(l.want.goods[item]), 0);
   if (l.want.coins > rules.script.mostCoins || goods > rules.script.mostGoods) throw new RuleError('that trade is too large for an AI to take alone');
