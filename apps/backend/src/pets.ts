@@ -64,7 +64,11 @@ export function attend(call: Call, req: In<'pet_attend'>): Out<'pet_attend'> {
 export function decide(call: Call, req: In<'pet_decide'>): Out<'pet_decide'> {
   const { pet, version } = load(call, req.petId);
   game.decide(pet, call.userId, String(req.what), req.value, call.now);
-  call.nk.storageWrite([petWrite(pet, version)]);
+  // Some abilities reach the other characters the same person looks after.
+  const household = req.what === 'ability' ? petIdsOf(call, call.userId).filter((id) => id !== pet.id).map((id) => load(call, id)) : [];
+  const reached = game.reach(pet, req.value, household.map((other) => other.pet), call.now);
+  const theirs = household.filter((other) => reached.includes(other.pet)).map((other) => petWrite(other.pet, other.version));
+  call.nk.storageWrite([petWrite(pet, version), ...theirs]);
   return view(pet, call);
 }
 

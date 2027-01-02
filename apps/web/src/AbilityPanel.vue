@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton } from '@ionic/vue';
-import { paths, rank, type PetView } from '@creature/domain';
+import { learned, paths, rank, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { act } from './store';
 
@@ -11,7 +11,7 @@ const props = defineProps<{ pet: PetView }>();
 const { t, n } = useI18n();
 const chosen = ref(props.pet.calling?.path ?? 'normal');
 const options = computed(() => Object.keys(paths).map((value) => ({ value, text: t('magic.paths.' + value) })));
-const known = computed(() => (paths[props.pet.calling?.path ?? 'normal'] ?? []).filter((a) => a.rank <= rank(props.pet.calling)));
+const known = computed(() => learned(props.pet.calling));
 const decide = (what: string, value: string) => act('pet_decide', { petId: props.pet.id, what, value }, t('done'));
 </script>
 

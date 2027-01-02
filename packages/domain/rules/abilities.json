@@ -18,6 +18,14 @@
     "sparkcaller": [
       { "name": "glow", "rank": 0, "energy": 8, "hours": 2, "needs": { "joy": 8 } },
       { "name": "starfall", "rank": 2, "energy": 30, "hours": 24, "needs": { "joy": 30 } }
+    ],
+    "gardener": [
+      { "name": "tend", "rank": 0, "energy": 10, "hours": 4, "needs": { "food": 12 } },
+      { "name": "feast", "rank": 1, "after": { "name": "tend", "times": 3 }, "energy": 25, "hours": 12, "needs": { "food": 10 }, "others": { "food": 15 } }
+    ],
+    "bard": [
+      { "name": "tune", "rank": 0, "energy": 8, "hours": 3, "needs": { "joy": 9 } },
+      { "name": "chorus", "rank": 1, "after": { "name": "tune", "times": 3 }, "energy": 22, "hours": 12, "needs": { "joy": 6 }, "others": { "joy": 14 } }
     ]
   }
 }

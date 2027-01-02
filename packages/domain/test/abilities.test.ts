@@ -28,3 +28,25 @@ describe('paths and abilities', () => {
     assert.throws(() => { game.choosePath(p, 'wizard', 99 * game.DAY); }, /unknown path/);
   });
 });
+
+describe('branches and the household', () => {
+  it('opens a branch after practice and then reaches the others', () => {
+    const p = pet(), other = { ...pet(), id: 'b' };
+    game.choosePath(p, 'bard', 0);
+    for (let i = 0; i < 5; i++) { p.needs.energy = 100; game.useAbility(p, 'tune', i * game.DAY); }
+    assert.deepEqual(game.learned(p.calling).map((a) => a.name), ['tune', 'chorus']);
+    assert.deepEqual(game.reach(p, 'tune', [other], 5 * game.DAY), []);
+    p.needs.energy = 100;
+    game.useAbility(p, 'chorus', 5 * game.DAY);
+    game.advance(other, 5 * game.DAY);
+    const joy = other.needs.joy;
+    assert.deepEqual(game.reach(p, 'chorus', [p, other], 5 * game.DAY), [other]);
+    assert.equal(other.needs.joy, Math.min(100, joy + 14));
+  });
+  it('keeps the branch closed until the first ability has been practised', () => {
+    const p = pet();
+    game.choosePath(p, 'gardener', 0);
+    p.calling = { ...game.must(p.calling), uses: 5 };
+    assert.throws(() => { game.useAbility(p, 'feast', 0); }, /not learned/);
+  });
+});
