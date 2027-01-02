@@ -12,7 +12,7 @@ export interface Move {
   by: 'anyone' | 'other' | 'owner' | 'staff' | 'target' | 'claimer';
   from: string[]; to?: string; title: string[]; once?: boolean; group?: string; clears?: string; takes?: string;
   /** Coins the game gives when this move is made: to whom, how many (a field of the entry) and the most. */
-  pays?: { to: 'owner' | 'claimer'; field: string; most: number; /** A correction: the coins are taken back. */ back?: boolean };
+  pays?: { to: 'owner' | 'claimer'; field: string; most: number; /** Free AI tokens for today that go with each coin. */ ai?: number; /** A correction: the coins are taken back. */ back?: boolean };
   passes?: { count: number; to: string; against?: string }; agree?: { count: number; to: string };
 }
 export interface Collection {

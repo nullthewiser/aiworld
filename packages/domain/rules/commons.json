@@ -599,10 +599,11 @@
      "pays": {
       "to": "owner",
       "field": "amount",
-      "most": 50
+      "most": 50,
+      "ai": 200
      }
     },
-    "reverse": {"by": "staff", "from": ["verified"], "to": "reversed", "title": ["Take back", "Reprendre", "Retirar"], "pays": {"to": "owner", "field": "amount", "most": 50, "back": true}},
+    "reverse": {"by": "staff", "from": ["verified"], "to": "reversed", "title": ["Take back", "Reprendre", "Retirar"], "pays": {"to": "owner", "field": "amount", "most": 50, "ai": 200, "back": true}},
     "refuse": {
      "by": "staff",
      "from": [

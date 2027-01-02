@@ -4,6 +4,16 @@ import * as d from '../src/index.ts';
 
 const none = { given: 0, received: 0 };
 
+describe('free AI earned by helping', () => {
+  it('adds to today, and taking it back never goes below nothing', () => {
+    const earned = d.earnAi(none, 2000);
+    assert.equal(earned.earned, 2000);
+    assert.equal(d.aiLeft(100, 500, earned), 1600);
+    assert.equal(d.earnAi(earned, -500).earned, 1500);
+    assert.equal(d.earnAi(none, -500).earned, 0);
+  });
+});
+
 describe('giving free AI to a friend', () => {
   it('moves what is left from one to the other', () => {
     assert.deepEqual(d.giveAi(100, 40, none, none, 60), { from: { given: 60, received: 0 }, to: { given: 0, received: 60 } });

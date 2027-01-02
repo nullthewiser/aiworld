@@ -225,6 +225,13 @@ test('a picture is drawn a square at a time and shown back', async ({ page }) =>
   await accessible(page);
 });
 
+test('free AI earned by helping is shown on the profile', async ({ page }) => {
+  await gateway(page);
+  await page.route('**/bff/rpc/ai_overview', (route) => route.fulfill({ json: { platform: true, canLink: false, platformDailyTokens: 20000, left: 22000, gifts: { given: 0, received: 0, earned: 2000 }, days: [] } }));
+  await open(page, 'Profile');
+  await expect(page.getByText('Earned today by helping: 2,000 extra tokens.')).toBeVisible();
+});
+
 test('the market shows offers, the bag and how to post', async ({ page }) => {
   await gateway(page);
   await open(page, 'Market');

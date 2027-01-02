@@ -32,10 +32,13 @@ export const AI_LIMITS = ['player', 'character', 'everyone'] as const;
 export type AiLimits = Partial<Record<(typeof AI_LIMITS)[number], number>>;
 
 /** Free AI passed between friends today. */
-export interface AiGifts { given: number; received: number }
+export interface AiGifts { given: number; received: number; /** Earned today by helping. */ earned?: number }
 
 /** What is left of a player's free AI today. */
-export const aiLeft = (allowance: number, used: number, gifts: AiGifts): number => Math.max(0, allowance + gifts.received - gifts.given - used);
+export const aiLeft = (allowance: number, used: number, gifts: AiGifts): number => Math.max(0, allowance + gifts.received + (gifts.earned ?? 0) - gifts.given - used);
+
+/** Adds what was earned today, or takes it back; what was earned on an earlier day is already gone. */
+export const earnAi = (gifts: AiGifts, tokens: number): AiGifts => ({ ...gifts, earned: Math.max(0, (gifts.earned ?? 0) + tokens) });
 
 /** Both players' gifts after one passes tokens on. A friend can at most double their day, so spare accounts cannot pile it up. */
 export function giveAi(allowance: number, used: number, from: AiGifts, to: AiGifts, tokens: unknown): { from: AiGifts; to: AiGifts } {

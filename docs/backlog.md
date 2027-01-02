@@ -48,7 +48,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
-| Later: recognising supporters | 8 | 1 | 4 | 65% |
+| Later: recognising supporters | 9 | 0 | 4 | 69% |
 | Later: the world as the interface | 9 | 0 | 2 | 82% |
 | Also not built | 7 | 0 | 2 | 78% |
 | Later: creating characters and households | 6 | 0 | 3 | 67% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 194 | 32 | 142 | 57% |
+| Whole backlog | 195 | 31 | 142 | 57% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -556,7 +556,7 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Credit for lent compute, safe from collusion | open, ready |
 | Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
 | Records, staff checks and coin payouts | source done |
-| AI allowance earned, and correction entries | partial: staff can take a reward back; earning extra AI allowance is not built |
+| AI allowance earned, and correction entries | source done: verified help also earns free AI for that day (200 tokens a coin); staff taking a reward back takes the unused allowance too |
 | Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | built on `ai/0.2`: staff check every rewarded entry, never their own; daily limits and a cap on each award |
 | Own entries, leaderboard, badges and rewards | source done |
 | Admin view and analytics | source done: staff see contributions by kind, what is waiting and the coins earned |

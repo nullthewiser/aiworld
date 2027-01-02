@@ -25,6 +25,7 @@ onMounted(load);
 <template>
   <template v-if="overview">
     <p v-if="overview.platform && overview.platformDailyTokens">{{ t('aiFree', { n: n(overview.platformDailyTokens) }) }}</p>
+    <p v-if="overview.gifts.earned">{{ t('aiEarned', { n: n(overview.gifts.earned) }) }}</p>
     <AiGift v-if="overview.platform && overview.platformDailyTokens" :left="overview.left" @given="load" />
     <AiUsage :days="overview.days" />
     <AiLinkForm v-if="overview.canLink" :key="overview.link?.model ?? ''" :link="overview.link" @changed="load" />

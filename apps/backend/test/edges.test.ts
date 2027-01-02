@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { beforeEach, describe, it } from 'mocha';
+import * as game from '../../../packages/domain/src/index.ts';
+import * as ai from '../src/ai.ts';
 import * as commons from '../src/commons.ts';
 import * as connect from '../src/connect.ts';
 import * as market from '../src/market.ts';
@@ -83,10 +85,21 @@ describe('shared records that move coins', () => {
     assert.equal(server.wallets.get(ann), 45);
     assert.throws(() => add(server.call(ann, Date.UTC(2027, 0, 1), true), 'projects', { name: 'Flag', what: 'flag', x: 2, z: 2 }), /only a person/);
   });
+  it('pays whoever did a job in coins alone', () => {
+    const entry = add(sam(), 'jobs', { name: 'Sweep', body: 'Sweep the path.', kind: String(game.collection('jobs').fields.find((f) => f.name === 'kind')?.choices?.[0]?.value), pay: 5 });
+    for (const move of ['claim', 'submit']) commons.change(a(), { collection: 'jobs', move, id: entry });
+    commons.change(sam(), { collection: 'jobs', move: 'approve', id: entry });
+    assert.equal(server.wallets.get(ann), 55);
+    assert.equal(ai.overview(a()).gifts.earned ?? 0, 0);
+  });
   it('pays a contributor once staff have verified what they did', () => {
     const entry = add(a(), 'contributions', { kind: 'code', body: 'Fixed a bug.', amount: 10, show: 'yes' });
     commons.change(sam(), { collection: 'contributions', move: 'verify', id: entry });
     assert.equal(server.wallets.get(ann), 60);
+    assert.equal(ai.overview(a()).gifts.earned, 2000);
+    commons.change(sam(), { collection: 'contributions', move: 'reverse', id: entry });
+    assert.equal(ai.overview(a()).gifts.earned, 0);
+    assert.equal(server.wallets.get(ann), 50);
     assert.equal(commons.list(a(), { collection: 'contributions', search: 'bug' }).entries.length, 1);
     assert.equal(commons.exported(a()).contributions?.length, 1);
     commons.erase(a());

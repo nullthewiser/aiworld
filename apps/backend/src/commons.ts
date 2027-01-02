@@ -1,6 +1,7 @@
 // Keeps the shared collections. Every rule about them lives in packages/domain.
 import * as game from '../../../packages/domain/src/index.ts';
 import { roleOf } from './staff.ts';
+import { gifts } from './usage.ts';
 import { SYSTEM, load, petIdsOf, petWrite, type Call } from './store.ts';
 
 type Out = game.Rpc['commons_list']['out'];
@@ -18,13 +19,26 @@ const save = ({ nk }: Call, id: string, entries: game.Entry[], version: string) 
   nk.storageWrite([record(id, entries, version)]);
 };
 
-// Staff agreeing and the coins arriving happen together, so nothing is paid twice.
-function reward(call: Call, id: string, entries: game.Entry[], version: string, earned: { userId: string; coins: number }[]): void {
+interface Paid extends Kept { id: string; rule: game.Collection; move: string }
+
+// Free AI for today that goes with the coins.
+function tokens(call: Call, { rule, move }: Paid, earned: { userId: string; coins: number }[]) {
+  const each = rule.moves[move]?.pays?.ai;
+  if (!each) return [];
+  return earned.map(({ userId, coins }) => {
+    const today = gifts(call, userId);
+    return today.write(game.earnAi(today.gifts, coins * each));
+  });
+}
+
+// Staff agreeing and the coins and free AI arriving happen together, so nothing is paid twice.
+function reward(call: Call, paid: Paid, earned: { userId: string; coins: number }[]): void {
+  const { id, entries, version } = paid;
   // A correction takes what is still there: coins already spent do not block it.
   // Whoever is being corrected was paid before, so their wallet has coins in it.
   const held = (userId: string) => (call.nk.accountGetId(userId).wallet as { coins: number }).coins;
   const wallets = earned.map(({ userId, coins }) => ({ userId, changeset: { coins: coins < 0 ? Math.max(coins, -held(userId)) : coins }, metadata: { earned: id } }));
-  call.nk.multiUpdate(null, [record(id, entries, version)], null, wallets, true);
+  call.nk.multiUpdate(null, [record(id, entries, version), ...tokens(call, paid, earned)], null, wallets, true);
 }
 
 type Write = ReturnType<typeof petWrite>;
@@ -66,7 +80,7 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
   const earned = req.move === 'add' ? [] : game.payout(next, rule, { id: String(req.id), name: String(req.move) });
   // The version check makes two people acting at once safe: the second write fails and retries.
   if (price) pay(call, id, price, [record(id, next, version), ...materials(call, game.findsFor(rule, given))]);
-  else if (earned.length) reward(call, id, next, version, earned);
+  else if (earned.length) reward(call, { id, entries: next, version, rule, move: String(req.move) }, earned);
   else save(call, id, next, version);
   return shown(call, rule, next);
 }
