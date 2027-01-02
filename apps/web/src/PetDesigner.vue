@@ -59,3 +59,7 @@ async function save() {
   <ion-item><ion-toggle v-model="form.environment">{{ t('environment') }}</ion-toggle></ion-item>
   <ion-button expand="block" @click="save">{{ t('save') }}</ion-button>
 </template>
+
+<style scoped>
+summary { padding: 0.5rem 0; }
+</style>

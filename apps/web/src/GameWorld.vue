@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { fromTiled, toTiled, townFile, type Scene, type TownFile } from '@creature/domain';
 import { useI18n } from 'vue-i18n';
 import looks from './characters.json';
@@ -13,6 +13,7 @@ const editing = new URLSearchParams(location.search).has('edit');
 const { t } = useI18n();
 const KEY = 'aiworld.town';
 const problem = ref('');
+const enterVr = shallowRef<() => Promise<void>>();
 // A town the player loaded, kept on this device. Anything wrong with it means the standard town.
 function chosen(): TownFile | undefined {
   try {
@@ -63,7 +64,7 @@ const current = (): TownFile => ({ places, scenery, ...(ground ? { ground } : {}
 onMounted(async () => {
   if (!host.value) return;
   const element = host.value;
-  town = await createTown(element, { places, scenery, ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (button) => { element.append(button); } });
+  town = await createTown(element, { places, scenery, ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; } });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
   watch(() => props.characters, (list) => {
     void town?.setCast(list.map((c) => ({ ...c, look: (looks as Record<string, Look>)[c.species ?? ''] })));
@@ -74,6 +75,7 @@ onUnmounted(() => town?.dispose());
 
 <template>
   <div ref="host" role="img" aria-label="Town" />
+  <button v-if="enterVr" type="button" @click="enterVr()">{{ t('town.vr') }}</button>
   <details>
     <summary>{{ t('town.build') }}</summary>
     <p>{{ t('town.how') }}</p>
@@ -89,3 +91,7 @@ onUnmounted(() => town?.dispose());
   </details>
   <button v-if="editing" @click="download('town.json', current())">Download town.json (click a place, drag the arrows)</button>
 </template>
+
+<style scoped>
+summary { padding: 0.5rem 0; }
+</style>

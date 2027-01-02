@@ -41,3 +41,9 @@ sounds have their own terms and need checking one by one before any are shipped.
 
 A character can take a path (warden, mender, tinker, sparkcaller) or stay with a normal life. Abilities cost energy,
 need rest between uses and unlock by practice. Paths are data in `packages/domain/rules/abilities.json`.
+
+## Daily life
+
+Guardians set pocket money, a daily spending limit, routines, things that are not allowed (and how much the character
+is told), a preferred name, pronouns and a voice. Characters show a mood, invented festivals pass through the year, and
+an optional questionnaire of public-domain [IPIP](https://ipip.ori.org/) items suggests starting traits.
