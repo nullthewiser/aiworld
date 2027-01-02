@@ -33,6 +33,7 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
   do into one list (`docs/gtm-handoff.md`).
 - **The owner tests a proper release build only:** from `release/x.y`, carrying that version number, from the
   pipeline. Do not ask them to test an older or differently numbered build.
+- **Anything only a person can do gets a step-by-step guide in `docs/setup/`,** not just a message in a chat.
 - **Everything lives in GitHub:** code, documentation and instructions; builds are pipeline artifacts. Do not hand
   over files any other way.
 - **Status in plain words:** what is done, what is not, and what the owner must do, each with its version, branch and
