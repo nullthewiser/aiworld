@@ -1,6 +1,6 @@
 # Go-to-market checklist: 0.1
 
-Tick each box as it is done. **You** means only the owner can do it. Account steps are in
+Start with the [release guide](release-guide.md): it gives the steps in order. Tick each box as it is done. **You** means only the owner can do it. Account steps are in
 [accounts](accounts.md); the secrets are listed in [signing](signing.md). Nothing here has been done with a real
 store account yet.
 
@@ -48,7 +48,7 @@ Counted from the boxes below, on 2027-01-01. A box marked **You** is the owner's
 ## E. Mobile
 - [x] Android and iOS builds carry our icon, splash screen and version
 - [x] The release build installs and launches the app on an Android emulator and an iOS simulator
-- [ ] **You:** test on real phones. The app needs a server on mobile; decide who runs it first
+- [ ] **You:** test on real phones ([how](release-guide.md#2-get-a-build-and-test-it), with TalkBack). The app needs a server on mobile; decide who runs it first
 - [ ] **You:** [Google Play](accounts.md#4-google-play) account, upload key, 12 testers for 14 days
 - [ ] **You:** [Apple](accounts.md#3-apple-mac-signing-testflight-app-store) app record and API key, then TestFlight
 
