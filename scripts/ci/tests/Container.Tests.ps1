@@ -41,6 +41,10 @@ Describe 'Build-TestImage' {
 }
 
 Describe 'Get-DockerEngine' {
+    BeforeAll {
+        # Start-Service exists only on Windows; a stand-in lets the default start be checked everywhere.
+        if (-not (Get-Command Start-Service -ErrorAction Ignore)) { function global:Start-Service { [CmdletBinding()] param([string] $Name) Write-Verbose $Name } }
+    }
     BeforeEach {
         # Shared with the mock and the start action, which run in the module's scope.
         $script:engine = @{ os = 'windows'; starts = 0 }
@@ -55,6 +59,12 @@ Describe 'Get-DockerEngine' {
         $engine.os = $null
         Get-DockerEngine -Start { $engine.starts++; $engine.os = 'windows' } | Should -Be 'windows'
         $engine.starts | Should -Be 1
+    }
+    It 'starts the docker service by default' {
+        $engine.os = $null
+        Mock -ModuleName Container Start-Service { $engine.os = 'windows' }
+        Get-DockerEngine | Should -Be 'windows'
+        Should -Invoke -ModuleName Container Start-Service -Times 1 -Exactly -ParameterFilter { $Name -eq 'docker' }
     }
     It 'reports nothing when the engine still does not answer' {
         $engine.os = $null
