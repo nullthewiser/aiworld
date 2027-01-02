@@ -25,6 +25,15 @@ export function history({ nk, userId }: Call, days: number): game.AiDay[] {
   return found.map((o) => ({ ...(o.value as Omit<game.AiDay, 'day'>), day: o.key })).sort((a, b) => b.day.localeCompare(a.day)).slice(0, days);
 }
 
+/** Free AI a player has given or been given today. */
+export function gifts({ nk, now }: Call, userId: string): { gifts: game.AiGifts; write: (next: game.AiGifts) => nkruntime.StorageWriteRequest } {
+  const at = { collection: 'ai_gift', key: dayOf(now), userId };
+  const found = nk.storageRead([at])[0];
+  // Written against what was read, so two gifts at once cannot spend the same tokens.
+  const write = (next: game.AiGifts) => ({ ...at, value: next, version: found?.version ?? '*', permissionRead: 0 as const, permissionWrite: 0 as const });
+  return { gifts: (found?.value as game.AiGifts | undefined) ?? { given: 0, received: 0 }, write };
+}
+
 // The platform's free AI is also limited for each character, whoever talks to them, and for everyone together.
 const shares = (petId: string) => [{ collection: 'ai_pet_usage', key: petId, userId: SYSTEM }, { collection: 'ai_total', key: 'all', userId: SYSTEM }];
 

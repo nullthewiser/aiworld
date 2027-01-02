@@ -12,7 +12,7 @@ const me = { userId: 'u1', username: 'ann-code', coins: 50, leaderboard: false, 
   role: 'player', programmatic: false, suspendedUntil: 0, site: { announcement: '', readOnly: false } };
 const overview = { site: { announcement: '', readOnly: false }, reports: [{ id: 'r1', by: 'ann-code', against: 'bo-code', kind: 'spam', note: 'too many waves', at: 0, byScript: true, open: true }], staff: [], banRequests: [], contributions: [{ kind: 'art', waiting: 1, verified: 2, coins: 30 }], audit: [{ at: 0, by: 'root', action: 'role moderator', target: 'mo' }] };
 
-const aiOverview = { platform: true, canLink: true, platformDailyTokens: 20000, days: [{ day: '2027-01-01', platform: { calls: 2, cached: 1, inputTokens: 200, outputTokens: 40, usd: 0.001, savedTokens: 120, savedUsd: 0.0005 } }] };
+const aiOverview = { platform: true, canLink: true, platformDailyTokens: 20000, left: 19760, gifts: { given: 0, received: 0 }, days: [{ day: '2027-01-01', platform: { calls: 2, cached: 1, inputTokens: 200, outputTokens: 40, usd: 0.001, savedTokens: 120, savedUsd: 0.0005 } }] };
 
 async function gateway(page: Page, signedIn = true, role = 'player') {
   const calls: { id: string; body: unknown }[] = [];
@@ -31,6 +31,7 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
     if (!signedIn) return route.fulfill({ status: 401, json: {} });
     // The town asks for shared buildings as it opens, whatever the test is doing.
     const listing = { id: 'l1', kind: 'job', title: 'Write a poem', details: 'About rain', byName: 'bo-code', give: { coins: 5, goods: { toy: 1 } }, want: { coins: 0, goods: {} }, cents: 500, currency: 'cad', other: 'a drawing', forAi: true, status: 'open', mine: false, moves: ['apply'], category: 'writing', proposals: [], proposalCount: 0, thread: [], canReview: false, milestones: [] };
+    if (id === 'market_do') calls.push({ id, body: route.request().postDataJSON() as unknown });
     if (id.startsWith('market_')) return route.fulfill({ json: { listings: [listing], bag: { treat: 1 }, profile: { headline: '', skills: '', stars: 0, ratings: 0 }, coins: 50, money: 'test', payouts: false } });
     if (id === 'commons_list') return route.fulfill({ json: { entries: [], board: [] } });
     if (id !== 'me') calls.push({ id, body: route.request().postDataJSON() as unknown });
@@ -99,6 +100,16 @@ test('a friend can be reported', async ({ page }) => {
   await page.getByRole('button', { name: 'Send report' }).click();
   await expect(page.getByRole('status')).toHaveText('Report sent.');
   expect(calls.map((c) => c.id)).toEqual(['report_player']);
+});
+
+test('unused free AI can be given to a friend', async ({ page }) => {
+  const calls = await gateway(page);
+  await open(page, 'Profile');
+  await expect(page.getByText('Left today: 19,760 tokens.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Give to friend' })).toBeDisabled();
+  await page.getByRole('spinbutton', { name: 'Tokens to give' }).fill('100');
+  await page.getByRole('button', { name: 'Give to friend' }).click();
+  await expect.poll(() => calls.find((c) => c.id === 'market_do')?.body).toEqual({ move: 'give_ai', fields: { to: 'bo-code', tokens: 100 } });
 });
 
 test('staff can see and set the daily AI limits', async ({ page }) => {

@@ -4,8 +4,9 @@ import { complete } from '../src/provider.ts';
 import assert from 'node:assert/strict';
 import * as admin from '../src/admin.ts';
 import * as ai from '../src/ai.ts';
+import * as market from '../src/market.ts';
 import * as pets from '../src/pets.ts';
-import { FakeServer } from './fake.ts';
+import { befriend, FakeServer } from './fake.ts';
 
 let server: FakeServer, ann: string, bo: string, petId: string;
 const a = () => server.call(ann);
@@ -143,5 +144,26 @@ describe('daily AI limits set by staff', () => {
     assert.throws(() => ai.talk(a(), { petId, message: 'two' }), { message: 'the free AI is used up for everyone today' });
     set(undefined);
     assert.equal(ai.talk(a(), { petId, message: 'two' }).reply, 'Hello!');
+  });
+});
+
+describe('free AI given to a friend', () => {
+  it('can be spent by them and no longer by the giver', () => {
+    befriend(server, ann, bo);
+    server.env.AI_DAILY_TOKENS = '100';
+    market.change(a(), { move: 'give_ai', fields: { to: 'bo', tokens: 100 } });
+    assert.equal(ai.overview(a()).left, 0);
+    assert.deepEqual([ai.overview(server.call(bo)).left, ai.overview(a()).gifts.given], [200, 100]);
+    assert.throws(() => ai.talk(a(), { petId, message: 'hi' }), { message: 'today’s free AI allowance is used up' });
+    const other = pets.create(server.call(bo), { name: 'Moss' }).id;
+    assert.equal(ai.talk(server.call(bo), { petId: other, message: 'hi' }).source, 'platform');
+    ai.give(server.call(bo), { to: 'ann', tokens: 1 });
+    assert.equal(ai.overview(a()).gifts.received, 1);
+  });
+  it('is only for friends, and only where there is a daily share', () => {
+    assert.throws(() => { ai.give(a(), { to: 'bo', tokens: 1 }); }, { message: 'you can only give to a friend' });
+    assert.throws(() => market.change(a(), { move: 'give_ai' }), { message: 'no such user' });
+    server.env.AI_DAILY_TOKENS = '0';
+    assert.throws(() => { ai.give(a(), { to: 'bo', tokens: 1 }); }, { message: 'there is no free daily AI to share here' });
   });
 });

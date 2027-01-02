@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 64 |
+| Ready to build now | 63 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 1 | 3 | 50% |
 | Later: society and world rules | 5 | 2 | 1 | 75% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 20 | 1 | 12 | 62% |
+| The continuous AI loop | 20 | 2 | 11 | 64% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 193 | 31 | 144 | 57% |
+| Whole backlog | 193 | 32 | 143 | 57% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -451,7 +451,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Web, social, photo, video and camera senses, consent first, after input defences | open, after: input defences |
 | Journal, stories and poems | source done |
 | Pictures | open, ready |
-| Trading or giving away spare allowance; real money only after legal advice | open |
+| Trading or giving away spare allowance; real money only after legal advice | partial: a player can give unused free AI for the day to a friend; trading it is not built, and real money waits on legal advice |
 | One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
 | Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
 | Skills per character with platform defaults and reviewed sharing | source done: ready-made skills, skills shared in the library after review, and free text, per character |

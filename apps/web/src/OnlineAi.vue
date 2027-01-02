@@ -3,6 +3,7 @@
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { AiOverview } from '@creature/domain';
+import AiGift from './AiGift.vue';
 import AiLinkForm from './AiLinkForm.vue';
 import AiUsage from './AiUsage.vue';
 import { call } from './api';
@@ -24,6 +25,7 @@ onMounted(load);
 <template>
   <template v-if="overview">
     <p v-if="overview.platform && overview.platformDailyTokens">{{ t('aiFree', { n: n(overview.platformDailyTokens) }) }}</p>
+    <AiGift v-if="overview.platform && overview.platformDailyTokens" :left="overview.left" @given="load" />
     <AiUsage :days="overview.days" />
     <AiLinkForm v-if="overview.canLink" :key="overview.link?.model ?? ''" :link="overview.link" @changed="load" />
   </template>

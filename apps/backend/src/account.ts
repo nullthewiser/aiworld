@@ -6,7 +6,7 @@ import * as market from './market.ts';
 import { roleOf, sanctionOf } from './staff.ts';
 import { SYSTEM, load, petIdsOf, petWrite, userId, type Call } from './store.ts';
 
-const OWNED = ['links', 'invites', 'prefs', 'ai_usage', 'ai_link', 'connect', 'ai_cache', 'flags', 'bag', 'payouts', 'profile'] as const;
+const OWNED = ['links', 'invites', 'prefs', 'ai_usage', 'ai_gift', 'ai_link', 'connect', 'ai_cache', 'flags', 'bag', 'payouts', 'profile'] as const;
 
 const owned = ({ nk, userId: id }: Call, collection: string) =>
   (nk.storageList(id, collection, 100).objects ?? []).map((o) => ({ key: o.key, value: o.value }));

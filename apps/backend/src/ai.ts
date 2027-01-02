@@ -2,14 +2,31 @@
 import * as game from '../../../packages/domain/src/index.ts';
 import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } from './provider.ts';
 import { record, siteOf } from './staff.ts';
-import { isGuardian, load, type Call, petWrite } from './store.ts';
-import { add, count, history, today, used } from './usage.ts';
+import { friendsOf, isGuardian, load, type Call, petWrite, userId } from './store.ts';
+import { add, count, gifts, history, today, used } from './usage.ts';
 import { announce } from './world.ts';
 
 export function overview(call: Call): game.AiOverview {
   const stored = linkOf(call);
   const link = stored && { provider: stored.provider, model: stored.model, inputPerM: stored.inputPerM, outputPerM: stored.outputPerM, dailyUsd: stored.dailyUsd };
-  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: dailyTokens(call), link, days: history(call, game.ai.historyDays) };
+  const given = gifts(call, call.userId).gifts;
+  return { platform: hasPlatform(call), canLink: secretKey(call) !== undefined, platformDailyTokens: dailyTokens(call), left: game.aiLeft(dailyTokens(call), spentToday(call), given), gifts: given, link, days: history(call, game.ai.historyDays) };
+}
+
+function spentToday(call: Call): number {
+  const mine = today(call, 'platform');
+  return mine.inputTokens + mine.outputTokens;
+}
+
+/** Passes some of today's unused free AI to a friend. */
+export function give(call: Call, req: { to?: unknown; tokens?: unknown }): void {
+  const allowance = dailyTokens(call);
+  if (!hasPlatform(call) || allowance <= 0) throw Error('there is no free daily AI to share here');
+  const friend = userId(call, req.to);
+  if (!friendsOf(call, call.userId, 0).some((f) => f.user?.userId === friend)) throw Error('you can only give to a friend');
+  const mine = gifts(call, call.userId), theirs = gifts(call, friend);
+  const next = game.giveAi(allowance, spentToday(call), mine.gifts, theirs.gifts, req.tokens);
+  call.nk.storageWrite([mine.write(next.from), theirs.write(next.to)]);
 }
 
 const price = (value: unknown, what: string): number => {
@@ -49,10 +66,10 @@ const limit = (set: string | undefined, usual: number): number => (set ? Number(
 const dailyTokens = (call: Call): number => siteOf(call).aiLimits?.player ?? limit(call.env.AI_DAILY_TOKENS, game.ai.platformDailyTokens);
 
 // A server that sets no limit for a player (AI_DAILY_TOKENS=0) sets none for characters or for everyone either.
-function freeShare(call: Call, petId: string, mine: game.AiTotals): void {
+function freeShare(call: Call, petId: string): void {
   const allowance = dailyTokens(call);
   if (allowance <= 0) return;
-  if (mine.inputTokens + mine.outputTokens >= allowance) throw Error('today’s free AI allowance is used up');
+  if (game.aiLeft(allowance, spentToday(call), gifts(call, call.userId).gifts) <= 0) throw Error('today’s free AI allowance is used up');
   const shared = used(call, petId);
   const staff = siteOf(call).aiLimits;
   if (shared.character >= (staff?.character ?? limit(call.env.AI_CHARACTER_DAILY_TOKENS, game.ai.characterDailyTokens))) throw Error('they have talked enough for today');
@@ -63,7 +80,7 @@ function withinBudget(call: Call, to: Provider, petId: string): void {
   const mine = today(call, to.source);
   // The one costly thing staff can switch off while everything else carries on; players' own accounts are theirs.
   if (to.source === 'platform' && siteOf(call).aiPaused) throw Error('talking is paused for now; everything else still works');
-  if (to.source === 'platform') freeShare(call, petId, mine);
+  if (to.source === 'platform') freeShare(call, petId);
   else if (to.dailyUsd > 0 && mine.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
 }
 

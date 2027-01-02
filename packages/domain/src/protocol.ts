@@ -1,4 +1,4 @@
-import type { AiLimits } from './ai.ts';
+import type { AiGifts, AiLimits } from './ai.ts';
 import type { Shown } from './marketview.ts';
 import type { Profile } from './profile.ts';
 // The messages between clients and the game server. Both sides compile against this one file.
@@ -58,7 +58,7 @@ export interface AiTotals { calls: number; cached: number; inputTokens: number; 
 export type AiSource = 'platform' | 'own';
 export type AiDay = Partial<Record<AiSource, AiTotals>> & { day: string };
 export interface AiLink { provider: string; model: string; inputPerM: number; outputPerM: number; dailyUsd: number }
-export interface AiOverview { platform: boolean; canLink: boolean; platformDailyTokens: number; link?: AiLink; days: AiDay[] }
+export interface AiOverview { platform: boolean; canLink: boolean; platformDailyTokens: number; /** What is left of today's free AI, with what friends gave or were given. */ left: number; gifts: AiGifts; link?: AiLink; days: AiDay[] }
 export interface AiReply { reply: string; source: AiSource; cached: boolean }
 
 /** Everything held about one player, as they may take it away. */

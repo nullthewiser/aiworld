@@ -1,6 +1,7 @@
 // What is true of AI use everywhere: which providers a player may link, limits, and what is never sent to a model.
 import rules from '../rules/ai.json' with { type: 'json' };
 import list from '../rules/providers.json' with { type: 'json' };
+import { RuleError } from './pet.ts';
 
 /** local and agent run on the player's computer; platform addresses have {parts} the player fills in. */
 export interface CatalogueEntry { name: string; kind: string; url: string; auth?: string; tokenField?: string }
@@ -29,6 +30,22 @@ export interface AiStatus {
 export const AI_LIMITS = ['player', 'character', 'everyone'] as const;
 /** Daily tokens by who they are counted for. */
 export type AiLimits = Partial<Record<(typeof AI_LIMITS)[number], number>>;
+
+/** Free AI passed between friends today. */
+export interface AiGifts { given: number; received: number }
+
+/** What is left of a player's free AI today. */
+export const aiLeft = (allowance: number, used: number, gifts: AiGifts): number => Math.max(0, allowance + gifts.received - gifts.given - used);
+
+/** Both players' gifts after one passes tokens on. A friend can at most double their day, so spare accounts cannot pile it up. */
+export function giveAi(allowance: number, used: number, from: AiGifts, to: AiGifts, tokens: unknown): { from: AiGifts; to: AiGifts } {
+  const left = aiLeft(allowance, used, from);
+  const room = Math.max(0, allowance - to.received);
+  if (typeof tokens !== 'number' || Math.floor(tokens) !== tokens || tokens < 1) throw new RuleError('give a whole number of tokens');
+  if (tokens > left) throw new RuleError(`you have ${left} tokens left to give today`);
+  if (tokens > room) throw new RuleError(`they can only be given ${room} more today`);
+  return { from: { ...from, given: from.given + tokens }, to: { ...to, received: to.received + tokens } };
+}
 
 /** What the player picked. An empty key keeps the one already stored for the same address. */
 export interface AiChoice {

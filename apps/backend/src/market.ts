@@ -1,6 +1,7 @@
 // Keeps the job market, players' bags and payout accounts. What is allowed is decided in packages/domain; this
 // applies each change all at once, so coins and goods are never lost or made.
 import * as game from '../../../packages/domain/src/index.ts';
+import { give } from './ai.ts';
 import * as payments from './payments.ts';
 import { roleOf } from './staff.ts';
 import { SYSTEM, load, petWrite, type Call } from './store.ts';
@@ -103,6 +104,10 @@ const personOnly = (call: Call) => {
 
 // Moves that are not a step in a listing's life. A text answer is a page to open next.
 const own: Record<string, (call: Call, req: Req) => unknown> = {
+  give_ai: (call, req) => {
+    personOnly(call);
+    give(call, req.fields ?? {});
+  },
   post: (call, req) => {
     const { listings, version } = market(call);
     const given = req.fields ?? {};

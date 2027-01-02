@@ -63,6 +63,9 @@ Ollama on the same machine:
 (20,000) and everyone together `AI_TOTAL_DAILY_TOKENS` (2,000,000). Each environment sets its own.
 `AI_DAILY_TOKENS=0` turns all three off, for a model on your own computer.
 
+A player can give some of their unused free AI for the day to a friend, on their Profile screen. A friend can be given at most one
+day's allowance, and the character and everyone limits still apply.
+
 Staff can set the three daily limits on the Staff screen, which then take the place of the server's settings; an empty
 box keeps the server's own. Other rules are data files in `packages/domain/rules` and change with a release.
 
