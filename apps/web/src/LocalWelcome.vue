@@ -1,11 +1,13 @@
 <script setup lang="ts">
-// The first thing seen on your own computer, before there is a character.
+// The first thing seen on your own computer: pick how your character talks and where they live, then make them.
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 import { IonButton } from '@ionic/vue';
 import { localAi } from './api';
 import { PATHS } from './screens';
+import LocalAi from './LocalAi.vue';
+import TownPicker from './TownPicker.vue';
 
 const { t } = useI18n();
 const silent = ref(false);
@@ -19,11 +21,14 @@ onMounted(look);
   <h2>{{ t('welcome.title') }}</h2>
   <p>{{ t('welcome.start') }}</p>
   <p role="note">{{ t('welcome.aiNotice') }}</p>
+  <h3>{{ t('welcome.talks') }}</h3>
   <template v-if="silent">
     <p role="note">{{ t('welcome.noAi') }}</p>
     <p><a href="https://ollama.com/download" target="_blank" rel="noopener">{{ t('welcome.getAi') }}</a></p>
     <ion-button fill="outline" @click="look">{{ t('welcome.again') }}</ion-button>
   </template>
+  <LocalAi />
+  <h3>{{ t('welcome.where') }}</h3>
+  <TownPicker />
   <p><RouterLink :to="PATHS.create">{{ t('welcome.create') }}</RouterLink></p>
-  <p><RouterLink :to="PATHS.settings">{{ t('welcome.settings') }}</RouterLink></p>
 </template>

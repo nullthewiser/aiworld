@@ -13,24 +13,16 @@ import { chip, plan } from './perf';
 import { session, type Sink } from './perf-session';
 import { log, sendLogsTo } from './app-log';
 import { settings } from './settings';
+import { chosenTown, showTown } from './towns';
+import TownPicker from './TownPicker.vue';
 
 const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string; power?: number; name?: string }[]; scene?: Scene; worn?: Record<string, number> }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
 const { t } = useI18n();
-const KEY = 'aiworld.town';
 const problem = ref('');
 const enterVr = shallowRef<() => Promise<void>>();
-// A town the player loaded, kept on this device. Anything wrong with it means the standard town.
-function chosen(): TownFile | undefined {
-  try {
-    const saved = localStorage.getItem(KEY);
-    return saved ? townFile(JSON.parse(saved)) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-const own = chosen();
+const own = chosenTown();
 const { places, scenery = [], ground } = own ?? structuredClone<{ places: Place[]; scenery?: Prop[]; ground?: string }>(level);
 
 async function use(event: Event) {
@@ -39,18 +31,10 @@ async function use(event: Event) {
   try {
     const read = JSON.parse(await file.text()) as object;
     // A map from the Tiled editor has layers; a town file does not.
-    localStorage.setItem(KEY, JSON.stringify('layers' in read ? fromTiled(read) : townFile(read)));
-    location.reload();
+    showTown('layers' in read ? fromTiled(read) : townFile(read));
   } catch {
     problem.value = t('town.refused');
   }
-}
-// Towns shipped with the game, checked the same way as one a player loads.
-const gallery = ['square', 'garden', 'harbour'];
-async function visit(id: string) {
-  const file = await (await fetch(`${import.meta.env.BASE_URL}towns/${id}.json`)).json() as object;
-  localStorage.setItem(KEY, JSON.stringify(townFile(file)));
-  location.reload();
 }
 // What players built together stands in everyone's town.
 async function builtProps(): Promise<Prop[]> {
@@ -69,10 +53,6 @@ const built: Record<string, { model: string; size: number }> = {
   house: { model: 'packs/kenney-city/building-small-a.glb', size: 2 }, flag: { model: 'packs/kenney-play/flag.glb', size: 2 },
 };
 const whereabouts = computed(() => props.characters.flatMap((c) => (c.name && c.place ? [{ name: c.name, place: c.place }] : [])));
-function standard() {
-  localStorage.removeItem(KEY);
-  location.reload();
-}
 // Files in public/models are served as they are, so a .gltf finds its textures beside it.
 const models = `${import.meta.env.BASE_URL}models/`;
 let town: Town | undefined;
@@ -154,9 +134,7 @@ onUnmounted(() => {
       <input id="town-file" type="file" accept="application/json,.json,.tmj" @change="use" />
     </label>
     <button type="button" @click="download('town.tmj', toTiled(current()))">{{ t('town.tiled') }}</button>
-    <p>{{ t('town.gallery') }}</p>
-    <button v-for="id in gallery" :key="id" type="button" @click="visit(id)">{{ t('town.named.' + id) }}</button>
-    <button v-if="own" type="button" @click="standard">{{ t('town.standard') }}</button>
+    <TownPicker />
     <p role="status">{{ problem }}</p>
   </details>
   <button v-if="editing" @click="download('town.json', current())">Download town.json (click a place, drag the arrows)</button>

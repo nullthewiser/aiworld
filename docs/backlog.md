@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 91 |
+| Ready to build now | 90 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -32,7 +32,7 @@ step-by-step guides in [setup](setup/index.md).
 | Developer experience and AI tooling | 5 | 1 | 3 | 61% |
 | Game and community | 6 | 1 | 6 | 50% |
 | 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
-| Integrations, community building and AI as a service | 4 | 1 | 5 | 45% |
+| Integrations, community building and AI as a service | 4 | 2 | 4 | 50% |
 | Community making things | 6 | 0 | 3 | 67% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 176 | 21 | 171 | 51% |
+| Whole backlog | 176 | 22 | 170 | 51% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -254,7 +254,7 @@ their names, characters or art.
 | Town files: build, share and load | built on `ai/0.2`; no browser test yet |
 | Ready-made towns in the game | source done |
 | Gallery with review and licence checks | partial: library entries state a licence and are reviewed; no gallery view yet |
-| One setup screen as the entry point: pick how your character talks and which world you use | open |
+| One setup screen as the entry point: pick how your character talks and which world you use | partial: on the desktop, first start asks how the character talks and which town; online play still picks its AI under Profile |
 | World generators as opt-in add-ons with your own key (Genie 4) or your own hardware (Matrix-Game) | open; [notes](world-models.md) |
 | Routing, caching and per-player limits | source done |
 | Hosted service with shared capacity | open, needs you: hosting, billing and terms |

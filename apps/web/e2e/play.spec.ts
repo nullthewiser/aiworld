@@ -35,7 +35,7 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
     if (id === 'commons_list') return route.fulfill({ json: { entries: [], board: [] } });
     if (id !== 'me') calls.push({ id, body: route.request().postDataJSON() as unknown });
     if (id === 'shop_buy') return route.fulfill({ status: 400, json: { message: 'Error: not enough coins at shopBuy (index.js:1)' } });
-    const answers: Record<string, object> = { me: { ...me, role }, pet_talk: { reply: 'Hello friend', source: 'platform', cached: false }, ai_overview: aiOverview, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
+    const answers: Record<string, object> = { me: { ...me, role }, pet_talk: { reply: 'Hello friend', source: 'platform', cached: false }, ai_overview: aiOverview, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false, exams: [], loop: { thoughts: 3, tokens: 120 } }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
     return route.fulfill({ json: answers[id] ?? { counted: true, pay: 5, applied: true } });
   });
   return calls;
