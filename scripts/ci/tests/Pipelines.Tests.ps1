@@ -11,6 +11,10 @@ Describe 'the CI pipeline' {
         $known.Count | Should -BeGreaterThan 10
         ($run | Sort-Object) | Should -Be ($known | Sort-Object)
     }
+    It 'builds a tag whose version package.json already has' {
+        $release = Get-Content -Raw "$root/.github/workflows/release.yml"
+        $release | Should -BeLike '*npm version *--allow-same-version*'
+    }
     It 'checks a feature branch on its pull request only, and release branches on push' {
         $push = [regex]::Match($script:ci, '(?m)^  push: .*$').Value
         $push | Should -Not -Match 'feature/'

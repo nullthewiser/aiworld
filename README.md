@@ -31,7 +31,7 @@ The aim is a lived-in world, not a terminal: characters travel, study, work and 
 - **Performance and cost:** [load tests](docs/performance.md) · [hosting costs](docs/costs.md)
 - **What is left:** [backlog](docs/backlog.md)
 
-Start with [getting started](docs/getting-started.md). Also: [architecture](docs/architecture.md), [local stack](docs/stack.md), [security](docs/security.md), [changing the rules](docs/rules.md), [privacy](docs/privacy-and-social.md), [prerequisites](docs/prerequisites.md), [AI setup](docs/ai.md), [dependencies](docs/dependencies.md), [CI/CD](docs/ci-cd.md), [platforms](docs/platforms.md), [gaps](docs/gap-audit.md).
+Start with [getting started](docs/getting-started.md). Also: [architecture](docs/architecture.md), [local stack](docs/stack.md), [security](docs/security.md), [changing the rules](docs/rules.md), [privacy](docs/privacy-and-social.md), [prerequisites](docs/prerequisites.md), [AI setup](docs/ai.md), [dependencies](docs/dependencies.md), [CI/CD](docs/ci-cd.md), [platforms](docs/platforms.md).
 
 ## Licence
 
@@ -46,4 +46,5 @@ Free for noncommercial use. Commercial use needs a paid licence: see COMMERCIAL.
 - CD: tags deploy when `DEPLOY_HOST`, `DEPLOY_USER=deploy` and `DEPLOY_SSH_KEY` are set.
 - Self-hosting with Gitea: see `docs/ci-cd.md`.
 - Mobile and desktop builds are unsigned. Store releases need signing certificates.
-- Not included yet: HTTPS, saved state, remote Terraform state.
+- Local HTTPS is on port 8443 with a self-signed certificate. For remote Terraform state, see `backend.tf.example` in
+  `infra/aws` or `infra/gcp`.
