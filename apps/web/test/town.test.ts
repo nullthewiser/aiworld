@@ -26,7 +26,7 @@ function stand() {
     dispose: () => { seen.disposed = true; },
   } as unknown as Renderer;
   /** Runs `n` screen refreshes, `ms` apart. */
-  const frames = (n: number, ms = 1000 / 60) => { for (let i = 0; i < n; i++) loop?.(now += ms); };
+  const frames = (n: number, ms = 1000 / 60) => { for (let i = 0; i < n; i++) { now += ms; loop?.(now); } };
   return { renderer, canvas, seen, frames, running: () => !!loop };
 }
 /** The first thing in the scene with that shape. */

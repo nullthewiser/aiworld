@@ -5,6 +5,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
+import { useEventListener } from '@vueuse/core';
 import { pace } from './pace.ts';
 
 export interface Place { name: string; x: number; z: number; color: string }
@@ -149,7 +150,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   const weather = weatherLayer(scene, ground, light);
   const disposeControls = controls(scene, camera, renderer.domElement, markers, { ...options, changed: time.wake });
   const resized = () => { fit(); time.wake(); };
-  globalThis.addEventListener('resize', resized);
+  const stopResizing = useEventListener(globalThis, 'resize', resized);
 
   const step = () => {
     const name = options.target();
@@ -177,7 +178,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     setColor: (color) => { animal.material.color.set(color); time.wake(); },
     dispose: () => {
       renderer.setAnimationLoop(null);
-      globalThis.removeEventListener('resize', resized);
+      stopResizing();
       disposeControls();
       free(scene);
       weather.dispose();
