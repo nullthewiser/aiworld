@@ -43,6 +43,8 @@ tests pass). Coverage, browser and Docker checks were not run. I am not opening 
 Claimed by session D: scenic rides, moving closer or away, asking strangers, trying a skill first, timed exams,
 careers suggested.
 Done and released: those, plus adapter signing, caching, faces and sharing a moment. Pushed to `ai/0.2`.
+Also on `ai/0.2`: coding standards in `AGENTS.md` and `npm run check`; run it before pushing. Session D also took the
+lazy 3D view, simpler-picture setting, Godot world and the engines section of the site.
 
 ### Claimed 2027-01-02: promoting 0.2 into `develop` (session C, owner's direction)
 One pull request, `feature/0.2` into `develop`. Please do not open a second one; push fixes to `ai/0.2` and say so here.
