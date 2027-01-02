@@ -117,3 +117,12 @@ describe('a character lending a hand', () => {
     assert.equal(game.lendHand(build(), rule, helper('a'), now), undefined);
   });
 });
+
+describe('a setting added after they were born', () => {
+  it('starts at its tightest, so opening it needs agreement and closing it does not', () => {
+    const pet = game.createPet('p7', 'Bo', 'ann', 0);
+    Reflect.deleteProperty(pet.settings, 'builds');
+    assert.equal(game.setSetting(pet, 'ann', 'builds', false), true);
+    assert.equal(pet.settings.builds, false);
+  });
+});

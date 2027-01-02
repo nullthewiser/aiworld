@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { beforeEach, describe, it } from 'mocha';
+import * as admin from '../src/admin.ts';
 import * as commons from '../src/commons.ts';
 import * as connect from '../src/connect.ts';
 import * as market from '../src/market.ts';
@@ -126,5 +127,26 @@ describe('the market’s own moves', () => {
     assert.throws(() => act(a(), 'pay', { id: 'none' }), /nothing to pay/);
     assert.throws(() => act(a(), 'paid', { id: 'none' }), /no such listing/);
     assert.throws(() => act(server.call(ann, Date.UTC(2027, 0, 1), true), 'buy', { item: 'toy' }), /only a person/);
+  });
+});
+
+describe('a character lending a hand on the server', () => {
+  it('writes the build along with the character, once', () => {
+    commons.change(a(), { collection: 'projects', move: 'add', fields: { name: 'Well', what: 'fountain', x: 0, z: 0 } });
+    const other = pets.create(b(), { name: 'Bramble' });
+    const { pet } = load(b(), other.id);
+    pet.doing = 'explore';
+    pet.settings.builds = true;
+    assert.equal(commons.lend(b(), pet).length, 1);
+    assert.deepEqual(commons.lend(b(), { ...pet, settings: { ...pet.settings, builds: false } }), []);
+  });
+});
+
+describe('the loop totals with nothing stored', () => {
+  it('are nought, even when storage answers without a list', () => {
+    Object.assign(server, { storageList: () => ({ objects: [{ value: {} }] }) });
+    assert.deepEqual(admin.overview(sam()).loop, { characters: 0, thoughts: 0, tokens: 0 });
+    Object.assign(server, { storageList: () => ({}) });
+    assert.deepEqual(admin.overview(sam()).loop, { characters: 0, thoughts: 0, tokens: 0 });
   });
 });
