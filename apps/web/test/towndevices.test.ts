@@ -128,7 +128,7 @@ describe('the graphics card', () => {
     const asked: boolean[] = [];
     const make = (antialias: boolean) => {
       asked.push(antialias);
-      return { shadowMap: { enabled: false } } as THREE.WebGLRenderer;
+      return { shadowMap: { enabled: false } } as unknown as THREE.WebGLRenderer;
     };
     const full = webgl(false, make) as unknown as THREE.WebGLRenderer;
     const plain = webgl(true, make) as unknown as THREE.WebGLRenderer;
