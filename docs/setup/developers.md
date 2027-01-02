@@ -7,3 +7,5 @@
 4. For the whole game with accounts: `npm run stack`, and `npm run test:stack` to check it.
 
 More in [getting started](../getting-started.md). How to branch and send changes: `CONTRIBUTING.md`.
+
+Before pushing, run `npm run check`: style, types, duplicated and unused code, build and unit tests. It needs no Docker.

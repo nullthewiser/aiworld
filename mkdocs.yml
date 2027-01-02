@@ -41,6 +41,7 @@ nav:
   - Setup guides:
       - Overview: setup/index.md
       - Developers: setup/developers.md
+      - Clear out finished branches: setup/repo-cleanup.md
       - Server and secrets: setup/server.md
       - Chat news: setup/chat.md
       - Block world: setup/block-world.md

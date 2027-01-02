@@ -17,5 +17,6 @@ Everything only a person can do, step by step. Nothing here is needed to try the
 | [Stores](stores.md) | To list the game in app and game stores | fees |
 | [Social services](social.md) | To post to social networks | free or per provider |
 | [Money and legal](money-and-legal.md) | Before hosted AI, payments, earnings, recording or contact between strangers | advice fees |
+| [Clear out finished branches](repo-cleanup.md) | Now, and whenever old branches pile up | free |
 
 Never paste a key, token or webhook address into an issue, a chat with an AI assistant or a file in the repository.
