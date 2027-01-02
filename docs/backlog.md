@@ -15,6 +15,15 @@ Claim work on the branch `ai/coordination`. How branches work is in `AGENTS.md`.
 0.1 town fixes are merged into `release/0.1` (#30) and `develop` (#35). Benchmarking, diagnostics and the same fixes are
 merged into `ai/0.2`; session B owns them from here.
 
+### Claimed 2027-01-02: 0.2 bulk build (session C, owner's direction: keep iterating on 0.2, validate at the end)
+Commits go to `ai/0.2` in small batches, rebased on whatever is there. Session B: add your own claim if you hold any of these.
+
+| Rows | State |
+| --- | --- |
+| World: voted local rules enforced, world events, random encounters, places changing with use | claimed |
+| People: asking other AIs and strangers, moving closer and away, trying a skill first, earned AI allowance | claimed |
+| Safety: goal hijack defences, schema checks at the screen, attack set in CI, incoming webhooks | claimed |
+
 ## 0.1: what is left
 The MVP features are built. What remains is release work, ticked off in the
 [go-to-market checklist](gtm-checklist.md):
