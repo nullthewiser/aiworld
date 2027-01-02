@@ -25,12 +25,14 @@ store account yet.
 - [ ] **You:** only if you run a shared server: host, domain and sign-in providers ([deploy](deploy.md))
 
 ## D. Desktop stores
+- [x] [Listing text and store questionnaire answers](store-listing.md) drafted
 - [ ] **You:** [Microsoft Store](accounts.md#2-microsoft-store) account and identity variables
 - [ ] **You:** [Apple](accounts.md#3-apple-mac-signing-testflight-app-store) membership and Mac signing secrets
 - [ ] **You:** try the Mac and Linux builds, which nobody has run
 - [ ] **You:** [Steam](accounts.md#5-steam) account, fee, IDs and store page
 
 ## E. Mobile
+- [x] Android and iOS builds carry our icon, splash screen and version
 - [ ] Phones: test on real devices. The app needs a server on mobile; decide who runs it first
 - [ ] **You:** [Google Play](accounts.md#4-google-play) account, upload key, 12 testers for 14 days
 - [ ] **You:** [Apple](accounts.md#3-apple-mac-signing-testflight-app-store) app record and API key, then TestFlight

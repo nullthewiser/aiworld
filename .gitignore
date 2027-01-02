@@ -23,3 +23,4 @@ backups/
 apps/desktop/local/
 .stryker-tmp/
 apps/desktop/local-bundle.json
+apps/web/assets/
