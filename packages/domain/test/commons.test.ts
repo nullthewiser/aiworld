@@ -172,3 +172,14 @@ describe('correcting a reward and counting what was given', () => {
     assert.deepEqual(game.contributed(given()), [{ kind: 'art', waiting: 1, verified: 0, coins: 0 }]);
   });
 });
+
+describe('a town file offered to the library', () => {
+  const rule = game.collection('library');
+  const offer = (kind: string, body: string) => game.add([], rule, { id: 'u', name: 'ann', staff: false }, { kind, name: 'Fen', body }, { id: '1', now: 0 });
+  it('is checked before it is taken', () => {
+    assert.throws(() => offer('town', '{oops'), { message: 'this is not a town file' });
+    assert.throws(() => offer('town', '{"places": 3}'), { message: 'this is not a town file' });
+    assert.equal(offer('town', 'Reeds by the water').length, 1);
+    assert.equal(offer('idea', '{oops').length, 1);
+  });
+});

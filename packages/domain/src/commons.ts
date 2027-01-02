@@ -3,6 +3,7 @@
 import rules from '../rules/commons.json' with { type: 'json' };
 import { HOUR, RuleError, dayOf, must, pick, type Pet } from './pet.ts';
 import { screen } from './screen.ts';
+import { townFile } from './townfile.ts';
 
 export interface Choice { value: string; title: string[] }
 export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choice'; title: string[]; min?: number; max?: number; optional?: boolean; choices?: Choice[] }
@@ -18,6 +19,8 @@ export interface Collection {
   perDay: number; private?: boolean; /** A character may make this move for the people who look after it, while doing one thing. */ lend?: { move: string; while: string; energy: number; least: number };
   /** What a build takes, by what was chosen: things brought from beyond the town, then hours once enough hands have helped. */
   works?: { field: string; hours: Record<string, number>; finds: Record<string, Record<string, number>> };
+  /** One kind of entry may carry a file the game reads. It is checked against that file's shape before it is taken. */
+  file?: { kind: string; field: string };
   /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
   board?: { amount: string; show: string; status: string; badges?: { name: string; from: number }[] };
 }
@@ -61,6 +64,19 @@ type Reader = (value: unknown, field: Field, actor: Actor) => string | number;
 const readers: Record<string, Reader> = { choice: chosen, number: bounded };
 const read: Reader = (value, field, actor) => (readers[field.type] ?? words)(value, field, actor);
 
+// Words that start like a file are meant as one: anything else is a description, and stays as written.
+function checkFile(rule: Collection, fields: Entry['fields']): void {
+  const body = String(fields[rule.file?.field ?? '']);
+  if (fields.kind !== rule.file?.kind || !body.startsWith('{')) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    throw new RuleError('this is not a town file');
+  }
+  townFile(parsed);
+}
+
 export const costOf = (rule: Collection, given: Record<string, unknown>): number =>
   (rule.costs ? rule.costs.coins[String(given[rule.costs.field])] ?? 0 : 0);
 
@@ -78,6 +94,7 @@ export function add(entries: Entry[], rule: Collection, actor: Actor, given: Rec
   if (entries.filter((e) => e.by === actor.id && dayOf(e.at) === dayOf(now)).length >= rule.perDay) throw new RuleError('that is enough for today');
   const fields: Entry['fields'] = {};
   for (const f of rule.fields) fields[f.name] = read(given[f.name], f, actor);
+  checkFile(rule, fields);
   const entry = { id, by: actor.id, byName: actor.name, at: now, status: rule.start, fields, joined: {} };
   // The oldest go first when a collection is full.
   return [...entries, entry].slice(-rules.keep);

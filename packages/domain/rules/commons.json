@@ -23,6 +23,7 @@
    "start": "waiting",
    "visible": "approved",
    "perDay": 10,
+   "file": {"kind": "town", "field": "body"},
    "fields": [
     {
      "name": "kind",

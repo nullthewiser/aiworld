@@ -54,8 +54,9 @@ export function lessonsLeft(pet: Pick<Pet, 'lessons'>, course: string): number {
 export const certificates = (pet: Pick<Pet, 'lessons'>): string[] => Object.keys(courses).filter((course) => lessonsLeft(pet, course) === 0);
 
 /** Work that fits what they have learnt so far. */
+export const careers: Record<string, Record<string, number>> = rules.careers;
 export const careersFor = (skills: Record<string, number>): string[] =>
-  Object.entries(rules.careers as Record<string, Record<string, number>>)
+  Object.entries(careers)
     .filter(([, needs]) => Object.entries(needs).every(([skill, level]) => (skills[skill] ?? 0) >= level))
     .map(([career]) => career);
 

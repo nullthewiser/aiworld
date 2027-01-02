@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 86 |
+| Ready to build now | 84 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -24,7 +24,7 @@ step-by-step guides in [setup](setup/index.md).
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 6 | 1 | 7 | 46% |
 | Next: measure, cost, operate | 6 | 1 | 12 | 34% |
-| Required before public launch: AI and input security | 5 | 0 | 3 | 63% |
+| Required before public launch: AI and input security | 6 | 0 | 2 | 75% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
 | Platforms | 5 | 0 | 7 | 42% |
@@ -49,14 +49,14 @@ step-by-step guides in [setup](setup/index.md).
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
 | Later: recognising supporters | 8 | 1 | 4 | 65% |
-| Later: the world as the interface | 7 | 0 | 4 | 64% |
+| Later: the world as the interface | 7 | 1 | 3 | 68% |
 | Also not built | 6 | 0 | 3 | 67% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 180 | 22 | 166 | 52% |
+| Whole backlog | 181 | 23 | 164 | 52% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -122,7 +122,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Screening of words to a character | source done |
 | Defences against goal hijacking by other AIs and social text | source done |
 | One screen in, clean-up out | source done |
-| Schema checks at the screen | open, ready |
+| Schema checks at the screen | source done: a town file offered to the library is checked before it is taken (the one kind the game reads as a file) |
 | Model-based guards | open, needs you: a model budget |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open, needs Docker |
 | Plain replies, tests for known attacks | source done |
@@ -570,7 +570,7 @@ Design: [the world is the interface](world-design.md).
 | --- | --- |
 | Hours and fees | source done |
 | Capacity and travel time | open, ready |
-| Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
+| Library: search over versioned, cached guidelines, place rules and careers, available offline | partial: places, courses, careers and trips can be searched offline on the Community screen; the guidelines text is not included |
 | Courses and certificates | source done |
 | Timed exams and revoking access | source done: timed exams, and staff can take back a pass |
 | Workshop: the sandbox as a bookable place with metered tools | open, after: sandbox |

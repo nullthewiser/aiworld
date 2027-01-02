@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
 import { collection, collections, defaultPace, mind, type Field, type Rpc, findsFor } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
+import LookUp from './LookUp.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 import { settings } from './settings';
@@ -99,4 +100,5 @@ watch(which, () => {
     <h3>{{ t('commons.board') }}</h3>
     <ol><li v-for="row in shown.board" :key="row.name">{{ row.name }}: {{ row.total }}<template v-if="row.badge"> · {{ t('commons.badge.' + row.badge) }}</template></li></ol>
   </template>
+  <LookUp />
 </template>
