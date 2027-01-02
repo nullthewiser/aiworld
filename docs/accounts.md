@@ -66,7 +66,8 @@ US$100 for each app, returned after US$1,000 of Steam revenue
 ([Valve's fee page](https://partner.steamgames.com/doc/gettingstarted/appfee)).
 
 1. Sign up at <https://partner.steamgames.com>, complete the identity, bank and tax forms, and pay the fee.
-2. Note the app ID and depot ID and put them in `steam/app_build.vdf`.
+2. Create three depots, numbered app ID + 1 (Windows), + 2 (Linux) and + 3 (macOS), and set each one's system and
+   launch program in Steamworks. `steam/app_build.vdf` is only for uploading Windows by hand.
 3. Make a separate builder account with only upload rights. Add `STEAM_USERNAME`, `STEAM_CONFIG_VDF` and the variable
    `STEAM_APP_ID`.
 4. Run `release` with `publish_steam` ticked, then set the build live in Steamworks.
