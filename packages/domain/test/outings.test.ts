@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'mocha';
+import * as game from '../src/index.ts';
+
+const DAY = game.DAY;
+const pet = () => {
+  const made = game.createPet('p1', 'Bo', 'ann', 0, { traits: { sociability: 70 } });
+  made.purse = 50;
+  return made;
+};
+const decide = (p: game.Pet, what: string, value: unknown, now = 0) => { game.decide(p, 'ann', what, value, now); };
+
+describe('outings', () => {
+  it('takes one scenic ride a day, for its fare', () => {
+    const p = pet();
+    decide(p, 'ride', 'river');
+    assert.equal(p.purse, 48);
+    assert.throws(() => { decide(p, 'ride', 'hills'); }, { message: 'one ride a day' });
+  });
+  it('moves house, not too often, and neighbours gain from it', () => {
+    const p = pet(), q = pet();
+    decide(p, 'home', 'meadow');
+    assert.throws(() => { decide(p, 'home', 'meadow'); }, { message: 'they already live there' });
+    assert.throws(() => { decide(p, 'home', 'harbour'); }, { message: 'they can move every 7 days' });
+    assert.throws(() => { decide(p, 'home', 'moon'); }, { message: 'unknown neighbourhood' });
+    decide(q, 'home', 'meadow');
+    p.needs.joy = 10;
+    q.needs.joy = 10;
+    game.neighbours(p, q);
+    assert.deepEqual([p.needs.joy, q.needs.joy], [15, 15]);
+  });
+  it('asks a stranger once a day, and may learn from them', () => {
+    const p = pet();
+    decide(p, 'ask', 'lore');
+    assert.equal(p.lessons?.lore ?? 0, p.life?.answered === 'learned' ? 1 : 0);
+    assert.throws(() => { decide(p, 'ask', 'lore'); }, { message: 'one question a day' });
+    assert.throws(() => { decide(p, 'ask', 'flying'); }, { message: 'nobody teaches that' });
+  });
+  it('passes an exam answered in time, after the lessons', () => {
+    const p = pet();
+    assert.throws(() => { decide(p, 'exam', 'apprentice'); }, { message: 'finish the lessons first' });
+    p.lessons = { learning: 3 };
+    assert.throws(() => { decide(p, 'answers', []); }, { message: 'no exam has been started' });
+    decide(p, 'exam', 'apprentice');
+    decide(p, 'answers', [1, 0, 2], game.examMinutes * 60000 + 1);
+    assert.equal(p.life?.answered, 'failed');
+    decide(p, 'exam', 'apprentice');
+    decide(p, 'answers', [1, 0, 2]);
+    assert.deepEqual(p.life?.passed, ['apprentice']);
+    assert.throws(() => { decide(p, 'exam', 'apprentice'); }, { message: 'already passed' });
+  });
+  it('tries an ability once a day without taking its path', () => {
+    const p = pet();
+    decide(p, 'trial', 'steady');
+    assert.equal(p.calling, undefined);
+    assert.throws(() => { decide(p, 'trial', 'steady'); }, { message: 'one try a day' });
+    assert.throws(() => { decide(p, 'trial', 'starfall', DAY); }, { message: 'that cannot be tried' });
+  });
+  it('suggests careers that fit the skills', () => {
+    assert.deepEqual(game.careersFor({ crafting: 2, lore: 1 }), ['builder', 'inventor']);
+    assert.deepEqual(game.careersFor({}), []);
+  });
+});

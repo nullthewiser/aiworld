@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**45% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**46% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 118 |
+| Ready to build now | 112 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -38,7 +38,7 @@ step-by-step guides in [setup](setup/index.md).
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
 | Work and trade | 17 | 0 | 13 | 57% |
 | Later: scenes, creators and connection | 4 | 0 | 7 | 36% |
-| Later: travel, places and communities | 4 | 0 | 5 | 44% |
+| Later: travel, places and communities | 6 | 1 | 2 | 72% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 1 | 0 | 9 | 10% |
 | Later: economy, jobs and money | 3 | 0 | 4 | 43% |
@@ -46,17 +46,17 @@ step-by-step guides in [setup](setup/index.md).
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
 | The continuous AI loop | 17 | 0 | 16 | 52% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
-| Later: world content, in-game skills and AI insight | 4 | 0 | 8 | 33% |
+| Later: world content, in-game skills and AI insight | 5 | 0 | 7 | 42% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
 | Later: recognising supporters | 7 | 0 | 6 | 54% |
-| Later: the world as the interface | 4 | 0 | 7 | 36% |
+| Later: the world as the interface | 4 | 2 | 5 | 45% |
 | Also not built | 4 | 0 | 5 | 44% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 3 | 0 | 5 | 38% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 159 | 10 | 199 | 45% |
+| Whole backlog | 162 | 13 | 193 | 46% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -402,12 +402,12 @@ reporting, licensing for audio and video, and safety rules for contact between s
 | Item | State |
 | --- | --- |
 | Communities with an optional rough area | source done |
-| Moving closer to others | open, ready |
+| Moving closer to others | source done: choose a neighbourhood on `ai/0.2`; characters who share one gain more from meeting |
 | Ways and fares | source done |
-| Scenic rides and moving away | open, ready |
+| Scenic rides and moving away | source done: three rides and moving house, on `ai/0.2` |
 | Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | built on `ai/0.2`: pocket money, jobs, spending limit |
 | Asking guardians, shaped by shyness | source done |
-| Asking other AIs and strangers | open, ready |
+| Asking other AIs and strangers | partial: asking a stranger is built; asking another AI is not |
 | Earning real money | open, needs you: legal advice |
 | Fines, losses from neglect, crimes, jail sentences; live through them or fast forward | open |
 
@@ -569,7 +569,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Players build shared projects with undo | source done |
 | Characters build, within limits | open, ready |
 | Write, share and teach skills | source done |
-| Trying a skill out first | open, ready |
+| Trying a skill out first | source done: one try a day of a first ability |
 | In-game workflow and agent creator (with the workflow engine below) | open, after: workflow engine |
 | More than one harness, chosen by the player or by the AI itself | open |
 | Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
@@ -618,12 +618,12 @@ Design: [the world is the interface](world-design.md).
 | Capacity and travel time | open, ready |
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
 | Courses and certificates | source done |
-| Timed exams and revoking access | open, ready |
+| Timed exams and revoking access | partial: timed exams built; staff cannot yet revoke |
 | Workshop: the sandbox as a bookable place with metered tools | open, after: sandbox |
 | Shared projects with coin price and undo | source done |
 | Materials and build time | open, ready |
 | Next course suggested | source done |
-| Careers and collaborators suggested | open, ready |
+| Careers and collaborators suggested | partial: careers are suggested; collaborators are not |
 | Approve the guidelines and show them at sign-up | decision needed |
 
 ## Less hand-written code

@@ -1,7 +1,8 @@
 // What a guardian decides about a character's daily life: pocket money, spending, routines, limits and voice.
 import rules from '../rules/life.json' with { type: 'json' };
-import { choosePath, useAbility } from './abilities.ts';
+import { choosePath, tryAbility, useAbility } from './abilities.ts';
 import { cleanText } from './input.ts';
+import { askAround, finishExam, moveHome, ride, startExam } from './outings.ts';
 import { DOINGS, isDoing, type Doing } from './mind.ts';
 import { RuleError, advance, alive, apply, dayOf, guardian, items as shop, must, pick, type Need, type Pet } from './pet.ts';
 
@@ -12,6 +13,10 @@ export interface Life {
   allowanceDay?: number; dailySpend?: number; spent?: { day: number; coins: number };
   routines?: Routine[]; limits?: Limit[]; voice?: Voice; preferredName?: string; pronouns?: string; partners?: string;
   jobs?: Record<string, { times: number; earned: number }>;
+  home?: string; movedDay?: number; rodeDay?: number; askedDay?: number; triedDay?: number;
+  exam?: { course: string; until: number }; passed?: string[];
+  /** How the last question or exam went. */
+  answered?: 'learned' | 'nothing' | 'passed' | 'failed';
 }
 export const lifeRules = rules;
 
@@ -94,6 +99,16 @@ const changes: Record<string, Change> = {
   preferredName: (pet, value) => { life(pet).preferredName = short(value); },
   pronouns: (pet, value) => { life(pet).pronouns = short(value); },
   partners: (pet, value) => { life(pet).partners = short(value); },
+  ride: (pet, value, _, now) => { spend(pet, ride(pet, value, now), now, 'the ride'); },
+  home: (pet, value, _, now) => { spend(pet, moveHome(pet, value, now), now, 'the move'); },
+  ask: (pet, value, _, now) => { askAround(pet, value, now); },
+  exam: (pet, value, _, now) => { startExam(pet, value, now); },
+  answers: (pet, value, _, now) => { finishExam(pet, value, now); },
+  trial: (pet, value, _, now) => {
+    if (life(pet).triedDay === dayOf(now)) throw new RuleError('one try a day');
+    tryAbility(pet, value, now);
+    life(pet).triedDay = dayOf(now);
+  },
   // Quicker for a fare, but never instant: half of what is left of the journey.
   hurry: (pet, _, __, now) => {
     const { activity, busyUntil = 0 } = pet;

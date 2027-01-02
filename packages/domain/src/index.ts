@@ -12,6 +12,7 @@ export * from './creatures.ts';
 export * from './environment.ts';
 export * from './guard.ts';
 export * from './learning.ts';
+export * from './outings.ts';
 export * from './events.ts';
 export * from './scene.ts';
 export * from './integrations.ts';

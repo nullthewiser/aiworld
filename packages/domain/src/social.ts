@@ -1,4 +1,5 @@
 // Contact between characters and people, privacy settings and shared guardianship.
+import { neighbours } from './outings.ts';
 import { RuleError, must, dayOf, gestures, settingLevels, holds, own, pick, advance, temperament, alive, guardian, apply, game, policies } from './pet.ts';
 import type { Arrangement, Settings, Pet } from './pet.ts';
 
@@ -59,6 +60,7 @@ export function meet(a: Pet, b: Pet, now: number, r: Relation): boolean {
   const lean = (theirs: number, mine: number) => Math.sign(theirs - mine) * game.social.meet.kindnessPull;
   apply(a, game.social.meet);
   apply(b, game.social.meet);
+  neighbours(a, b);
   apply(a, { nurture: { kindness: lean(kb, ka) } });
   apply(b, { nurture: { kindness: lean(ka, kb) } });
   return true;

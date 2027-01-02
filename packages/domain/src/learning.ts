@@ -53,6 +53,12 @@ export function lessonsLeft(pet: Pick<Pet, 'lessons'>, course: string): number {
 
 export const certificates = (pet: Pick<Pet, 'lessons'>): string[] => Object.keys(courses).filter((course) => lessonsLeft(pet, course) === 0);
 
+/** Work that fits what they have learnt so far. */
+export const careersFor = (skills: Record<string, number>): string[] =>
+  Object.entries(rules.careers as Record<string, Record<string, number>>)
+    .filter(([, needs]) => Object.entries(needs).every(([skill, level]) => (skills[skill] ?? 0) >= level))
+    .map(([career]) => career);
+
 /** The course they are closest to finishing, offered and never forced. */
 export function suggestedCourse(pet: Pick<Pet, 'lessons'>): { course: string; left: number } | undefined {
   return Object.keys(courses).map((course) => ({ course, left: lessonsLeft(pet, course) })).filter((c) => c.left > 0).sort((a, b) => a.left - b.left)[0];

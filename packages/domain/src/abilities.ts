@@ -23,6 +23,15 @@ function ready(pet: Pet, name: unknown, now: number): Ability {
   return ability;
 }
 
+/** One go at a first-rank ability of any path, without taking the path or keeping what it earns. */
+export function tryAbility(pet: Pet, name: unknown, now: number): void {
+  const ability = Object.values(paths).flat().find((a) => a.name === name && a.rank === 0);
+  if (!ability) throw new RuleError('that cannot be tried');
+  if (pet.needs.energy < ability.energy) throw new RuleError('too tired');
+  pet.needs.energy -= ability.energy;
+  for (const [need, by] of Object.entries(ability.needs ?? {})) pet.needs[need as Need] = clamp(pet.needs[need as Need] + by);
+}
+
 export function useAbility(pet: Pet, name: unknown, now: number): void {
   const ability = ready(pet, name, now);
   const calling = must(pet.calling);
