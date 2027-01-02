@@ -18,6 +18,7 @@ onMounted(look);
 <template>
   <h2>{{ t('welcome.title') }}</h2>
   <p>{{ t('welcome.start') }}</p>
+  <p role="note">{{ t('welcome.aiNotice') }}</p>
   <template v-if="silent">
     <p role="note">{{ t('welcome.noAi') }}</p>
     <p><a href="https://ollama.com/download" target="_blank" rel="noopener">{{ t('welcome.getAi') }}</a></p>

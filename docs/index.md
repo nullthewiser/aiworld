@@ -75,8 +75,8 @@ who would rather not set up their own. Neither exists yet, and no price has been
 
 ## What is not built yet
 
-Notifications, a bigger world to explore, VR, lending your computer to carry load, and money of any kind. The
-[backlog](backlog.md) lists all of it.
+Notifications while the app is closed, a bigger world to explore and build in, VR, lending your computer to carry load, and money of any
+kind. The [backlog](backlog.md) lists all of it.
 
 ## Whose is it?
 

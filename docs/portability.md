@@ -23,6 +23,9 @@ flowchart TB
   native --> others["Xbox and Switch"]
 ```
 
+[What Godot is and what adding it would change](godot.md). Performance limits of each choice are in
+[client performance](client-performance.md).
+
 ## Why not one web view everywhere, with C++ adapters
 - **PlayStation has no web view that a game can use.** The web browser ports for PS5 on GitHub are homebrew for
   modified consoles, which is not a route to a released game.
@@ -40,6 +43,10 @@ An embedded renderer is still worth a trial if we want to reuse the menus on a n
    PS5 and Xbox Series, with Switch being worked on. Check the state of these before starting. Nakama, our game
    server, has an official Godot client.
 3. Start the Godot client only after manual testing of the MVP, and prove it on Windows first.
+
+## What exists for consoles
+A [C++ client core with a platform adapter and a C wrapper](console-client.md). It connects to the game; it does
+not draw it.
 
 ## Rules that keep this cheap
 - No game rules in a client. If a client needs to decide something, the server should.

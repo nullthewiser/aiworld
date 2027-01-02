@@ -26,7 +26,7 @@ The aim is a lived-in world, not a terminal: characters travel, study, work and 
 ## Documentation
 
 - **Play on your computer:** [desktop app](docs/local-mode.md) · [Windows test checklist](docs/windows-test.md)
-- **Release:** [go-to-market handoff](docs/gtm-handoff.md) · [launch gaps](docs/launch-gaps.md)
+- **Release:** [release guide](docs/release-guide.md) · [checklist](docs/gtm-checklist.md) · [go-to-market handoff](docs/gtm-handoff.md) · [launch gaps](docs/launch-gaps.md)
 - **Run it:** [MVP status and try-it steps](docs/mvp.md) · [local stack](docs/stack.md)
 - **Performance and cost:** [load tests](docs/performance.md) · [hosting costs](docs/costs.md)
 - **What is left:** [backlog](docs/backlog.md)

@@ -72,7 +72,9 @@ function knows({ familiar = {} }: Observation): string {
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
   const about = [seen.at, ...(seen.heard ?? []), ...(seen.nearby ?? []).map((n) => n.name)].join(' ');
-  const recent = recall(memories, about).map((m) => m.text).join(' ') || 'Nothing yet.';
+  // Small models copy what they remember doing, and did one thing all day. Asking for a change breaks that.
+  const recalled = recall(memories, about).map((m) => m.text).join(' ');
+  const recent = recalled ? `${recalled} Do something different from what you just did.` : 'Nothing yet.';
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
   return guidance(seen, notes) + knows(seen) + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : ''} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +

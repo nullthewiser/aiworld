@@ -17,13 +17,18 @@ nobody has tried them.
 | Beta for Windows | "Tested on Windows" | a build machine installs it and plays it with a stand-in model; no person has played it on a PC |
 | English, French, Spanish | "Safe for children" | AI replies are not moderated and there is no age rule |
 
-## Cut the release (owner)
-1. Install the installer from the latest green `release` run on `release/0.1` and play it with Ollama.
-2. Fix what that shows.
-3. Tag the tested commit: `git tag v0.1.0-beta.1 <commit> && git push origin v0.1.0-beta.1`. The pipeline builds,
+## What only the owner can do, in order
+Every step with its commands is in the [release guide](release-guide.md).
+
+1. **Test** the 0.1.0 build with the [Windows checklist](windows-test.md). Report what fails.
+2. **Decide** the rows in the table below that you want settled before people get it.
+3. **Publish the beta:** `git tag v0.1.0-beta.1 <tested commit> && git push origin v0.1.0-beta.1`. The pipeline builds,
    writes checksums and publishes a pre-release with [these notes](release-notes/v0.1.0-beta.1.md).
-4. Download it from the releases page, check it against `SHA256SUMS`, and install it once more.
-5. To publish the website, turn on Pages and merge to `main`.
+4. **Check it:** download from the releases page, compare with `SHA256SUMS`, install once more.
+5. **Website (optional):** turn on Pages and merge `release/0.1` to `main`.
+6. **Announce** with the text in the [launch kit](launch-kit.md).
+
+Only step 1 and step 3 are needed for people to get the app.
 
 ## Decisions only the owner can make
 

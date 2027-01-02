@@ -1,4 +1,5 @@
 // Starts the whole game on this computer: saved data, rules, local AI and the front door.
+import { setTimeout as sleep } from 'node:timers/promises';
 import { randomBytes } from 'node:crypto';
 import { copyFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,11 +20,11 @@ import { noVault, type Vault } from './vault.ts';
 import { frontDoor } from './web.ts';
 
 // Fixed, so the window keeps its own settings from one start to the next.
-export const PORT = 47615;
+const PORT = 47615;
 
 export interface Options { data: string; web: string; env: Partial<Record<string, string>>; port?: number; send?: Send; fetch?: typeof fetch; vault?: Vault; google?: () => Promise<string>; version?: string; logFile?: string; log?: (line: string) => void }
 
-const clock = { now: Date.now, sleep: (ms: number) => new Promise<void>((done) => { setTimeout(done, ms).unref(); }) };
+const clock = { now: Date.now, sleep: (ms: number) => sleep(ms, undefined, { ref: false }) };
 
 // A save that cannot be read is copied aside before anything else can happen to it.
 function restore(nk: LocalNakama, path: string) {
@@ -77,5 +78,5 @@ export async function startLocal({ data, web, env, port = PORT, send = request, 
   let stopped = false;
   void accompany({ game, clock, saved: keep, think: (text) => model.ask(text), memory: (petId) => memory.of(petId), weather: around.weather }, () => stopped);
 
-  return { url: url + '/', token, stop: async () => { stopped = true; keep(); await app.close(); } };
+  return { url: url + '/', token, offline: model.offline(), stop: async () => { stopped = true; keep(); await app.close(); } };
 }

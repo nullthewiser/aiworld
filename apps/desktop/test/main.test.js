@@ -1,7 +1,7 @@
 // The window rules, checked against a stand-in for Electron.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { describe, it } from 'mocha';
+import { after, describe, it } from 'mocha';
 
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
@@ -12,7 +12,11 @@ export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = n
 const fakeLog = `
 export default { info: (line) => globalThis.lines.push(['info', line]), error: (line) => globalThis.lines.push(['error', line]), transports: { file: { getFile: () => ({ path: '/logs/main.log' }) } } };
 `;
-const stands = { electron: ['electron:fake', fake], 'electron-log/main.js': ['electron:log', fakeLog] };
+// The updater only records that it was asked.
+const fakeUpdater = `
+export default { autoUpdater: { checkForUpdatesAndNotify: () => { globalThis.checks += 1; return globalThis.updateFails ? Promise.reject(new Error('no network')) : Promise.resolve(); } } };
+`;
+const stands = { electron: ['electron:fake', fake], 'electron-log/main.js': ['electron:log', fakeLog], 'electron-updater': ['electron:updater', fakeUpdater] };
 registerHooks({
   resolve: (specifier, context, next) => (stands[specifier] ? { url: stands[specifier][0], shortCircuit: true } : next(specifier, context)),
   load: (url, context, next) => {
@@ -22,6 +26,16 @@ registerHooks({
 });
 
 /** Starts the app once with the given settings and returns everything it did. */
+// Reversible, and refuses what it did not seal, like the system's key store.
+const safeStorage = {
+  isEncryptionAvailable: () => true, getSelectedStorageBackend: () => globalThis.backend,
+  encryptString: (text) => Buffer.from('x' + text),
+  decryptString: (data) => {
+    if (data[0] !== 120) throw new Error('not ours');
+    return data.toString().slice(1);
+  },
+};
+
 async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
   const crash = { code: second === 'crash' ? 1 : 0 };
   const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined, streams: [], lines: [] };
@@ -51,14 +65,14 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
         return {
           stdout: stream(), stderr: stream(),
           postMessage: (message) => { done.answers.push(message); },
-          on: (name, f) => { if (name === 'message') done.say = f; if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); },
+          on: (name, f) => {
+            if (name === 'message') done.say = f;
+            if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code));
+          },
         };
       },
     },
-    safeStorage: {
-      isEncryptionAvailable: () => true, getSelectedStorageBackend: () => globalThis.backend,
-      encryptString: (text) => Buffer.from('x' + text), decryptString: (data) => { if (data[0] !== 120) throw new Error('not ours'); return data.toString().slice(1); },
-    },
+    safeStorage,
     dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
     app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', getVersion: () => '9.9.9', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; }, exit: (code) => { done.exited = code; } },
     session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
@@ -80,6 +94,14 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
     Object.defineProperty(process, 'platform', { value: before.platform });
   }
   return { ...done, all: BrowserWindow.all };
+}
+
+// Follows a link to another server: whether the window was held back, and whether that server gets notifications.
+function visit(app, url) {
+  let stopped = false, allowed;
+  app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, url);
+  app.granted({ getURL: () => url }, 'notifications', (yes) => { allowed = yes; });
+  return [stopped, allowed];
 }
 
 describe('desktop window', () => {
@@ -106,10 +128,7 @@ describe('desktop window', () => {
   });
   it('follows the server picked inside the bundled app, which then gets the same permissions', async () => {
     const app = await start({ tag: 'pick' });
-    let stopped = false, answer;
-    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
-    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
-    assert.deepEqual([stopped, answer], [false, true]);
+    assert.deepEqual(visit(app, 'http://192.168.1.20:8080/'), [false, true]);
   });
   it('opens the bundled app without a server, and again on activate when all windows are gone', async () => {
     const app = await start({ tag: 'offline', platform: 'darwin' });
@@ -128,10 +147,7 @@ describe('desktop window', () => {
     assert.deepEqual(app.loaded, ['http://127.0.0.1:47615/']);
     assert.equal(app.forked[0].AIWORLD_DATA, '/data');
     assert.deepEqual(app.cookies, [{ url: 'http://127.0.0.1:47615/', name: 'aiworld_local', value: 't', httpOnly: true, sameSite: 'strict' }]);
-    let stopped = false, answer;
-    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
-    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
-    assert.deepEqual([stopped, answer], [false, true]);
+    assert.deepEqual(visit(app, 'http://192.168.1.20:8080/'), [false, true]);
   });
 });
 
@@ -182,5 +198,37 @@ describe('keys kept by the desktop app', () => {
     assert.equal(await ask('open', Buffer.from('other').toString('base64')), undefined);
     globalThis.backend = 'basic_text';
     assert.equal(await ask('seal', 'k'), undefined);
+  });
+});
+
+describe('looking for a newer version', () => {
+  const up = { url: 'http://127.0.0.1:47615/', token: 't' };
+  const checks = async (tag, options) => {
+    globalThis.checks = 0;
+    const app = await start({ tag, packaged: true, platform: 'win32', local: up, ...options });
+    return { asked: globalThis.checks, app };
+  };
+  after(() => { delete globalThis.updateFails; delete process.env.SteamAppId; delete process.env.APPIMAGE; });
+
+  it('asks once from the installed Windows app and the AppImage', async () => {
+    assert.equal((await checks('up-win')).asked, 1);
+    process.env.APPIMAGE = '/apps/AIWorld.AppImage';
+    assert.equal((await checks('up-appimage', { platform: 'linux' })).asked, 1);
+    delete process.env.APPIMAGE;
+  });
+  it('does not ask while working offline, unpackaged, elsewhere or under Steam', async () => {
+    assert.equal((await checks('up-offline', { local: { ...up, offline: true } })).asked, 0);
+    assert.equal((await checks('up-dev', { packaged: false })).asked, 0);
+    assert.equal((await checks('up-deb', { platform: 'linux' })).asked, 0);
+    assert.equal((await checks('up-mac', { platform: 'darwin' })).asked, 0);
+    process.env.SteamAppId = '480';
+    assert.equal((await checks('up-steam')).asked, 0);
+    delete process.env.SteamAppId;
+  });
+  it('writes a failed check to the log and carries on', async () => {
+    globalThis.updateFails = true;
+    const { app } = await checks('up-fail');
+    assert.deepEqual(app.lines.at(-1), ['error', 'could not check for a newer version: no network']);
+    assert.equal(app.windows.length, 1);
   });
 });

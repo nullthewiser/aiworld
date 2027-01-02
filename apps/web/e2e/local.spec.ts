@@ -47,6 +47,15 @@ async function create(page: Page) {
   await expect(page.getByRole('heading', { name: 'Willow' })).toBeVisible();
 }
 
+// Types the code the screen asks for, deletes the account, and comes back as a new player.
+async function deleteEverything(page: Page) {
+  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
+  await page.getByLabel('Code to confirm').fill(code);
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
+  await page.reload();
+}
+
 test('plays alone: create, care, shop, talk and set their loop', async ({ page }) => {
   const seen = problems(page);
   await create(page);
@@ -92,11 +101,7 @@ test('says friends need a server, and has profile and settings without accounts 
 test('deletes everything on request and starts over', async ({ page }) => {
   await create(page);
   await show(page, 'Settings');
-  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
-  await page.getByLabel('Friend code').fill(code);
-  await page.getByRole('button', { name: 'Delete my account' }).click();
-  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
-  await page.reload();
+  await deleteEverything(page);
   await show(page, 'My pets');
   await expect(page.getByText('You have no pet yet.')).toBeVisible();
 });
@@ -105,6 +110,7 @@ test('starts with a welcome of your own, not a demo animal', async ({ page }) =>
   await page.goto(at.url);
   await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
   await expect(page.getByText('Birch the beaver')).toHaveCount(0);
+  await expect(page.getByText('written by AI and not checked by a person')).toBeVisible();
   // The stand-in model answers, so nothing asks you to fetch one.
   await expect(page.getByRole('link', { name: 'Download Ollama' })).toHaveCount(0);
   await page.getByRole('link', { name: 'Create your character' }).click();
@@ -125,6 +131,8 @@ test('says what is private, and gives a report to send when asking for help', as
   await show(page, 'Settings');
   const about = page.getByRole('region', { name: 'Privacy and help' });
   await expect(about).toContainText('nothing is tracked');
+  await expect(about.getByRole('link', { name: 'Report a problem or a bad reply' })).toHaveAttribute('href', 'https://github.com/nullthewiser/aiworld/issues/new');
+  await expect(about.getByRole('link', { name: 'Check for a newer version' })).toHaveAttribute('href', 'https://github.com/nullthewiser/aiworld/releases');
   await about.getByRole('button', { name: 'Show diagnostics' }).click();
   await expect.poll(() => about.getByRole('textbox', { name: 'Diagnostics' }).inputValue()).toContain('AI: ');
   await about.getByRole('button', { name: 'Show third-party licences' }).click();
@@ -140,11 +148,7 @@ test('saves a backup, and brings the character back after it is deleted', async 
   const saved = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a backup' }).click();
   const copy = await (await saved).path();
-  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
-  await page.getByLabel('Friend code').fill(code);
-  await page.getByRole('button', { name: 'Delete my account' }).click();
-  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
-  await page.reload();
+  await deleteEverything(page);
   await show(page, 'Settings');
   await page.getByRole('checkbox', { name: 'Replace the game on this computer' }).click();
   await page.getByLabel('Restore a backup').setInputFiles(copy);

@@ -28,7 +28,7 @@ export interface Design {
   environment?: boolean;               // false: upbringing never changes the personality
 }
 /** The action under way: when the work itself begins (after any journey), and where they set out from. */
-export interface Activity { workFrom: number; from?: string | undefined }
+export interface Activity { workFrom: number; from?: string }
 /** How their guardians want their own AI loop to run. */
 export interface Pace { thoughtsPerHour: number; /** Their allowance for one day. None set means no limit of its own. */ thoughtsPerDay?: number; memoryBytes: number; notes: string }
 /** What a day of their loop used, as reported by whoever runs it. */
@@ -87,7 +87,7 @@ export const actions: Record<string, Action> = game.actions;
 export const items: Record<string, Effect & { price: number }> = game.items;
 export const jobs: Record<string, Job> = game.jobs;
 export const gestures: Record<string, Effect> = game.social.gestures;
-export const hourly: Record<string, { change: number; floor?: number }> = game.time.hourly;
+const hourly: Record<string, { change: number; floor?: number }> = game.time.hourly;
 export const settingLevels: Record<string, unknown[]> = policies.settings;
 export const holds = (rule: object, facts: object): boolean => Boolean(jsonLogic.apply(rule, facts));
 export const own = (table: object, key: string) => Object.prototype.hasOwnProperty.call(table, key);

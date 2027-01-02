@@ -29,6 +29,7 @@ hosted game passes it to its operator's monitoring. See [diagnostics](diagnostic
 | --- | --- | --- |
 | Open-Meteo (weather) | city name taken from the time zone, and your IP address | on; turn off in Settings |
 | OpenFreeMap (map tiles) | map area and IP address | only after "Show the real map" |
+| GitHub (newer desktop version) | IP address and app version | on in the installed Windows and AppImage builds; off with Work offline |
 
 Language, units and city are detected on the device. The exact location is never requested.
 

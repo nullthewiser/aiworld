@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 117 |
+| Ready to build now | 118 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -27,7 +27,7 @@ step-by-step guides in [setup](setup/index.md).
 | Required before public launch: AI and input security | 5 | 0 | 3 | 63% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
-| Platforms | 3 | 0 | 8 | 27% |
+| Platforms | 3 | 0 | 9 | 25% |
 | Operations | 6 | 1 | 9 | 41% |
 | Developer experience and AI tooling | 5 | 0 | 4 | 56% |
 | Game and community | 5 | 1 | 7 | 42% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 159 | 10 | 198 | 45% |
+| Whole backlog | 159 | 10 | 199 | 45% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -207,6 +207,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 ## Platforms
 | Item | State |
 | --- | --- |
+| Location, camera, microphone and biometric plugins: removed as unused; add each back with the feature that needs it | open |
 | Plugins added and permission rule | source done |
 | Features that use them, or remove them | open, ready |
 | Plugin added | source done |

@@ -1,0 +1,36 @@
+# The installed app starts and can be moved around in. No server is needed.
+appId: io.github.nullthewiser.aiworld
+---
+- launchApp
+# On Android the tool reads the title and tabs, not the text below them, so the page title says where the app is.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "World · AIWorld"
+          timeout: 120000
+      - takeScreenshot: world-screen
+      - tapOn: "My pets"
+      - extendedWaitUntil:
+          visible: "My pets · AIWorld"
+          timeout: 10000
+      - takeScreenshot: my-pets-screen
+# On iOS the screen's text is readable: the server notice appears on the pets screen.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "My pets"
+          timeout: 120000
+      - takeScreenshot: world-screen
+      # The tabs can show before they answer, so tap again until the screen changes.
+      - retry:
+          maxRetries: 3
+          commands:
+            - tapOn: "My pets"
+            - extendedWaitUntil:
+                visible: "The game server is not reachable."
+                timeout: 15000
+      - takeScreenshot: my-pets-screen

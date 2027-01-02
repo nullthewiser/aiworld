@@ -21,11 +21,13 @@ $checks = [ordered]@{
     lint         = { npx eslint . --max-warnings 0 }
     powershell   = {
         Import-Module PSScriptAnalyzer
-        $found = @(Invoke-ScriptAnalyzer -Path scripts -Recurse)
+        Import-Module ./scripts/ci/Analyzer.psm1 -Force
+        $found = @(Find-ScriptProblem -Path scripts)
         $found | Format-Table ScriptName, Line, RuleName, Message -Wrap | Out-String | Write-Output
         $global:LASTEXITCODE = [int] ($found.Count -gt 0)
     }
-    duplication  = { npx jscpd apps packages services scripts --min-tokens 60 --threshold 1 --ignore '**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/android/**,**/ios/**,**/protos/**,**/*.json' --reporters console }
+    duplication  = { npx jscpd apps packages services scripts clients adapters --min-tokens 60 --threshold 0 --ignore '**/node_modules/**,**/dist/**,**/bin/**,**/obj/**,**/android/**,**/ios/**,**/protos/**,**/*.json,**/build/**,apps/desktop/local/**' --reporters console }
+    unused       = { npx knip }
     audit        = { npm audit --audit-level=low }
     dotnet       = {
         foreach ($service in 'gateway', 'identity') {

@@ -4,9 +4,11 @@
 //   node scripts/mind.mjs live                                               your character on a server, with an API key
 //   node scripts/mind.mjs work  [--paid]                                     one market job, with an API key
 // live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import writeFileAtomic from 'write-file-atomic';
 import { repoRoot, routerFromEnv } from '../packages/ai/src/config.ts';
 import { workOnce } from '../packages/ai/src/worker.ts';
 import { createMind } from '../packages/ai/src/mind.ts';
@@ -60,8 +62,7 @@ if (mode === 'sim') {
     },
     save(entries) {
       mkdirSync(dir, { recursive: true });
-      writeFileSync(file + '.tmp', JSON.stringify(entries));
-      renameSync(file + '.tmp', file);
+      writeFileAtomic.sync(file, JSON.stringify(entries));
     },
   };
   // Context and skills for your own character: Markdown files in .data/skills.
@@ -72,7 +73,7 @@ if (mode === 'sim') {
   let stopped = false;
   // A second Ctrl+C ends the wait for the current action.
   process.once('SIGINT', () => { stopped = true; console.log('stopping after this action; press Ctrl+C again to quit now'); });
-  const clock = { now: Date.now, sleep: (ms) => new Promise((done) => setTimeout(done, ms)) };
+  const clock = { now: Date.now, sleep: (ms) => sleep(ms) };
   const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, notes, think: (text) => ai.ask(text) });
   await mind.live((step) => console.log(step instanceof Error ? `waiting: ${step.message}` : `${step.doing} (${step.why}) until ${new Date(step.until).toLocaleTimeString()}`), () => stopped);
 } else if (mode === 'work') {

@@ -5,7 +5,7 @@ import { afterEach, describe, it } from 'mocha';
 import { Event as PageEvent } from 'happy-dom';
 import * as THREE from 'three';
 import { effectScope, nextTick, ref } from 'vue';
-import { useShoulderButtons } from '../src/gamepad.ts';
+import { useController } from '../src/gamepad.ts';
 import { sparkle } from '../src/sparkle.ts';
 import { useAloud } from '../src/speech.ts';
 
@@ -26,7 +26,7 @@ describe('the shoulder buttons of a controller', () => {
     replace(window.navigator, 'getGamepads', () => [{ index: 0, id: 'pad', axes: [], buttons }]);
     const page = ref<string | undefined>('world');
     const scope = effectScope();
-    scope.run(() => { useShoulderButtons(ref(['world', 'market', 'library']), page); });
+    scope.run(() => { useController({ list: () => ['world', 'market', 'library'], current: () => page.value, show: (name) => { page.value = name; } }, () => undefined); });
     // A browser says so the first time a button is pressed.
     window.dispatchEvent(Object.assign(new PageEvent('gamepadconnected'), { gamepad: { index: 0, id: 'pad', axes: [], buttons } }) as unknown as Event);
     const press = async (button: number) => {

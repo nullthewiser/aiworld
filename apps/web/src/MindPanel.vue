@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // How a character's own loop runs: where they are, its pace, what you taught them and what it used.
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
+import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
 import { DAY, DOINGS, defaultPace, mind, waysToTravel, type PetView } from '@creature/domain';
@@ -16,15 +17,8 @@ const memory = ref(String(start.memoryBytes / 1024));
 const notes = ref(start.notes);
 const days = computed(() => [...(props.pet.loop ?? [])].reverse());
 
-// The clock only has to move once: when the action under way ends.
 const now = ref(Date.now());
-let ending: ReturnType<typeof setTimeout> | undefined;
-watch(() => props.pet.busyUntil, (until = 0) => {
-  clearTimeout(ending);
-  now.value = Date.now();
-  if (until > now.value) ending = setTimeout(() => { now.value = Date.now(); }, until - now.value + 1000);
-}, { immediate: true });
-onUnmounted(() => { clearTimeout(ending); });
+useIntervalFn(() => { now.value = Date.now(); }, 1000);
 const busy = computed(() => (!props.pet.retired && (props.pet.busyUntil ?? 0) > now.value ? props.pet.doing : undefined));
 const stop = () => act('pet_stop', { petId: props.pet.id }, t('activity.stopped'));
 

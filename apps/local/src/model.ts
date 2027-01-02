@@ -13,7 +13,7 @@ export interface Settings {
   /** Told why when the model does not answer. */
   failed?: (why: string) => void;
 }
-interface Kept { provider: string; url: string; fields: Record<string, string>; model: string; dailyRequests: number; sealed?: string | undefined; offline?: boolean | undefined }
+interface Kept { provider: string; url: string; fields: Record<string, string>; model: string; dailyRequests: number; sealed?: string; offline?: boolean }
 
 const NEEDS_INTERNET = 'that provider needs the internet: turn off Work offline first';
 
@@ -124,6 +124,6 @@ export async function modelChoice(settings: Settings) {
     return answer ? { ok: true, reply: answer.text.slice(0, 100) } : { ok: false, reply: String(router.status()[0]?.blockedBy) };
   }
 
-  return { ask, ready, choose, status, test, setOffline };
+  return { ask, ready, choose, status, test, setOffline, offline: () => kept.offline === true };
 }
 export type ModelChoice = Awaited<ReturnType<typeof modelChoice>>;

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/*.mjs",
+        "load/*.js",
+        "docs/javascripts/*.js",
+        "clients/cpp/tests/*.mjs",
+        "scripts/fake-llm.d.mts"
+      ],
+      "project": [
+        "scripts/**",
+        "load/**"
+      ]
+    },
+    "apps/*": {
+      "entry": [
+        "test/**/*.{ts,js}",
+        "e2e*/**/*.{ts,mjs}",
+        "playwright*.config.ts"
+      ]
+    },
+    "packages/*": {
+      "entry": [
+        "test/**/*.ts"
+      ]
+    }
+  },
+  "ignoreBinaries": [
+    "pwsh"
+  ],
+  "ignoreDependencies": [
+    "@creature/.*",
+    "k6",
+    "c8",
+    "jscpd",
+    "vue-tsc",
+    "@capacitor/android",
+    "@capacitor/ios",
+    "@capacitor/core",
+    "@capacitor/app"
+  ]
+}

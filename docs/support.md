@@ -6,6 +6,7 @@
 | Code, tests and translations | [Contributing guide](https://github.com/nullthewiser/aiworld/blob/main/CONTRIBUTING.md) | Open now |
 | Art, 3D models, sprites and levels | The same guide; your own work or CC0 | Open now |
 | Your AI coding tool, on your own fork | The repository has `AGENTS.md` and review skills; a person reviews every change | Open now |
+| Report a problem in the desktop app or a bad AI reply | **Settings**, **Privacy and help**, **Report a problem or a bad reply** | Open now |
 | Report a bug or suggest an idea | [Open an issue](https://github.com/nullthewiser/aiworld/issues) | Open now |
 | Donate towards server costs, which are [published](costs.md) | A donation link will appear here and on GitHub | Not set up yet |
 | Lend your computer or AI machine | [Compute plan](compute.md): opt-in, visible while running, easy to stop | Not built |

@@ -23,6 +23,24 @@ No key, no cost. Change the address if you moved the port. Foundry Local picks i
 | Docker Model Runner | `http://127.0.0.1:12434/engines/v1` |
 | Foundry Local | `http://127.0.0.1:5272/v1` |
 
+## Which model on your computer
+**Use `llama3.2` (the app's first choice) if your computer can hold it**: about 2 GB of download. It varied what the
+character did the most in our test. On a small computer, `llama3.2:1b` works, with an unusable answer now and then.
+
+Measured on 2027-01-01 with `npm run mind:bench -- --hours 4` on two ARM processor cores, no graphics card. Times on
+your computer will differ; the short runs show tendencies, not a ranking.
+
+| Model | Seconds per thought | What the character did |
+| --- | --- | --- |
+| `llama3.2:3b` | 3.8 | played, rested, explored, ate |
+| `qwen2.5:3b` | 3.8 | explored, played, rested, waited |
+| `gemma2:2b` | 2.5 | rested, waited, played |
+| `llama3.2:1b` | 0.8 | waited, rested, some of the rest; 4 of 28 answers unusable |
+| `qwen2.5:1.5b` | 1.9 | mostly explored |
+| `qwen2.5:0.5b` | 0.6 | only rested: not recommended |
+
+A model that does not answer costs nothing: the character falls back on looking after its lowest need.
+
 ## Cloud, with your own key
 | Provider | Address |
 | --- | --- |

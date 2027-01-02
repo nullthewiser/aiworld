@@ -3,7 +3,7 @@ import type * as game from '../../../packages/domain/src/index.ts';
 import { record } from './staff.ts';
 import type { Call } from './store.ts';
 
-export const dayOf = (now: number): string => new Date(now).toISOString().slice(0, 10);
+const dayOf = (now: number): string => new Date(now).toISOString().slice(0, 10);
 
 const empty = (): game.AiTotals => ({ calls: 0, cached: 0, inputTokens: 0, outputTokens: 0, usd: 0, savedTokens: 0, savedUsd: 0 });
 

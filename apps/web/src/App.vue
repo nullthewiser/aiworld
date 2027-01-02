@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useIntervalFn } from '@vueuse/core';
-import { useShoulderButtons } from './gamepad';
 import { useRouter } from 'vue-router';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { ACTIONS, newState, tick } from '@creature/core';
@@ -27,6 +26,7 @@ import { tellOffline } from './api';
 import { announce, news, notifier } from './notices';
 import { browser, resume } from './servers';
 import { screensFor, useScreen } from './screens';
+import { useController } from './gamepad';
 
 // The map library is large, so it only loads when asked for.
 const MapView = defineAsyncComponent(() => import('./MapView.vue'));
@@ -99,7 +99,8 @@ const beginning = computed(() => store.local && !own.value);
 const heading = computed(() => (beginning.value ? 'AIWorld' : `${title.value.name} the ${title.value.species}`));
 const screens = computed(() => screensFor(store.me, portal.value));
 const region = useTemplateRef<HTMLElement>('region');
-const page = useScreen(useRouter(), () => ({ screens: screens.value, known: known.value }), {
+const router = useRouter();
+const page = useScreen(router, () => ({ screens: screens.value, known: known.value }), {
   title: (name) => `${t(name)} · AIWorld`,
   moved: () => {
     store.status = '';
@@ -108,7 +109,7 @@ const page = useScreen(useRouter(), () => ({ screens: screens.value, known: know
     region.value?.focus({ preventScroll: true });
   },
 });
-useShoulderButtons(screens, page);
+useController({ list: () => screens.value, current: () => page.value, show: (name) => { page.value = name; } }, () => { router.back(); });
 </script>
 
 <template>

@@ -21,7 +21,11 @@ describe('server ticks', () => {
   /** Collects what the server wants run later, instead of waiting for it. */
   const later = () => {
     const due: { run: () => Promise<void>; ms: number }[] = [];
-    const next = (n: number) => { const found = due[n]; if (!found) throw new Error('nothing was scheduled'); return found; };
+    const next = (n: number) => {
+      const found = due[n];
+      if (!found) throw new Error('nothing was scheduled');
+      return found;
+    };
     return { due, next, schedule: (run: () => Promise<void>, ms: number) => { due.push({ run, ms }); return setTimeout(() => undefined, 0); } };
   };
 

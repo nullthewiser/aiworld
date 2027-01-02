@@ -13,7 +13,7 @@ export function overview(call: Call): game.AiOverview {
 }
 
 const price = (value: unknown, what: string): number => {
-  if (typeof value !== 'number' || !(value >= 0) || value > 10000) throw Error(`${what} must be a number from 0`);
+  if (typeof value !== 'number' || Number.isNaN(value) || value < 0 || value > 10000) throw Error(`${what} must be a number from 0`);
   return value;
 };
 
@@ -38,7 +38,8 @@ function persona(pet: game.Pet, now: number): string {
   const low = (Object.keys(pet.needs) as game.Need[]).filter((n) => pet.needs[n] < 30);
   const temper = game.temperament(pet);
   const traits = (Object.keys(temper) as game.Trait[]).map((t) => `${t} ${Math.round(temper[t])}/100`).join(', ');
-  return `You are ${pet.name}, a ${game.stage(pet, now)} ${pet.species} in a friendly game. Your temperament: ${traits}. You come across as ${game.manners(pet).join(', ')}. Left to yourself you would rather ${game.leanings(pet)[0]}. ${low.length ? `You are low on ${low.join(' and ')}.` : 'You feel fine.'} ` +
+  const feeling = low.length ? `You are low on ${low.join(' and ')}.` : 'You feel fine.';
+  return `You are ${pet.name}, a ${game.stage(pet, now)} ${pet.species} in a friendly game. Your temperament: ${traits}. You come across as ${game.manners(pet).join(', ')}. Left to yourself you would rather ${game.leanings(pet)[0]}. ${feeling} ` +
     'Reply in character in at most two short sentences, suitable for all ages, in the language you are spoken to. You cannot do anything except talk.';
 }
 

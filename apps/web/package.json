@@ -11,14 +11,10 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@aparajita/capacitor-biometric-auth": "^11.0.0",
     "@capacitor/android": "^9",
     "@capacitor/app": "^9.0.3",
-    "@capacitor/camera": "^9.0.2",
     "@capacitor/core": "^9",
-    "@capacitor/geolocation": "^9.0.1",
     "@capacitor/ios": "^9",
-    "@capacitor/preferences": "^9.0.1",
     "@creature/core": "*",
     "@creature/domain": "*",
     "@dicebear/core": "^9.4.3",
@@ -37,6 +33,7 @@
     "@vueuse/core": "^15.1.0",
     "ipaddr.js": "^2.5.0",
     "maplibre-gl": "^5.24.2",
+    "tabbable": "^6.5.3",
     "three": "^0",
     "vue": "^3.5",
     "vue-i18n": "^11.7.3",

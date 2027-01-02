@@ -44,9 +44,10 @@ on your computer unless you name a collector.
 | --- | --- | --- |
 | A city name, guessed from your time zone or typed by you | Open-Meteo | local weather is on |
 | The map area around that city | OpenFreeMap | the map is shown |
+| Your IP address and the app's version, to look for a newer one | GitHub | the installed app starts |
 | What you say, your character's state and memories | the AI provider you chose, under its terms | the provider is not on your computer |
 
-**Work offline** in Settings stops all three. AI replies are not checked by a person.
+**Work offline** in Settings stops all of these. AI replies are not checked by a person.
 
 ## Credits
 

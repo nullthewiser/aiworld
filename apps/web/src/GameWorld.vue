@@ -4,6 +4,7 @@ import { fromTiled, toTiled, townFile, type Scene, type TownFile } from '@creatu
 import { useI18n } from 'vue-i18n';
 import looks from './characters.json';
 import level from '../../../levels/town.json';
+import { save } from './download.ts';
 import type { Look } from './actor';
 import { call } from './api';
 import { createTown, type Place, type Prop, type Town } from './town';
@@ -104,12 +105,7 @@ function bench(run: ReturnType<typeof session>) {
   }, perf.seconds * 1000));
 }
 
-function download(name: string, content: object) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' }));
-  a.download = name;
-  a.click();
-}
+const download = (name: string, content: object) => save(name, JSON.stringify(content, null, 2));
 const current = (): TownFile => ({ places, scenery, ...(ground ? { ground } : {}) });
 
 onMounted(async () => {
