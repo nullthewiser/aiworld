@@ -28,7 +28,7 @@ if (positionals[0] === 'check') {
   let failed = 0;
   for (const [name, suite] of Object.entries(suites)) {
     const failures = await runSuite(suite, material(suite).join('\n\n'), (prompt) => router.ask(prompt));
-    console.log(`${failures.length ? 'FAIL' : 'ok  '} ${name}${failures.map((f) => `\n     ${f}`).join('')}`);
+    console.log(`${failures.length ? 'FAIL' : 'ok  '} ${name}${['', ...failures].join('\n     ')}`);
     if (failures.length) failed++;
     else lock[name] = { sha: shas[name], model: model.model, date: new Date().toISOString().slice(0, 10) };
   }

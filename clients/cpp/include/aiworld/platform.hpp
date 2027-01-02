@@ -1,6 +1,7 @@
 // What a platform has to provide. Each console or engine implements this with its own SDK; nothing else in the
 // client touches the operating system. Code built on a console maker's SDK belongs in a private repository.
-#pragma once
+#ifndef AIWORLD_PLATFORM_HPP
+#define AIWORLD_PLATFORM_HPP
 #include <string>
 
 namespace aiworld {
@@ -31,3 +32,5 @@ class Http {
 };
 
 }  // namespace aiworld
+
+#endif  // AIWORLD_PLATFORM_HPP

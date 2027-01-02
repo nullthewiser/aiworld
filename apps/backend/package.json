@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json --noEmit && rollup -c",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "mocha test/rpc.test.ts test/admin.test.ts test/ai.test.ts test/edge.test.ts test/main.test.ts"
+    "test": "mocha \"test/*.test.ts\""
   },
   "dependencies": {
     "@creature/domain": "*"
@@ -17,7 +17,6 @@
     "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-typescript": "^12.4.0",
-    "@types/json-logic-js": "^2.0.8",
     "nakama-runtime": "https://github.com/heroiclabs/nakama-common/archive/cc0243df52a54b5a62f0d6d48b690fe89142c3ac.tar.gz",
     "rollup": "^5.2.1",
     "tslib": "^2.9.1"

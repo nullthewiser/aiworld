@@ -23,6 +23,9 @@ flowchart TB
   native --> others["Xbox and Switch"]
 ```
 
+[What Godot is and what adding it would change](godot.md). Performance limits of each choice are in
+[client performance](client-performance.md).
+
 ## Why not one web view everywhere, with C++ adapters
 - **PlayStation has no web view that a game can use.** The web browser ports for PS5 on GitHub are homebrew for
   modified consoles, which is not a route to a released game.

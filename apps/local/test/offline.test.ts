@@ -26,7 +26,7 @@ describe('working offline', () => {
     const here = ['http://127.0.0.1:11434/v1', 'http://localhost/v1', 'http://[::1]:80'];
     const away = ['http://192.168.1.5:11434', 'https://api.example.com', 'http://localhost.example.com', 'http://127.0.0.1.example.com'];
     assert.deepEqual([...here, ...away].map(onThisComputer), [true, true, true, false, false, false, false]);
-    assert.deepEqual(offlineStops, ['weather', 'map', 'cloudAi', 'onlineWorld']);
+    assert.deepEqual(offlineStops, ['weather', 'map', 'cloudAi', 'onlineWorld', 'updates']);
   });
 
   it('asks nothing of a provider elsewhere, and remembers that after a restart', async () => {

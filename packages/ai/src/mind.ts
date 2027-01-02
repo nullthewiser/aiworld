@@ -9,7 +9,7 @@ import { remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
 /** What else they can notice; each is left out when there is nothing to tell. */
-export interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
+interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
 export interface Observation extends Senses { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
 export interface World {
   observe(): Promise<Observation>;
@@ -36,7 +36,7 @@ const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies
 
 // What they do without thinking: look after the lowest need.
 export function habit(needs: Observation['needs']): Doing {
-  const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a));
+  const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a), 'food');
   return needs[lowest] < mind.selfCap ? restores[lowest] : 'wait';
 }
 
@@ -49,12 +49,14 @@ function senses({ weather, heard = [], nearby = [] }: Senses): string {
 
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
-  const recent = memories.slice(-5).map((m) => m.text).join(' ') || 'Nothing yet.';
+  // Small models copy what they remember doing, and did one thing all day. Asking for a change breaks that.
+  const recent = memories.slice(-5).map((m) => m.text).join(' ');
+  const remembered = recent ? `${recent} Do something different from what you just did.` : 'Nothing yet.';
   const taught = [seen.pace?.notes, notes].join('\n').trim().slice(0, mind.limits.notes);
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
   return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
-    `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
+    `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${remembered} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
 export function createMind(options: MindOptions) {

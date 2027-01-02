@@ -85,7 +85,7 @@ export function suspend(call: Call, req: { username?: unknown; hours?: unknown; 
   const role = need(call, 'suspend', 'Player');
   const id = target(call, req.username);
   const max = game.access.maxSuspendHours[role === 'admin' ? 'admin' : 'moderator'];
-  if (typeof req.hours !== 'number' || !(req.hours >= 0) || req.hours > max) throw Error(`between 0 and ${max} hours`);
+  if (typeof req.hours !== 'number' || Number.isNaN(req.hours) || req.hours < 0 || req.hours > max) throw Error(`between 0 and ${max} hours`);
   sanction(call, id, { until: req.hours ? call.now + req.hours * HOUR : 0, reason: text(req.reason, 'a reason') });
   audit(call, `suspend ${req.hours}h`, nameOf(call, id));
   return {};

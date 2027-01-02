@@ -1,6 +1,6 @@
 # Setting up accounts, the first time
 
-Step by step for each account the [go-to-market checklist](gtm-checklist.md) needs. Fees and rules were checked on
+Start with the [release guide](release-guide.md). Step by step for each account the [go-to-market checklist](gtm-checklist.md) needs. Fees and rules were checked on
 2027-01-01; each site may have changed since. Turn on two-factor sign-in for every account, and keep recovery codes
 somewhere safe. Secrets go only into GitHub under **Settings**, **Secrets and variables**, **Actions**
 (names in [signing](signing.md)), never into a file in this repository.
@@ -66,7 +66,8 @@ US$100 for each app, returned after US$1,000 of Steam revenue
 ([Valve's fee page](https://partner.steamgames.com/doc/gettingstarted/appfee)).
 
 1. Sign up at <https://partner.steamgames.com>, complete the identity, bank and tax forms, and pay the fee.
-2. Note the app ID and depot ID and put them in `steam/app_build.vdf`.
+2. Create three depots, numbered app ID + 1 (Windows), + 2 (Linux) and + 3 (macOS), and set each one's system and
+   launch program in Steamworks. `steam/app_build.vdf` is only for uploading Windows by hand.
 3. Make a separate builder account with only upload rights. Add `STEAM_USERNAME`, `STEAM_CONFIG_VDF` and the variable
    `STEAM_APP_ID`.
 4. Run `release` with `publish_steam` ticked, then set the build live in Steamworks.
@@ -80,7 +81,8 @@ concept; concept review is typically 10 to 15 business days.
 1. Make a new personal Microsoft account for Xbox and register as a partner. Sign the NDA.
 2. Apply to ID@Xbox with the concept text from the [launch kit](launch-kit.md).
 3. After approval, sign the licensing agreements and set the Partner Center identity in `apps/xbox/Package.appxmanifest`.
-4. Test the `.msix` on a console in Developer Mode. Controller support is not built yet and certification needs it.
+4. Test the `.msix` on a console in Developer Mode ([release guide](release-guide.md#8-consoles)). Controller support is
+   built but has not been tried on a console, which certification will check.
 
 ## 7. PlayStation
 Register at [PlayStation Partners](https://register.playstation.net/). The requirements are shown during

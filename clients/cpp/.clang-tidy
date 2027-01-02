@@ -1,0 +1,4 @@
+# The console client's static checks. Any finding fails the build.
+Checks: 'bugprone-*,performance-*,portability-*,clang-analyzer-*,modernize-use-nullptr,modernize-use-override,readability-container-size-empty'
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'clients/cpp/(include|src|host)/'

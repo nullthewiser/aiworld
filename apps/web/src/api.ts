@@ -74,6 +74,15 @@ function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
   return { isLocal: here, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup };
 }
 
+// This browser's own id, made on the first visit.
+function deviceId(storage: Pick<Storage, 'getItem' | 'setItem'>): string {
+  const kept = storage.getItem('device');
+  if (kept) return kept;
+  const made = crypto.randomUUID();
+  storage.setItem('device', made);
+  return made;
+}
+
 /** Everything the screens can ask for. The browser pieces are passed in, so tests can stand in for them. */
 export function createApi(client: Server, web: Web) {
   let behindGateway: Promise<boolean> | undefined;
@@ -106,9 +115,8 @@ export function createApi(client: Server, web: Web) {
   let session: Session | undefined;
   async function signedIn(): Promise<Session> {
     if (session && !session.isexpired(Date.now() / 1000)) return session;
-    let id = web.storage.getItem('device');
-    if (!id) web.storage.setItem('device', (id = crypto.randomUUID()));
-    return (session = await client.authenticateDevice(id, true));
+    session = await client.authenticateDevice(deviceId(web.storage), true);
+    return session;
   }
 
   async function direct(id: string, input: object): Promise<unknown> {
@@ -148,6 +156,6 @@ export function createApi(client: Server, web: Web) {
   return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

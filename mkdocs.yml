@@ -46,12 +46,15 @@ nav:
       - The world is the interface: world-design.md
       - Guidelines: guidelines.md
       - Portability and consoles: portability.md
+      - Client performance: client-performance.md
+      - Godot: godot.md
       - Console and native client: console-client.md
       - Backup and restore: backup.md
       - Local mode: local-mode.md
       - AI providers: providers.md
       - Launch gaps: launch-gaps.md
       - Go-to-market handoff: gtm-handoff.md
+      - Release guide: release-guide.md
       - Go-to-market checklist: gtm-checklist.md
       - Account setup: accounts.md
       - Store listing text: store-listing.md

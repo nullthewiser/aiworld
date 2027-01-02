@@ -24,7 +24,8 @@ async function load() {
 }
 function picked(provider: string) {
   const url = catalogue[provider]?.url ?? '';
-  const model = provider === 'openclaw' ? 'openclaw/default' : provider === 'hermes' ? 'hermes-agent' : '';
+  const named: Record<string, string> = { openclaw: 'openclaw/default', hermes: 'hermes-agent' };
+  const model = named[provider] ?? '';
   Object.assign(form, { provider, url, fields: {}, model, key: '', acceptAgent: false });
 }
 async function run(work: () => Promise<unknown>) {

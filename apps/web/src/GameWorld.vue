@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import type { Scene } from '@creature/domain';
 import level from '../../../levels/town.json';
+import { save } from './download.ts';
 import { createTown, type Town } from './town';
 
 const props = defineProps<{ place?: string; scene?: Scene; color?: string }>();
@@ -10,12 +11,7 @@ const editing = new URLSearchParams(location.search).has('edit');
 const places = structuredClone(level.places);
 let town: Town | undefined;
 
-function save() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({ places }, null, 2)], { type: 'application/json' }));
-  a.download = 'town.json';
-  a.click();
-}
+const saveTown = () => { save('town.json', JSON.stringify({ places }, null, 2)); };
 
 onMounted(async () => {
   if (!host.value) return;
@@ -29,5 +25,5 @@ onUnmounted(() => town?.dispose());
 
 <template>
   <div ref="host" role="img" aria-label="Town" />
-  <button v-if="editing" @click="save">Download town.json (click a place, drag the arrows)</button>
+  <button v-if="editing" @click="saveTown">Download town.json (click a place, drag the arrows)</button>
 </template>

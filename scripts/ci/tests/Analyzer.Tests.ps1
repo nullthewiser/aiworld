@@ -27,6 +27,12 @@ Describe 'running the script analyzer' {
         { Find-ScriptProblem -Path scripts } | Should -Throw '*Object reference*'
         $tool.calls | Should -Be 3
     }
+    It 'tries again after the other known crash' {
+        $tool.crashes = 1
+        $tool.error = 'You cannot have more than one dynamic module in each dynamic assembly in this version of the runtime.'
+        Find-ScriptProblem -Path scripts | Should -Be 'a finding'
+        $tool.calls | Should -Be 2
+    }
     It 'does not try again after any other failure' {
         $tool.crashes = 9
         $tool.error = 'no such path'

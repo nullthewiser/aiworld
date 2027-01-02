@@ -1,22 +1,13 @@
 // The exact times and sums the router and the mind go by.
 import assert from 'node:assert/strict';
-import { afterEach, describe, it } from 'mocha';
-import { createRouter, type Provider } from '../src/router.ts';
+import { describe, it } from 'mocha';
+import { createRouter } from '../src/router.ts';
 import { createMind, habit, prompt, type Observation, type Step } from '../src/mind.ts';
 import { mind } from '../../domain/src/index.ts';
-import { fakeLlm } from '../../../scripts/fake-llm.mjs';
+import { fake, provider } from './fakes.ts';
 
-const open: { close(): void }[] = [];
-async function fake(options: Parameters<typeof fakeLlm>[0] = {}) {
-  const f = fakeLlm(options);
-  open.push(f.server);
-  return { url: await f.listen(), seen: f.seen };
-}
-const provider = (name: string, baseURL: string, extra: Partial<Provider> = {}): Provider =>
-  ({ name, baseURL, model: 'm', inputPerM: 1, outputPerM: 1, ...extra });
 
 describe('how long a failing provider is left alone', () => {
-  afterEach(() => { for (const s of open.splice(0)) s.close(); });
   const cases = [
     { status: 401, message: 'no', ms: 3_600_000 }, { status: 402, message: 'no', ms: 3_600_000 }, { status: 403, message: 'no', ms: 3_600_000 },
     { status: 400, message: 'insufficient quota', ms: 3_600_000 }, { status: 429, message: 'slow down', ms: 60_000 }, { status: 500, message: 'broken', ms: 30_000 },
@@ -38,7 +29,6 @@ describe('how long a failing provider is left alone', () => {
 });
 
 describe('what a call costs and who is tried first', () => {
-  afterEach(() => { for (const s of open.splice(0)) s.close(); });
   it('multiplies each token count by its own price', async () => {
     const a = await fake();
     const router = createRouter({ providers: [provider('a', a.url, { inputPerM: 2, outputPerM: 5 })] });
@@ -89,5 +79,10 @@ describe('the edges of a mind', () => {
   it('recalls only the last five things', () => {
     const text = prompt(calm, Array.from({ length: 7 }, (_, n) => ({ at: n, text: `memory${String(n)}.`, importance: 1 })));
     assert.ok(text.includes('You remember: memory2. memory3. memory4. memory5. memory6.'));
+  });
+  it('asks for a change only when there is something to change from', () => {
+    const did = prompt(calm, [{ at: 0, text: 'I chose to rest.', importance: 1 }]);
+    assert.ok(did.includes('I chose to rest. Do something different from what you just did. Reply'));
+    assert.ok(prompt(calm, []).includes('You remember: Nothing yet. Reply'));
   });
 });
