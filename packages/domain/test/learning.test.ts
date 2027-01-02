@@ -17,6 +17,13 @@ describe('places to learn', () => {
     assert.equal(p.purse, 3);
     assert.throws(() => { game.attend(p, 'u', 'school', 0, NOON + game.HOUR); }, /last lesson/);
   });
+  it('has only so many seats an hour', () => {
+    const first = game.takeSeat('workshop', undefined, NOON);
+    assert.equal(first.taken, 1);
+    const full = { hour: first.hour, taken: game.lessons.workshop.seats };
+    assert.throws(() => { game.takeSeat('workshop', full, NOON + 1); }, /workshop is full/);
+    assert.deepEqual(game.takeSeat('workshop', full, NOON + game.HOUR), { hour: first.hour + 1, taken: 1 });
+  });
   it('raises job pay with each level', () => {
     const p = pupil();
     assert.equal(game.skillBonus(p), 0);

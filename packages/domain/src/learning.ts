@@ -30,6 +30,17 @@ function admits(pet: Pet, place: Lesson, offsetMinutes: number, now: number): vo
   if (!isOpen(place, now, offsetMinutes)) throw new RuleError(`the ${place} is open from ${rule.opens}:00 to ${rule.closes}:00`);
 }
 
+/** How many have come to a place in the hour under way. */
+export interface Seats { hour: number; taken: number }
+
+/** A place only has room for so many an hour; throws once it is full. */
+export function takeSeat(place: Lesson, seats: Seats | undefined, now: number): Seats {
+  const hour = Math.floor(now / HOUR);
+  const taken = seats?.hour === hour ? seats.taken : 0;
+  if (taken >= rules.places[place].seats) throw new RuleError(`the ${place} is full until the next hour`);
+  return { hour, taken: taken + 1 };
+}
+
 export function attend(pet: Pet, userId: string, place: string, offsetMinutes: number, now: number): void {
   advance(pet, now);
   alive(pet, now);

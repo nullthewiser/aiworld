@@ -9,7 +9,7 @@ const { t } = useI18n();
 const search = ref('');
 const needs = (levels: Record<string, number>) => Object.entries(levels).map(([skill, count]) => `${t('growth.skills.' + skill)} ${count}`).join(', ');
 const facts = computed(() => [
-  ...Object.entries(lessons).map(([id, p]) => t('lookUp.teaches', { lesson: t('growth.lesson', { place: t('growth.places.' + id), opens: p.opens, closes: p.closes, fee: p.fee }), skill: t('growth.skills.' + p.skill) })),
+  ...Object.entries(lessons).map(([id, p]) => t('lookUp.teaches', { lesson: t('growth.lesson', { place: t('growth.places.' + id), opens: p.opens, closes: p.closes, fee: p.fee }), skill: t('growth.skills.' + p.skill), seats: p.seats })),
   ...Object.entries(courses).map(([id, levels]) => t('lookUp.course', { course: t('growth.courses.' + id), needs: needs(levels) })),
   ...Object.entries(careers).map(([id, levels]) => t('lookUp.career', { career: t('out.career.' + id), needs: needs(levels) })),
   ...Object.entries(beyond).map(([id, p]) => t('lookUp.trip', { trip: t('beyond.go.' + id, { hours: p.hours, fare: p.fare }), finds: p.finds.map((item) => t('beyond.item.' + item)).join(', ') })),

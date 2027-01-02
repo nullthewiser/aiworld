@@ -3,7 +3,7 @@ import * as game from '../../../packages/domain/src/index.ts';
 import { lend, townRules } from './commons.ts';
 import { announce } from './world.ts';
 import { tell } from './connect.ts';
-import { link, load, petIdsOf, petWrite, score, view, type Call } from './store.ts';
+import { link, load, petIdsOf, petWrite, score, view, type Call, SYSTEM } from './store.ts';
 
 type In<K extends keyof game.Rpc> = Partial<game.Rpc[K]['in']>;
 type Out<K extends keyof game.Rpc> = game.Rpc[K]['out'];
@@ -54,10 +54,18 @@ export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
   return view(pet, call);
 }
 
+// Everyone shares the seats; two taking the last one at once means the second is asked to try again.
+function seatWrite({ nk, now }: Call, place: game.Lesson): nkruntime.StorageWriteRequest {
+  const at = { collection: 'seats', key: place, userId: SYSTEM };
+  const found = nk.storageRead([at])[0];
+  const seats = game.takeSeat(place, found?.value as game.Seats | undefined, now);
+  return { ...at, value: seats, version: found?.version ?? '*', permissionRead: 0, permissionWrite: 0 };
+}
+
 export function attend(call: Call, req: In<'pet_attend'>): Out<'pet_attend'> {
   const { pet, version } = load(call, req.petId);
   game.attend(pet, call.userId, String(req.place), Number(req.offsetMinutes), call.now);
-  call.nk.storageWrite([petWrite(pet, version)]);
+  call.nk.storageWrite([petWrite(pet, version), seatWrite(call, req.place as game.Lesson)]);
   return view(pet, call);
 }
 

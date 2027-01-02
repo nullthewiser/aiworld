@@ -1,6 +1,7 @@
 {
   "places": {
     "school": {
+      "seats": 30,
       "opens": 9,
       "closes": 16,
       "fee": 0,
@@ -8,6 +9,7 @@
       "skill": "learning"
     },
     "workshop": {
+      "seats": 10,
       "opens": 8,
       "closes": 18,
       "fee": 2,
@@ -15,6 +17,7 @@
       "skill": "crafting"
     },
     "library": {
+      "seats": 20,
       "opens": 10,
       "closes": 20,
       "fee": 0,

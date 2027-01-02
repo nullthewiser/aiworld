@@ -5,7 +5,7 @@ import * as game from '../../../packages/domain/src/index.ts';
 import * as admin from '../src/admin.ts';
 import * as commons from '../src/commons.ts';
 import * as pets from '../src/pets.ts';
-import { load, petWrite } from '../src/store.ts';
+import { SYSTEM, load, petWrite } from '../src/store.ts';
 import { FakeServer } from './fake.ts';
 
 let server: FakeServer, root: string, ann: string, bo: string;
@@ -119,5 +119,23 @@ describe('a new version in the library', () => {
     assert.equal(second.version, 2);
     const after = commons.change(as(root), { collection: 'library', move: 'approve', id: second.id }).entries;
     assert.deepEqual(after.map((e) => e.status), ['published', 'replaced']);
+  });
+});
+
+describe('seats at a place', () => {
+  it('are shared by everyone and run out for the hour', () => {
+    const go = (who: string) => {
+      const { id } = pets.create(as(who), { name: 'Birch' });
+      shape(who, id, (pet) => { pet.bornAt -= 30 * game.DAY; pet.purse = 10; });
+      return () => pets.attend(as(who), { petId: id, place: 'school', offsetMinutes: (12 - new Date(as(who).now).getUTCHours()) * 60 });
+    };
+    const first = go(ann), second = go(bo), third = go(root);
+    first();
+    second();
+    const seats = () => server.call(root).nk.storageRead([{ collection: 'seats', key: 'school', userId: SYSTEM }])[0];
+    assert.equal((seats()?.value as unknown as game.Seats).taken, 2);
+    const found = game.must(seats());
+    server.call(root).nk.storageWrite([{ collection: 'seats', key: 'school', userId: SYSTEM, value: { ...found.value, taken: game.lessons.school.seats }, version: found.version }]);
+    assert.throws(third, { message: /school is full/ });
   });
 });

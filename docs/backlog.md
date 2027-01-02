@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**53% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**54% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 80 |
+| Ready to build now | 79 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -49,14 +49,14 @@ step-by-step guides in [setup](setup/index.md).
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
 | Later: recognising supporters | 8 | 1 | 4 | 65% |
-| Later: the world as the interface | 7 | 1 | 3 | 68% |
+| Later: the world as the interface | 8 | 1 | 2 | 77% |
 | Also not built | 6 | 0 | 3 | 67% |
 | Later: creating characters and households | 6 | 0 | 3 | 67% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 184 | 24 | 160 | 53% |
+| Whole backlog | 185 | 24 | 159 | 54% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -569,7 +569,7 @@ Design: [the world is the interface](world-design.md).
 | Item | Status |
 | --- | --- |
 | Hours and fees | source done |
-| Capacity and travel time | open, ready |
+| Capacity and travel time | source done: journeys take time, and the school, workshop and library each have room for only so many an hour |
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | partial: places, courses, careers and trips can be searched offline on the Community screen; the guidelines text is not included |
 | Courses and certificates | source done |
 | Timed exams and revoking access | source done: timed exams, and staff can take back a pass |
