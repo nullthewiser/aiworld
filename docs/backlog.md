@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 104 |
+| Ready to build now | 102 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -28,8 +28,8 @@ step-by-step guides in [setup](setup/index.md).
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
 | Platforms | 5 | 0 | 7 | 42% |
-| Operations | 6 | 1 | 9 | 41% |
-| Developer experience and AI tooling | 5 | 0 | 4 | 56% |
+| Operations | 7 | 1 | 8 | 47% |
+| Developer experience and AI tooling | 5 | 1 | 3 | 61% |
 | Game and community | 5 | 1 | 7 | 42% |
 | 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
 | Integrations, community building and AI as a service | 4 | 1 | 5 | 45% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 168 | 15 | 185 | 48% |
+| Whole backlog | 169 | 16 | 183 | 48% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -238,14 +238,14 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Pin container images by digest | open, needs Docker |
 | Backup and restore scripts | source done |
 | Try restore against a real stack | open, needs Docker |
-| Database migrations | open, ready |
+| Database migrations | source done: the game server’s migrations run before it starts (`infra/stack`, `infra/nakama`) |
 
 ## Developer experience and AI tooling
 | Item | State |
 | --- | --- |
 | Dev container and run configurations written | source done |
 | Open and check the dev container | open, needs Docker |
-| Android SDK and emulator setup without Android Studio | open, ready |
+| Android SDK and emulator setup without Android Studio | partial: `docker/android.Dockerfile` installs the SDK; no emulator setup |
 | Skills for front end, back end, DevOps, API, game development | built: front end, back end, DevOps, API and game development, with eval suites (not run) |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
 | Eval suites written | source done |

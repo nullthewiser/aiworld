@@ -127,8 +127,8 @@ describe('town characters', () => {
     assert.ok(a && b);
     assert.ok(a.position.x < -4 && a.position.z < -2, 'went to the grove');
     assert.ok(b.position.x > 4 && b.position.z > 4, 'went to the dam');
-    assert.deepEqual(a.children, loaded);
-    assert.equal(a.children[0]?.castShadow, true);
+    assert.deepEqual(a.children.filter((c) => c.name !== 'face'), loaded);
+    assert.equal(a.children.find((c) => c.name !== 'face')?.castShadow, true);
     town.dispose();
   });
   it('loads a body once and lets characters leave', async () => {

@@ -26,12 +26,12 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
   let target: string | undefined;
   let worn: Look | undefined;
   const light = sparkle(ball);
-  const feel = face(ball);
+  const features = face(ball);
 
   const become = async (c: Character) => {
     target = c.place;
     light.seen(c.power ?? 0);
-    feel(c.mood);
+    features.feel(c.mood);
     ball.material.color.set(c.color ?? FUR);
     ball.scale.setScalar(c.size ?? 1);
     if (c.look?.model === worn?.model && c.look?.idle === worn?.idle) return;
@@ -54,6 +54,7 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
     const speed = body.linvel();
     skin.move(speed.x, speed.z);
     light.draw();
+    features.draw();
   };
   const leave = () => {
     scene.remove(ball);
