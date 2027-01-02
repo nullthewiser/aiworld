@@ -56,7 +56,8 @@ function embed(path) {
     const padded = Buffer.alloc(Math.ceil(data.length / 4) * 4);
     data.copy(padded);
     json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: data.length });
-    Object.assign(image, { bufferView: json.bufferViews.length - 1, mimeType: image.uri.endsWith('.png') ? 'image/png' : 'image/jpeg' });
+    image.bufferView = json.bufferViews.length - 1;
+    image.mimeType = image.uri.endsWith('.png') ? 'image/png' : 'image/jpeg';
     delete image.uri;
     bin = Buffer.concat([bin, padded]);
   }

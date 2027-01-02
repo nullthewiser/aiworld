@@ -15,7 +15,7 @@ What is built on `ai/0.2`, which open-source parts it uses, and what is left. It
 
 ## Where the rules are
 All numbers are data in `packages/domain/rules`: `personality.json`, `behaviour.json` (the behaviour tree) and
-`learning.json` (places and skills), `guard.json` (what is removed from model replies) and
+`learning.json` (places and skills), `src/patterns.ts` (what is removed from model replies) and
 `growth.json` (forms, seasons, places, creatures, companions and young).
 
 ## Open-source parts

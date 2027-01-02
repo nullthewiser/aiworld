@@ -1,8 +1,0 @@
-{
-  "maxReply": 600,
-  "remove": [
-    { "what": "markup", "pattern": "<[^>]*>" },
-    { "what": "links", "pattern": "(https?://|www\\.)\\S+" },
-    { "what": "emails", "pattern": "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}" }
-  ]
-}

@@ -6,10 +6,11 @@
 import base64
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import time
-import urllib.request
+import urllib.parse
 import uuid
 
 BASE = f"{os.environ.get('BRIDGE_URL', 'http://127.0.0.1:8095')}/v1/worlds/{os.environ.get('BRIDGE_WORLD', 'demo')}"
@@ -24,13 +25,22 @@ def signature(secret, body):
 
 def call(path, body=None):
     text = json.dumps(body) if body else ""
-    request = urllib.request.Request(BASE + path, data=text.encode() if body else None)
-    for name, value in signature(os.environ["BRIDGE_TOKEN"], text).items():
-        request.add_header(name, value)
+    url = urllib.parse.urlsplit(BASE + path)
+    # Only web addresses: the signed request is never read from a file or sent another way.
+    kinds = {"http": http.client.HTTPConnection, "https": http.client.HTTPSConnection}
+    connection = kinds[url.scheme](url.netloc, timeout=10)
+    headers = signature(os.environ["BRIDGE_TOKEN"], text)
     if body:
-        request.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(request, timeout=10) as reply:
-        return json.loads(reply.read() or "null")
+        headers["Content-Type"] = "application/json"
+    try:
+        connection.request("POST" if body else "GET", url.path, text.encode() if body else None, headers)
+        reply = connection.getresponse()
+        answer = reply.read()
+        if reply.status >= 300:
+            raise RuntimeError(f"the bridge answered {reply.status}")
+        return json.loads(answer or "null")
+    finally:
+        connection.close()
 
 
 def main():
