@@ -35,8 +35,10 @@ Pushed to `ai/0.2`. Source written and tested here; not tried on the local stack
 | Safety: schema checks at the screen, incoming webhooks | not started: free to claim |
 | TypeScript coverage back to 100% on `ai/0.2` (includes tests for other sessions' newer code) | done |
 
-For the owner: `release/0.3`, `release/0.2`, `ai/next-0.3` and `feature/next-0.3` are stale (there is no 0.3) and an agent
-cannot delete them. Please delete them on GitHub.
+For the owner: there is no 0.3. Delete `release/0.3`, `ai/next-0.3` and `feature/next-0.3` on GitHub (an agent gets HTTP 403).
+
+### Claimed 2027-01-02: promoting 0.2 into `develop` (session C, owner's direction)
+One pull request, `feature/0.2` into `develop`. Please do not open a second one; push fixes to `ai/0.2` and say so here.
 
 ## 0.1: what is left
 The MVP features are built. What remains is release work, ticked off in the
