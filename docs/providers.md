@@ -2,7 +2,8 @@
 
 The desktop app talks to any OpenAI-compatible chat API. Pick one in **Settings**, **AI**, then press **Test**.
 The list lives in `packages/domain/rules/providers.json`. Only Ollama has been run against the real thing; the
-others are built to their published addresses and are **not yet tried with an account**.
+others are built to their published addresses and are **not yet tried with an account**. A weekly pipeline run
+(`providers`) asks each cloud address for a chat without a key, to catch one that has moved.
 
 ## On your computer
 No key, no cost. Change the address if you moved the port. Foundry Local picks its own port: copy it in.
