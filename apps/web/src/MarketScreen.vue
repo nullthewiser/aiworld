@@ -16,9 +16,11 @@ const view = ref<MarketView>();
 const pet = computed(() => store.me?.pets[0]);
 const category = ref('');
 const search = ref('');
-const categories = computed(() => [{ value: '', text: t('trading.all') }, ...marketRules.categories.map((value) => ({ value, text: t('trading.category.' + value) }))]);
+// Staff also get the disputes as their own short list.
+const queue = computed(() => (store.me?.role === 'player' ? [] : [{ value: 'disputes', text: t('trading.queue') }]));
+const categories = computed(() => [{ value: '', text: t('trading.all') }, ...queue.value, ...marketRules.categories.map((value) => ({ value, text: t('trading.category.' + value) }))]);
 const found = computed(() => (view.value?.listings ?? []).filter((l) =>
-  (!category.value || l.category === category.value) && `${l.title} ${l.details}`.toLowerCase().includes(search.value.toLowerCase())));
+  (category.value === 'disputes' ? l.disputed === true : !category.value || l.category === category.value) && `${l.title} ${l.details}`.toLowerCase().includes(search.value.toLowerCase())));
 
 async function run(work: () => Promise<MarketView>): Promise<void> {
   store.status = '';

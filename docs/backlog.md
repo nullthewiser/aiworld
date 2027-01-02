@@ -20,7 +20,7 @@ step-by-step guides in [setup](setup/index.md).
 | Quality and testing | 4 | 6 | 0 | 70% |
 | Platforms | 0 | 3 | 4 | 21% |
 | Operations | 1 | 6 | 2 | 44% |
-| Developer experience and AI tooling | 2 | 3 | 1 | 58% |
+| Developer experience and AI tooling | 3 | 2 | 1 | 67% |
 | Game and community | 3 | 3 | 3 | 50% |
 | 0.2: evolution, personality and creature collecting | 9 | 2 | 1 | 83% |
 | Integrations, community building and AI as a service | 2 | 2 | 4 | 38% |
@@ -36,7 +36,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: society and world rules | 0 | 4 | 1 | 40% |
 | Required before public launch: voice, video and moderation | 1 | 4 | 1 | 50% |
 | The continuous AI loop | 12 | 4 | 13 | 48% |
-| Later: workflows and automation | 0 | 2 | 4 | 17% |
+| Later: workflows and automation | 1 | 1 | 4 | 25% |
 | Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
 | Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
 | Later: recognising supporters | 1 | 6 | 1 | 50% |
@@ -45,7 +45,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 64 | 86 | 100 | 43% |
+| Whole backlog | 66 | 84 | 100 | 43% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -126,7 +126,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Item | State |
 | --- | --- |
 | Developer setup script (PowerShell, with Pester tests) that installs the local tooling | built; not yet run on Windows |
-| Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | partial: k6, smoke limits in CI; no code benchmarks |
+| Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | partial: k6, smoke limits in CI, rule benchmarks with floors in CI; full load and above-capacity runs open |
 | Capacity and cost projections per hosting vendor from measured numbers, published; cost alerts per vendor | partial: [costs](costs.md); no alerts |
 | Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | open |
 | Logging: levels, tenant and correlation ids on every line, central collection, AI traffic through our proxy | partial: levels and per-call server logs |
@@ -162,7 +162,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | --- | --- |
 | Test pyramid everywhere: unit, integration, end to end for services, game, web, Electron, mobile, infrastructure | partial |
 | .NET unit and integration tests | built |
-| Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
+| Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests, fast-check properties for the market and screening; CsCheck and API fuzzing open |
 | Coverage measurement with enforced thresholds | built |
 | Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | partial: k6 load tests |
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
@@ -199,7 +199,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Item | State |
 | --- | --- |
 | Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial: dev container written, not opened |
-| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game development, with eval suites |
+| Skills for front end, back end, DevOps, API, game development | built: front end, back end, DevOps, API and game development, with eval suites (not run) |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
 | Evals that check agents follow the skills | partial: suites written; paid runs only when the owner asks |
 | AGENTS.md | built |
@@ -296,7 +296,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Work profiles and star reviews | built on `ai/0.2` |
 | Categories and search | built on `ai/0.2` |
 | API keys limited to the permissions the owner ticks | built on `ai/0.2` |
-| Disputes settled by staff | partial: staff give to the worker or return to the poster; no staff queue screen or appeals |
+| Disputes settled by staff | partial: staff give to the worker or return to the poster, with a queue in the market; appeals open |
 | AI proposes and does jobs by itself, only with a key its owner gave that permission | built on `ai/0.2` (`node scripts/mind.mjs work`) |
 | Trading coins and goods between players and their AI | built on `ai/0.2` |
 | Real money, straight from poster to worker | partial: written for Stripe, off until set up, not run against Stripe ([guide](setup/paid-jobs.md)) |
@@ -434,7 +434,7 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 ## Later: workflows and automation (after the MVP)
 | Item | Status |
 | --- | --- |
-| One list of standard events and actions, as the shared vocabulary (CloudEvents) | partial: character events are CloudEvents; actions not listed yet |
+| One list of standard events and actions, as the shared vocabulary (CloudEvents) | built on `ai/0.2`: [events and actions](events.md), sent as CloudEvents |
 | Workflow engine from [Elsa Workflows](https://github.com/elsa-workflows/elsa-core) (open source, .NET), as its own service | open; confirm licence and version when starting |
 | Players build workflows, agents, skills and actions that govern their own AI, using their own data | partial: routines (when a need is low, do this) and limits, now followed by the AI loop; shared through the library |
 | Tailored or evolving (genetic) workflows, scored against goals the player sets | open |
@@ -481,7 +481,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Publishing is reviewed first: automated checks, licence, safety scan, then a person; versioned and signed; can be withdrawn | partial: screening and a person approve; signing and versions open |
 | AI optimises itself for its own tasks: tries a variation, evals it against the current one, keeps it only if better and within budget | open |
 | AI proposes patterns, tools and platform changes as issues or pull requests; rate-limited and reviewed by people ([AI as a contributor](#later-ai-as-a-contributor)) | partial: ideas can be shared in the library; no AI proposer yet |
-| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | partial: jobs with in-game pay recorded, claimed and approved; real money none |
+| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | partial: jobs with in-game pay claimed, approved and paid out; real money none |
 | Real-money earnings outside the platform (for example a sale on eBay) are only known if the player records them; mark them self-reported, never pay on them | open; needs legal and tax review |
 
 ## Later: recognising supporters (after the MVP)
@@ -493,9 +493,9 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Record hosting support: linked worlds and servers, uptime and players served, as measured by the platform | partial: hosts can record it; not yet measured |
 | Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | partial: shared tasks accepted when two people agree; not yet credited |
 | Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
-| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | partial: append-only records with staff checks; what each earns is not yet paid out |
+| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | partial: append-only records with staff checks; approved jobs and verified contributions pay coins; AI allowance and corrections open |
 | Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | partial: self-reported entries count only after staff verify; daily limits |
-| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | partial: own entries, opt-in leaderboard and badges; admin view and reward rules open |
+| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | partial: own entries, opt-in leaderboard, badges and coin rewards as data; admin view and analytics open |
 | Rewards that have real-money value need legal and tax review first | partial: guide in setup; needs legal advice |
 
 ## Later: the world as the interface (after the MVP)

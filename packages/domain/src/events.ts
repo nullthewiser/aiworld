@@ -1,5 +1,6 @@
 // What happens to a character, named once. Kept as a diary, and handed to other systems as CloudEvents.
 import events from '../rules/events.json' with { type: 'json' };
+import { DOINGS } from './mind.ts';
 import type { Happening, Pet } from './pet.ts';
 
 export type HappeningType = 'born' | 'befriended' | 'young' | 'went';
@@ -19,4 +20,10 @@ export const cloudEvent = (pet: Pet, happening: Happening): CloudEvent => ({
   subject: pet.id,
   time: new Date(happening.at).toISOString(),
   data: { about: happening.about },
+});
+
+/** Every event and action by its one shared name, for webhooks, workflows and other games. */
+export const vocabulary = (): { events: string[]; actions: string[] } => ({
+  events: events.types.map((type) => events.prefix + type),
+  actions: DOINGS.map((doing) => `${events.prefix}action.${doing}`),
 });

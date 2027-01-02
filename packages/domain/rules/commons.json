@@ -317,7 +317,12 @@
       "Approve",
       "Approuver",
       "Aprobar"
-     ]
+     ],
+     "pays": {
+      "to": "claimer",
+      "field": "pay",
+      "most": 100
+     }
     },
     "reopen": {
      "by": "staff",
@@ -507,7 +512,12 @@
       "Verify",
       "Vérifier",
       "Verificar"
-     ]
+     ],
+     "pays": {
+      "to": "owner",
+      "field": "amount",
+      "most": 50
+     }
     },
     "refuse": {
      "by": "staff",

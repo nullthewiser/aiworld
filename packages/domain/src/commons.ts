@@ -9,6 +9,8 @@ export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choic
 export interface Move {
   by: 'anyone' | 'other' | 'owner' | 'staff' | 'target' | 'claimer';
   from: string[]; to?: string; title: string[]; once?: boolean; group?: string; clears?: string; takes?: string;
+  /** Coins the game gives when this move is made: to whom, how many (a field of the entry) and the most. */
+  pays?: { to: 'owner' | 'claimer'; field: string; most: number };
   passes?: { count: number; to: string; against?: string }; agree?: { count: number; to: string };
 }
 export interface Collection {
@@ -51,6 +53,15 @@ function read(value: unknown, field: Field, actor: Actor): string | number {
 
 export const costOf = (rule: Collection, given: Record<string, unknown>): number =>
   (rule.costs ? rule.costs.coins[String(given[rule.costs.field])] ?? 0 : 0);
+
+export function payout(entries: Entry[], rule: Collection, { id, name }: { id: string; name: string }): { userId: string; coins: number }[] {
+  const pays = rule.moves[name]?.pays;
+  const entry = entries.find((e) => e.id === id);
+  if (!pays || !entry) return [];
+  const coins = Math.min(pays.most, Number(entry.fields[pays.field]) || 0);
+  const to = pays.to === 'owner' ? [entry.by] : entry.joined.claim ?? [];
+  return coins ? to.map((userId) => ({ userId, coins })) : [];
+}
 
 export function add(entries: Entry[], rule: Collection, actor: Actor, given: Record<string, unknown>, { id, now }: { id: string; now: number }): Entry[] {
   if (rule.create === 'staff' && !actor.staff) throw new RuleError('only staff can add these');

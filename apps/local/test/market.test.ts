@@ -56,3 +56,16 @@ describe('building costs on the server', () => {
     assert.equal(call('commons_list', { collection: 'projects' }).entries.length, 1);
   });
 });
+
+describe('coins earned from staff-checked work', () => {
+  const nk = new LocalNakama(() => ({ code: 503, body: '' }));
+  const game = createGame(nk, {});
+  const call = (name: string, input: object = {}) => JSON.parse(game.call(name, input)) as View & { entries: { id: string }[] };
+
+  it('pays nobody for merely offering it, and never the person checking their own', () => {
+    const before = call('market_list').coins;
+    const added = call('commons_do', { collection: 'contributions', move: 'add', fields: { kind: 'art', body: 'A bench', amount: 5, show: 'yes' } });
+    assert.throws(() => call('commons_do', { collection: 'contributions', move: 'verify', id: added.entries[0]?.id }), /not yours/);
+    assert.equal(call('market_list').coins, before);
+  });
+});

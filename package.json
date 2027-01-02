@@ -24,6 +24,7 @@
     "regression": "turbo run test build e2e --force",
     "progress": "node scripts/progress.mjs",
     "packs": "node scripts/packs.mjs",
+    "bench": "node scripts/bench.mjs",
     "ai:check": "node scripts/ai-check.mjs",
     "test:mutation": "stryker run",
     "evals": "node scripts/evals.mjs run",

@@ -18,6 +18,12 @@ const save = ({ nk }: Call, id: string, entries: game.Entry[], version?: string)
   nk.storageWrite([record(id, entries, version)]);
 };
 
+// Staff agreeing and the coins arriving happen together, so nothing is paid twice.
+function reward(call: Call, id: string, entries: game.Entry[], version: string, earned: { userId: string; coins: number }[]): void {
+  const wallets = earned.map(({ userId, coins }) => ({ userId, changeset: { coins }, metadata: { earned: id } }));
+  call.nk.multiUpdate(null, [record(id, entries, version)], null, wallets, true);
+}
+
 // The coins leave and the record appears together, or neither does. A key cannot spend them.
 function pay(call: Call, id: string, entries: game.Entry[], version: string, price: number): void {
   if (call.programmatic) throw Error('only a person can do that');
@@ -41,8 +47,10 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
     ? game.add(entries, rule, actor(call), req.fields ?? {}, { id: call.nk.uuidv4(), now: call.now })
     : game.act(entries, rule, actor(call), { id: String(req.id), name: String(req.move) }, req.value);
   const price = req.move === 'add' ? game.costOf(rule, req.fields ?? {}) : 0;
+  const earned = req.move === 'add' ? [] : game.payout(next, rule, { id: String(req.id), name: String(req.move) });
   // The version check makes two people acting at once safe: the second write fails and retries.
   if (price) pay(call, id, next, version, price);
+  else if (earned.length) reward(call, id, next, version, earned);
   else save(call, id, next, version);
   return shown(call, rule, next);
 }
