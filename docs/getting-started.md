@@ -45,4 +45,4 @@ Work on `feature/*`, merge into `develop`, cut `release/*`, tag `v1.2.3` to publ
 - Playwright cannot find a browser: run the install command above, or set `CHROMIUM_PATH`.
 - Port 8080 is busy: `PORT=8090 npm run server` (live reload expects 8080).
 
-Next: [CI/CD](ci-cd.md), [platforms](platforms.md), [dependencies](dependencies.md), [gaps](gap-audit.md).
+Next: [CI/CD](ci-cd.md), [platforms](platforms.md), [dependencies](dependencies.md), [backlog](backlog.md).

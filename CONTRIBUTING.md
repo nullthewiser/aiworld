@@ -36,7 +36,7 @@ flowchart LR
 - Changes over 800 lines (not counting generated files) must be split.
 - Suppression comments and `NoWarn` are rejected.
 
-The bar is ahead of parts of the existing code. See `docs/backlog.md` for what is still failing.
+CI enforces this bar on every pull request.
 
 ## Ways to help
 - **Levels:** run `npm run dev`, open `?edit`, click and drag places, save into `levels/`, then `npm test`.

@@ -7,7 +7,6 @@ handing that app to people who are not us. Sizes are rough: S under a day, M a f
 | # | Gap | Why it matters | Who | Size |
 | --- | --- | --- | --- | --- |
 | 1 | No person has played it on a Windows PC (the release build installs and plays it on a build machine) | Looks, speed and a real model are unchecked there | owner, then fixes | S to M |
-| 2 | The installer on the beta must be the one built after the final merge | Older builds lack the provider list and the app name | owner: tag the merged commit | S |
 | 4 | Not code signed | Windows SmartScreen warns or blocks; many people stop there | owner buys certificate | S, plus lead time |
 | 5 | No published release: no beta tag, Pages off, no download page, checksums or support address | Nobody can get it or report a problem | owner | S |
 | 6 | Cloud providers, platforms and agents have never been called with a real account | Advertised choices may fail on first use | owner supplies keys, or ship them marked "untested" | M |
@@ -34,7 +33,6 @@ Friends and visits on one PC, richer town art, gamepad, travel choices, knowledg
 hosted platform, marketplace and economy. See the [backlog](backlog.md).
 
 ## Suggested order
-1. Tag the beta from the merged code (2). The app is named AIWorld (`io.github.nullthewiser.aiworld`).
-2. Install and play on your PC with Ollama (1); try whichever cloud keys you have (6).
-3. Fix what that shows, plus 8 and 12.
-4. Sign, publish the beta, and have the privacy text reviewed (4, 5, 14). See the [handoff](gtm-handoff.md).
+1. Install and play on your PC with Ollama (1); try whichever cloud keys you have (6).
+2. Fix what that shows, plus 8 and 12.
+3. Sign, publish the beta, and have the privacy text reviewed (4, 5, 14). See the [handoff](gtm-handoff.md).
