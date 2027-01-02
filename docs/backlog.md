@@ -324,6 +324,19 @@ Design: [the world is the interface](world-design.md).
 | Suggested paths, careers and collaborators; suggestions, never forced | open |
 | Approve the guidelines and show them at sign-up | decision needed |
 
+## 0.2: daily rhythms, sleep and wellbeing
+Asked for by the owner on 2027-01-01. Not part of 0.1.
+
+| Item | State |
+| --- | --- |
+| Morning, midday and evening tendencies that differ by character (early riser, night owl) | open |
+| Sleep cycles: night sleep, tiredness that builds, naps, and what lost sleep does | open |
+| Energy over the day, not only a number that rest refills | open |
+| Caffeine: a short lift with a cost later; too much or too late brings on insomnia | open |
+| Every choice has good and bad effects, now and over the long term, on mind and body | open |
+
+Keep the effects as rules in data, like the other game rules, so they can be tuned and tested without a model.
+
 ## Less hand-written code
 Found in a review of the source on 2027-01-01. Done since: settings storage and timers use VueUse, private network
 addresses use ipaddr.js, one unused router package removed, each screen has a URL through vue-router.
