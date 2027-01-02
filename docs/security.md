@@ -32,7 +32,7 @@ database certificate at start, so restart it at least once every 60 days (any de
 ## In place
 | Area | Measure |
 | --- | --- |
-| Browser | HttpOnly session cookie only (no tokens in scripts), CSRF header, security headers, HSTS in production, rate limit |
+| Browser | HttpOnly session cookie holding only a key; the tokens stay in the gateway (signing out ends the session; so does restarting the gateway), CSRF header, security headers, HSTS in production, rate limit |
 | Sign-in | OpenID Connect with PKCE; signed and encrypted tokens; Nakama accepts custom sign-in only after the identity server confirms the token |
 | Service to service | mutual TLS on every hop; each .NET service lists which certificate names may call it |
 | Game server | listens on loopback only; only its sidecar can reach it; gRPC from the gateway |

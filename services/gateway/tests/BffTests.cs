@@ -87,8 +87,10 @@ public sealed class BffTests
         Assert.Equal(HttpStatusCode.Forbidden, (await browser.SendAsync(Host.Request(HttpMethod.Post, "/bff/logout", cookie, fromPage: false))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(Host.Request(HttpMethod.Post, "/bff/logout", cookie))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await browser.SendAsync(Host.Request(HttpMethod.Post, "/bff/logout"))).StatusCode);
-        await browser.SendAsync(Host.Request(HttpMethod.Post, "/bff/rpc/pet_get", cookie));
-        Assert.Equal(2, host.Nakama.SignIns.Count);
+        // A copy of the cookie is no use once they have signed out.
+        var after = await browser.SendAsync(Host.Request(HttpMethod.Post, "/bff/rpc/pet_get", cookie));
+        Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);
+        Assert.Single(host.Nakama.SignIns);
     }
 
     [Fact]

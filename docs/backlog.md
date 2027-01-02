@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 84 |
+| Ready to build now | 83 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -23,7 +23,7 @@ step-by-step guides in [setup](setup/index.md).
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 6 | 1 | 7 | 46% |
-| Next: measure, cost, operate | 6 | 1 | 12 | 34% |
+| Next: measure, cost, operate | 6 | 2 | 11 | 37% |
 | Required before public launch: AI and input security | 6 | 0 | 2 | 75% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 181 | 23 | 164 | 52% |
+| Whole backlog | 181 | 24 | 163 | 52% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -102,7 +102,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Published cost page | source done |
 | Projections from measured numbers | open, after: load at capacity |
 | Cost alerts per vendor | open, needs you: a hosting account |
-| Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | open |
+| Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | partial: the cookie now holds only a key and the tokens stay in the gateway; sign-in bursts not load tested |
 | Levels and per-call server logs | source done |
 | Tenant and correlation ids on every line | partial: correlation ids through the gateway and identity service; game server lines and tenants open |
 | Central log collection and AI traffic through our proxy | open, needs Docker |

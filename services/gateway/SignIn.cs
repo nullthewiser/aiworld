@@ -1,6 +1,7 @@
 using Aiworld.Platform;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Aiworld.Gateway;
 
@@ -16,6 +17,11 @@ static class SignIn
             })
             .AddCookie(ConfigureCookie)
             .AddOpenIdConnect(o => ConfigureOpenId(o, options, mtls));
+        services.AddDistributedMemoryCache();
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<SessionStore>();
+        services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
+            .Configure<SessionStore>((o, store) => o.SessionStore = store);
         services.AddAuthorization();
     }
 

@@ -94,12 +94,13 @@ sealed class Host : WebApplicationFactory<Program>
     /// <summary>The cookie a finished sign-in leaves in the browser.</summary>
     public string Cookie(string name, string? accessToken)
     {
-        var options = Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>().Get(CookieAuthenticationDefaults.AuthenticationScheme);
         var identity = new ClaimsIdentity([new Claim("name", name)], CookieAuthenticationDefaults.AuthenticationScheme, "name", "role");
         var properties = new AuthenticationProperties();
         if (accessToken is not null) properties.StoreTokens([new AuthenticationToken { Name = "access_token", Value = accessToken }]);
-        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), properties, CookieAuthenticationDefaults.AuthenticationScheme);
-        return "bff=" + options.TicketDataFormat.Protect(ticket);
+        using var scope = Services.CreateScope();
+        var http = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+        http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), properties).GetAwaiter().GetResult();
+        return http.Response.Headers.SetCookie.ToString().Split(';')[0];
     }
 
     public static HttpRequestMessage Request(HttpMethod method, string path, string? cookie = null, bool fromPage = true, string? body = null)
