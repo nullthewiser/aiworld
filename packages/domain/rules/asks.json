@@ -1,0 +1,8 @@
+{
+  "asks": [
+    { "name": "food", "when": { "<": [{ "var": "food" }, 35] } },
+    { "name": "rest", "when": { "<": [{ "var": "energy" }, 30] } },
+    { "name": "play", "when": { "<": [{ "var": "joy" }, 40] } }
+  ],
+  "shyBelow": 35
+}

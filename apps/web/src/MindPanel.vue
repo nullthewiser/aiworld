@@ -3,7 +3,8 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
-import { DAY, DOINGS, defaultPace, mind, type PetView } from '@creature/domain';
+import { DAY, DOINGS, defaultPace, mind, waysToTravel, type PetView } from '@creature/domain';
+import ChoiceSelect from './ChoiceSelect.vue';
 import { act } from './store';
 
 const props = defineProps<{ pet: PetView }>();
@@ -26,7 +27,9 @@ onUnmounted(() => { clearTimeout(ending); });
 const busy = computed(() => (!props.pet.retired && (props.pet.busyUntil ?? 0) > now.value ? props.pet.doing : undefined));
 const stop = () => act('pet_stop', { petId: props.pet.id }, t('activity.stopped'));
 
-const ask = (doing: string) => act('pet_live', { petId: props.pet.id, doing, instead: true }, t('done'));
+const way = ref('walk');
+const ways = computed(() => Object.entries(waysToTravel).map(([value, { fare }]) => ({ value, text: t('travel.' + value, { fare }) })));
+const ask = (doing: string) => act('pet_live', { petId: props.pet.id, doing, instead: true, by: way.value }, t('done'));
 
 const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Number(thoughts.value), memoryBytes: Number(memory.value) * 1024, notes: notes.value }, t('done'));
 </script>
@@ -37,6 +40,8 @@ const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Numbe
   <p>{{ busy ? t('activity.now', { doing: t('activity.doing.' + busy) }) : t('activity.idle') }}</p>
   <ion-button v-if="busy" fill="outline" @click="stop">{{ t('activity.stop') }}</ion-button>
   <template v-if="!pet.retired">
+    <p v-if="pet.asks?.wants.length">{{ t(pet.asks.shy ? 'asks.hint' : 'asks.asks', { wants: pet.asks.wants.map((w) => t('asks.want.' + w)).join(', ') }) }}</p>
+    <ChoiceSelect v-model="way" :label="t('travel.title')" :options="ways" />
     <p>{{ t('activity.ask') }}</p>
     <ion-button v-for="doing in DOINGS" :key="doing" fill="outline" :disabled="doing === busy" @click="ask(doing)">{{ t('activity.do.' + doing) }}</ion-button>
   </template>

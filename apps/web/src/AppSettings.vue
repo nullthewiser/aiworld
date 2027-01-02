@@ -4,6 +4,7 @@ import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic
 import { offlineStops, world } from '@creature/domain';
 import AccountData from './AccountData.vue';
 import ApiKeys from './ApiKeys.vue';
+import ChatConnect from './ChatConnect.vue';
 import LocalAbout from './LocalAbout.vue';
 import IntegrationList from './IntegrationList.vue';
 import LocalAi from './LocalAi.vue';
@@ -48,6 +49,7 @@ async function notify(on: boolean) {
   <ServerSettings />
   <LocalBackup v-if="store.local" />
   <LocalAbout v-if="store.local" />
+  <ChatConnect v-if="!store.local" />
   <ApiKeys />
   <AccountData />
 </template>

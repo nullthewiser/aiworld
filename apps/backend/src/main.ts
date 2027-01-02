@@ -2,6 +2,7 @@
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
 import * as account from './account.ts';
 import * as admin from './admin.ts';
+import * as connect from './connect.ts';
 import * as ai from './ai.ts';
 import * as edge from './edge.ts';
 import * as family from './family.ts';
@@ -44,6 +45,9 @@ function rpcPetLive(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 }
 function rpcPetStop(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_stop', { ctx, logger, nk }, payload, pets.stop);
+}
+function rpcChatConnect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('chat_connect', { ctx, logger, nk }, payload, connect.connect);
 }
 function rpcPetAttend(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_attend', { ctx, logger, nk }, payload, pets.attend);
@@ -172,6 +176,7 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('pet_stop', rpcPetStop);
   initializer.registerRpc('pet_befriend', rpcPetBefriend);
   initializer.registerRpc('pet_attend', rpcPetAttend);
+  initializer.registerRpc('chat_connect', rpcChatConnect);
   initializer.registerRpc('pet_breed', rpcPetBreed);
   initializer.registerRpc('pet_setting', rpcPetSetting);
   initializer.registerRpc('pet_gesture', rpcPetGesture);

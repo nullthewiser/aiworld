@@ -2,6 +2,7 @@
 import town from '../../../levels/town.json' with { type: 'json' };
 import { withoutSecrets } from './ai.ts';
 import { record } from './events.ts';
+import { journey } from './travel.ts';
 import { isDoing, mind, DOINGS } from './mind.ts';
 import { HOUR, RuleError, advance, alive, earn, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
 
@@ -26,14 +27,14 @@ export function around(at: string | undefined): Nearby[] {
 }
 
 // It keeps them going; it never counts as care from a guardian, so it changes no upbringing, points or coins.
-export function liveOn(pet: Pet, userId: string, doing: string, now: number): void {
+export function liveOn(pet: Pet, userId: string, doing: string, now: number, way = 'walk'): void {
   advance(pet, now);
   alive(pet, now);
   guardian(pet, userId);
   if (!isDoing(doing)) throw new RuleError('unknown action');
   if (now < (pet.busyUntil ?? 0)) throw new RuleError('still busy');
   const rule = must(actions[doing]);
-  const travel = travelSeconds(pet.at, rule.at);
+  const travel = journey(pet, way, travelSeconds(pet.at, rule.at));
   // Nothing is earned yet: needs change when the action ends, or in part when it is stopped.
   pet.activity = { workFrom: now + travel * 1000, from: pet.at };
   // Going somewhere new is worth writing down.

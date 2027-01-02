@@ -1,0 +1,7 @@
+{
+  "chats": {
+    "discord": { "prefix": "https://discord.com/api/webhooks/", "field": "content" },
+    "slack": { "prefix": "https://hooks.slack.com/services/", "field": "text" }
+  },
+  "longest": 200
+}

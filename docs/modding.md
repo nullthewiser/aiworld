@@ -44,3 +44,8 @@ Add `creature_bridge` to your mod's `optional_depends`:
     creature_bridge.register_place("pond", { x = 0, y = 10, z = 0 })
     creature_bridge.register_on_show(function(id, name, pos) end)
     creature_bridge.register_on_say(function(id, name, text) end)
+
+## News in your chat
+
+In Settings, paste a Discord or Slack webhook address to get your characters' news there. Only those two services are
+accepted. This needs a game server; the desktop app's local mode does not post.

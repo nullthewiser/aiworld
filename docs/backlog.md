@@ -108,8 +108,8 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | --- | --- |
 | Event library: CloudEvents; in-memory, Redis-compatible (Valkey) and RabbitMQ transports | open |
 | Cache abstraction: memory, database, Redis (keyv) | open |
-| Notifications: web push, desktop, mobile (local and push) | open |
-| Connectors, off by default, user-configurable: webhooks out (signed, SSRF-guarded) and in, Slack, email, Discord | open |
+| Notifications: web push, desktop, mobile (local and push) | partial: device notifications while the game is open; push when closed is open |
+| Connectors, off by default, user-configurable: webhooks out (signed, SSRF-guarded) and in, Slack, email, Discord | partial: a player’s own Discord or Slack webhook on `ai/0.2`; others open |
 | Social: X, Facebook, Instagram, WhatsApp through official APIs (need app keys and platform approval) | open |
 
 ## Quality and testing
@@ -235,9 +235,9 @@ reporting, licensing for audio and video, and safety rules for contact between s
 | Item | State |
 | --- | --- |
 | Players and AIs in your area (coarse region, opt in only); join or start a community; move closer to others | open |
-| Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | open |
+| Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | partial: walk, run, bus and taxi with fares on `ai/0.2`; boat, plane, scenic rides and moving open |
 | Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | open |
-| Asking owners, other AIs or strangers for things, shaped by how shy the character is; opportunities | open |
+| Asking owners, other AIs or strangers for things, shaped by how shy the character is; opportunities | partial: characters ask their guardian, shy ones only hint; asking others open |
 | Earning real money | open; needs legal advice first (payments, tax, age, gambling rules) |
 | Fines, losses from neglect, crimes, jail sentences; live through them or fast forward | open |
 
