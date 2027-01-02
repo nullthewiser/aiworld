@@ -3,6 +3,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem } from '@ionic/vue';
+import { useShare } from '@vueuse/core';
 import { lessons, type Happening, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { act, store } from './store';
@@ -25,6 +26,9 @@ async function copyScene() {
   await navigator.clipboard.writeText(props.pet.scene ?? '');
   copied.value = true;
 }
+// The device's own share sheet, where it has one.
+const { share, isSupported: canShare } = useShare();
+const shareScene = () => share({ text: props.pet.scene ?? '' });
 const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
 
 // East of Greenwich is ahead; the browser counts the other way round.
@@ -74,6 +78,7 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
     <h4>{{ t('growth.moment') }}</h4>
     <p>{{ pet.scene }}</p>
     <ion-button fill="outline" @click="copyScene">{{ t(copied ? 'growth.copied' : 'growth.copy') }}</ion-button>
+    <ion-button v-if="canShare" fill="outline" @click="shareScene">{{ t('growth.share') }}</ion-button>
   </template>
   <table v-if="history.length > 1">
     <caption>{{ t('growth.history') }}</caption>

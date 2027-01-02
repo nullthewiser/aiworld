@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**47% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**48% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 106 |
+| Ready to build now | 104 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -37,7 +37,7 @@ step-by-step guides in [setup](setup/index.md).
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
 | Work and trade | 17 | 0 | 13 | 57% |
-| Later: scenes, creators and connection | 4 | 0 | 7 | 36% |
+| Later: scenes, creators and connection | 5 | 1 | 5 | 50% |
 | Later: travel, places and communities | 6 | 1 | 2 | 72% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 1 | 0 | 9 | 10% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 167 | 14 | 187 | 47% |
+| Whole backlog | 168 | 15 | 185 | 48% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -384,12 +384,12 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Item | State |
 | --- | --- |
 | Mood animations and shadows | source done |
-| Faces | open, ready |
+| Faces | source done: anyone without a model has eyes and a mouth that follow their mood |
 | Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
 | Alerts, updates and sharing of those scenes for owners and their network | open |
 | AI video journal and diary: the character may choose to take part; subscriptions | open |
 | Linking between players with roles | source done |
-| Live sharing | open, ready |
+| Live sharing | partial: a moment can be shared through the device’s share sheet; nothing is streamed live |
 | Donations and creator earnings | open, needs you: payments and legal |
 | Screened messages between players | source done |
 | Calls | open, needs you: a voice service |
