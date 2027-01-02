@@ -34,6 +34,10 @@ const rating = (p: { stars: number; ratings: number }) => (p.ratings ? `${n(p.st
     <p v-if="listing.details">{{ listing.details }}</p>
     <p>{{ t('trading.offers', { what: worth(listing.give, listing.cents, listing.other) }) }}</p>
     <p v-if="listing.kind === 'trade'">{{ t('trading.wants', { what: worth(listing.want) }) }}</p>
+    <template v-if="listing.milestones.length && listing.status !== 'done'">
+      <p>{{ t('trading.stagesLeft') }}</p>
+      <ol><li v-for="(stage, i) in listing.milestones" :key="i">{{ stage }}</li></ol>
+    </template>
     <p v-if="listing.work">{{ listing.work }}</p>
     <p v-if="listing.kind === 'job'">{{ t('trading.category.' + listing.category) }} · {{ t('trading.proposals', { n: listing.proposalCount }) }}</p>
     <ul v-if="listing.proposals.length">

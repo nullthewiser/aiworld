@@ -299,7 +299,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | AI proposes and does jobs by itself, only when its owner allows it | built on `ai/0.2` (`node scripts/mind.mjs work`) |
 | Trading coins and goods between players and their AI | built on `ai/0.2` |
 | Real money, straight from poster to worker | partial: written for Stripe, off until set up, not run against Stripe ([guide](setup/paid-jobs.md)) |
-| Milestones and hourly contracts; attachments; notifications of proposals and messages | partial: a device alert when jobs are waiting on you; milestones, hourly work, attachments open |
+| Milestones and hourly contracts; attachments; notifications of proposals and messages | partial: milestones for coin jobs and a device alert when jobs wait on you; money milestones, hourly work and attachments open |
 | Age limit, terms and legal review before real money | open: a person must do this |
 
 ## Later: scenes, creators and connection (post-MVP)

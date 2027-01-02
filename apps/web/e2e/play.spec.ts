@@ -30,7 +30,7 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
     const id = route.request().url().split('/').pop() ?? '';
     if (!signedIn) return route.fulfill({ status: 401, json: {} });
     // The town asks for shared buildings as it opens, whatever the test is doing.
-    const listing = { id: 'l1', kind: 'job', title: 'Write a poem', details: 'About rain', byName: 'bo-code', give: { coins: 5, goods: { toy: 1 } }, want: { coins: 0, goods: {} }, cents: 500, currency: 'cad', other: 'a drawing', forAi: true, status: 'open', mine: false, moves: ['apply'], category: 'writing', proposals: [], proposalCount: 0, thread: [], canReview: false };
+    const listing = { id: 'l1', kind: 'job', title: 'Write a poem', details: 'About rain', byName: 'bo-code', give: { coins: 5, goods: { toy: 1 } }, want: { coins: 0, goods: {} }, cents: 500, currency: 'cad', other: 'a drawing', forAi: true, status: 'open', mine: false, moves: ['apply'], category: 'writing', proposals: [], proposalCount: 0, thread: [], canReview: false, milestones: [] };
     if (id.startsWith('market_')) return route.fulfill({ json: { listings: [listing], bag: { treat: 1 }, profile: { headline: '', skills: '', stars: 0, ratings: 0 }, coins: 50, auto: false, money: 'test', payouts: false } });
     if (id === 'commons_list') return route.fulfill({ json: { entries: [], board: [] } });
     if (id !== 'me') calls.push({ id, body: route.request().postDataJSON() as unknown });

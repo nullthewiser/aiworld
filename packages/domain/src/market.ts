@@ -20,6 +20,8 @@ export interface Listing {
   other: string;
   forAi: boolean; status: ListingStatus;
   category: string;
+  /** Stages still to be accepted, each paying an equal share of the coins held. Empty for a single piece of work. */
+  milestones: string[];
   /** Offers to do the job; the poster picks one. */
   proposals: Proposal[];
   /** Talk between the poster and the one they hired. */
@@ -82,7 +84,19 @@ function money(cents: unknown, currency: unknown): { cents: number; currency: st
   return { cents: whole(cents, rules.money.leastCents, rules.money.mostCents, 'amount in cents'), currency: name };
 }
 
-function offer(given: Record<string, unknown>): Pick<Listing, 'kind' | 'title' | 'details' | 'give' | 'want' | 'cents' | 'currency' | 'other' | 'forAi' | 'category'> {
+function stages(given: unknown, paysMoney: boolean): string[] {
+  const list = Array.isArray(given) ? given : [];
+  if (list.length > rules.milestonesMost) throw new RuleError(`at most ${rules.milestonesMost} milestones`);
+  if (list.length && paysMoney) throw new RuleError('a job paying real money cannot have milestones yet');
+  return list.map((title) => words(title, rules.titleMost, 'milestone', true));
+}
+
+function checkWorth(made: Pick<Listing, 'kind' | 'give' | 'want' | 'cents' | 'other'>): void {
+  if (empty(made.give) && !made.cents && !made.other) throw new RuleError('offer something');
+  if (made.kind === 'trade' && empty(made.want)) throw new RuleError('say what you want in return');
+}
+
+function offer(given: Record<string, unknown>): Pick<Listing, 'kind' | 'title' | 'details' | 'give' | 'want' | 'cents' | 'currency' | 'other' | 'forAi' | 'category' | 'milestones'> {
   const kind: Listing['kind'] = given.kind === 'trade' ? 'trade' : 'job';
   const made = {
     kind: kind,
@@ -95,9 +109,9 @@ function offer(given: Record<string, unknown>): Pick<Listing, 'kind' | 'title' |
     forAi: given.forAi === true,
     category: rules.categories.includes(String(given.category)) ? String(given.category) : 'other',
   };
-  if (empty(made.give) && !made.cents && !made.other) throw new RuleError('offer something');
-  if (kind === 'trade' && empty(made.want)) throw new RuleError('say what you want in return');
-  return made;
+  const milestones = stages(kind === 'job' ? given.milestones : [], made.cents > 0);
+  checkWorth(made);
+  return { ...made, milestones };
 }
 
 const finished = (l: Listing) => l.status === 'done' || l.status === 'cancelled';
@@ -124,6 +138,15 @@ const release = (l: Listing): Transfer[] => {
   l.status = 'done';
   return [gets(must(l.worker).userId, l.give)];
 };
+// What is still held shrinks with each stage, so cancelling or a dispute only ever touches the rest.
+function releaseStage(l: Listing): Transfer[] {
+  const share = Math.floor(l.give.coins / l.milestones.length);
+  l.give = { ...l.give, coins: l.give.coins - share };
+  l.milestones = l.milestones.slice(1);
+  l.status = 'claimed';
+  delete l.work;
+  return [gets(must(l.worker).userId, { coins: share, goods: {} })];
+}
 const refund = (l: Listing): Transfer[] => {
   l.status = 'cancelled';
   return [gets(l.by, l.give)];
@@ -165,6 +188,7 @@ const steps: Record<string, Step> = {
   drop: { by: 'worker', from: ['claimed'], run: reopen },
   decline: { by: 'poster', from: ['claimed', 'submitted'], run: reopen },
   accept: { by: 'poster', from: ['submitted'], run: (l) => {
+    if (l.milestones.length > 1) return releaseStage(l);
     if (!l.cents) return release(l);
     l.status = 'payment';
     return [];

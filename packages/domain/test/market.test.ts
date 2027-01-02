@@ -86,3 +86,21 @@ describe('hiring and reviews', () => {
     assert.deepEqual(step(disputed, { id: 's', name: 'sam', staff: true }, 'award').moved, [{ userId: 'b', coins: 10, goods: {} }]);
   });
 });
+
+describe('milestones', () => {
+  it('pay a share for each accepted stage, and the rest with the last', () => {
+    let listings = hired(posted({ ...job, milestones: ['Draft', 'Final', 'Polish'] }));
+    const paid: number[] = [];
+    for (let stage = 0; stage < 3; stage++) {
+      listings = step(listings, bo, 'submit', { work: 'Here.' }).listings;
+      const accepted = step(listings, ann, 'accept');
+      listings = accepted.listings;
+      paid.push(accepted.moved[0]?.coins ?? 0);
+    }
+    assert.deepEqual(paid, [3, 3, 4]);
+    assert.equal(listings[0]?.status, 'done');
+  });
+  it('are not offered for real money', () => {
+    assert.throws(() => posted({ ...job, cents: 500, currency: 'cad', milestones: ['a'] }), /milestones/);
+  });
+});

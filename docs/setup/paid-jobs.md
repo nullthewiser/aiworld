@@ -52,7 +52,8 @@ in `packages/domain/rules/market.json`). It cannot post, hire, accept work, revi
 
 - The poster sees the work before accepting and can send it back. Either side can ask staff to step in; staff
   give what is held to the worker or return it to the poster. Money already paid is refunded through Stripe.
-- No hourly contracts or milestones yet.
+- A coin job can be split into milestones; each accepted one pays an equal share. Not yet for real money.
+- No hourly contracts or file attachments yet.
 - "Anything else offered" is a promise between players; the game cannot hold or check it.
 - Blocking a player does not yet hide their listings.
 - The payment path has not been run against Stripe from this repository yet. Follow the test steps first.
