@@ -1,0 +1,19 @@
+{
+  "files": [
+    ".claude/skills/api/SKILL.md"
+  ],
+  "cases": [
+    {
+      "task": "You add a server call. Can an API key use it without any other change?",
+      "expect": [
+        "permission"
+      ]
+    },
+    {
+      "task": "Should a key with the jobs permission be able to accept and pay for work?",
+      "expect": [
+        "never"
+      ]
+    }
+  ]
+}

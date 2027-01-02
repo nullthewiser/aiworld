@@ -9,11 +9,13 @@ export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choic
 export interface Move {
   by: 'anyone' | 'other' | 'owner' | 'staff' | 'target' | 'claimer';
   from: string[]; to?: string; title: string[]; once?: boolean; group?: string; clears?: string; takes?: string;
+  /** Coins the game gives when this move is made: to whom, how many (a field of the entry) and the most. */
+  pays?: { to: 'owner' | 'claimer'; field: string; most: number };
   passes?: { count: number; to: string; against?: string }; agree?: { count: number; to: string };
 }
 export interface Collection {
   title: string[]; create: 'anyone' | 'staff'; start: string; visible: 'all' | 'approved' | 'own' | 'shared' | 'parties';
-  perDay: number; private?: boolean; fields: Field[]; moves: Record<string, Move>;
+  perDay: number; private?: boolean; /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
   board?: { amount: string; show: string; status: string; badges?: { name: string; from: number }[] };
 }
 export interface Entry {
@@ -47,6 +49,18 @@ function read(value: unknown, field: Field, actor: Actor): string | number {
   const [min, max] = [field.min ?? 0, must(field.max)];
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${must(field.title[0])} must be from ${min} to ${max}`);
   return value;
+}
+
+export const costOf = (rule: Collection, given: Record<string, unknown>): number =>
+  (rule.costs ? rule.costs.coins[String(given[rule.costs.field])] ?? 0 : 0);
+
+export function payout(entries: Entry[], rule: Collection, { id, name }: { id: string; name: string }): { userId: string; coins: number }[] {
+  const pays = rule.moves[name]?.pays;
+  const entry = entries.find((e) => e.id === id);
+  if (!pays || !entry) return [];
+  const coins = Math.min(pays.most, Number(entry.fields[pays.field]) || 0);
+  const to = pays.to === 'owner' ? [entry.by] : entry.joined.claim ?? [];
+  return coins ? to.map((userId) => ({ userId, coins })) : [];
 }
 
 export function add(entries: Entry[], rule: Collection, actor: Actor, given: Record<string, unknown>, { id, now }: { id: string; now: number }): Entry[] {

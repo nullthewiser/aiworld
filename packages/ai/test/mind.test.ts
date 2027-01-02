@@ -25,6 +25,14 @@ function setup(seen: Partial<Observation> = {}, reply: () => Promise<Answer | nu
   return { subject, slept, acted, prompts, saved: () => saved, clock };
 }
 
+describe('places they know', () => {
+  const seen = { name: 'Bo', species: 'otter', stage: 'adult', needs: { food: 50, energy: 50, joy: 50 }, busyUntil: 0, retired: false };
+  it('are mentioned only once they have become familiar', () => {
+    assert.match(prompt({ ...seen, familiar: { pond: 2, dam: 0 } }, []), /know these places well and do better there: pond\./);
+    assert.doesNotMatch(prompt({ ...seen, familiar: { dam: 0 } }, []), /know these places/);
+  });
+});
+
 describe('a mind', () => {
   it('lets the model choose, waits as long as the action takes, and remembers it', async () => {
     const s = setup();

@@ -10,7 +10,7 @@ export interface Limit { doing: Doing; awareness: string; by: string }
 export interface Voice { pitch: number; rate: number }
 export interface Life {
   allowanceDay?: number; dailySpend?: number; spent?: { day: number; coins: number };
-  routines?: Routine[]; limits?: Limit[]; voice?: Voice; preferredName?: string; pronouns?: string;
+  routines?: Routine[]; limits?: Limit[]; voice?: Voice; preferredName?: string; pronouns?: string; partners?: string;
   jobs?: Record<string, { times: number; earned: number }>;
 }
 export const lifeRules = rules;
@@ -93,6 +93,7 @@ const changes: Record<string, Change> = {
   ability: (pet, value, _, now) => { useAbility(pet, value, now); },
   preferredName: (pet, value) => { life(pet).preferredName = short(value); },
   pronouns: (pet, value) => { life(pet).pronouns = short(value); },
+  partners: (pet, value) => { life(pet).partners = short(value); },
   // Quicker for a fare, but never instant: half of what is left of the journey.
   hurry: (pet, _, __, now) => {
     const { activity, busyUntil = 0 } = pet;

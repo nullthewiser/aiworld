@@ -16,9 +16,11 @@ const view = ref<MarketView>();
 const pet = computed(() => store.me?.pets[0]);
 const category = ref('');
 const search = ref('');
-const categories = computed(() => [{ value: '', text: t('trading.all') }, ...marketRules.categories.map((value) => ({ value, text: t('trading.category.' + value) }))]);
+// Staff also get the disputes as their own short list.
+const queue = computed(() => (store.me?.role === 'player' ? [] : [{ value: 'disputes', text: t('trading.queue') }]));
+const categories = computed(() => [{ value: '', text: t('trading.all') }, ...queue.value, ...marketRules.categories.map((value) => ({ value, text: t('trading.category.' + value) }))]);
 const found = computed(() => (view.value?.listings ?? []).filter((l) =>
-  (!category.value || l.category === category.value) && `${l.title} ${l.details}`.toLowerCase().includes(search.value.toLowerCase())));
+  (category.value === 'disputes' ? l.disputed === true : !category.value || l.category === category.value) && `${l.title} ${l.details}`.toLowerCase().includes(search.value.toLowerCase())));
 
 async function run(work: () => Promise<MarketView>): Promise<void> {
   store.status = '';
@@ -26,6 +28,16 @@ async function run(work: () => Promise<MarketView>): Promise<void> {
     view.value = await work();
     if (view.value.url) globalThis.open(view.value.url, '_blank', 'noopener');
     await refresh();
+  } catch (e) {
+    explain(e);
+  }
+}
+// An appeal goes to the staff's appeals list, naming the listing.
+async function appeal(listing: { id: string; title: string }): Promise<void> {
+  store.status = '';
+  try {
+    await call('commons_do', { collection: 'appeals', move: 'add', fields: { body: `${listing.title} (${listing.id})` } });
+    store.status = t('done');
   } catch (e) {
     explain(e);
   }
@@ -51,6 +63,6 @@ onMounted(() => run(() => call('market_list', {})));
     <ChoiceSelect v-model="category" :label="t('trading.categoryTitle')" :options="categories" />
     <ion-item><ion-input v-model="search" :label="t('trading.search')" /></ion-item>
     <p v-if="!found.length">{{ t('trading.none') }}</p>
-    <ListingCard v-for="listing in found" :key="listing.id" :listing="listing" :pet="pet" @move="(move, more) => act(move, { id: listing.id, ...more })" />
+    <ListingCard v-for="listing in found" :key="listing.id" :listing="listing" :pet="pet" @move="(move, more) => (move === 'appeal' ? appeal(listing) : act(move, { id: listing.id, ...more }))" />
   </template>
 </template>

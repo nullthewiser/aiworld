@@ -10,10 +10,12 @@
   "dependencies": {
     "@casl/ability": "7.1.4",
     "json-logic-js": "^2.0.5",
-    "simplex-noise": "^4.0.3",
-    "pure-rand": "^8.4.2"
+    "pure-rand": "^8.4.2",
+    "simplex-noise": "^4.0.3"
   },
   "devDependencies": {
-    "ajv": "^8.21.0"
+    "ajv": "^8.21.0",
+    "fast-check": "^5.0.1",
+    "tinybench": "^6.2.6"
   }
 }

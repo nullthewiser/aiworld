@@ -86,6 +86,7 @@ export function setPace(pet: Pet, userId: string, wanted: Partial<Record<keyof P
     thoughtsPerHour: within(wanted.thoughtsPerHour, 0, mind.maxThoughtsPerHour, 'thoughts an hour'),
     memoryBytes: within(wanted.memoryBytes, mind.limits.minMemoryBytes, mind.memoryBytes, 'memory'),
     notes: withoutSecrets(notes),
+    ...(wanted.thoughtsPerDay === undefined ? {} : { thoughtsPerDay: within(wanted.thoughtsPerDay, 0, mind.maxThoughtsPerHour * 24, 'thoughts a day') }),
   };
   return pet.pace;
 }
@@ -95,6 +96,9 @@ export interface Used { inputTokens?: unknown; outputTokens?: unknown }
 
 const count = (value: unknown): number =>
   typeof value === 'number' && value > 0 && value <= mind.limits.reportedTokens ? Math.round(value) : 0;
+
+export const spentForToday = (pace: Pace | undefined, loop: LoopDay[] | undefined, now: number): boolean =>
+  pace?.thoughtsPerDay !== undefined && (loop?.find((d) => d.day === dayOf(now))?.thoughts ?? 0) >= pace.thoughtsPerDay;
 
 export function tally(pet: Pet, used: Used | undefined, now: number): void {
   const today = dayOf(now);

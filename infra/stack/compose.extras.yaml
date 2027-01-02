@@ -12,6 +12,14 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+  # Stands in for Stripe's API, offline. Set STRIPE_API_URL=http://stripe-mock:12111/v1/ with a test key.
+  stripe-mock:
+    image: stripe/stripe-mock:latest
+    profiles: [payments]
+    ports: ["127.0.0.1:12111:12111"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
   # A secrets vault. Development mode keeps nothing after a restart. https://openbao.org/docs
   openbao:
     image: openbao/openbao:latest

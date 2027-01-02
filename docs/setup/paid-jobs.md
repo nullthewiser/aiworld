@@ -28,6 +28,28 @@ The poster pays on the payment provider's own page, straight into the worker's o
 6. As the poster: post a job with real money offered, then hire from the proposals. When the work is handed in, press **Accept**, **Pay**,
    use [Stripe's test card](https://docs.stripe.com/testing), then **I have paid**.
 
+## Test on your own machine
+
+1. Offline, nothing to sign up for: `docker compose -f infra/stack/compose.yaml -f infra/stack/compose.extras.yaml
+   --profile payments up`, then give the server `STRIPE_API_URL=http://stripe-mock:12111/v1/`, any test key and
+   `MARKET_RETURN_URL`. [stripe-mock](https://github.com/stripe/stripe-mock) checks the shape of requests but
+   remembers nothing, so a payment never shows as paid.
+2. The whole flow: a [Stripe sandbox](https://docs.stripe.com/sandboxes) with its test key, as above. The
+   [Stripe CLI](https://docs.stripe.com/cli) can create one.
+
+`STRIPE_API_URL` is ignored with a live key.
+
+## Payment providers
+
+The market talks to one interface (`apps/backend/src/payments.ts`). `PAYMENT_PROVIDER` picks the adapter; only
+`stripe` exists today. PayPal and Alipay are in the [backlog](../backlog.md).
+
+| Provider | Test place | What a person must get |
+| --- | --- | --- |
+| Stripe | [Sandboxes](https://docs.stripe.com/sandboxes) and the [Stripe CLI](https://docs.stripe.com/cli) | An account; platform review before live use |
+| PayPal | [Developer sandbox](https://developer.paypal.com/docs/multiparty/) | A developer account; platform approval before live use |
+| Alipay | Through [Stripe](https://docs.stripe.com/payments/alipay), or [Alipay's own sandbox](https://global.alipay.com/docs/ac/common/sandbox) | Stripe's agreement for direct charges on the accounts we create, or an Alipay merchant account |
+
 ## Before real money (a person must do these)
 
 - [ ] Get legal advice for the places you serve: marketplace rules, consumer protection, tax reporting, and

@@ -120,7 +120,8 @@ describe('what stopping costs and caps', () => {
 });
 
 describe('loop settings', () => {
-  const chosen = { thoughtsPerHour: 6, memoryBytes: 8192, notes: 'Likes rain. Key sk-abc123def456' };
+  assert.equal(setPace(pet(), 'ann', { thoughtsPerHour: 1, memoryBytes: 8192, notes: '', thoughtsPerDay: 5 }).thoughtsPerDay, 5);
+    const chosen = { thoughtsPerHour: 6, memoryBytes: 8192, notes: 'Likes rain. Key sk-abc123def456' };
 
   it('are set by a guardian, and never keep a pasted key', () => {
     const p = pet();

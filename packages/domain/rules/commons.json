@@ -80,6 +80,22 @@
         "Idée",
         "Idea"
        ]
+      },
+      {
+       "value": "story",
+       "title": [
+        "Story or book",
+        "Histoire ou livre",
+        "Cuento o libro"
+       ]
+      },
+      {
+       "value": "poem",
+       "title": [
+        "Poem",
+        "Poème",
+        "Poema"
+       ]
       }
      ]
     },
@@ -267,6 +283,30 @@
         "Accueil",
         "Dar la bienvenida"
        ]
+      },
+      {
+       "value": "promotion",
+       "title": [
+        "Spreading the word",
+        "Faire connaître",
+        "Dar a conocer"
+       ]
+      },
+      {
+       "value": "volunteering",
+       "title": [
+        "Volunteering",
+        "Bénévolat",
+        "Voluntariado"
+       ]
+      },
+      {
+       "value": "developing",
+       "title": [
+        "Building in the world",
+        "Construire dans le monde",
+        "Construir en el mundo"
+       ]
       }
      ]
     },
@@ -317,7 +357,12 @@
       "Approve",
       "Approuver",
       "Aprobar"
-     ]
+     ],
+     "pays": {
+      "to": "claimer",
+      "field": "pay",
+      "most": 100
+     }
     },
     "reopen": {
      "by": "staff",
@@ -507,7 +552,12 @@
       "Verify",
       "Vérifier",
       "Verificar"
-     ]
+     ],
+     "pays": {
+      "to": "owner",
+      "field": "amount",
+      "most": 50
+     }
     },
     "refuse": {
      "by": "staff",
@@ -876,6 +926,15 @@
       "Retirer",
       "Quitar"
      ]
+    }
+   },
+   "costs": {
+    "field": "what",
+    "coins": {
+     "flag": 5,
+     "grove": 15,
+     "fountain": 40,
+     "house": 60
     }
    }
   },

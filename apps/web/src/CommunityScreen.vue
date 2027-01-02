@@ -16,6 +16,11 @@ const which = ref('library');
 const rule = computed(() => collection(which.value));
 const options = computed(() => Object.entries(collections).map(([value, c]) => ({ value, text: word(c.title) })));
 const fields = computed(() => (rule.value.create === 'staff' && store.me?.role === 'player' ? [] : rule.value.fields));
+const prices = computed(() => {
+  const { costs, fields: all } = rule.value;
+  const choices = all.find((f) => f.name === costs?.field)?.choices ?? [];
+  return choices.map((c) => `${word(c.title)} ${costs?.coins[c.value] ?? 0}`).join(', ');
+});
 const form = ref<Record<string, string>>({});
 const search = ref('');
 const answer = ref('');
@@ -62,6 +67,7 @@ watch(which, () => {
       <ion-item v-else-if="f.type === 'long'"><ion-textarea v-model="form[f.name]" :label="word(f.title)" label-placement="stacked" :maxlength="f.max" auto-grow /></ion-item>
       <ion-item v-else><ion-input v-model="form[f.name]" :type="f.type === 'number' ? 'number' : 'text'" :label="word(f.title)" label-placement="stacked" /></ion-item>
     </template>
+    <p v-if="prices">{{ t('commons.costs', { prices }) }}</p>
     <ion-button type="submit">{{ t('commons.add') }}</ion-button>
   </form>
   <ion-item><ion-input v-model="search" :label="t('commons.search')" @ion-change="load" /></ion-item>

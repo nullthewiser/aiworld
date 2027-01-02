@@ -58,6 +58,7 @@ const rating = (p: { stars: number; ratings: number }) => (p.ratings ? `${n(p.st
     </template>
     <ion-item v-if="listing.moves.includes('submit')"><ion-textarea v-model="work" :label="t('trading.work')" label-placement="stacked" auto-grow /></ion-item>
     <ion-button v-for="name in plain" :key="name" fill="outline" @click="go(name)">{{ t('trading.move.' + name) }}</ion-button>
+    <ion-button v-if="listing.canAppeal" fill="outline" @click="emit('move', 'appeal')">{{ t('trading.move.appeal') }}</ion-button>
     <template v-if="listing.canReview">
       <span>{{ t('trading.review') }}</span>
       <ion-button v-for="stars in 5" :key="stars" fill="clear" @click="emit('move', 'review', { stars })">{{ stars }} ★</ion-button>
