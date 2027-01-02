@@ -11,11 +11,9 @@ What is not done yet. Finished work is not listed here.
 
 Claim work on the branch `ai/coordination`. How branches work is in `AGENTS.md`.
 
-### Claimed 2027-01-01: client performance (session C, asked for by the owner)
-| Work | Branch |
-| --- | --- |
-| 0.1 town fixes (speed by screen refresh rate, sharpness, idle drawing, resize, cleanup) and the performance docs | `fix/town-performance`, pull request into `release/0.1` for session A to take |
-| 0.2 benchmarking, profiling, diagnostics and the same fixes | `ai/0.2-performance`, off `ai/0.2`, for session B to merge |
+### Client performance (session C): done, claim released 2027-01-02
+0.1 town fixes are merged into `release/0.1` (#30) and `develop` (#35). Benchmarking, diagnostics and the same fixes are
+merged into `ai/0.2`; session B owns them from here.
 
 ## 0.1: what is left
 The MVP features are built. What remains is release work, ticked off in the
