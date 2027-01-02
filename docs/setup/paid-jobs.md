@@ -28,6 +28,17 @@ The poster pays on the payment provider's own page, straight into the worker's o
 6. As the poster: post a job with real money offered, then hire from the proposals. When the work is handed in, press **Accept**, **Pay**,
    use [Stripe's test card](https://docs.stripe.com/testing), then **I have paid**.
 
+## Payment providers
+
+The market talks to one interface (`apps/backend/src/payments.ts`). `PAYMENT_PROVIDER` picks the adapter; only
+`stripe` exists today. PayPal and Alipay are in the [backlog](../backlog.md).
+
+| Provider | Test place | What a person must get |
+| --- | --- | --- |
+| Stripe | [Sandboxes](https://docs.stripe.com/sandboxes) and the [Stripe CLI](https://docs.stripe.com/cli) | An account; platform review before live use |
+| PayPal | [Developer sandbox](https://developer.paypal.com/docs/multiparty/) | A developer account; platform approval before live use |
+| Alipay | Through [Stripe](https://docs.stripe.com/payments/alipay), or [Alipay's own sandbox](https://global.alipay.com/docs/ac/common/sandbox) | Stripe's agreement for direct charges on the accounts we create, or an Alipay merchant account |
+
 ## Before real money (a person must do these)
 
 - [ ] Get legal advice for the places you serve: marketplace rules, consumer protection, tax reporting, and
