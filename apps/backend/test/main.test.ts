@@ -37,6 +37,15 @@ describe('game module', () => {
       try { run(ctx, quiet, server, '{}'); } catch (e) { assert.ok(!(e instanceof TypeError), `${name}: ${String(e)}`); }
     }
   });
+  it('logs the request id the gateway passed on', () => {
+    const { server, rpcs } = start();
+    const seen: unknown[] = [];
+    const logger = { withFields: (fields: Record<string, string>) => { seen.push(fields.correlationId); return quiet.withFields(); } };
+    const ctx = { userId: server.player('ann'), username: 'ann', env: {} };
+    rpcs.get('me')?.({ ...ctx, headers: { 'x-correlation-id': ['req-7'] } }, logger, server, '');
+    rpcs.get('me')?.(ctx, logger, server, '');
+    assert.deepEqual(seen, ['req-7', '']);
+  });
   it('keeps chat off and greets new accounts', () => {
     const { server, hooks } = start();
     assert.equal(hooks.get('ChannelJoin')?.(), undefined);

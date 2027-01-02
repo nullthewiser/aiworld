@@ -20,6 +20,7 @@ public sealed class BffTests
         Assert.Equal("no-store", first.Headers.CacheControl!.ToString());
         Assert.Equal(["access-1"], host.Nakama.SignIns);
         Assert.Equal("Bearer session-1", host.Nakama.Calls[1].Authorization);
+        Assert.Equal(first.Headers.GetValues("X-Correlation-ID").Single(), host.Nakama.Correlations[0]);
     }
 
     [Fact]

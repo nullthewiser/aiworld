@@ -104,7 +104,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Cost alerts per vendor | open, needs you: a hosting account |
 | Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | partial: the cookie now holds only a key and the tokens stay in the gateway; sign-in bursts not load tested |
 | Levels and per-call server logs | source done |
-| Tenant and correlation ids on every line | partial: correlation ids through the gateway and identity service; game server lines and tenants open |
+| Tenant and correlation ids on every line | partial: one correlation id through the gateway, identity service and game server lines; tenants open (there is one tenant so far) |
 | Central log collection and AI traffic through our proxy | open, needs Docker |
 | Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | open |
 | PostHog and ClickHouse analytics | open |

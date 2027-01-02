@@ -9,11 +9,14 @@ export interface Host { ctx: nkruntime.Context; logger: nkruntime.Logger; nk: nk
 // A key made before permissions could be chosen may only look. A person signed in needs none.
 const scopesOf = (ctx: nkruntime.Context): string[] => (ctx.vars?.via === 'key' ? (ctx.vars.may ?? 'look').split(' ') : []);
 
+// The gateway passes its request id along, so one request can be followed through every service.
+const requestId = (ctx: nkruntime.Context): string => ctx.headers?.['x-correlation-id']?.[0] ?? '';
+
 export function handle(name: string, { ctx, logger, nk }: Host, payload: string, op: (call: Call, req: object) => unknown): string {
   if (!ctx.userId) throw Error('sign in first');
   // Ids only: names and payloads can hold personal data.
   const programmatic = ctx.vars?.via === 'key';
-  const log = logger.withFields({ rpc: name, userId: ctx.userId, programmatic: String(programmatic) });
+  const log = logger.withFields({ rpc: name, userId: ctx.userId, programmatic: String(programmatic), correlationId: requestId(ctx) });
   const started = Date.now();
   try {
     const req = (payload ? JSON.parse(payload) : {}) as object;

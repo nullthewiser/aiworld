@@ -77,7 +77,9 @@ static partial class Endpoints
         try
         {
             var session = await upstream.Sessions.TokenAsync(accessToken, upstream.Nakama, upstream.ServerKey, deadline, http.RequestAborted);
-            var response = await upstream.Nakama.RpcFuncAsync(rpc, new Metadata { { "authorization", "Bearer " + session } }, deadline, http.RequestAborted);
+            // The game server puts the same request id on its own log lines.
+            var headers = new Metadata { { "authorization", "Bearer " + session }, { Correlation.Header, http.Request.Headers[Correlation.Header].ToString() } };
+            var response = await upstream.Nakama.RpcFuncAsync(rpc, headers, deadline, http.RequestAborted);
             return (StatusCode.OK, response.Payload);
         }
         catch (RpcException e)

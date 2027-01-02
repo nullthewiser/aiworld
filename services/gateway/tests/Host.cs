@@ -19,6 +19,7 @@ sealed class FakeNakama : NakamaApi.NakamaClient
 {
     public List<string> SignIns { get; } = [];
     public List<(Rpc Rpc, string Authorization)> Calls { get; } = [];
+    public List<string> Correlations { get; } = [];
     public StatusCode? SignInFails { get; set; }
     public StatusCode? CallFails { get; set; }
     /// <summary>Holds sign-ins unanswered until it is released.</summary>
@@ -35,6 +36,7 @@ sealed class FakeNakama : NakamaApi.NakamaClient
     public override AsyncUnaryCall<Rpc> RpcFuncAsync(Rpc request, Metadata? headers = null, DateTime? deadline = null, CancellationToken cancellationToken = default)
     {
         Calls.Add((request, headers!.GetValue("authorization")!));
+        Correlations.Add(headers!.GetValue("x-correlation-id")!);
         return Reply(new Rpc { Payload = "{\"ok\":true}" }, CallFails);
     }
 
