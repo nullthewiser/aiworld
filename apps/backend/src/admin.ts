@@ -49,6 +49,7 @@ export function overview(call: Call): game.Overview {
     reports: all<game.ReportView>(call, 'reports').map((r) => ({ ...r, id: r.key })),
     staff: can.can('assign', 'Staff') ? all<{ role: game.Role }>(call, 'staff').map((s) => ({ username: nameOf(call, s.key), role: s.role })) : [],
     banRequests: sanctions.filter(asked).map((s) => ({ username: nameOf(call, s.key), by: nameOf(call, s.banRequestedBy), reason: s.banReason ?? '' })),
+    ...(can.can('read', 'Player') ? { loop: everyLoop(call) } : {}),
     audit: can.can('read', 'Audit') ? all<game.AuditView>(call, 'audit').sort((a, b) => b.at - a.at) : [],
   };
 }
@@ -56,12 +57,28 @@ export function overview(call: Call): game.Overview {
 const petsOf = (call: Call, id: string) => petIdsOf(call, id).map((petId) => load(call, petId));
 
 // Counts only, never what was thought or said.
-function loopUse(call: Call, id: string): game.PlayerView['loop'] {
-  const since = game.dayOf(call.now) - 7;
-  const all = ([] as game.LoopDay[]).concat(...petsOf(call, id).map(({ pet }) => pet.loop ?? []));
-  const days = all.filter((d) => d.day > since);
+const lastWeek = (call: Call, loops: game.LoopDay[]): { thoughts: number; tokens: number } => {
+  const days = loops.filter((d) => d.day > game.dayOf(call.now) - 7);
   return { thoughts: days.reduce((sum, d) => sum + d.thoughts, 0), tokens: days.reduce((sum, d) => sum + d.inputTokens + d.outputTokens, 0) };
+};
+
+// Every character belongs to the system user, so one walk through them covers all players.
+function everyLoop(call: Call): game.Overview['loop'] {
+  let loops: game.LoopDay[] = [];
+  let characters = 0;
+  let cursor: string | undefined;
+  do {
+    const page = call.nk.storageList(SYSTEM, 'pets', 100, cursor);
+    const found = (page.objects ?? []).map((o) => (o.value as unknown as game.Pet).loop ?? []);
+    characters += found.filter((days) => days.some((d) => d.day > game.dayOf(call.now) - 7)).length;
+    loops = loops.concat(...found);
+    cursor = page.cursor;
+  } while (cursor);
+  return { characters, ...lastWeek(call, loops) };
 }
+
+const loopUse = (call: Call, id: string): game.PlayerView['loop'] =>
+  lastWeek(call, ([] as game.LoopDay[]).concat(...petsOf(call, id).map(({ pet }) => pet.loop ?? [])));
 
 function examsOf(call: Call, id: string): string[] {
   const passed = ([] as string[]).concat(...petsOf(call, id).map(({ pet }) => pet.life?.passed ?? []));

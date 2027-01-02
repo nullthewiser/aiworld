@@ -86,6 +86,22 @@ describe('hiring and reviews', () => {
   });
 });
 
+describe('jobs paid by the hour', () => {
+  const byHour = { ...job, give: { coins: 40 }, hours: 8 };
+  it('pays for the hours claimed and gives the rest back', () => {
+    const handed = step(hired(posted(byHour)), bo, 'submit', { work: 'Done.', hours: 2 }).listings;
+    assert.deepEqual(step(handed, ann, 'accept').moved, [{ userId: 'b', coins: 10, goods: {} }, { userId: 'a', coins: 30, goods: {} }]);
+  });
+  it('refuses more hours than agreed, or a claim without any', () => {
+    assert.throws(() => step(hired(posted(byHour)), bo, 'submit', { work: 'Done.', hours: 9 }), /hours worked/);
+    assert.throws(() => step(hired(posted(byHour)), bo, 'submit', { work: 'Done.' }), /hours worked/);
+  });
+  it('is paid in coins only', () => {
+    assert.throws(() => posted({ ...byHour, give: { coins: 40, goods: { toy: 1 } } }), /coins only/);
+    assert.throws(() => posted({ ...byHour, milestones: ['one'] }), /coins only/);
+  });
+});
+
 describe('milestones', () => {
   it('pay a share for each accepted stage, and the rest with the last', () => {
     let listings = hired(posted({ ...job, milestones: ['Draft', 'Final', 'Polish'] }));

@@ -154,7 +154,7 @@ export function change(call: Call, req: Req): Out {
   }
   check(call, req, name);
   const { listings, version } = market(call);
-  apply(call, game.moveListing(listings, trader(call), { id: String(req.id), name }, { petId: req.petId, work: req.work, note: req.note, applicant: req.applicant, text: req.text, now: call.now }), version);
+  apply(call, game.moveListing(listings, trader(call), { id: String(req.id), name }, { petId: req.petId, work: req.work, hours: req.hours, note: req.note, applicant: req.applicant, text: req.text, now: call.now }), version);
   return view(call);
 }
 

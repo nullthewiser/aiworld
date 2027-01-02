@@ -9,7 +9,7 @@ import EdgePanel from './EdgePanel.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 
-const { t, d } = useI18n();
+const { t, d, n } = useI18n();
 const overview = ref<Overview>();
 const announcement = ref('');
 const readOnly = ref(false);
@@ -31,6 +31,7 @@ const saveSite = async () => { if (await act('admin_site', { announcement: annou
 <template>
   <template v-if="overview">
     <StaffReports :reports="overview.reports" :may-resolve="can.can('resolve', 'Report')" @close="close" />
+    <p v-if="overview.loop">{{ t('staff.allLoops', { characters: n(overview.loop.characters), thoughts: n(overview.loop.thoughts), tokens: n(overview.loop.tokens) }) }}</p>
     <StaffPlayer v-if="can.can('read', 'Player')" />
     <template v-if="overview.banRequests.length">
       <h2>{{ t('staff.banRequests') }}</h2>

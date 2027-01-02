@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 95 |
+| Ready to build now | 94 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -36,7 +36,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 6 | 0 | 3 | 67% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 17 | 0 | 13 | 57% |
+| Work and trade | 17 | 1 | 12 | 58% |
 | Later: scenes, creators and connection | 5 | 1 | 5 | 50% |
 | Later: travel, places and communities | 6 | 1 | 2 | 72% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 0 | 4 | 43% |
 | Later: society and world rules | 5 | 1 | 2 | 69% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 17 | 1 | 15 | 53% |
+| The continuous AI loop | 18 | 0 | 15 | 55% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 5 | 0 | 7 | 42% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 173 | 19 | 176 | 50% |
+| Whole backlog | 174 | 19 | 175 | 50% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -331,7 +331,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Publish a payments service image that people outside the project can pull | open, after: owner approves a public release |
 | Direct charges with no fee in the shared package | source done |
 | A real Alipay adapter in the shared package | | open, ready |
-| Hourly contracts and attachments | open, ready |
+| Hourly contracts and attachments | partial: jobs paid by the hour in coins; attachments wait on file storage |
 | Age limit, terms and legal review before real money | open: a person must do this |
 
 ## Later: scenes, creators and connection (post-MVP)
@@ -442,7 +442,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Bench results for common local models and hardware | open, needs you: a PC with local models |
 | Loop usage shown to guardians (as the runner reports it) | built |
 | Memory shown in the desktop app | source done |
-| Loop use on the admin dashboards | partial: staff see a player’s loop use for the last week; no totals across players |
+| Loop use on the admin dashboards | source done: a player’s last week, and totals across all players |
 | Pace, memory allowance and taught notes in the app | built |
 | Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |

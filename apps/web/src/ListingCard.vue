@@ -5,10 +5,11 @@ import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
 import type { Bundle, Shown } from '@creature/domain';
 
 const props = defineProps<{ listing: Shown; pet: { id: string; name: string } | undefined }>();
-const emit = defineEmits<{ move: [name: string, more?: { work?: string; petId?: string; note?: string; applicant?: string; text?: string; stars?: number }] }>();
+const emit = defineEmits<{ move: [name: string, more?: { work?: string; hours?: number; petId?: string; note?: string; applicant?: string; text?: string; stars?: number }] }>();
 const { t, n } = useI18n();
 const work = ref('');
 const note = ref('');
+const hours = ref('');
 const said = ref('');
 // These two have their own controls.
 const plain = computed(() => props.listing.moves.filter((m) => !['apply', 'hire', 'message'].includes(m)));
@@ -22,7 +23,7 @@ function worth(bundle: Bundle, cents = 0, other = ''): string {
   ];
   return parts.join(', ') || t('trading.nothing');
 }
-const go = (name: string) => { emit('move', name, name === 'submit' ? { work: work.value } : {}); };
+const go = (name: string) => { emit('move', name, name === 'submit' ? { work: work.value, hours: Number(hours.value) } : {}); };
 const apply = (petId?: string) => { emit('move', 'apply', { note: note.value, ...(petId ? { petId } : {}) }); };
 const rating = (p: { stars: number; ratings: number }) => (p.ratings ? `${n(p.stars / p.ratings, { maximumFractionDigits: 1 })} ★ (${p.ratings})` : t('trading.noReviews'));
 </script>
@@ -33,6 +34,7 @@ const rating = (p: { stars: number; ratings: number }) => (p.ratings ? `${n(p.st
     <p>{{ listing.byName }}<template v-if="listing.poster"> ({{ rating(listing.poster) }})</template> · {{ t('trading.' + listing.kind) }} · {{ t('trading.status.' + listing.status) }}<template v-if="listing.worker"> · {{ listing.worker }}</template></p>
     <p v-if="listing.details">{{ listing.details }}</p>
     <p>{{ t('trading.offers', { what: worth(listing.give, listing.cents, listing.other) }) }}</p>
+    <p v-if="listing.hours">{{ listing.worked ? t('trading.claimedHours', { worked: listing.worked, hours: listing.hours }) : t('trading.hourly', { hours: listing.hours }) }}</p>
     <p v-if="listing.kind === 'trade'">{{ t('trading.wants', { what: worth(listing.want) }) }}</p>
     <template v-if="listing.milestones.length && listing.status !== 'done'">
       <p>{{ t('trading.stagesLeft') }}</p>
@@ -57,6 +59,7 @@ const rating = (p: { stars: number; ratings: number }) => (p.ratings ? `${n(p.st
       <ion-button fill="outline" @click="emit('move', 'message', { text: said }); said = ''">{{ t('trading.move.message') }}</ion-button>
     </template>
     <ion-item v-if="listing.moves.includes('submit')"><ion-textarea v-model="work" :label="t('trading.work')" label-placement="stacked" auto-grow /></ion-item>
+    <ion-item v-if="listing.hours && listing.moves.includes('submit')"><ion-input v-model="hours" type="number" :label="t('trading.worked')" label-placement="stacked" /></ion-item>
     <ion-button v-for="name in plain" :key="name" fill="outline" @click="go(name)">{{ t('trading.move.' + name) }}</ion-button>
     <ion-button v-if="listing.canAppeal" fill="outline" @click="emit('move', 'appeal')">{{ t('trading.move.appeal') }}</ion-button>
     <template v-if="listing.canReview">

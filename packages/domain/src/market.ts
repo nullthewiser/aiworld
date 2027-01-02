@@ -1,7 +1,6 @@
 // Jobs and trades between players and their AI. Pure: every change says what moves from whom to whom, and the
 // server applies it all at once or not at all. Real money never passes through the game.
 import rules from '../rules/market.json' with { type: 'json' };
-import type { Profile } from './profile.ts';
 import { screen } from './screen.ts';
 import { RuleError, items, must, own } from './pet.ts';
 
@@ -22,6 +21,9 @@ export interface Listing {
   category: string;
   /** Stages still to be accepted, each paying an equal share of the coins held. Empty for a single piece of work. */
   milestones: string[];
+  /** For a job paid by the hour: the most hours, the coins held being for all of them; and how many were claimed. */
+  hours?: number;
+  worked?: number;
   /** Offers to do the job; the poster picks one. */
   proposals: Proposal[];
   /** Talk between the poster and the one they hired. */
@@ -96,7 +98,15 @@ function checkWorth(made: Pick<Listing, 'kind' | 'give' | 'want' | 'cents' | 'ot
   if (made.kind === 'trade' && empty(made.want)) throw new RuleError('say what you want in return');
 }
 
-function offer(given: Record<string, unknown>): Pick<Listing, 'kind' | 'title' | 'details' | 'give' | 'want' | 'cents' | 'currency' | 'other' | 'forAi' | 'category' | 'milestones'> {
+function hourly(given: unknown, made: Pick<Listing, 'give' | 'cents' | 'milestones'>): { hours?: number } {
+  const hours = whole(given, 0, rules.hoursMost, 'hours');
+  if (!hours) return {};
+  const coinsOnly = made.give.coins > 0 && !Object.keys(made.give.goods).length && !made.cents && !made.milestones.length;
+  if (!coinsOnly) throw new RuleError('a job paid by the hour pays coins only, without milestones');
+  return { hours };
+}
+
+function offer(given: Record<string, unknown>): Pick<Listing, 'kind' | 'title' | 'details' | 'give' | 'want' | 'cents' | 'currency' | 'other' | 'forAi' | 'category' | 'milestones' | 'hours'> {
   const kind: Listing['kind'] = given.kind === 'trade' ? 'trade' : 'job';
   const made = {
     kind: kind,
@@ -111,10 +121,10 @@ function offer(given: Record<string, unknown>): Pick<Listing, 'kind' | 'title' |
   };
   const milestones = stages(kind === 'job' ? given.milestones : [], made.cents > 0);
   checkWorth(made);
-  return { ...made, milestones };
+  return { ...made, milestones, ...hourly(kind === 'job' ? given.hours : 0, { ...made, milestones }) };
 }
 
-const finished = (l: Listing) => l.status === 'done' || l.status === 'cancelled';
+export const finished = (l: Listing) => l.status === 'done' || l.status === 'cancelled';
 // The oldest finished ones make room.
 function trimmed(listings: Listing[]): Listing[] {
   let spare = listings.length - rules.kept;
@@ -132,11 +142,15 @@ export function post(listings: readonly Listing[], actor: Trader, given: Record<
 
 type Who = 'poster' | 'worker' | 'other' | 'staff' | 'party';
 interface Step { by: Who; from: ListingStatus[]; kind?: Listing['kind']; run: (l: Listing, actor: Trader, given: Given) => Transfer[] }
-export interface Given { petId?: string; work?: unknown; note?: unknown; applicant?: unknown; text?: unknown; stars?: unknown; now?: number }
+export interface Given { petId?: string; work?: unknown; hours?: unknown; note?: unknown; applicant?: unknown; text?: unknown; stars?: unknown; now?: number }
 
+// An hourly job pays for the hours claimed; the rest of what was held goes back.
 const release = (l: Listing): Transfer[] => {
   l.status = 'done';
-  return [gets(must(l.worker).userId, l.give)];
+  const worker = must(l.worker).userId;
+  if (!l.hours || !l.worked) return [gets(worker, l.give)];
+  const earned = Math.floor((l.give.coins * l.worked) / l.hours);
+  return [gets(worker, { coins: earned, goods: {} }), gets(l.by, { coins: l.give.coins - earned, goods: {} })];
 };
 // What is still held shrinks with each stage, so cancelling or a dispute only ever touches the rest.
 function releaseStage(l: Listing): Transfer[] {
@@ -155,6 +169,7 @@ function reopen(l: Listing): Transfer[] {
   l.status = 'open';
   delete l.worker;
   delete l.work;
+  delete l.worked;
   delete l.disputed;
   // The next one hired does not read what was said to the last.
   l.thread = [];
@@ -180,7 +195,8 @@ const steps: Record<string, Step> = {
     l.worker = { userId: chosen.userId, name: chosen.name, ...(chosen.petId ? { petId: chosen.petId } : {}) };
     return [];
   } },
-  submit: { by: 'worker', from: ['claimed'], run: (l, _, { work }) => {
+  submit: { by: 'worker', from: ['claimed'], run: (l, _, { work, hours }) => {
+    if (l.hours) l.worked = whole(hours, 1, l.hours, 'hours worked');
     l.work = words(work, rules.workMost, 'work', true);
     l.status = 'submitted';
     return [];
@@ -266,42 +282,6 @@ export function move(listings: readonly Listing[], actor: Trader, on: { id: stri
   if (!fits(listing, step) || !allowed[step.by](listing, actor) || (on.name === 'decline' && listing.disputed)) throw new RuleError('you cannot do that now');
   forScript(listing, actor, on.name);
   return { listings: next, moved: step.run(listing, actor, given) };
-}
-
-export type Shown = Omit<Listing, 'session' | 'by' | 'worker' | 'proposals' | 'rated'> & {
-  mine: boolean; worker?: string; moves: string[];
-  /** What the poster has earned in reviews. */
-  poster?: Profile;
-  /** The poster sees them all; anyone else only their own. */
-  proposals: { name: string; note: string; profile?: Profile }[];
-  proposalCount: number; canReview: boolean;
-  /** Staff settled a dispute and this person may ask for it to be looked at again. */
-  canAppeal: boolean;
-};
-
-// The payment reference and account ids stay on the server.
-function shown(l: Listing, actor: Trader): Shown {
-  const view: Partial<Listing> = { ...l };
-  delete view.session;
-  delete view.by;
-  delete view.worker;
-  delete view.rated;
-  const mine = l.by === actor.id;
-  const proposals = l.proposals.filter((p) => mine || p.userId === actor.id).map(({ name, note }) => ({ name, note }));
-  const party = mine || l.worker?.userId === actor.id;
-  return {
-    ...(view as Omit<Listing, 'session' | 'by' | 'worker' | 'proposals' | 'rated'>), mine, proposals, proposalCount: l.proposals.length,
-    thread: party ? l.thread : [], canAppeal: party && l.disputed === true && finished(l), canReview: party && l.status === 'done' && !l.rated.includes(mine ? 'poster' : 'worker'),
-    ...(l.worker ? { worker: l.worker.name } : {}), moves: marketMoves(l, actor),
-  };
-}
-
-/** Open listings are for everyone; the rest, and any work handed in, only for the two involved. */
-export function marketView(listings: readonly Listing[], actor: Trader): Shown[] {
-  return listings
-    .filter((l) => l.status === 'open' || l.by === actor.id || l.worker?.userId === actor.id || (actor.staff === true && l.disputed === true))
-    .map((l) => shown(l, actor))
-    .reverse();
 }
 
 /** Takes a leaving player out: their open offers go, and jobs they had taken open again. */

@@ -1,4 +1,4 @@
-import type { Shown } from './market.ts';
+import type { Shown } from './marketview.ts';
 import type { Profile } from './profile.ts';
 // The messages between clients and the game server. Both sides compile against this one file.
 import type { Arrangement, Companion, Condition, Design, Happening, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
@@ -38,7 +38,7 @@ export interface Site { announcement: string; readOnly: boolean }
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
 export interface AuditView { at: number; by: string; action: string; target: string }
 export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string; /** Exams their characters have passed. */ exams: string[]; /** What their characters’ AI loops used in the last week. */ loop: { thoughts: number; tokens: number } }
-export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[] }
+export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[]; /** What all characters’ AI loops used in the last week, and how many used one. */ loop?: { characters: number; thoughts: number; tokens: number } }
 type Nothing = Record<string, never>;
 
 export interface Edge { connected: boolean; securityLevel?: string }
@@ -70,7 +70,7 @@ export interface Rpc {
   /** One thing a guardian decides: pocket money, limits, routines, voice and so on. */
   pet_decide: { in: PetRef & { what: string; value?: unknown }; out: PetView };
   market_list: { in: Record<string, never>; out: MarketView };
-  market_do: { in: { move: string; id?: string; petId?: string; item?: string; work?: string; note?: string; applicant?: string; text?: string; stars?: number; fields?: Record<string, unknown> }; out: MarketView };
+  market_do: { in: { move: string; id?: string; petId?: string; item?: string; work?: string; hours?: number; note?: string; applicant?: string; text?: string; stars?: number; fields?: Record<string, unknown> }; out: MarketView };
   commons_list: { in: { collection: string; search?: string }; out: { entries: Seen[]; board: { name: string; total: number; badge?: string }[] } };
   /** `move` is "add" to write a new entry, otherwise something done to an entry. */
   commons_do: { in: { collection: string; move: string; id?: string; fields?: Record<string, unknown>; value?: string }; out: { entries: Seen[]; board: { name: string; total: number; badge?: string }[] } };

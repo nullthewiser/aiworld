@@ -1,6 +1,8 @@
 import { describe, it, beforeEach } from 'mocha';
 import assert from 'node:assert/strict';
+import * as game from '../../../packages/domain/src/index.ts';
 import * as admin from '../src/admin.ts';
+import { petWrite } from '../src/store.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
 import { me } from '../src/me.ts';
@@ -111,5 +113,14 @@ describe('API keys', () => {
     pets.care(as(bo, true), { petId: pet.id, action: 'play' });
     assert.equal(me(as(bo)).board[0]?.scripted, true);
     assert.equal(me(as(bo, true)).programmatic, true);
+  });
+});
+
+describe('AI use across players', () => {
+  it('adds up the last week of every character’s loop', () => {
+    const now = as(root).now;
+    const day = (ago: number) => ({ day: game.dayOf(now) - ago, actions: 1, thoughts: 2, inputTokens: 30, outputTokens: 5 });
+    server.storageWrite([[0, 40], [1]].map((ages, i) => petWrite({ id: `p${i}`, loop: ages.map(day) } as game.Pet)));
+    assert.deepEqual(admin.overview(as(root)).loop, { characters: 2, thoughts: 4, tokens: 70 });
   });
 });
