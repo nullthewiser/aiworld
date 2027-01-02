@@ -18,6 +18,8 @@ export interface Prop { model: string; x: number; z: number; turn?: number; size
 export type LoadModel = (url: string) => Promise<THREE.Object3D>;
 export interface Town {
   setScene: (scene: Scene) => void;
+  /** How well each place is known, which wears the ground around it. */
+  setUse: (levels: Record<string, number>) => void;
   /** Who is in the town, where each is going and what each looks like. */
   setCast: (characters: Character[]) => Promise<void>;
   dispose: () => void;
@@ -174,6 +176,25 @@ function controls(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasEl
   return () => { orbit.dispose(); gizmo.dispose(); };
 }
 
+// A patch of trodden earth under each place, wider the better it is known.
+function wear(scene: THREE.Scene, places: Place[]) {
+  const patches = places.map(({ name, x, z }) => {
+    const patch = solid(scene, new THREE.CircleGeometry(1, 24), '#9a7b52');
+    patch.rotation.x = -Math.PI / 2;
+    patch.position.set(x, 0.02, z);
+    patch.receiveShadow = true;
+    patch.visible = false;
+    return { name, patch };
+  });
+  return (levels: Record<string, number>) => {
+    for (const { name, patch } of patches) {
+      const level = levels[name] ?? 0;
+      patch.visible = level > 0;
+      patch.scale.setScalar(2 + level);
+    }
+  };
+}
+
 function physicsWorld() {
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
   world.createCollider(RAPIER.ColliderDesc.cuboid(15, 0.5, 15).setTranslation(0, -0.5, 0));
@@ -282,6 +303,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     m.position.set(p.x, 1, p.z);
     return m;
   });
+  const trodden = wear(scene, options.places);
   const route = await navigator(await dress(scene, markers, options));
   const world = physicsWorld();
   const weather = weatherLayer(scene, ground, light);
@@ -309,6 +331,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
 
   return {
     setScene: (next) => { weather.set(next); time.wake(); },
+    setUse: (levels) => { trodden(levels); time.wake(); },
     setCast: async (list) => {
       await characters.set(list);
       time.wake();

@@ -12,7 +12,7 @@ import { session, type Sink } from './perf-session';
 import { log, sendLogsTo } from './app-log';
 import { settings } from './settings';
 
-const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string; power?: number; name?: string }[]; scene?: Scene }>();
+const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string; power?: number; name?: string }[]; scene?: Scene; worn?: Record<string, number> }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
 const { t } = useI18n();
@@ -118,6 +118,7 @@ onMounted(async () => {
   recording = await record();
   town = await createTown(element, { places, scenery: [...scenery, ...(await builtProps())], ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; }, probe: recording?.probe });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
+  watch(() => props.worn, (levels) => { town?.setUse(levels ?? {}); }, { immediate: true });
   if (recording && perf.bench) {
     bench(recording);
     return;

@@ -77,6 +77,14 @@ const COMPANION_COLOURS: Record<string, string> = { firefly: '#f5e663', otter: '
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // Everyone of yours is in the town together; before that, the demo animal.
+// The best any of your characters knows each place.
+const trodden = computed(() => {
+  const levels: Record<string, number> = {};
+  for (const known of (store.me?.pets ?? []).map((p) => p.familiar ?? {})) {
+    for (const [place, level] of Object.entries(known)) levels[place] = Math.max(level, levels[place] ?? 0);
+  }
+  return levels;
+});
 const inTown = computed(() => {
   const pets = store.me?.pets ?? [];
   // Companions trot along, small, wherever their character goes.
@@ -116,7 +124,7 @@ useShoulderButtons(screens, page);
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
         <LocalWelcome v-if="page === 'world' && beginning && !benching" />
         <template v-else-if="page === 'world'">
-        <GameWorld :characters="inTown" :scene="weather?.scene" />
+        <GameWorld :characters="inTown" :scene="weather?.scene" :worn="trodden" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
         <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
         <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>

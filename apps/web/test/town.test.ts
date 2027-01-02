@@ -173,6 +173,26 @@ const open = async (places: { editing?: boolean; probe?: (s: Sample) => void } =
   return { gpu, element, town };
 };
 
+const isPatch = (c: THREE.Object3D) => c.type === 'Mesh' && (c as unknown as { geometry: THREE.BufferGeometry }).geometry.type === 'CircleGeometry';
+
+describe('town wear', () => {
+  it('shows trodden ground only at places that are known, wider the better they are known', async () => {
+    const { gpu, town } = await open();
+    const grove = level.places.find((p) => p.name === 'grove');
+    assert.ok(grove);
+    const patches = () => gpu.seen.scene?.children.filter((c) => isPatch(c) && c.visible) ?? [];
+    gpu.frames(1);
+    assert.equal(patches().length, 0);
+    town.setUse({ grove: 1 });
+    gpu.frames(10);
+    assert.deepEqual(patches().map((c) => [c.position.x, c.position.z, c.scale.x]), [[grove.x, grove.z, 3]]);
+    town.setUse({ grove: 3 });
+    gpu.frames(10);
+    assert.equal(patches()[0]?.scale.x, 5);
+    town.dispose();
+  });
+});
+
 describe('town timing', () => {
   /** Where a character is after `seconds` of walking on a screen that refreshes `hz` times a second. */
   async function walked(hz: number, seconds: number) {

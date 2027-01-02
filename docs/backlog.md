@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 118 |
+| Ready to build now | 117 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -31,7 +31,7 @@ step-by-step guides in [setup](setup/index.md).
 | Operations | 6 | 1 | 9 | 41% |
 | Developer experience and AI tooling | 5 | 0 | 4 | 56% |
 | Game and community | 5 | 1 | 7 | 42% |
-| 0.2: evolution, personality and creature collecting | 12 | 0 | 2 | 86% |
+| 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
 | Integrations, community building and AI as a service | 4 | 1 | 5 | 45% |
 | Community making things | 6 | 0 | 3 | 67% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 159 | 9 | 199 | 45% |
+| Whole backlog | 159 | 10 | 198 | 45% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -281,7 +281,7 @@ their names, characters or art.
 | Personality history: how a character has changed | | built on `ai/0.2` ([details](growth.md)) |
 | Characters evolve new forms from upbringing and where they spend time | | built on `ai/0.2` ([details](growth.md)) |
 | Seasons, regrowth and familiar places | `simplex-noise`, `pure-rand` (MIT) | source done |
-| Places visibly changing with use | | open, ready |
+| Places visibly changing with use | Ground wears around places your own characters know; not shared between players | partial |
 | Characters find their own way around places | `recast-navigation` (MIT) | built on `ai/0.2` ([details](growth.md)) |
 | In the game and the town | own rules | source done |
 | Wild creatures in Luanti (`creature_bridge.wild = true`) | | source done |
