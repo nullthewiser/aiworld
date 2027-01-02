@@ -31,11 +31,9 @@ export async function frontDoor(door: FrontDoor) {
   app.get('/bff/login', (_req, reply) => reply.redirect('/'));
   app.post('/bff/logout', (_req, reply) => reply.code(204).send());
   app.get('/bff/keys', () => []);
-  app.get<{ Params: { petId: string } }>('/bff/memories/:petId', (req, reply) => {
-    // The id names a file, so only ids are accepted.
-    if (!/^[\w-]+$/.test(req.params.petId)) return reply.code(400).send({ message: 'no such pet' });
-    return reply.send(door.memory.of(req.params.petId).load());
-  });
+  // The id names a file, so the schema lets only ids through.
+  const params = { type: 'object', properties: { petId: { type: 'string', pattern: '^[\\w-]+$' } } };
+  app.get<{ Params: { petId: string } }>('/bff/memories/:petId', { schema: { params } }, (req) => door.memory.of(req.params.petId).load());
   app.post<{ Body: { name?: unknown; temperature?: unknown } | undefined }>('/bff/weather', (req, reply) => {
     door.around.tell(req.body);
     return reply.code(204).send();
