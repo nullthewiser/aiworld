@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // How a character's own loop runs: where they are, its pace, what you taught them and what it used.
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useIntervalFn } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
-import { DAY, DOINGS, defaultPace, mind, waysToTravel, type PetView } from '@creature/domain';
+import { DAY, DOINGS, defaultPace, mind, readySkills, waysToTravel, withSkill, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { act, store } from './store';
+import { titled } from './titles';
 
 const props = defineProps<{ pet: PetView }>();
 const { t, n } = useI18n();
@@ -15,6 +16,17 @@ const thoughts = ref(String(start.thoughtsPerHour));
 const daily = ref(String(start.thoughtsPerDay ?? ''));
 const memory = ref(String(start.memoryBytes / 1024));
 const notes = ref(start.notes);
+// A ready-made skill is added to the notes, where it can be read and changed before saving.
+const skill = ref('');
+const skills = computed(() => [{ value: '', text: t('mind.noSkill') }, ...readySkills.map((s) => ({ value: s.id, text: titled(s.title) ?? s.id }))]);
+watch(skill, (id) => {
+  const text = titled(readySkills.find((s) => s.id === id)?.text);
+  if (!text) return;
+  const added = withSkill(notes.value, text);
+  if (added === undefined) store.status = t('commons.full', { name: props.pet.name });
+  else notes.value = added;
+  skill.value = '';
+});
 const days = computed(() => [...(props.pet.loop ?? [])].reverse());
 
 const now = ref(Date.now());
@@ -51,6 +63,7 @@ async function saveAll() {
   <ion-item><ion-input v-model="thoughts" type="number" min="0" :max="mind.maxThoughtsPerHour" :label="t('mind.thoughts')" /></ion-item>
   <ion-item><ion-input v-model="daily" type="number" min="0" :max="mind.maxThoughtsPerHour * 24" :label="t('mind.daily')" /></ion-item>
   <ion-item><ion-input v-model="memory" type="number" :min="mind.limits.minMemoryBytes / 1024" :max="mind.memoryBytes / 1024" :label="t('mind.memory')" /></ion-item>
+  <ChoiceSelect v-model="skill" :label="t('mind.addSkill')" :options="skills" />
   <ion-item><ion-textarea v-model="notes" :maxlength="mind.limits.notes" :label="t('mind.notes')" label-placement="stacked" auto-grow /></ion-item>
   <ion-button @click="save">{{ t('mind.save') }}</ion-button>
   <ion-button v-if="others.length" fill="outline" @click="saveAll">{{ t('mind.saveAll') }}</ion-button>

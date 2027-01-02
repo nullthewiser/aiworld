@@ -134,3 +134,15 @@ describe('bodies from packs', () => {
     assert.throws(() => d.createPet('a', 'Bo', 'u', 0, { body: 'nothing.glb' }), /no installed pack/);
   });
 });
+
+describe('ready-made skills', () => {
+  it('can all be taught in every language, within the room there is', () => {
+    const pet = d.createPet('a', 'Bo', 'u', 0);
+    for (const text of d.readySkills.flatMap((s) => s.text)) {
+      assert.equal(d.setPace(pet, 'u', { thoughtsPerHour: 1, memoryBytes: d.mind.memoryBytes, notes: text }).notes, text);
+    }
+    assert.equal(d.withSkill('', 'Be kind.'), 'Be kind.');
+    assert.equal(d.withSkill('Be brief.', 'Be kind.'), 'Be brief.\nBe kind.');
+    assert.equal(d.withSkill('x'.repeat(d.mind.limits.notes), 'Be kind.'), undefined);
+  });
+});

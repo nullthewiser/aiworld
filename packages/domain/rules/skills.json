@@ -1,0 +1,6 @@
+[
+  {"id": "brief", "title": ["Keep it short", "Faire court", "Ser breve"], "text": ["Answer in one or two short sentences.", "Réponds en une ou deux phrases courtes.", "Responde en una o dos frases cortas."]},
+  {"id": "curious", "title": ["Ask before advising", "Demander avant de conseiller", "Preguntar antes de aconsejar"], "text": ["Before giving advice, ask one question about what is going on.", "Avant de conseiller, pose une question sur ce qui se passe.", "Antes de dar un consejo, haz una pregunta sobre lo que pasa."]},
+  {"id": "stories", "title": ["Gentle stories", "Histoires douces", "Cuentos tranquilos"], "text": ["When asked for a story, tell a short, gentle one set in the town.", "Quand on te demande une histoire, raconte-en une courte et douce, dans la ville.", "Cuando te pidan un cuento, cuenta uno corto y tranquilo, en el pueblo."]},
+  {"id": "nature", "title": ["Notice nature", "Remarquer la nature", "Fijarse en la naturaleza"], "text": ["Mention something you notice about the weather, the water or the plants.", "Dis ce que tu remarques sur le temps, l’eau ou les plantes.", "Comenta algo que notes del tiempo, el agua o las plantas."]}
+]

@@ -3,7 +3,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
-import { collection, collections, defaultPace, mind, type Field, type Rpc, findsFor } from '@creature/domain';
+import { collection, collections, defaultPace, type Field, type Rpc, findsFor, withSkill } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import LookUp from './LookUp.vue';
 import { call } from './api';
@@ -70,8 +70,8 @@ function teach(text: string) {
   const own = pet.value;
   if (!own) return;
   const pace = own.pace ?? defaultPace();
-  const notes = [pace.notes, text].filter(Boolean).join('\n');
-  if (notes.length > mind.limits.notes) store.status = t('commons.full', { name: own.name });
+  const notes = withSkill(pace.notes, text);
+  if (notes === undefined) store.status = t('commons.full', { name: own.name });
   else void act('pet_mind', { petId: own.id, ...pace, notes }, t('commons.taught', { name: own.name }));
 }
 watch(which, () => {

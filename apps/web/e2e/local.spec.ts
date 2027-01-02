@@ -69,6 +69,10 @@ test('plays alone: create, care, shop, talk and set their loop', async ({ page }
   await expect(page.getByText('Right now: exploring.')).toBeVisible();
   await page.getByRole('button', { name: 'Eat', exact: true }).click();
   await expect(page.getByText('Right now: eating.')).toBeVisible();
+  await page.getByText('Choose one').last().click();
+  await page.getByRole('radio', { name: 'Keep it short' }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'What you teach them' })).toHaveValue('Answer in one or two short sentences.');
   await page.getByRole('button', { name: 'Save loop settings' }).click();
   await page.getByRole('button', { name: 'Treat for 10' }).click();
   await expect(page.getByRole('banner')).toContainText('45 coins');
@@ -176,7 +180,7 @@ test('a ready-made character fills the form and can be made', async ({ page }) =
   await create(page, async () => {
     await page.getByText('My own design').last().click();
     await page.getByRole('radio', { name: 'Curious scout' }).click();
-    await page.getByRole('button', { name: 'OK' }).click();
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
     await expect(page.getByRole('slider', { name: 'confidence' })).toHaveAttribute('aria-valuenow', '75');
   });
   expect(seen).toEqual([]);
@@ -188,7 +192,7 @@ test('a pack body can be chosen and is worn in the town', async ({ page }) => {
   await create(page, async () => {
     await page.getByText('The usual one').last().click();
     await page.getByRole('radio', { name: 'Kenney figure' }).click();
-    await page.getByRole('button', { name: 'OK' }).click();
+    await page.getByRole('button', { name: 'OK', exact: true }).click();
   });
   await show(page, 'World');
   await worn;
