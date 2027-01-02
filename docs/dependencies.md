@@ -15,6 +15,12 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `@fastify/static` | 8.3.0 | MIT | apps/server | runtime |
 | `@heroiclabs/nakama-js` | 2.8.0 | Apache-2.0 | apps/backend, apps/web | runtime |
 | `@ionic/vue` | 9.1.2 | MIT | apps/web | runtime |
+| `@opentelemetry/api` | 1.10.0 | Apache-2.0 | apps/web | runtime |
+| `@opentelemetry/exporter-logs-otlp-http` | 0.303.0 | Apache-2.0 | apps/web | runtime |
+| `@opentelemetry/exporter-metrics-otlp-http` | 0.303.0 | Apache-2.0 | apps/web | runtime |
+| `@opentelemetry/resources` | 3.2.0 | Apache-2.0 | apps/web | runtime |
+| `@opentelemetry/sdk-logs` | 3.2.0 | Apache-2.0 | apps/web | runtime |
+| `@opentelemetry/sdk-metrics` | 3.2.0 | Apache-2.0 | apps/web | runtime |
 | `@playwright/test` | 1.66.1 | Apache-2.0 | apps/web | dev |
 | `@recast-navigation/core` | 0.44.0 | MIT | apps/web | runtime |
 | `@recast-navigation/generators` | 0.44.0 | MIT | apps/web | runtime |

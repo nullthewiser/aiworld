@@ -8,6 +8,7 @@ import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, I
 import { ACTIONS, newState, tick } from '@creature/core';
 import profile from '../../../packages/core/config/animal.json';
 import GameWorld from './GameWorld.vue';
+import { plan } from './perf';
 import PetDesigner from './PetDesigner.vue';
 import AppSettings from './AppSettings.vue';
 import MyPets from './MyPets.vue';
@@ -84,6 +85,8 @@ const inTown = computed(() => {
   return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
 });
 // On your own computer nobody else's animal is shown: until you have a character, say how to begin.
+// A benchmark needs the town, whether or not anyone has been created yet.
+const benching = plan(location.search, import.meta.env.VITE_BENCH as string | undefined, false).bench > 0;
 const beginning = computed(() => store.local && !own.value);
 const heading = computed(() => (beginning.value ? 'AIWorld' : `${title.value.name} the ${title.value.species}`));
 const screens = computed(() => screensFor(store.me, portal.value));
@@ -111,7 +114,7 @@ useShoulderButtons(screens, page);
       <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
-        <LocalWelcome v-if="page === 'world' && beginning" />
+        <LocalWelcome v-if="page === 'world' && beginning && !benching" />
         <template v-else-if="page === 'world'">
         <GameWorld :characters="inTown" :scene="weather?.scene" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>

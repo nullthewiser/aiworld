@@ -13,6 +13,10 @@ import App from './App.vue';
 import { messages } from './messages.ts';
 import { settings } from './settings.ts';
 import { screenRouter } from './screens.ts';
+import { log } from './app-log.ts';
+import { watch } from './log.ts';
+
+watch(window, log);
 
 const i18n = createI18n({ legacy: false, locale: settings.language, fallbackLocale: 'en', messages });
 watchEffect(() => { i18n.global.locale.value = settings.language as 'en'; document.documentElement.lang = settings.language; });

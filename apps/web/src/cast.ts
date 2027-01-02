@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { actor, type Look } from './actor.ts';
+import { free } from './free.ts';
 import { sparkle } from './sparkle.ts';
 
 export interface Character { id: string; place?: string; color?: string; look?: Look; /** 1 is full size. */ size?: number; /** Abilities used so far: one more shows a sparkle. */ power?: number }
@@ -54,8 +55,15 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
   const leave = () => {
     scene.remove(ball);
     world.removeRigidBody(body);
+    free(ball);
+    light.dispose();
   };
-  return { become, walk, draw, leave };
+  /** Walking or lit up, so worth drawing smoothly. */
+  const busy = () => {
+    const { x, z } = body.linvel();
+    return light.lit() || Math.hypot(x, z) > 0.1;
+  };
+  return { become, walk, draw, leave, busy };
 }
 
 export function cast(scene: THREE.Scene, world: RAPIER.World, load: (name: string) => Promise<THREE.Object3D | undefined>) {
@@ -76,5 +84,6 @@ export function cast(scene: THREE.Scene, world: RAPIER.World, load: (name: strin
   };
   const walk = (places: Spot[], route: Route = straight) => { for (const m of members.values()) m.walk(places, route); };
   const draw = () => { for (const m of members.values()) m.draw(); };
-  return { set, walk, draw };
+  const busy = () => [...members.values()].some((m) => m.busy());
+  return { set, walk, draw, busy };
 }

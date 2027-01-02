@@ -573,3 +573,25 @@ See [portability](portability.md).
 | Thin Godot client on Windows: sign in, see the creature and town, send actions | open |
 | Private repository for console-specific code | open |
 | Trial an embedded HTML renderer for menus on the native client | open |
+
+## 0.2: client speed and diagnostics
+Built on `ai/0.2-performance`: steady 60 Hz stepping, fewer pictures when nothing moves, clean-up, recording,
+benchmark, browser logs and OpenTelemetry. See [diagnostics](diagnostics.md).
+
+| Item | State |
+| --- | --- |
+| Targets: 60 frames a second on desktop, 30 on a low-end Android, playable in 5 s on 4G | open; owner to confirm |
+| Measure on real devices and a device farm; run the benchmark from the pipeline | open; needs devices or accounts |
+| Instancing, a shadow budget and a quality setting, guided by those numbers | open |
+| Load the 3D view and physics only when needed | open |
+| Tracing from a screen to the server; review server and game server log messages and their added details | open |
+| Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | open |
+
+## 0.2: Godot as another world adapter, and reach
+| Item | State |
+| --- | --- |
+| `adapters/godot` over the same bridge contract as Luanti, starting from `examples/engines/godot` | open |
+| Voxel worlds with Godot's Voxel Tools (its extension build has no web export) | open |
+| Reuse server rules, bridge contract, town data, glTF models and translations; three.js stays the main client | open |
+| Marketing site: show the engines and worlds supported; outreach to Godot and voxel communities | open |
+

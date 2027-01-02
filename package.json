@@ -40,7 +40,9 @@
     "test:ci": "pwsh scripts/ci/test.ps1",
     "test:zero-trust": "node scripts/zero-trust.mjs",
     "test:admin-portal": "node scripts/admin-portal-e2e.mjs",
-    "test:stack": "node scripts/stack-e2e.mjs"
+    "test:stack": "node scripts/stack-e2e.mjs",
+    "bench:client": "npm run build && node scripts/perf-bench.mjs",
+    "perf:collector": "docker compose -f infra/perf/compose.yaml up"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

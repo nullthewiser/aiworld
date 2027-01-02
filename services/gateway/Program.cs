@@ -8,6 +8,7 @@ var mtls = builder.AddMtls();
 var options = GatewayOptions.From(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddSignIn(options, mtls);
 builder.Services.AddBackends(options, mtls);
+builder.Services.AddClientMetrics(options, mtls);
 builder.Services.AddAdminPortal(options);
 
 var app = builder.Build();
@@ -31,6 +32,7 @@ app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
 app.MapBff(options);
+app.MapClientMetrics(options);
 app.MapReverseProxy();
 app.MapGet("/health", () => "ok");
 app.Run();

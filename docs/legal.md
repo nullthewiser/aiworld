@@ -37,7 +37,8 @@ which it keeps for a few minutes in the tab. For the game itself, see [privacy](
 
 ## The desktop app
 This is a draft, not reviewed by a lawyer. The game and your saves stay on your computer. There is no account, and
-the app tracks nothing and sends nothing to the project.
+the app tracks nothing and sends nothing to the project. Performance recording is off unless you switch it on, and stays
+on your computer unless you name a collector.
 
 | Goes out | To | When |
 | --- | --- | --- |

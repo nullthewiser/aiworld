@@ -6,7 +6,7 @@ const FRAMES = 90;
 // People who ask their device for less movement get none of it.
 const still = () => (globalThis as Partial<typeof globalThis>).matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
-export function sparkle(on: THREE.Object3D): { seen: (used: number) => void; draw: () => void } {
+export function sparkle(on: THREE.Object3D): { seen: (used: number) => void; draw: () => void; lit: () => boolean; dispose: () => void } {
   let left = 0;
   let before: number | undefined;
   let points: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial> | undefined;
@@ -33,5 +33,9 @@ export function sparkle(on: THREE.Object3D): { seen: (used: number) => void; dra
     if (before !== undefined && used > before) burst();
     before = used;
   };
-  return { seen, draw };
+  const dispose = () => {
+    points?.geometry.dispose();
+    points?.material.dispose();
+  };
+  return { seen, draw, dispose, lit: () => left > 0 };
 }

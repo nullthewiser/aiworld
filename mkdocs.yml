@@ -45,6 +45,7 @@ nav:
       - Paid jobs and trading: setup/paid-jobs.md
       - Art packs: setup/art.md
       - Website: setup/website.md
+      - Testing on devices: setup/devices.md
       - Signing apps: setup/signing.md
       - Stores: setup/stores.md
       - Social services: setup/social.md
@@ -95,5 +96,6 @@ nav:
       - Lending compute: compute.md
       - Community worlds: worlds.md
       - Performance: performance.md
+      - Diagnostics and benchmarking: diagnostics.md
       - MVP: mvp.md
       - Backlog: backlog.md

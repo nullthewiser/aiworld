@@ -14,6 +14,7 @@ import { problems } from './problems.ts';
 import { LocalNakama, type Snapshot } from './nk.ts';
 import { saved } from './save.ts';
 import { surroundings } from './surroundings.ts';
+import { telemetry } from './telemetry.ts';
 import { noVault, type Vault } from './vault.ts';
 import { frontDoor } from './web.ts';
 
@@ -67,8 +68,9 @@ export async function startLocal({ data, web, env, port = PORT, send = request, 
   };
   const around = surroundings();
   const token = randomBytes(32).toString('hex');
-  const report = async () => diagnostics({ version, logFile, ai: await model.status(), problems: trouble.recent() });
-  const app = await frontDoor({ root: web, token, call, model, memory, around, report, copies: backups(data, nk, memory, keep) });
+  const numbers = telemetry(data, env.OTEL_EXPORTER_OTLP_ENDPOINT, get);
+  const report = async () => diagnostics({ version, logFile, ai: await model.status(), problems: trouble.recent(), performance: numbers.where() });
+  const app = await frontDoor({ root: web, token, call, model, memory, around, report, measured: numbers.take, copies: backups(data, nk, memory, keep) });
   // Another copy may hold the port; any free one still works, with fresh window settings.
   const url = await app.listen({ host: '127.0.0.1', port }).catch(() => app.listen({ host: '127.0.0.1', port: 0 }));
 

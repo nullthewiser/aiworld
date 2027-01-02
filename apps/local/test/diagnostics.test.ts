@@ -30,7 +30,7 @@ describe('diagnostics', () => {
     for (const part of ['AIWorld 1.2.3', 'AI: ollama, model llama, on this computer, answering', 'Log file: /logs/main.log', 'x happened']) assert.ok(text.includes(part), part);
     assert.doesNotMatch(text, /11434/);
     const other = diagnostics({ version: '1', logFile: '', ai: { ...status, url: 'https://my-resource.example.com', model: '', running: false }, problems: [] });
-    assert.ok(other.includes('AI: ollama, model none, elsewhere, not answering\nLog file: none\nRecent problems:\nnone'));
+    assert.ok(other.includes('AI: ollama, model none, elsewhere, not answering\nLog file: none\nPerformance file: none\nRecent problems:\nnone'));
     assert.doesNotMatch(other, /my-resource/);
   });
   it('record a reply that failed, and are offered to the window only', async () => {

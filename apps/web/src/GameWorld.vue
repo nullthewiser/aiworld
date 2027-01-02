@@ -7,6 +7,10 @@ import level from '../../../levels/town.json';
 import type { Look } from './actor';
 import { call } from './api';
 import { createTown, type Place, type Prop, type Town } from './town';
+import { chip, plan } from './perf';
+import { session, type Sink } from './perf-session';
+import { log, sendLogsTo } from './app-log';
+import { settings } from './settings';
 
 const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string; power?: number; name?: string }[]; scene?: Scene }>();
 const host = ref<HTMLDivElement>();
@@ -70,6 +74,35 @@ function standard() {
 // Files in public/models are served as they are, so a .gltf finds its textures beside it.
 const models = `${import.meta.env.BASE_URL}models/`;
 let town: Town | undefined;
+const perf = plan(location.search, import.meta.env.VITE_BENCH as string | undefined, settings.perf);
+let recording: ReturnType<typeof session> | undefined;
+let sink: Sink | undefined;
+const timers: ReturnType<typeof setInterval>[] = [];
+async function record(): Promise<ReturnType<typeof session> | undefined> {
+  if (!perf.record) return undefined;
+  const gpu = chip(document.createElement('canvas'));
+  // OpenTelemetry is only loaded by those who record.
+  const { exporter } = await import('./otel');
+  const out = exporter(new URL('bff/telemetry', document.baseURI).href, { gpu, agent: navigator.userAgent });
+  sendLogsTo(out.say);
+  sink = out;
+  return session({ plan: perf, machine: window as object, gpu, places: places.map((p) => p.name), sink, now: () => performance.timeOrigin + performance.now(), log: (line) => { log.info('perf.bench', line); console.info(line); } });
+}
+function saveReport() {
+  if (recording) download('aiworld-performance.json', recording.report());
+}
+/** A benchmark walks its own crowd round the town, then writes what it saw. */
+function bench(run: ReturnType<typeof session>) {
+  let turn = 0;
+  const move = () => {
+    void town?.setCast(run.characters(turn++).map((c) => ({ ...c, look: (looks as Record<string, Look>)[c.species] })));
+  };
+  move();
+  timers.push(setInterval(move, 3000), setTimeout(() => {
+    (window as { aiworldBench?: unknown }).aiworldBench = run.finish();
+    timers.forEach(clearInterval);
+  }, perf.seconds * 1000));
+}
 
 function download(name: string, content: object) {
   const a = document.createElement('a');
@@ -82,8 +115,13 @@ const current = (): TownFile => ({ places, scenery, ...(ground ? { ground } : {}
 onMounted(async () => {
   if (!host.value) return;
   const element = host.value;
-  town = await createTown(element, { places, scenery: [...scenery, ...(await builtProps())], ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; } });
+  recording = await record();
+  town = await createTown(element, { places, scenery: [...scenery, ...(await builtProps())], ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; }, probe: recording?.probe });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
+  if (recording && perf.bench) {
+    bench(recording);
+    return;
+  }
   watch(() => props.characters, (list) => {
     void town?.setCast(list.map((c) => {
       const look = (looks as Record<string, Look>)[c.species ?? ''];
@@ -92,7 +130,12 @@ onMounted(async () => {
     }));
   }, { immediate: true, deep: true });
 });
-onUnmounted(() => town?.dispose());
+onUnmounted(() => {
+  timers.forEach(clearInterval);
+  sendLogsTo(undefined);
+  void sink?.stop();
+  town?.dispose();
+});
 </script>
 
 <template>
@@ -101,6 +144,7 @@ onUnmounted(() => town?.dispose());
   <ul v-if="whereabouts.length" aria-live="polite">
     <li v-for="who in whereabouts" :key="who.name">{{ t('town.isAt', { name: who.name, place: t('mind.place.' + who.place) }) }}</li>
   </ul>
+  <button v-if="perf.record" type="button" @click="saveReport">{{ t('perf.download') }}</button>
   <button v-if="enterVr" type="button" @click="enterVr()">{{ t('town.vr') }}</button>
   <details>
     <summary>{{ t('town.build') }}</summary>

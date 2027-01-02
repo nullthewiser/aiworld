@@ -1,0 +1,7 @@
+# Added to collector.yaml when PERF_REMOTE_ENDPOINT is set: also send everything on.
+exporters:
+  otlphttp: { endpoint: "${env:PERF_REMOTE_ENDPOINT}" }
+service:
+  pipelines:
+    metrics: { exporters: [file, otlphttp] }
+    logs: { exporters: [file, otlphttp] }

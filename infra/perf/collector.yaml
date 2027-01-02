@@ -1,0 +1,13 @@
+# A collector for testing: receives OpenTelemetry from the game and writes it to files.
+receivers:
+  otlp:
+    protocols:
+      http: { endpoint: 0.0.0.0:4318 }
+exporters:
+  file:
+    path: /data/telemetry.jsonl
+    rotation: { max_megabytes: 20, max_backups: 5 }
+service:
+  pipelines:
+    metrics: { receivers: [otlp], exporters: [file] }
+    logs: { receivers: [otlp], exporters: [file] }

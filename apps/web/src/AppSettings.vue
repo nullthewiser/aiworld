@@ -9,6 +9,7 @@ import LocalAbout from './LocalAbout.vue';
 import IntegrationList from './IntegrationList.vue';
 import LocalAi from './LocalAi.vue';
 import LocalBackup from './LocalBackup.vue';
+import PerfPanel from './PerfPanel.vue';
 import ServerSettings from './ServerSettings.vue';
 import { allowed, notifier } from './notices';
 import { store } from './store';
@@ -48,6 +49,7 @@ async function notify(on: boolean) {
   <LocalAi />
   <ServerSettings />
   <LocalBackup v-if="store.local" />
+  <PerfPanel />
   <LocalAbout v-if="store.local" />
   <ChatConnect v-if="!store.local" />
   <ApiKeys />

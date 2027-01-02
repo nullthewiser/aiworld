@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { sceneFor } from '@creature/domain';
 import level from '../../../levels/town.json' with { type: 'json' };
 import type { Renderer } from '../src/town.ts';
+import type { Sample } from '../src/perf.ts';
 
 const { createTown } = await import('../src/town.ts');
 
@@ -14,16 +15,20 @@ function stand() {
   canvas.setPointerCapture = () => undefined;
   canvas.releasePointerCapture = () => undefined;
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 300 }) as DOMRect;
-  let loop: (() => void) | null = null;
-  const seen: { scene?: THREE.Scene; camera?: THREE.Camera; disposed: boolean } = { disposed: false };
+  let loop: ((time: number) => void) | null = null;
+  let now = 1000;
+  const seen: { scene?: THREE.Scene; camera?: THREE.Camera; disposed: boolean; drawn: number; ratio?: number; size?: [number, number] } = { disposed: false, drawn: 0 };
   const renderer = {
     domElement: canvas,
-    setSize: () => undefined,
-    setAnimationLoop: (f: (() => void) | null) => { loop = f; },
-    render: (scene: THREE.Scene, camera: THREE.Camera) => { seen.scene = scene; seen.camera = camera; camera.updateMatrixWorld(); scene.updateMatrixWorld(); },
+    setSize: (width: number, height: number) => { seen.size = [width, height]; },
+    setPixelRatio: (ratio: number) => { seen.ratio = ratio; },
+    setAnimationLoop: (f: ((time: number) => void) | null) => { loop = f; },
+    render: (scene: THREE.Scene, camera: THREE.Camera) => { seen.drawn++; seen.scene = scene; seen.camera = camera; camera.updateMatrixWorld(); scene.updateMatrixWorld(); },
     dispose: () => { seen.disposed = true; },
   } as unknown as Renderer;
-  return { renderer, canvas, seen, frames: (n: number) => { for (let i = 0; i < n; i++) loop?.(); } };
+  /** Runs `n` screen refreshes, `ms` apart. */
+  const frames = (n: number, ms = 1000 / 60) => { for (let i = 0; i < n; i++) loop?.(now += ms); };
+  return { renderer, canvas, seen, frames, running: () => !!loop };
 }
 /** The first thing in the scene with that shape. */
 function shape(scene: THREE.Scene, type: string): THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {
@@ -33,7 +38,7 @@ function shape(scene: THREE.Scene, type: string): THREE.Mesh<THREE.BufferGeometr
   return found;
 }
 
-const host = () => { const el = document.createElement('div'); Object.defineProperty(el, 'clientWidth', { value: 400 }); return el; };
+const host = () => { const el = document.createElement('div'); Object.defineProperty(el, 'clientWidth', { value: 400, configurable: true }); return el; };
 
 const isCone = (c: THREE.Object3D): c is THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> =>
   c.type === 'Mesh' && (c as unknown as { geometry: THREE.BufferGeometry }).geometry.type === 'ConeGeometry';
@@ -53,7 +58,8 @@ describe('town', () => {
     await town.setCast([{ id: 'a', place: 'pond' }]);
     gpu.frames(120);
     assert.ok(Math.hypot(animal.position.x - start.x, animal.position.z - start.z) > 2, 'it walked');
-    assert.equal(drawn, 121);
+    assert.equal(drawn, gpu.seen.drawn);
+    assert.ok(drawn > 100, `drew ${drawn}`);
 
     await town.setCast([{ id: 'a', color: '#123456' }]);
     assert.equal(animal.material.color.getHexString(), '123456');
@@ -157,5 +163,107 @@ describe('town characters', () => {
     await town.setCast([]);
     assert.equal(present().length, 0);
     town.dispose();
+  });
+});
+
+const open = async (places: { editing?: boolean; probe?: (s: Sample) => void } = {}) => {
+  const gpu = stand();
+  const element = host();
+  const town = await createTown(element, { places: structuredClone(level.places), editing: false, drawn: () => undefined, ...places }, () => gpu.renderer);
+  return { gpu, element, town };
+};
+
+describe('town timing', () => {
+  /** Where a character is after `seconds` of walking on a screen that refreshes `hz` times a second. */
+  async function walked(hz: number, seconds: number) {
+    const { gpu, town } = await open();
+    await town.setCast([{ id: 'a', place: 'pond' }]);
+    gpu.frames(1, 1000 / hz);
+    gpu.frames(hz * seconds, 1000 / hz);
+    assert.ok(gpu.seen.scene);
+    const { position } = shape(gpu.seen.scene, 'SphereGeometry');
+    const at = position.clone();
+    town.dispose();
+    return at;
+  }
+
+  for (const hz of [30, 120, 144]) {
+    it(`walks as far in a second at ${hz} Hz as at 60 Hz`, async () => {
+      assert.ok((await walked(hz, 1)).distanceTo(await walked(60, 1)) < 0.15);
+    });
+  }
+
+  it('does not jump across town after a long pause', async () => {
+    const { gpu, town } = await open();
+    await town.setCast([{ id: 'a', place: 'pond' }]);
+    gpu.frames(1);
+    assert.ok(gpu.seen.scene);
+    const animal = shape(gpu.seen.scene, 'SphereGeometry');
+    const before = animal.position.clone();
+    gpu.frames(1, 60_000);
+    assert.ok(animal.position.distanceTo(before) < 1);
+    town.dispose();
+  });
+
+  it('draws at most 60 times a second while walking and 20 while standing still', async () => {
+    const { gpu, town } = await open();
+    await town.setCast([{ id: 'a', place: 'pond' }]);
+    gpu.frames(1);
+    gpu.seen.drawn = 0;
+    gpu.frames(120, 1000 / 120);
+    assert.ok(gpu.seen.drawn >= 59 && gpu.seen.drawn <= 61, `walking drew ${gpu.seen.drawn}`);
+    gpu.frames(600);
+    gpu.seen.drawn = 0;
+    gpu.frames(60);
+    assert.ok(gpu.seen.drawn >= 19 && gpu.seen.drawn <= 21, `standing drew ${gpu.seen.drawn}`);
+    town.dispose();
+  });
+
+  it('draws every picture and says what it cost while recording', async () => {
+    const samples: Sample[] = [];
+    const { gpu, town } = await open({ probe: (s) => samples.push(s) });
+    gpu.frames(300);
+    gpu.seen.drawn = 0;
+    samples.length = 0;
+    gpu.frames(60);
+    assert.equal(gpu.seen.drawn, 60);
+    assert.equal(samples.length, 60);
+    assert.ok(Math.abs((samples[1]?.interval ?? 0) - 1000 / 60) < 0.001);
+    assert.deepEqual([samples[0]?.calls, samples[0]?.geometries], [0, 0]);
+    town.dispose();
+  });
+});
+
+describe('town on a screen', () => {
+  it('draws at the screen pixel density, capped at two, and follows the window size', async () => {
+    for (const [device, used] of [[undefined, 1], [1.5, 1.5], [3, 2]] as const) {
+      Object.defineProperty(globalThis, 'devicePixelRatio', { value: device, configurable: true });
+      const { gpu, element, town } = await open();
+      assert.equal(gpu.seen.ratio, used);
+      Object.defineProperty(element, 'clientWidth', { value: 900, configurable: true });
+      globalThis.dispatchEvent(new UIEvent('resize'));
+      assert.deepEqual(gpu.seen.size, [900, 300]);
+      town.dispose();
+      Object.defineProperty(element, 'clientWidth', { value: 500, configurable: true });
+      globalThis.dispatchEvent(new UIEvent('resize'));
+      assert.deepEqual(gpu.seen.size, [900, 300]);
+    }
+  });
+
+  it('frees every shape and material when it goes', async () => {
+    const { gpu, town } = await open();
+    gpu.frames(1);
+    const owned = new Set<THREE.BufferGeometry | THREE.Material>();
+    gpu.seen.scene?.traverse((part) => {
+      const mesh = part as Partial<THREE.Mesh>;
+      if (mesh.geometry) owned.add(mesh.geometry);
+      if (mesh.material) [mesh.material].flat().forEach((m) => owned.add(m));
+    });
+    let freed = 0;
+    for (const item of owned) item.addEventListener('dispose' as never, () => { freed++; });
+    town.dispose();
+    assert.ok(owned.size > 5);
+    assert.equal(freed, owned.size);
+    assert.equal(gpu.running(), false);
   });
 });

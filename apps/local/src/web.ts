@@ -1,6 +1,6 @@
 // The small front door the screens already know: the same paths the gateway serves, for this computer only.
 import { timingSafeEqual } from 'node:crypto';
-import Fastify from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import files from '@fastify/static';
 import type { Backups } from './backup.ts';
 import type { memories } from './memories.ts';
@@ -9,9 +9,30 @@ import type { Surroundings } from './surroundings.ts';
 
 export const COOKIE = 'aiworld_local';
 
-export interface FrontDoor { root: string; token: string; call(name: string, input: object): string | Promise<string>; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test' | 'setOffline'>; memory: ReturnType<typeof memories>; around: Surroundings; report(): Promise<string>; copies: Backups }
+export interface FrontDoor { root: string; token: string; call(name: string, input: object): string | Promise<string>; model: Pick<ModelChoice, 'status' | 'choose' | 'ready' | 'test' | 'setOffline'>; memory: ReturnType<typeof memories>; around: Surroundings; report(): Promise<string>; copies: Backups; measured(signal: 'metrics' | 'logs', batch: object): Promise<void> }
 
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/** What a player uses when something goes wrong: a copy of the game, performance numbers and diagnostics. */
+function supportRoutes(app: FastifyInstance, door: FrontDoor) {
+  app.get('/bff/backup', () => door.copies.take());
+  // A long-lived character's backup is bigger than an ordinary request.
+  app.post<{ Body: object | undefined }>('/bff/restore', { bodyLimit: 32 * 1024 * 1024 }, (req, reply) => {
+    try {
+      door.copies.put(req.body);
+      return reply.code(204).send();
+    } catch (error) {
+      return reply.code(400).send({ message: (error as Error).message });
+    }
+  });
+  app.post<{ Params: { signal: string }; Body: object | undefined }>('/bff/telemetry/:signal', async (req, reply) => {
+    const { signal } = req.params;
+    if (signal !== 'metrics' && signal !== 'logs') return reply.code(404).send();
+    await door.measured(signal, req.body ?? {});
+    return {};
+  });
+  app.get('/bff/diagnostics', async () => ({ text: await door.report() }));
+}
 
 export async function frontDoor(door: FrontDoor) {
   const { root, token } = door;
@@ -41,17 +62,7 @@ export async function frontDoor(door: FrontDoor) {
     return reply.code(204).send();
   });
   app.get('/bff/ai', () => door.model.status());
-  app.get('/bff/backup', () => door.copies.take());
-  // A long-lived character's backup is bigger than an ordinary request.
-  app.post<{ Body: object | undefined }>('/bff/restore', { bodyLimit: 32 * 1024 * 1024 }, (req, reply) => {
-    try {
-      door.copies.put(req.body);
-      return reply.code(204).send();
-    } catch (error) {
-      return reply.code(400).send({ message: (error as Error).message });
-    }
-  });
-  app.get('/bff/diagnostics', async () => ({ text: await door.report() }));
+  supportRoutes(app, door);
   app.post<{ Body: { offline?: unknown } | undefined }>('/bff/offline', (req, reply) => {
     door.model.setOffline(req.body?.offline === true);
     return reply.code(204).send();

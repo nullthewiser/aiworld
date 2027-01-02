@@ -8,6 +8,9 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
 import { cast, type Character } from './cast.ts';
 import { navigator } from './nav.ts';
+import { pace } from './pace.ts';
+import { free } from './free.ts';
+import type { Probe } from './perf.ts';
 
 export interface Place { name: string; x: number; z: number; color: string; model?: string; size?: number }
 /** A ready-made model that only decorates. `turn` is in degrees. */
@@ -31,9 +34,13 @@ export interface TownOptions {
   /** Told how to enter VR, on devices that can. */
   vr?: (enter: () => Promise<void>) => void;
   drawn: () => void;
+  /** Told what every picture cost, while performance is being recorded. */
+  probe?: Probe;
 }
 
 const HEIGHT = 300;
+/** Sharp on dense screens without drawing four or nine times the pixels. */
+const SHARPEST = 2;
 type Solid = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 
 function solid(scene: THREE.Scene, geometry: THREE.BufferGeometry, color: string): Solid {
@@ -53,7 +60,7 @@ async function model(name: string | undefined, { models, load = gltf }: TownOpti
   return name && models ? load(models + name).catch(() => undefined) : undefined;
 }
 
-function texture(ground: Solid, { models, ground: name }: TownOptions) {
+function texture(ground: Solid, { models, ground: name }: TownOptions, loaded: () => void) {
   if (!name || !models) return;
   new THREE.TextureLoader().load(models + name, (map) => {
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
@@ -61,6 +68,7 @@ function texture(ground: Solid, { models, ground: name }: TownOptions) {
     map.colorSpace = THREE.SRGBColorSpace;
     ground.material.map = map;
     ground.material.needsUpdate = true;
+    loaded();
   });
 }
 
@@ -133,13 +141,19 @@ function weatherLayer(scene: THREE.Scene, ground: Solid, light: THREE.Hemisphere
     for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) < 0 ? 15 : p.getY(i) - fall);
     p.needsUpdate = true;
   };
-  return { set, animate };
+  const dispose = () => {
+    sky.geometry.dispose();
+    sky.material.dispose();
+  };
+  return { set, animate, falling: () => flakes.visible, dispose };
 }
 
 // Camera and edit tools come from three.js addons. Dragging a marker moves its place.
-function controls(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasElement, markers: Solid[], { places, editing }: TownOptions) {
+function controls(scene: THREE.Scene, camera: THREE.Camera, canvas: HTMLCanvasElement, markers: Solid[], { places, editing, changed }: TownOptions & { changed: () => void }) {
   const orbit = new OrbitControls(camera, canvas);
   const gizmo = new TransformControls(camera, canvas);
+  orbit.addEventListener('change', changed);
+  gizmo.addEventListener('change', changed);
   gizmo.showY = false;
   gizmo.addEventListener('dragging-changed', (e) => { orbit.enabled = !e.value; });
   gizmo.addEventListener('objectChange', () => {
@@ -181,27 +195,68 @@ function shadowed(made: THREE.Object3D) {
   return made;
 }
 
-// The right stick of a controller turns the view around the town.
-function turnWithStick(camera: THREE.Camera) {
+// The right stick of a controller turns the view around the town. True while it is turning.
+function turnWithStick(camera: THREE.Camera): boolean {
   const pads = (globalThis.navigator as Partial<Navigator>).getGamepads?.() ?? [];
   const stick = pads.find((pad) => pad)?.axes[2] ?? 0;
   // Sticks rarely rest exactly in the middle.
-  if (Math.abs(stick) < 0.2) return;
+  if (Math.abs(stick) < 0.2) return false;
   camera.position.applyAxisAngle(camera.up, stick * 0.03);
   camera.lookAt(0, 0, 0);
+  return true;
 }
 
 /** What draws the picture. The browser's graphics card by default; tests pass a stand-in. */
-export type Renderer = Pick<THREE.WebGLRenderer, 'domElement' | 'setSize' | 'setAnimationLoop' | 'render' | 'dispose'>;
+export type Renderer = Pick<THREE.WebGLRenderer, 'domElement' | 'setSize' | 'setPixelRatio' | 'setAnimationLoop' | 'render' | 'dispose'> & { info?: THREE.WebGLRenderer['info'] };
 
 function stage(host: HTMLElement, renderer: Renderer) {
-  const width = host.clientWidth;
-  const camera = new THREE.PerspectiveCamera(50, width / HEIGHT, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
   camera.position.set(0, 22, 22);
   camera.lookAt(0, 0, 0);
-  renderer.setSize(width, HEIGHT);
+  const fit = () => {
+    const width = host.clientWidth;
+    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, SHARPEST));
+    renderer.setSize(width, HEIGHT);
+    camera.aspect = width / HEIGHT;
+    camera.updateProjectionMatrix();
+  };
+  fit();
   host.append(renderer.domElement);
-  return { camera, renderer, scene: new THREE.Scene() };
+  return { camera, renderer, fit, scene: new THREE.Scene() };
+}
+
+interface Drawing {
+  renderer: Renderer;
+  /** One step of the world; true when something in it is moving. */
+  step: () => boolean;
+  render: () => void;
+  time: ReturnType<typeof pace>;
+  probe?: Probe;
+}
+
+/** What the graphics card says it just did; nothing for a stand-in. */
+function counted({ info }: Renderer) {
+  if (!info) return { calls: 0, triangles: 0, geometries: 0, textures: 0 };
+  return { calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries, textures: info.memory.textures };
+}
+
+/** Runs the world at a steady rate and draws it when there is something to see. */
+function run({ renderer, step, render, time, probe }: Drawing) {
+  let before: number | undefined;
+  renderer.setAnimationLoop((now) => {
+    const due = time.steps(now);
+    if (!due) return;
+    const started = performance.now();
+    let moving = false;
+    for (let i = 0; i < due; i++) moving = step() || moving;
+    const stepped = performance.now();
+    // While recording, every picture is drawn, so that timings can be compared.
+    if (!time.show(due, moving || !!probe)) return;
+    render();
+    const done = performance.now();
+    probe?.({ interval: before === undefined ? 0 : now - before, simulate: stepped - started, render: done - stepped, ...counted(renderer) });
+    before = now;
+  });
 }
 
 function webgl(): Renderer {
@@ -212,13 +267,14 @@ function webgl(): Renderer {
 
 export async function createTown(host: HTMLElement, options: TownOptions, draw: () => Renderer = webgl): Promise<Town> {
   await RAPIER.init();
-  const { camera, renderer, scene } = stage(host, draw());
+  const { camera, renderer, fit, scene } = stage(host, draw());
+  const time = pace();
   const light = new THREE.HemisphereLight(0xffffff, 0x445533, 2);
   scene.add(light);
   const ground = solid(scene, new THREE.BoxGeometry(30, 1, 30), '#79a35b');
   ground.position.y = -0.5;
   ground.receiveShadow = true;
-  texture(ground, options);
+  texture(ground, options, time.wake);
   void headset(renderer, options);
   sun(scene);
   const markers = options.places.map((p) => {
@@ -233,26 +289,38 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     const made = await model(name, options);
     return made && shadowed(made);
   });
-  const disposeControls = controls(scene, camera, renderer.domElement, markers, options);
+  const disposeControls = controls(scene, camera, renderer.domElement, markers, { ...options, changed: time.wake });
+  const resized = () => { fit(); time.wake(); };
+  globalThis.addEventListener('resize', resized);
 
-  renderer.setAnimationLoop(() => {
+  const step = () => {
     characters.walk(options.places, route);
     world.step();
     weather.animate();
     characters.draw();
-    turnWithStick(camera);
+    const turning = turnWithStick(camera);
+    return turning || weather.falling() || characters.busy();
+  };
+  const render = () => {
     renderer.render(scene, camera);
     options.drawn();
-  });
+  };
+  run({ renderer, step, render, time, probe: options.probe });
 
   return {
-    setScene: weather.set,
-    setCast: characters.set,
+    setScene: (next) => { weather.set(next); time.wake(); },
+    setCast: async (list) => {
+      await characters.set(list);
+      time.wake();
+    },
     dispose: () => {
       renderer.setAnimationLoop(null);
+      globalThis.removeEventListener('resize', resized);
+      disposeControls();
+      free(scene);
+      weather.dispose();
       renderer.dispose();
       world.free();
-      disposeControls();
     },
   };
 }
