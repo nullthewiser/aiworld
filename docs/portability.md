@@ -41,6 +41,10 @@ An embedded renderer is still worth a trial if we want to reuse the menus on a n
    server, has an official Godot client.
 3. Start the Godot client only after manual testing of the MVP, and prove it on Windows first.
 
+## What exists for consoles
+A [C++ client core with a platform adapter and a C wrapper](console-client.md). It connects to the game; it does
+not draw it.
+
 ## Rules that keep this cheap
 - No game rules in a client. If a client needs to decide something, the server should.
 - Clients are generated or use official SDKs from the shared API descriptions; no hand-written protocol code.

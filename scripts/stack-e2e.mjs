@@ -1,6 +1,8 @@
 // End to end against the running stack: two players sign in through the gateway and play together.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { serverWorld } from '../packages/ai/src/worlds.ts';
 
 const base = process.env.STACK_URL ?? 'http://localhost:8080';
@@ -85,6 +87,12 @@ try {
   const token = () => fetch(base + '/auth/connect/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'client_credentials', client_id: key.id, client_secret: key.secret }) });
   const bearer = (await (await token()).json()).access_token;
   assert.ok(bearer, 'a key gets a token');
+  // The native console client, when it has been built, reads the same player through the same server.
+  if (process.env.AIWORLD_CONSOLE) {
+    const env = { ...process.env, AIWORLD_KEY_ID: key.id, AIWORLD_KEY_SECRET: key.secret };
+    const { stdout } = await promisify(execFile)(process.env.AIWORLD_CONSOLE, [base], { env });
+    assert.match(stdout, new RegExp(`^${annCode} has \\d+ coins\\n(?:- .*\\n)*- Willow the `), stdout);
+  }
   const script = (id, data = {}) => fetch(base + '/api/rpc/' + id, { method: 'POST', headers: { Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   assert.equal((await (await script('me')).json()).programmatic, true, 'the game knows it is a script');
   assert.equal((await script('prefs_set', { leaderboard: false })).ok, false, 'a key cannot change privacy');
