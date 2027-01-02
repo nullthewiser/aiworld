@@ -83,7 +83,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Item | State |
 | --- | --- |
 | Location, microphone, camera on web, desktop, mobile (off by default) | partial: plugins added, Electron permission rule |
-| Biometric app lock and mobile security settings | partial: plugin added |
+| Biometric app lock and mobile security settings | open |
 | Android and iOS projects committed; server address setting; LAN mode for side-loading | open |
 | Release versus developer builds that limit settings and behaviour | open |
 | Signed Android release, iOS signing, Windows and macOS code signing | pipeline ready ([signing](signing.md)); needs the owner's accounts |
@@ -341,7 +341,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | VR through the 3D world | open |
 | Gamepad controls (needed for Xbox) | partial on `ai/0.2`: shoulder buttons change screen; no controller tried |
 | Native-speaker review of translations | open |
-| Use the installed location, camera, microphone and biometric plugins, or remove them | open |
+| Location, camera, microphone and biometric plugins: removed as unused; add each back with the feature that needs it | open |
 
 ## Later: creating characters and households (after the MVP)
 | Item | Status |

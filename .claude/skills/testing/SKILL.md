@@ -18,6 +18,10 @@ Coverage only shows that a line ran. A test is good when breaking the code makes
 7. Inject the clock, randomness and network. Never wait for time or read today's date.
 8. Do not write filler: tests of constants, of the fake itself, or calls made only to colour a line. To reach 100%,
    assert what that line does.
-9. See the new test fail: break the code it guards, run it, restore. Then run `npm run test:mutation` for logic in
+9. Screen and browser tests: wait for what should appear, never for a time; no regular expressions and no HTML
+   strings; build elements with the DOM and find them by role, label or text. This covers component tests,
+   Playwright, the browser scripts in `scripts/` and the Maestro flows.
+10. Fakes extend the real implementation when one exists (the backend's fake server is the desktop app's).
+11. See the new test fail: break the code it guards, run it, restore. Then run `npm run test:mutation` for logic in
    `apps/*/src` or `packages/*/src` and read the survivors. Each is a missing assertion, or a change that makes no
    difference (say which). Add a file to `mutate` in `stryker.config.json` when it holds rules, money or access.

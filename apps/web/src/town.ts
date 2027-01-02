@@ -6,7 +6,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
 
-export interface Place { name: string; x: number; z: number; color: string }
+interface Place { name: string; x: number; z: number; color: string }
 export interface Town {
   setScene: (scene: Scene) => void;
   setColor: (color: string) => void;

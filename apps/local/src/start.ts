@@ -19,7 +19,7 @@ import { noVault, type Vault } from './vault.ts';
 import { frontDoor } from './web.ts';
 
 // Fixed, so the window keeps its own settings from one start to the next.
-export const PORT = 47615;
+const PORT = 47615;
 
 export interface Options { data: string; web: string; env: Partial<Record<string, string>>; port?: number; send?: Send; fetch?: typeof fetch; vault?: Vault; google?: () => Promise<string>; version?: string; logFile?: string; log?: (line: string) => void }
 

@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(AIWORLD_TESTS "Build the tests" ON)
 option(AIWORLD_HOST "Build the PC adapter and example; needs libcurl" ON)
+option(AIWORLD_TIDY "Run clang-tidy on the client (.clang-tidy)" OFF)
 
 include(FetchContent)
 FetchContent_Declare(json
@@ -28,6 +29,14 @@ if(AIWORLD_HOST)
   add_executable(aiworld-console host/curl_http.cpp)
   target_link_libraries(aiworld-console PRIVATE aiworld_client CURL::libcurl)
   target_compile_options(aiworld-console PRIVATE ${AIWORLD_WARNINGS})
+endif()
+
+# Our code only: the test framework's headers do not pass the analyzer.
+if(AIWORLD_TIDY)
+  set_property(TARGET aiworld_client PROPERTY CXX_CLANG_TIDY clang-tidy)
+  if(AIWORLD_HOST)
+    set_property(TARGET aiworld-console PROPERTY CXX_CLANG_TIDY clang-tidy)
+  endif()
 endif()
 
 if(AIWORLD_TESTS)
