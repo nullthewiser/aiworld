@@ -11,12 +11,23 @@ static class Caching
     private const string Forever = "public, max-age=31536000, immutable";
     private const string Revalidate = "no-cache";
     private const string Never = "no-store";
+    // Models, towns and icons keep their names between releases: kept a day, then used while checked for a week.
+    private const string Lasting = "public, max-age=86400, stale-while-revalidate=604800";
 
     public static StaticFileOptions Files() => new()
     {
         OnPrepareResponse = c => c.Context.Response.Headers[HeaderNames.CacheControl] =
-            c.Context.Request.Path.StartsWithSegments("/assets") ? Forever : Revalidate,
+            For(c.Context.Request.Path),
     };
+
+    private static string For(PathString path)
+    {
+        if (path.StartsWithSegments("/assets"))
+            return Forever;
+        return path.StartsWithSegments("/models") || path.StartsWithSegments("/towns") || path.Value is "/icon.png" or "/icon.svg"
+            ? Lasting
+            : Revalidate;
+    }
 
     // Answers about a signed-in player must never be stored or shared.
     public static void UsePrivateResponses(this WebApplication app) => app.Use((http, next) =>

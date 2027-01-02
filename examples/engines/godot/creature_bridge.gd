@@ -25,7 +25,15 @@ func _ready() -> void:
 func _poll() -> void:
 	# A request still under way is left to finish.
 	if _request.get_http_client_status() == HTTPClient.STATUS_DISCONNECTED:
-		_request.request("%s/v1/worlds/%s/commands" % [bridge_url, world], ["Authorization: Bearer %s" % token])
+		_request.request("%s/v1/worlds/%s/commands" % [bridge_url, world], _signature(""))
+
+
+# Standard Webhooks headers: the secret signs each request and never travels.
+func _signature(body: String) -> PackedStringArray:
+	var id := "%d-%d" % [Time.get_ticks_usec(), randi()]
+	var now := str(int(Time.get_unix_time_from_system()))
+	var digest := Crypto.new().hmac_digest(HashingContext.HASH_SHA256, token.to_utf8_buffer(), ("%s.%s.%s" % [id, now, body]).to_utf8_buffer())
+	return ["webhook-id: %s" % id, "webhook-timestamp: %s" % now, "webhook-signature: v1,%s" % Marshalls.raw_to_base64(digest)]
 
 
 func _on_commands(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:

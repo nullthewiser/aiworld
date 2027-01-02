@@ -11,23 +11,23 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**46% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**47% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 112 |
+| Ready to build now | 106 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
-| Next: needed before going live | 6 | 0 | 8 | 43% |
+| Next: needed before going live | 6 | 1 | 7 | 46% |
 | Next: measure, cost, operate | 6 | 1 | 12 | 34% |
 | Required before public launch: AI and input security | 5 | 0 | 3 | 63% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
-| Platforms | 3 | 0 | 9 | 25% |
+| Platforms | 5 | 0 | 7 | 42% |
 | Operations | 6 | 1 | 9 | 41% |
 | Developer experience and AI tooling | 5 | 0 | 4 | 56% |
 | Game and community | 5 | 1 | 7 | 42% |
@@ -50,13 +50,13 @@ step-by-step guides in [setup](setup/index.md).
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
 | Later: recognising supporters | 7 | 0 | 6 | 54% |
 | Later: the world as the interface | 4 | 2 | 5 | 45% |
-| Also not built | 4 | 0 | 5 | 44% |
+| Also not built | 6 | 0 | 3 | 67% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
-| Before go-live: performance, client offload and reach | 3 | 0 | 5 | 38% |
+| Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 162 | 13 | 193 | 46% |
+| Whole backlog | 167 | 14 | 187 | 47% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -135,7 +135,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Generated TypeScript and C# clients with a drift check | open, after: our proto definitions |
 | JSON Forms for settings and integration screens | open |
 | The bridge accepts signed requests | source done |
-| Adapters sign their requests instead of sending the token | open, ready |
+| Adapters sign their requests instead of sending the token | partial: the Python, Godot and Unity samples sign; Luanti and Unreal still send the token |
 | Image signing (cosign) and SBOMs in publish | built on `ai/0.2`, not yet run by the pipeline |
 | Kubernetes install test passing in CI | built |
 
@@ -207,9 +207,9 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 ## Platforms
 | Item | State |
 | --- | --- |
-| Location, camera, microphone and biometric plugins: removed as unused; add each back with the feature that needs it | open |
+| Location, camera, microphone and biometric plugins: removed as unused; add each back with the feature that needs it | done: removed as unused |
 | Plugins added and permission rule | source done |
-| Features that use them, or remove them | open, ready |
+| Features that use them, or remove them | done: removed |
 | Plugin added | source done |
 | Lock screen and mobile security settings | open, ready |
 | Try on a phone | open, needs you: a device |
@@ -644,10 +644,10 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Hand controls | open, ready |
 | Try on a headset | open, needs you: a headset |
 | Shoulder buttons and right stick | source done |
-| Full menu navigation by gamepad | open, ready |
+| Full menu navigation by gamepad | source done: direction pad, A, B and shoulder buttons; not tried on a device |
 | Account deletion and data export | built |
 | Native-speaker review of translations | open, needs you: speakers |
-| Use the installed location, camera, microphone and biometric plugins, or remove them | open |
+| Use the installed location, camera, microphone and biometric plugins, or remove them | done: removed |
 | Made-up API key in `ai.test.ts` history | done: history rewritten |
 
 ## Later: creating characters and households (after the MVP)
@@ -678,7 +678,7 @@ Guard rails:
 | One storage interface with an adapter per client: IndexedDB in browsers, SQLite in desktop and mobile | open |
 | Keep caches and private data on the device; sync only changes, batched and compressed on the client. The server still validates everything and stays the authority | open |
 | Hashed files kept for a year | source done |
-| Longest cache times for the remaining files | open, ready |
+| Longest cache times for the remaining files | source done: models, towns and icons are kept a day and refreshed in the background |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
 | Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
 | Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | built on `ai/0.2`: [crawling policy](crawlers.md), website `llms.txt` and `robots.txt` for the app |

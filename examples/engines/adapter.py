@@ -3,17 +3,30 @@
 
     BRIDGE_URL=http://127.0.0.1:8095 BRIDGE_WORLD=demo BRIDGE_TOKEN=<secret> python3 adapter.py
 """
+import base64
+import hashlib
+import hmac
 import json
 import os
 import time
 import urllib.request
+import uuid
 
 BASE = f"{os.environ.get('BRIDGE_URL', 'http://127.0.0.1:8095')}/v1/worlds/{os.environ.get('BRIDGE_WORLD', 'demo')}"
 
 
+def signature(secret, body):
+    """Standard Webhooks headers: the secret signs each request and never travels."""
+    message_id, now = str(uuid.uuid4()), str(int(time.time()))
+    digest = hmac.new(secret.encode(), f"{message_id}.{now}.{body}".encode(), hashlib.sha256).digest()
+    return {"webhook-id": message_id, "webhook-timestamp": now, "webhook-signature": "v1," + base64.b64encode(digest).decode()}
+
+
 def call(path, body=None):
-    request = urllib.request.Request(BASE + path, data=json.dumps(body).encode() if body else None)
-    request.add_header("Authorization", f"Bearer {os.environ['BRIDGE_TOKEN']}")
+    text = json.dumps(body) if body else ""
+    request = urllib.request.Request(BASE + path, data=text.encode() if body else None)
+    for name, value in signature(os.environ["BRIDGE_TOKEN"], text).items():
+        request.add_header(name, value)
     if body:
         request.add_header("Content-Type", "application/json")
     with urllib.request.urlopen(request, timeout=10) as reply:
