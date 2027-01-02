@@ -37,6 +37,7 @@
     "backend": "npm run build -w apps/backend && docker compose -f infra/nakama/compose.yaml up -d --wait",
     "stack": "node scripts/stack.mjs",
     "lint": "eslint . --max-warnings 0",
+    "check": "pwsh scripts/quality.ps1 suppressions evals types lint powershell duplication unused && turbo run build test",
     "quality": "pwsh scripts/quality.ps1",
     "test:ci": "pwsh scripts/ci/test.ps1",
     "test:zero-trust": "node scripts/zero-trust.mjs",
