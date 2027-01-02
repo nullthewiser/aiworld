@@ -25,6 +25,11 @@ export interface AiStatus {
   provider: string; url: string; fields: Record<string, string>; model: string; models: string[]; running: boolean;
   hasKey: boolean; keyKept: boolean; dailyRequests: number;
 }
+/** Who a daily limit on the platform's AI is counted for. */
+export const AI_LIMITS = ['player', 'character', 'everyone'] as const;
+/** Daily tokens by who they are counted for. */
+export type AiLimits = Partial<Record<(typeof AI_LIMITS)[number], number>>;
+
 /** What the player picked. An empty key keeps the one already stored for the same address. */
 export interface AiChoice {
   provider: string; url?: string; fields?: Record<string, string>; model: string; key?: string; dailyRequests?: number; acceptAgent?: boolean;

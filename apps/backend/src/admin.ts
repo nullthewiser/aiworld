@@ -180,10 +180,22 @@ function siteChange(site: game.Site): string {
   return site.aiPaused ? 'AI paused' : 'site updated';
 }
 
-export function setSite(call: Call, req: { announcement?: unknown; readOnly?: unknown; aiPaused?: unknown }): game.Site {
+// Only whole numbers above nothing: stopping the free AI altogether is what the pause is for.
+function aiLimits(asked: unknown): game.AiLimits {
+  const limits: game.AiLimits = {};
+  for (const who of game.AI_LIMITS) {
+    const value = (asked as Partial<Record<keyof game.AiLimits, unknown>> | undefined)?.[who];
+    if (value === undefined) continue;
+    if (typeof value !== 'number' || !(value >= 1 && value <= game.ai.maxStaffLimit) || Math.floor(value) !== value) throw Error(`a daily AI limit is a whole number from 1 to ${game.ai.maxStaffLimit}`);
+    limits[who] = value;
+  }
+  return limits;
+}
+
+export function setSite(call: Call, req: { announcement?: unknown; readOnly?: unknown; aiPaused?: unknown; aiLimits?: unknown }): game.Site {
   need(call, 'update', 'Site');
   if (typeof req.announcement !== 'string' || req.announcement.length > 200 || typeof req.readOnly !== 'boolean') throw Error('an announcement up to 200 characters, and read-only yes or no');
-  const site = { announcement: req.announcement, readOnly: req.readOnly, aiPaused: req.aiPaused === true };
+  const site = { announcement: req.announcement, readOnly: req.readOnly, aiPaused: req.aiPaused === true, aiLimits: aiLimits(req.aiLimits) };
   call.nk.storageWrite([record('settings', 'site', site)]);
   audit(call, siteChange(site), 'site');
   return site;

@@ -1,3 +1,4 @@
+import type { AiLimits } from './ai.ts';
 import type { Shown } from './marketview.ts';
 import type { Profile } from './profile.ts';
 // The messages between clients and the game server. Both sides compile against this one file.
@@ -38,7 +39,13 @@ export interface Me {
   /** How worn each place is from everyone's visits. */
   trodden?: Record<string, number>;
 }
-export interface Site { announcement: string; readOnly: boolean; /** Staff have stopped the platform's AI for now. */ aiPaused?: boolean }
+export interface Site {
+  announcement: string; readOnly: boolean;
+  /** Staff have stopped the platform's AI for now. */
+  aiPaused?: boolean;
+  /** Daily tokens staff have set; anything left out keeps the server's usual number. */
+  aiLimits?: AiLimits;
+}
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
 export interface AuditView { at: number; by: string; action: string; target: string }
 export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string; /** Exams their characters have passed. */ exams: string[]; /** What their characters’ AI loops used in the last week. */ loop: { thoughts: number; tokens: number } }

@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 65 |
+| Ready to build now | 64 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -42,7 +42,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 1 | 1 | 8 | 15% |
 | Later: economy, jobs and money | 3 | 1 | 3 | 50% |
-| Later: society and world rules | 5 | 1 | 2 | 69% |
+| Later: society and world rules | 5 | 2 | 1 | 75% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
 | The continuous AI loop | 20 | 1 | 12 | 62% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 193 | 30 | 145 | 57% |
+| Whole backlog | 193 | 31 | 144 | 57% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -410,7 +410,7 @@ Specification: [compute](compute.md).
 | Game enforces voted local rules | source done |
 | Local rules pass by vote | source done |
 | Other political systems and influence | open, after: enforced local rules |
-| Manage rules and settings from the admin portal; decide what stays in code | open |
+| Manage rules and settings from the admin portal; decide what stays in code | partial: staff set the announcement, read-only, the AI pause and the daily free-AI limits on the Staff screen; other rules are data files that change with a release |
 | Rules engine from an existing library (today: json-logic) with versioning, preview and rollback | partial |
 | Invented festivals | source done |
 | World events and disasters | source done |

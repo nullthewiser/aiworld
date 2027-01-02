@@ -63,6 +63,9 @@ Ollama on the same machine:
 (20,000) and everyone together `AI_TOTAL_DAILY_TOKENS` (2,000,000). Each environment sets its own.
 `AI_DAILY_TOKENS=0` turns all three off, for a model on your own computer.
 
+Staff can set the three daily limits on the Staff screen, which then take the place of the server's settings; an empty
+box keeps the server's own. Other rules are data files in `packages/domain/rules` and change with a release.
+
 Staff can also **pause the free AI** from the Staff screen when it is costing too much or misbehaving. Everything
 else carries on, and players' own accounts still work.
 

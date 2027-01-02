@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonLabel, IonToggle } from '@ionic/vue';
-import { abilityFor, collections, type Overview } from '@creature/domain';
+import { abilityFor, collections, type AiLimits as AiLimitsByWho, type Overview } from '@creature/domain';
+import AiLimits from './AiLimits.vue';
 import StaffPlayer from './StaffPlayer.vue';
 import StaffReports from './StaffReports.vue';
 import EdgePanel from './EdgePanel.vue';
@@ -15,6 +16,7 @@ const overview = ref<Overview>();
 const announcement = ref('');
 const readOnly = ref(false);
 const aiPaused = ref(false);
+const aiLimits = ref<AiLimitsByWho>({});
 const kinds = collections.contributions?.fields.find((f) => f.name === 'kind')?.choices ?? [];
 const kindName = (kind: string) => kinds.find((c) => c.value === kind)?.title[Math.max(0, ['en', 'fr', 'es'].indexOf(settings.language))] ?? kind;
 const can = computed(() => abilityFor(store.me?.role ?? 'player'));
@@ -22,14 +24,14 @@ const can = computed(() => abilityFor(store.me?.role ?? 'player'));
 async function load() {
   try {
     overview.value = await call('admin_overview', {});
-    ({ announcement: announcement.value, readOnly: readOnly.value, aiPaused: aiPaused.value = false } = overview.value.site);
+    ({ announcement: announcement.value, readOnly: readOnly.value, aiPaused: aiPaused.value = false, aiLimits: aiLimits.value = {} } = overview.value.site);
   } catch (e) {
     explain(e);
   }
 }
 onMounted(load);
 const close = async (reportId: string, resolution: string) => { if (await act('admin_report_close', { reportId, resolution }, t('done'))) await load(); };
-const saveSite = async () => { if (await act('admin_site', { announcement: announcement.value, readOnly: readOnly.value, aiPaused: aiPaused.value }, t('done'))) await load(); };
+const saveSite = async () => { if (await act('admin_site', { announcement: announcement.value, readOnly: readOnly.value, aiPaused: aiPaused.value, aiLimits: aiLimits.value }, t('done'))) await load(); };
 </script>
 
 <template>
@@ -51,6 +53,7 @@ const saveSite = async () => { if (await act('admin_site', { announcement: annou
       <ion-item><ion-input v-model="announcement" :label="t('staff.announcement')" :maxlength="200" /></ion-item>
       <ion-item><ion-toggle v-model="readOnly">{{ t('staff.readOnly') }}</ion-toggle></ion-item>
       <ion-item><ion-toggle v-model="aiPaused">{{ t('staff.aiPaused') }}</ion-toggle></ion-item>
+      <AiLimits v-model="aiLimits" />
       <ion-button @click="saveSite">{{ t('staff.saveSite') }}</ion-button>
     </template>
     <template v-if="overview.audit.length">

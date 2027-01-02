@@ -101,6 +101,15 @@ test('a friend can be reported', async ({ page }) => {
   expect(calls.map((c) => c.id)).toEqual(['report_player']);
 });
 
+test('staff can see and set the daily AI limits', async ({ page }) => {
+  await gateway(page, true, 'admin');
+  await page.route('**/bff/rpc/admin_overview', (route) => route.fulfill({ json: { ...overview, site: { ...overview.site, aiLimits: { everyone: 5000 } } } }));
+  await open(page, 'Staff');
+  await expect(page.getByRole('spinbutton', { name: 'For everyone together (tokens)' })).toHaveValue('5000');
+  await expect(page.getByRole('spinbutton', { name: 'For each character (tokens)' })).toHaveValue('');
+  await accessible(page);
+});
+
 test('only staff see the staff screen, where reports are handled', async ({ page }) => {
   const calls = await gateway(page, true, 'moderator');
   await open(page, 'Staff');

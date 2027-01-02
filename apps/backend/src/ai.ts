@@ -46,7 +46,7 @@ function persona(pet: game.Pet, now: number): string {
 // A server may set its own allowance; 0 means no limit (a model on your own computer).
 // Deployments pass a setting nobody made as an empty string, which keeps the usual number.
 const limit = (set: string | undefined, usual: number): number => (set ? Number(set) : usual);
-const dailyTokens = ({ env }: Call): number => limit(env.AI_DAILY_TOKENS, game.ai.platformDailyTokens);
+const dailyTokens = (call: Call): number => siteOf(call).aiLimits?.player ?? limit(call.env.AI_DAILY_TOKENS, game.ai.platformDailyTokens);
 
 // A server that sets no limit for a player (AI_DAILY_TOKENS=0) sets none for characters or for everyone either.
 function freeShare(call: Call, petId: string, mine: game.AiTotals): void {
@@ -54,8 +54,9 @@ function freeShare(call: Call, petId: string, mine: game.AiTotals): void {
   if (allowance <= 0) return;
   if (mine.inputTokens + mine.outputTokens >= allowance) throw Error('today’s free AI allowance is used up');
   const shared = used(call, petId);
-  if (shared.character >= limit(call.env.AI_CHARACTER_DAILY_TOKENS, game.ai.characterDailyTokens)) throw Error('they have talked enough for today');
-  if (shared.total >= limit(call.env.AI_TOTAL_DAILY_TOKENS, game.ai.totalDailyTokens)) throw Error('the free AI is used up for everyone today');
+  const staff = siteOf(call).aiLimits;
+  if (shared.character >= (staff?.character ?? limit(call.env.AI_CHARACTER_DAILY_TOKENS, game.ai.characterDailyTokens))) throw Error('they have talked enough for today');
+  if (shared.total >= (staff?.everyone ?? limit(call.env.AI_TOTAL_DAILY_TOKENS, game.ai.totalDailyTokens))) throw Error('the free AI is used up for everyone today');
 }
 
 function withinBudget(call: Call, to: Provider, petId: string): void {
