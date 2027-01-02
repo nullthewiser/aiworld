@@ -23,7 +23,7 @@ export const notifier = (): Notifier | undefined => (globalThis as { Notificatio
 
 export function announce(notices: Notice[], say: (notice: Notice) => string, to: Notifier | undefined): void {
   if (to?.permission !== 'granted') return;
-  for (const notice of notices) new to(say(notice));
+  for (const notice of notices) Reflect.construct(to, [say(notice)]);
 }
 
 /** Turning notifications on asks the device first; the answer is what the switch ends up showing. */

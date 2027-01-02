@@ -1,24 +1,15 @@
-import { describe, it, afterEach } from 'mocha';
+import { describe, it } from 'mocha';
 import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createRouter, type Provider } from '../src/router.ts';
+import { createRouter } from '../src/router.ts';
 import { decide } from '../src/decide.ts';
 import { newState } from '../../core/src/world.ts';
-import { fakeLlm } from '../../../scripts/fake-llm.mjs';
+import { fake, provider } from './fakes.ts';
 
-const open: { close(): void }[] = [];
-async function fake(options = {}) {
-  const f = fakeLlm(options);
-  open.push(f.server);
-  return { url: await f.listen(), seen: f.seen };
-}
-const provider = (name: string, baseURL: string, extra: Partial<Provider> = {}): Provider =>
-  ({ name, baseURL, model: 'm', inputPerM: 1, outputPerM: 1, ...extra });
 
 describe('ai router', () => {
-  afterEach(() => { for (const s of open.splice(0)) s.close(); });
 
   it('fails over on a billing error and then skips that account', async () => {
     const broke = await fake({ status: 402 });
@@ -78,6 +69,5 @@ describe('ai router options', () => {
     assert.equal(sent.auth, 'Bearer held');
     assert.equal(body.max_completion_tokens, 500);
     assert.ok(!('max_tokens' in body));
-    for (const s of open.splice(0)) s.close();
   });
 });

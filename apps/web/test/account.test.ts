@@ -11,8 +11,8 @@ describe('your account', () => {
   const realFetch = globalThis.fetch;
   let status = 200;
   before(() => {
-    globalThis.fetch = ((url: unknown) => Promise.resolve(JSON.stringify(url).includes('bff/keys') ? json([])
-      : json(status === 200 ? { exportedAt: 1 } : { message: 'no' }, status)));
+    const answer = () => (status === 200 ? { exportedAt: 1 } : { message: 'no' });
+    globalThis.fetch = ((url: unknown) => Promise.resolve(JSON.stringify(url).includes('bff/keys') ? json([]) : json(answer(), status)));
   });
   after(() => { globalThis.fetch = realFetch; });
 

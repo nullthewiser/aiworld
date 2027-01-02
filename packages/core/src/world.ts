@@ -30,8 +30,8 @@ export const rulesBrain: Brain = (state, profile) => {
     const boredom = name === state.last ? 0.5 : 1;
     return total > 0 ? total * profile.likes[name] * boredom : total;
   };
-  const names = Object.keys(ACTIONS) as ActionName[];
-  return names.reduce((best, n) => (score(n) > score(best) ? n : best));
+  const [first, ...others] = Object.keys(ACTIONS) as [ActionName, ...ActionName[]];
+  return others.reduce((best, n) => (score(n) > score(best) ? n : best), first);
 };
 
 export function tick(state: State, profile: Profile, brain: Brain = rulesBrain): State {

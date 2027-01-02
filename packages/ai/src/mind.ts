@@ -36,7 +36,7 @@ const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies
 
 // What they do without thinking: look after the lowest need.
 export function habit(needs: Observation['needs']): Doing {
-  const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a));
+  const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a), 'food');
   return needs[lowest] < mind.selfCap ? restores[lowest] : 'wait';
 }
 
