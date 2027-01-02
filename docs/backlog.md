@@ -173,6 +173,23 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Compute sharing from players' devices (opt in) | open |
 | AI gateway (LiteLLM) and tracing (Langfuse) | open |
 
+## 0.2: evolution, personality and creature collecting (owner, 2027-01-01)
+
+Built in large passes on `ai/0.2`. Reuse open-source parts first. Borrow ideas from creature-collecting games, never
+their names, characters or art.
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Personality engine: manner and leanings from nature and nurture, used when a character talks | own rules, as data | partial: rules and prompt |
+| Personality drives what a character does by itself, with and without an AI model | `mistreevous` (MIT) behaviour trees | open |
+| Personality history: how a character has changed | | open |
+| Characters evolve new forms from upbringing and where they spend time | | open |
+| The environment evolves: seasons, and places that run low, regrow and develop with use | `simplex-noise`, `pure-rand` (MIT) | open |
+| Characters find their own way around places | `recast-navigation` (MIT) | open |
+| Wild creatures to meet, befriend and bring home | Luanti animal mods, after a licence check | open |
+| Companions with work skills who help at places | | open |
+| Breeding: young inherit traits and looks | | open |
+
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |

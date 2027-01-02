@@ -1,0 +1,24 @@
+// Turns a temperament into how a character comes across and what it would rather do. The numbers are in ../rules.
+import rules from '../rules/personality.json' with { type: 'json' };
+import { DOINGS, type Doing } from './mind.ts';
+import { temperament, type Pet, type Trait } from './pet.ts';
+
+const manner = rules.manner as Record<Trait, { high: string; low: string }>;
+const drives = rules.drives as Record<Doing, Partial<Record<Trait, number>>>;
+
+/** A few words for each trait that stands out. */
+export function manners(pet: Pet): string[] {
+  const mix = temperament(pet);
+  const words = (Object.keys(manner) as Trait[]).flatMap((t) => {
+    if (mix[t] >= rules.high) return [manner[t].high];
+    return mix[t] <= rules.low ? [manner[t].low] : [];
+  });
+  return words.length ? words : [rules.even];
+}
+
+/** Everything it can do by itself, what it leans towards first. */
+export function leanings(pet: Pet): Doing[] {
+  const mix = temperament(pet);
+  const pull = (d: Doing) => Object.entries(drives[d]).reduce((sum, [t, weight]) => sum + (mix[t as Trait] - 50) * weight, 0);
+  return [...DOINGS].sort((a, b) => pull(b) - pull(a));
+}
