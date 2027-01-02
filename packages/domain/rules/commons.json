@@ -80,6 +80,22 @@
         "Idée",
         "Idea"
        ]
+      },
+      {
+       "value": "story",
+       "title": [
+        "Story or book",
+        "Histoire ou livre",
+        "Cuento o libro"
+       ]
+      },
+      {
+       "value": "poem",
+       "title": [
+        "Poem",
+        "Poème",
+        "Poema"
+       ]
       }
      ]
     },

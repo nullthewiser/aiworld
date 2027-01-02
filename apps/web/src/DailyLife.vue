@@ -14,6 +14,7 @@ const decide = (what: string, value?: unknown) => act('pet_decide', { petId: pro
 const spendMost = ref(String(life.value.dailySpend ?? lifeRules.spendingMost));
 const name = ref(life.value.preferredName ?? '');
 const pronouns = ref(life.value.pronouns ?? '');
+const partners = ref(life.value.partners ?? '');
 const pitch = ref(life.value.voice?.pitch ?? 1);
 const rate = ref(life.value.voice?.rate ?? 1);
 const need = ref('food');
@@ -50,6 +51,8 @@ const addLimit = () => decide('limits', [...(life.value.limits ?? []).filter((l)
   <h4>{{ t('life.them') }}</h4>
   <ion-item><ion-input v-model="name" :maxlength="20" :label="t('life.preferred')" /></ion-item>
   <ion-item><ion-input v-model="pronouns" :maxlength="20" :label="t('life.pronouns')" /></ion-item>
+  <ion-item><ion-input v-model="partners" :maxlength="20" :label="t('life.partners')" /></ion-item>
+  <ion-button fill="outline" @click="decide('partners', partners)">{{ t('life.savePartners') }}</ion-button>
   <ion-button fill="outline" @click="decide('preferredName', name)">{{ t('life.saveName') }}</ion-button>
   <ion-button fill="outline" @click="decide('pronouns', pronouns)">{{ t('life.savePronouns') }}</ion-button>
   <ion-item><ion-range v-model="pitch" :min="0.5" :max="1.5" :step="0.1" :label="t('life.pitch')" /></ion-item>

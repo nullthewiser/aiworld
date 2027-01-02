@@ -12,7 +12,7 @@ import type { Answer } from './router.ts';
 
 /** What else they can notice; each is left out when there is nothing to tell. */
 export interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
-export interface Observation extends Senses { name: string; species: string; stage: string; manners?: string[]; leaning?: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace; loop?: LoopDay[]; routine?: Doing; told?: string[] }
+export interface Observation extends Senses { name: string; species: string; stage: string; manners?: string[]; leaning?: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace; loop?: LoopDay[]; familiar?: Record<string, number>; routine?: Doing; told?: string[] }
 export interface World {
   observe(): Promise<Observation>;
   /** Starts the action and says when it ends. used: what thinking about it took, when a model was asked. */
@@ -63,13 +63,19 @@ function guidance({ told = [], pace }: Observation, notes: string): string {
   return (told.length ? `${told.join(' ')} ` : '') + (taught ? `Your guardian taught you: ${taught} ` : '');
 }
 
+// Places they have been to often enough to know.
+function knows({ familiar = {} }: Observation): string {
+  const places = Object.keys(familiar).filter((place) => (familiar[place] ?? 0) > 0);
+  return places.length ? `You know these places well and do better there: ${places.join(', ')}. ` : '';
+}
+
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
   const about = [seen.at, ...(seen.heard ?? []), ...(seen.nearby ?? []).map((n) => n.name)].join(' ');
   const recent = recall(memories, about).map((m) => m.text).join(' ') || 'Nothing yet.';
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
-  return guidance(seen, notes) + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : ''} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
+  return guidance(seen, notes) + knows(seen) + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : ''} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
     `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 

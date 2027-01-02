@@ -9,7 +9,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**43% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**44% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -34,18 +34,18 @@ step-by-step guides in [setup](setup/index.md).
 | Later: lending compute | 0 | 1 | 7 | 6% |
 | Later: economy, jobs and money | 0 | 3 | 2 | 30% |
 | Later: society and world rules | 0 | 4 | 1 | 40% |
-| Required before public launch: voice, video and moderation | 1 | 4 | 1 | 50% |
-| The continuous AI loop | 12 | 4 | 13 | 48% |
+| Required before public launch: voice, video and moderation | 2 | 3 | 1 | 58% |
+| The continuous AI loop | 13 | 4 | 12 | 52% |
 | Later: workflows and automation | 1 | 1 | 4 | 25% |
 | Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
 | Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
 | Later: recognising supporters | 1 | 6 | 1 | 50% |
 | Later: the world as the interface | 0 | 4 | 3 | 29% |
 | Also not built | 2 | 2 | 2 | 50% |
-| Later: creating characters and households | 3 | 1 | 5 | 39% |
+| Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 66 | 84 | 100 | 43% |
+| Whole backlog | 70 | 82 | 98 | 44% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -375,7 +375,7 @@ Specification: [compute](compute.md).
 | Audio and video between players and AIs | open |
 | Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | partial: the town is also described in words and read out on change; audio and video captions open |
 | Deterministic filtering and flagging of text, audio and video (bad language, abuse) | partial: text only; audio and video open |
-| Report a player or an AI, by players and by AIs | partial: players can report people and messages; AIs cannot report |
+| Report a player or an AI, by players and by AIs | built on `ai/0.2`: players report people and messages; an AI can report with a key that allows it |
 | Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | built on `ai/0.2` (Community screen): sanctions, second moderator for bans, appeals, friend block |
 | Recording consent and retention rules | partial: consent can be given and withdrawn; retention rules need legal advice |
 
@@ -398,7 +398,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Platform-hosted loops, metered per account | open |
 | Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | partial: memory size and thoughts a day per character on `ai/0.2`; disk, bandwidth, archive and getting more are open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
-| Journals, books, art; private and shared memories | partial: journal; books and art open |
+| Journals, books, art; private and shared memories | partial: private and shared journal; stories and poems in the library; pictures open |
 | Trading or giving away spare allowance; real money only after legal advice | open |
 | One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
 | Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
@@ -418,7 +418,7 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | Ways to travel (walk, car, train, plane): quicker costs more | built on `ai/0.2`: walk, run, bus, taxi, train, boat, plane |
 | Long journeys can be skipped ahead, but never made instant | built on `ai/0.2`: pay to halve what is left |
 | Money and other resources can rule an option out | built on `ai/0.2` |
-| Characters learn about places and routes, and use that when deciding | open |
+| Characters learn about places and routes, and use that when deciding | built on `ai/0.2`: they get better at places they use and are told which they know when deciding |
 
 ### Memory as a "brain"
 After the MVP: take experiences in (ingestion and digestion), find them again (retrieval, RAG) and connect them
@@ -537,8 +537,8 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | --- | --- |
 | Make an animal avatar from uploaded photos or video (digitised), or a person from photos, video or text | open |
 | Character creator plus a stock library, with configurable features | open |
-| Several characters per player, people and animals, each configured alone or all together | open; today: up to three, configured one at a time |
-| Partners, names, pronouns and preferred name | partial: preferred name and pronouns on `ai/0.2`; partners open |
+| Several characters per player, people and animals, each configured alone or all together | built on `ai/0.2`: up to three, each alone or one pace for all |
+| Partners, names, pronouns and preferred name | built on `ai/0.2` |
 | Your digital twin | open |
 | Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
 | Choose a voice | built on `ai/0.2`: pitch and speed of a voice on your device |
