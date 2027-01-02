@@ -28,9 +28,9 @@ describe('ways to travel', () => {
   it('costs a fare to get there sooner, and energy to run', () => {
     const walked = walker(), rode = walker(), ran = walker();
     game.liveOn(walked, 'u', 'explore', game.HOUR);
-    game.liveOn(rode, 'u', 'explore', game.HOUR, 'taxi');
+    game.liveOn(rode, 'u', 'explore', game.HOUR, { way: 'taxi' });
     const energy = ran.needs.energy;
-    game.liveOn(ran, 'u', 'explore', game.HOUR, 'run');
+    game.liveOn(ran, 'u', 'explore', game.HOUR, { way: 'run' });
     assert.ok(Number(rode.busyUntil) < Number(walked.busyUntil));
     assert.equal(rode.purse, 2);
     assert.equal(ran.needs.energy, energy - 5);
@@ -38,8 +38,8 @@ describe('ways to travel', () => {
   it('refuses a fare the purse cannot pay and unknown ways', () => {
     const p = walker();
     p.purse = 0;
-    assert.throws(() => { game.liveOn(p, 'u', 'explore', game.HOUR, 'bus'); }, /fare/);
-    assert.throws(() => { game.liveOn(p, 'u', 'explore', game.HOUR, 'rocket'); }, /way to travel/);
+    assert.throws(() => { game.liveOn(p, 'u', 'explore', game.HOUR, { way: 'bus' }); }, /fare/);
+    assert.throws(() => { game.liveOn(p, 'u', 'explore', game.HOUR, { way: 'rocket' }); }, /way to travel/);
   });
 });
 

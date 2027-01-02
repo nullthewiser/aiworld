@@ -11,7 +11,7 @@ export function chatAddress(url: unknown): { chat: Chat; url: string } {
   return { chat, url: url as string };
 }
 
-const said: Record<Happening['type'], string> = { born: 'was born', befriended: 'befriended a', young: 'now has young:', went: 'went to the' };
+const said: Record<Happening['type'], string> = { born: 'was born', befriended: 'befriended a', young: 'now has young:', went: 'went to the', met: 'met a' };
 
 /** No mentions and no markup: a name can never ping a whole server. */
 export function chatMessage(chat: Chat, name: string, news: Happening): object {

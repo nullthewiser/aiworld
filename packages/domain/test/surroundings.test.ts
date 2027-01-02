@@ -20,12 +20,12 @@ describe('what the town does to a journey', () => {
   });
   it('stops what was voted out and makes free what was voted free', () => {
     const now = during(undefined);
-    assert.throws(() => { game.liveOn(walker(now), 'u', 'play', now, 'run', ['no-running']); }, /town rule/);
+    assert.throws(() => { game.liveOn(walker(now), 'u', 'play', now, { way: 'run', voted: ['no-running'] }); }, /town rule/);
     const rider = walker(now);
-    game.liveOn(rider, 'u', 'play', now, 'bus', ['free-bus']);
+    game.liveOn(rider, 'u', 'play', now, { way: 'bus', voted: ['free-bus'] });
     assert.equal(rider.purse, 100);
     const payer = walker(now);
-    game.liveOn(payer, 'u', 'play', now, 'bus');
+    game.liveOn(payer, 'u', 'play', now, { way: 'bus' });
     assert.equal(payer.purse, 99);
   });
   it('is slower in a storm, quicker with a fair wind and free on an open day', () => {
@@ -37,7 +37,7 @@ describe('what the town does to a journey', () => {
     assert.ok(took('storm') > took(undefined));
     assert.ok(took('fairwind') < took(undefined));
     const now = during('openday'), pet = walker(now);
-    game.liveOn(pet, 'u', 'play', now, 'taxi');
+    game.liveOn(pet, 'u', 'play', now, { way: 'taxi' });
     assert.equal(pet.purse, 100);
   });
   it('sometimes brings an encounter on the way, the same one however often it is asked', () => {

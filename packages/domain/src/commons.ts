@@ -40,13 +40,15 @@ function words(value: unknown, field: Field, actor: Actor): string {
   return text;
 }
 
+// Leaving out an optional choice means the first, which changes nothing.
+function chosen(value: unknown, field: Field): string {
+  const picked = value === undefined && field.optional ? field.choices?.[0]?.value : value;
+  if (!field.choices?.some((c) => c.value === picked)) throw new RuleError(`choose ${must(field.title[0])}`);
+  return picked as string;
+}
+
 function read(value: unknown, field: Field, actor: Actor): string | number {
-  if (field.type === 'choice') {
-    // Left out of an optional choice means the first, which changes nothing.
-    if (field.optional && value === undefined) return must(field.choices?.[0]).value;
-    if (!field.choices?.some((c) => c.value === value)) throw new RuleError(`choose ${must(field.title[0])}`);
-    return value as string;
-  }
+  if (field.type === 'choice') return chosen(value, field);
   if (field.type !== 'number') return words(value, field, actor);
   const [min, max] = [field.min ?? 0, must(field.max)];
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${must(field.title[0])} must be from ${min} to ${max}`);

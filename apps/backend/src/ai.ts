@@ -72,6 +72,9 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
   return { reply: text, source: to.source, cached: false };
 }
 
+// Words that try to give it new orders reach the model only as a quotation of what someone said.
+const asSaid = (words: string): string => (game.screen(words).flags.includes('injection') ? game.quoted(words) : words);
+
 export function talk(call: Call, req: { petId?: unknown; message?: unknown }): game.AiReply {
   const { pet, version } = load(call, req.petId);
   if (!isGuardian(pet, call.userId)) throw Error('only a guardian can talk to them');
@@ -83,8 +86,7 @@ export function talk(call: Call, req: { petId?: unknown; message?: unknown }): g
   const words = game.withoutSecrets(said);
   game.hear(pet, call.userId, words, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
-  // Words that try to give it new orders reach it only as a quotation of what someone said.
-  const answer = ask(call, providerFor(call), persona(pet, call.now), heard?.flags.includes('injection') ? game.quoted(words) : words);
+  const answer = ask(call, providerFor(call), persona(pet, call.now), asSaid(words));
   announce(call, pet, answer.reply);
   return answer;
 }

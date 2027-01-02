@@ -29,13 +29,15 @@ export function worldEvent(now: number): WorldEvent | undefined {
   return names[Math.floor(next() * names.length)];
 }
 
+const named = (values: (string | undefined)[]): string[] => values.filter((v): v is string => v !== undefined);
+
 export interface Conditions { forbidden: string[]; free: string[]; time: number; fare: number }
 
 export function conditions(now: number, voted: readonly string[] = []): Conditions {
   const chosen = voted.map((name) => must(local[name]));
   const event = worldEvent(now);
   const { time, fare } = event ? rules.events.kinds[event] : { time: 1, fare: 1 };
-  return { forbidden: chosen.flatMap((r) => r.forbid ?? []), free: chosen.flatMap((r) => r.free ?? []), time, fare };
+  return { forbidden: named(chosen.map((r) => r.forbid)), free: named(chosen.map((r) => r.free)), time, fare };
 }
 
 /** Who they come across on the way, if anyone. */

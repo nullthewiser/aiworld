@@ -29,7 +29,16 @@ export function around(at: string | undefined): Nearby[] {
 }
 
 // It keeps them going; it never counts as care from a guardian, so it changes no upbringing, points or coins.
-export function liveOn(pet: Pet, userId: string, doing: string, now: number, way = 'walk', voted: readonly string[] = []): void {
+function setOut(pet: Pet, to: string, now: number): void {
+  record(pet, 'went', now, to);
+  const met = encounter(pet.id, now);
+  if (met) record(pet, 'met', now, met);
+}
+
+/** How they go, and the town rules in force. */
+export interface Outing { way?: string; voted?: readonly string[] }
+
+export function liveOn(pet: Pet, userId: string, doing: string, now: number, { way = 'walk', voted = [] }: Outing = {}): void {
   advance(pet, now);
   alive(pet, now);
   guardian(pet, userId);
@@ -41,11 +50,7 @@ export function liveOn(pet: Pet, userId: string, doing: string, now: number, way
   // Nothing is earned yet: needs change when the action ends, or in part when it is stopped.
   pet.activity = { workFrom: now + travel * 1000, from: pet.at };
   // Going somewhere new is worth writing down.
-  if (rule.at && rule.at !== pet.at) {
-    record(pet, 'went', now, rule.at);
-    const met = encounter(pet.id, now);
-    if (met) record(pet, 'met', now, met);
-  }
+  if (rule.at && rule.at !== pet.at) setOut(pet, rule.at, now);
   pet.at = [rule.at, pet.at].find(Boolean);
   pet.doing = doing;
   pet.busyUntil = now + (travel + rule.seconds) * 1000;
