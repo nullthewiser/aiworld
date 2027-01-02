@@ -90,4 +90,9 @@ describe('the edges of a mind', () => {
     const text = prompt(calm, Array.from({ length: 7 }, (_, n) => ({ at: n, text: `memory${String(n)}.`, importance: 1 })));
     assert.ok(text.includes('You remember: memory2. memory3. memory4. memory5. memory6.'));
   });
+  it('asks for a change only when there is something to change from', () => {
+    const did = prompt(calm, [{ at: 0, text: 'I chose to rest.', importance: 1 }]);
+    assert.ok(did.includes('I chose to rest. Do something different from what you just did. Reply'));
+    assert.ok(prompt(calm, []).includes('You remember: Nothing yet. Reply'));
+  });
 });
