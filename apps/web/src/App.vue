@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { ACTIONS, newState, tick } from '@creature/core';
 import profile from '../../../packages/core/config/animal.json';
-import GameWorld from './GameWorld.vue';
 import { plan } from './perf';
 import PetDesigner from './PetDesigner.vue';
 import AppSettings from './AppSettings.vue';
@@ -29,6 +28,8 @@ import { screensFor, useScreen } from './screens';
 import { useController } from './gamepad';
 
 // The map library is large, so it only loads when asked for.
+// The 3D view and its physics are large, so they load when the world is first shown.
+const GameWorld = defineAsyncComponent(() => import('./GameWorld.vue'));
 const MapView = defineAsyncComponent(() => import('./MapView.vue'));
 const { t } = useI18n();
 const showMap = ref(false);

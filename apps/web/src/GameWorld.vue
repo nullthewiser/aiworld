@@ -116,7 +116,7 @@ onMounted(async () => {
   if (!host.value) return;
   const element = host.value;
   recording = await record();
-  town = await createTown(element, { places, scenery: [...scenery, ...(await builtProps())], ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; }, probe: recording?.probe });
+  town = await createTown(element, { places, scenery: [...scenery, ...(await builtProps())], ground, models, editing, plain: settings.plain, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; }, probe: recording?.probe });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
   watch(() => props.worn, (levels) => { town?.setUse(levels ?? {}); }, { immediate: true });
   if (recording && perf.bench) {

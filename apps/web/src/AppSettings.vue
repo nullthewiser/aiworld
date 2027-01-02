@@ -44,6 +44,7 @@ async function notify(on: boolean) {
     </ion-select>
   </ion-item>
   <ion-item><ion-toggle v-model="settings.speak">{{ t('speak') }}</ion-toggle></ion-item>
+  <ion-item><ion-toggle v-model="settings.plain">{{ t('plain') }}</ion-toggle></ion-item>
   <ion-item v-if="canNotify"><ion-toggle :checked="settings.notify" @ion-change="notify($event.detail.checked)">{{ t('notify') }}</ion-toggle></ion-item>
   <IntegrationList />
   <LocalAi />

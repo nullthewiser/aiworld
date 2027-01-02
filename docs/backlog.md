@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**48% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**49% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 102 |
+| Ready to build now | 97 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -54,9 +54,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
-| 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 169 | 16 | 183 | 48% |
+| 0.2: client speed and diagnostics | 1 | 1 | 4 | 25% |
+| 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
+| Whole backlog | 171 | 19 | 178 | 49% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -655,16 +655,16 @@ benchmark, browser logs and OpenTelemetry. See [diagnostics](diagnostics.md).
 | --- | --- |
 | Targets: 60 frames a second on desktop, 30 on a low-end Android, playable in 5 s on 4G | open; owner to confirm |
 | Measure on real devices and a device farm; run the benchmark from the pipeline | open; needs devices or accounts |
-| Instancing, a shadow budget and a quality setting, guided by those numbers | open |
-| Load the 3D view and physics only when needed | open |
+| Instancing, a shadow budget and a quality setting, guided by those numbers | partial: a simpler-picture setting turns off shadows and extra pixels; instancing not done |
+| Load the 3D view and physics only when needed | source done: loaded the first time the world is shown |
 | Tracing from a screen to the server; review server and game server log messages and their added details | open |
 | Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | open |
 
 ## 0.2: Godot as another world adapter, and reach
 | Item | State |
 | --- | --- |
-| `adapters/godot` over the same bridge contract as Luanti, starting from `examples/engines/godot` | open |
+| `adapters/godot` over the same bridge contract as Luanti, starting from `examples/engines/godot` | source done: `adapters/godot`, not yet run in Godot |
 | Voxel worlds with Godot's Voxel Tools (its extension build has no web export) | open |
-| Reuse server rules, bridge contract, town data, glTF models and translations; three.js stays the main client | open |
-| Marketing site: show the engines and worlds supported; outreach to Godot and voxel communities | open |
+| Reuse server rules, bridge contract, town data, glTF models and translations; three.js stays the main client | partial: the Godot world reuses the bridge contract and town data; models not yet |
+| Marketing site: show the engines and worlds supported; outreach to Godot and voxel communities | partial: the site lists engines and worlds; outreach needs a person |
 

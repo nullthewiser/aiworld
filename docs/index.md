@@ -50,6 +50,17 @@ AI World is an early community project. You run it yourself; there is no public 
 </figure>
 </div>
 
+## Worlds and engines
+
+Your character can appear outside the app, through one small bridge that any game can speak:
+
+| World or engine | What there is |
+| --- | --- |
+| The built-in 3D town | Playable today; build your own or use the Tiled map editor |
+| [Luanti](https://www.luanti.org/) block worlds | A mod that shows characters and what they say |
+| [Godot](https://godotengine.org/), Unity and Unreal | Sample scripts to start from; not yet tried inside those engines |
+| Anything else | A short [Python example](https://github.com/nullthewiser/aiworld/tree/develop/examples/engines) |
+
 ## What you can do now
 
 - Talk to your character with the server's AI or your own account, and see what it costs

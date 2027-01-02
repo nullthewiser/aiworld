@@ -35,6 +35,8 @@ export interface TownOptions {
   ground?: string;
   load?: LoadModel;
   editing: boolean;
+  /** Fewer pixels and no shadows, for a slow device. */
+  plain?: boolean;
   /** Told how to enter VR, on devices that can. */
   vr?: (enter: () => Promise<void>) => void;
   drawn: () => void;
@@ -221,13 +223,13 @@ function shadowed(made: THREE.Object3D) {
 /** What draws the picture. The browser's graphics card by default; tests pass a stand-in. */
 export type Renderer = Pick<THREE.WebGLRenderer, 'domElement' | 'setSize' | 'setPixelRatio' | 'setAnimationLoop' | 'render' | 'dispose'> & { info?: THREE.WebGLRenderer['info'] };
 
-function stage(host: HTMLElement, renderer: Renderer) {
+function stage(host: HTMLElement, renderer: Renderer, sharpest: number) {
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
   camera.position.set(0, 22, 22);
   camera.lookAt(0, 0, 0);
   const fit = () => {
     const width = host.clientWidth;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, SHARPEST));
+    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, sharpest));
     renderer.setSize(width, HEIGHT);
     camera.aspect = width / HEIGHT;
     camera.updateProjectionMatrix();
@@ -271,15 +273,15 @@ function run({ renderer, step, render, time, probe }: Drawing) {
   });
 }
 
-function webgl(): Renderer {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.shadowMap.enabled = true;
+function webgl(plain = false): Renderer {
+  const renderer = new THREE.WebGLRenderer({ antialias: !plain });
+  renderer.shadowMap.enabled = !plain;
   return renderer;
 }
 
-export async function createTown(host: HTMLElement, options: TownOptions, draw: () => Renderer = webgl): Promise<Town> {
+export async function createTown(host: HTMLElement, options: TownOptions, draw: (plain?: boolean) => Renderer = webgl): Promise<Town> {
   await RAPIER.init();
-  const { camera, renderer, fit, scene } = stage(host, draw());
+  const { camera, renderer, fit, scene } = stage(host, draw(options.plain), options.plain ? 1 : SHARPEST);
   const time = pace();
   const light = new THREE.HemisphereLight(0xffffff, 0x445533, 2);
   scene.add(light);
