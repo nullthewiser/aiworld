@@ -18,6 +18,7 @@
 1. Register with PlayStation Partners and submit a concept.
 2. There is no supported route here for shipping this web build. Budget for a native port or a porting partner.
 3. Keep all Sony SDK files and docs in a private repo.
+4. Start from the [C++ client core](console-client.md).
 
 ## Mobile
 - Android: `cd apps/web && npx cap add android && npm run sync && npx cap open android`
