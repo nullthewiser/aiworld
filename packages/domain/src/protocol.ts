@@ -37,7 +37,7 @@ export interface Me {
 export interface Site { announcement: string; readOnly: boolean }
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
 export interface AuditView { at: number; by: string; action: string; target: string }
-export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string }
+export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string; /** What their characters’ AI loops used in the last week. */ loop: { thoughts: number; tokens: number } }
 export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[] }
 type Nothing = Record<string, never>;
 

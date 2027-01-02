@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 97 |
+| Ready to build now | 95 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 0 | 4 | 43% |
 | Later: society and world rules | 5 | 1 | 2 | 69% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 17 | 0 | 16 | 52% |
+| The continuous AI loop | 17 | 1 | 15 | 53% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 5 | 0 | 7 | 42% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
@@ -54,9 +54,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| 0.2: client speed and diagnostics | 1 | 1 | 4 | 25% |
+| 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 171 | 19 | 178 | 49% |
+| Whole backlog | 171 | 21 | 176 | 49% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -442,7 +442,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Bench results for common local models and hardware | open, needs you: a PC with local models |
 | Loop usage shown to guardians (as the runner reports it) | built |
 | Memory shown in the desktop app | source done |
-| Loop use on the admin dashboards | open, ready |
+| Loop use on the admin dashboards | partial: staff see a player’s loop use for the last week; no totals across players |
 | Pace, memory allowance and taught notes in the app | built |
 | Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
@@ -658,7 +658,7 @@ benchmark, browser logs and OpenTelemetry. See [diagnostics](diagnostics.md).
 | Instancing, a shadow budget and a quality setting, guided by those numbers | partial: a simpler-picture setting turns off shadows and extra pixels; instancing not done |
 | Load the 3D view and physics only when needed | source done: loaded the first time the world is shown |
 | Tracing from a screen to the server; review server and game server log messages and their added details | open |
-| Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | open |
+| Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | partial: a window or helper that stops is written to the local log; no tracing or sending |
 
 ## 0.2: Godot as another world adapter, and reach
 | Item | State |

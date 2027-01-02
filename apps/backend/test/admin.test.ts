@@ -66,6 +66,7 @@ describe('sanctions', () => {
     assert.throws(() => { gate(as(bo), 'pet_care'); }, { message: 'your account is suspended' });
     gate(as(bo), 'me');
     assert.ok(admin.player(as(mod), { username: 'bo' }).suspendedUntil > 0);
+    assert.deepEqual(admin.player(as(mod), { username: 'bo' }).loop, { thoughts: 0, tokens: 0 });
     admin.suspend(as(mod), { username: 'bo', hours: 0, reason: 'lifted' });
     gate(as(bo), 'pet_care');
   });

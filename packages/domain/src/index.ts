@@ -41,7 +41,7 @@ export * from './mind.ts';
 export * from './social.ts';
 export * from './world.ts';
 export type * from './protocol.ts';
-export { DAY, HOUR, RuleError, SPECIES, advance, ageDays, game, items, lifespanDays, must, policies, retired, stage, temperament } from './pet.ts';
+export { DAY, HOUR, dayOf, RuleError, SPECIES, advance, ageDays, game, items, lifespanDays, must, policies, retired, stage, temperament } from './pet.ts';
 export type { Happening, Companion, Past, ActionName, LoopDay, Pace, Arrangement, CareDay, Design, Guardian, Invite, Need, Pet, Settings, Trait, Visits } from './pet.ts';
 
 // Nature: fixed at birth, derived from the id so it cannot be rerolled by a client.

@@ -1,7 +1,7 @@
 // Reports and moderation. Every staff action is checked against the caller's role and written to the audit log.
 import * as game from '../../../packages/domain/src/index.ts';
 import { record, roleOf, sanctionOf, siteOf, type Sanction } from './staff.ts';
-import { SYSTEM, userId, type Call } from './store.ts';
+import { SYSTEM, load, petIdsOf, userId, type Call } from './store.ts';
 
 const HOUR = game.HOUR;
 
@@ -53,11 +53,19 @@ export function overview(call: Call): game.Overview {
   };
 }
 
+// Counts only, never what was thought or said.
+function loopUse(call: Call, id: string): game.PlayerView['loop'] {
+  const since = game.dayOf(call.now) - 7;
+  const all = ([] as game.LoopDay[]).concat(...petIdsOf(call, id).map((petId) => load(call, petId).pet.loop ?? []));
+  const days = all.filter((d) => d.day > since);
+  return { thoughts: days.reduce((sum, d) => sum + d.thoughts, 0), tokens: days.reduce((sum, d) => sum + d.inputTokens + d.outputTokens, 0) };
+}
+
 export function player(call: Call, req: { username?: unknown }): game.PlayerView {
   need(call, 'read', 'Player');
   const id = userId(call, req.username);
   const s = sanctionOf(call, id);
-  return { userId: id, username: nameOf(call, id), role: roleOf(call, id), suspendedUntil: s.until, banned: s.banned, banRequestedBy: s.banRequestedBy };
+  return { userId: id, username: nameOf(call, id), role: roleOf(call, id), suspendedUntil: s.until, banned: s.banned, banRequestedBy: s.banRequestedBy, loop: loopUse(call, id) };
 }
 
 export function setRole(call: Call, req: { username?: unknown; role?: unknown }): object {

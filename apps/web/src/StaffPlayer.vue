@@ -8,7 +8,7 @@ import ChoiceSelect from './ChoiceSelect.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 
-const { t, d } = useI18n();
+const { t, d, n } = useI18n();
 const username = ref('');
 const found = ref<PlayerView>();
 const hours = ref('24');
@@ -53,6 +53,7 @@ const setRole = (role: string) => done(act('admin_role', { username: who().usern
       <span v-if="found.banned">· {{ t('staff.banned') }}</span>
       <span v-else-if="found.suspendedUntil > Date.now()">· {{ t('staff.until', { date: d(new Date(found.suspendedUntil)) }) }}</span>
     </p>
+    <p>{{ t('staff.loop', { thoughts: n(found.loop.thoughts), tokens: n(found.loop.tokens) }) }}</p>
     <ion-item><ion-input v-model="reason" :label="t('staff.reason')" :maxlength="500" /></ion-item>
     <template v-if="can.can('suspend', 'Player')">
       <ion-item><ion-input v-model="hours" type="number" :label="t('staff.hours')" /></ion-item>

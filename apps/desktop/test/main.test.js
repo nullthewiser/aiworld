@@ -232,3 +232,12 @@ describe('looking for a newer version', () => {
     assert.equal(app.windows.length, 1);
   });
 });
+
+describe('a window or helper that stops', () => {
+  it('is written to the log', async () => {
+    const app = await start({ tag: 'gone', local: { url: 'http://127.0.0.1:47615/', token: 't' } });
+    app.app['render-process-gone'](undefined, undefined, { reason: 'crashed', exitCode: 5 });
+    app.app['child-process-gone'](undefined, { type: 'GPU', reason: 'killed', exitCode: 9 });
+    assert.deepEqual(app.lines.slice(-2), [['error', 'a window stopped: crashed (5)'], ['error', 'GPU stopped: killed (9)']]);
+  });
+});
