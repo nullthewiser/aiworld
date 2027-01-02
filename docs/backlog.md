@@ -18,7 +18,7 @@ step-by-step guides in [setup](setup/index.md).
 | Ready to build now | 93 |
 | Needs you | 43 |
 | Needs Docker | 16 |
-| Waits on another item | 22 |
+| Waits on another item | 21 |
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ step-by-step guides in [setup](setup/index.md).
 | Platforms | 5 | 0 | 7 | 42% |
 | Operations | 7 | 1 | 8 | 47% |
 | Developer experience and AI tooling | 5 | 1 | 3 | 61% |
-| Game and community | 5 | 1 | 7 | 42% |
+| Game and community | 6 | 1 | 6 | 50% |
 | 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
 | Integrations, community building and AI as a service | 4 | 1 | 5 | 45% |
 | Community making things | 6 | 0 | 3 | 67% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 175 | 19 | 174 | 50% |
+| Whole backlog | 176 | 19 | 173 | 50% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -212,8 +212,8 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | --- | --- |
 | Aging, nature and nurture, parent factor, co-parenting, invites, visits, wallet, jobs, leaderboard | built: rules, server calls and screens |
 | Town editor and shared building | source done |
-| Exploring beyond the town | open, ready |
-| Cities | open, after: exploring |
+| Exploring beyond the town | source done: expeditions to the forest, hills and coast, with things to collect (no new 3D scenery) |
+| Cities | open, ready |
 | Luanti adapter | built |
 | Hyperfy adapter | open |
 | Character and personality designer | partial |

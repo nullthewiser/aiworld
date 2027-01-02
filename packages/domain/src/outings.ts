@@ -1,14 +1,16 @@
-// Things a character goes and does: a scenic ride, moving house, asking a stranger, sitting an exam.
+// Things a character goes and does: a scenic ride, an expedition, moving house, asking a stranger, sitting an exam.
 // Each checks first and changes last; what costs coins returns the price for the purse to pay.
 import learning from '../rules/learning.json' with { type: 'json' };
 import travel from '../rules/travel.json' with { type: 'json' };
 import { roll } from './chance.ts';
+import { record } from './events.ts';
 import { lessonsLeft } from './learning.ts';
 import type { Life } from './life.ts';
-import { RuleError, apply, clamp, dayOf, must, pick, temperament, type Pet } from './pet.ts';
+import { HOUR, RuleError, apply, clamp, dayOf, must, pick, temperament, type Pet } from './pet.ts';
 
 export const rides = travel.rides;
 export const homes = travel.homes;
+export const beyond = travel.beyond;
 export const examMinutes = learning.exams.minutes;
 const MINUTE = 60000;
 
@@ -20,6 +22,34 @@ export function ride(pet: Pet, name: unknown, now: number): number {
   life(pet).rodeDay = dayOf(now);
   pet.needs.joy = clamp(pet.needs.joy + route.joy);
   return route.fare;
+}
+
+/** Out past the edge of town for some hours. Nothing else can be done until they are due back. Returns the fare. */
+export function venture(pet: Pet, name: unknown, now: number): number {
+  const to = String(name);
+  const place = pick(travel.beyond, to, 'place');
+  if (now < (pet.busyUntil ?? 0)) throw new RuleError('still busy');
+  if (life(pet).away) throw new RuleError('welcome them back first');
+  if (pet.needs.energy < place.energy) throw new RuleError(`${pet.name} is too tired to go that far`);
+  pet.needs.energy = clamp(pet.needs.energy - place.energy);
+  pet.doing = 'explore';
+  pet.busyUntil = now + place.hours * HOUR;
+  life(pet).away = { to, until: pet.busyUntil };
+  record(pet, 'went', now, to);
+  return place.fare;
+}
+
+/** What they bring home is settled by who went and when, so asking again cannot change it. */
+export function comeBack(pet: Pet, now: number): void {
+  const away = life(pet).away;
+  if (!away) throw new RuleError('they are not away');
+  if (now < away.until) throw new RuleError('they are not back yet');
+  const place = pick(travel.beyond, away.to, 'place');
+  const found = must(place.finds[Math.floor(roll(`beyond${pet.id}${away.until}`)() * place.finds.length)]);
+  const finds = life(pet).finds ?? {};
+  life(pet).finds = { ...finds, [found]: (finds[found] ?? 0) + 1 };
+  pet.needs.joy = clamp(pet.needs.joy + place.joy);
+  delete life(pet).away;
 }
 
 /** Moving closer to friends or further away: characters in one neighbourhood gain more from meeting. */

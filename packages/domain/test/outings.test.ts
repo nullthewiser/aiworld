@@ -66,3 +66,28 @@ describe('outings', () => {
     assert.deepEqual(game.careersFor({}), []);
   });
 });
+
+describe('expeditions', () => {
+  it('keeps them away for the hours it takes, then brings one thing home', () => {
+    const p = pet();
+    const energy = p.needs.energy;
+    decide(p, 'venture', 'hills');
+    assert.deepEqual([p.purse, p.needs.energy, p.busyUntil], [48, energy - 30, 4 * game.HOUR]);
+    assert.throws(() => { game.liveOn(p, 'ann', 'play', game.HOUR); }, { message: 'still busy' });
+    assert.throws(() => { decide(p, 'back', undefined, game.HOUR); }, { message: 'they are not back yet' });
+    decide(p, 'back', undefined, 4 * game.HOUR);
+    const found = Object.entries(p.life?.finds ?? {});
+    assert.equal(found.length, 1);
+    assert.ok(game.beyond.hills.finds.includes(found[0]?.[0] ?? ''));
+    assert.throws(() => { decide(p, 'back', undefined, 4 * game.HOUR); }, { message: 'they are not away' });
+  });
+  it('needs the energy, the fare and somewhere known', () => {
+    const p = pet();
+    p.needs.energy = 5;
+    assert.throws(() => { decide(p, 'venture', 'forest'); }, /too tired/);
+    assert.throws(() => { decide(p, 'venture', 'moon'); }, { message: 'unknown place' });
+    p.needs.energy = 90;
+    p.purse = 0;
+    assert.throws(() => { decide(p, 'venture', 'coast'); }, /cannot cover/);
+  });
+});

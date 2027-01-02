@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonRange } from '@ionic/vue';
 import { DOINGS, lifeRules, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
+import BeyondTown from './BeyondTown.vue';
 import OutAndAbout from './OutAndAbout.vue';
 import { act } from './store';
 
@@ -61,4 +62,5 @@ const addLimit = () => decide('limits', [...(life.value.limits ?? []).filter((l)
   <ion-button fill="outline" @click="decide('voice', { pitch, rate })">{{ t('life.saveVoice') }}</ion-button>
   <ul><li v-for="(done, job) in life.jobs" :key="job">{{ t('life.worked', { job: t('job.' + job), times: n(done.times), earned: n(done.earned) }) }}</li></ul>
   <OutAndAbout :pet="pet" />
+  <BeyondTown :pet="pet" />
 </template>
