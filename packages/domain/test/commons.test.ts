@@ -183,3 +183,36 @@ describe('a town file offered to the library', () => {
     assert.equal(offer('idea', '{oops').length, 1);
   });
 });
+
+describe('versions of a library entry', () => {
+  const rule = game.collection('library');
+  const now = Date.UTC(2027, 0, 1);
+  const ann = { id: 'a', name: 'ann', staff: false }, staff = { id: 's', name: 'sam', staff: true };
+  const fields = { kind: 'idea', name: 'Paths', body: 'Walk them' };
+  const published = () => {
+    const entries = game.add([], rule, ann, fields, { id: 'v1', now });
+    return game.act(entries, rule, staff, { id: 'v1', name: 'approve' });
+  };
+
+  it('takes over once approved', () => {
+    const entries = game.add(published(), rule, ann, fields, { id: 'v2', now, replaces: 'v1' });
+    assert.deepEqual(entries.map((e) => [e.status, e.version]), [['published', undefined], ['waiting', 2]]);
+    game.act(entries, rule, staff, { id: 'v2', name: 'approve' });
+    assert.deepEqual(entries.map((e) => e.status), ['replaced', 'published']);
+    assert.deepEqual(game.look(entries, rule, staff).map((e) => e.version), [2, undefined]);
+    assert.equal(game.add(entries, rule, ann, fields, { id: 'v3', now, replaces: 'v2' }).at(-1)?.version, 3);
+  });
+  it('leaves the old one when refused', () => {
+    const entries = game.add(published(), rule, ann, fields, { id: 'v2', now, replaces: 'v1' });
+    game.act(entries, rule, staff, { id: 'v2', name: 'refuse' });
+    assert.equal(entries[0]?.status, 'published');
+  });
+  it('is only of your own published entry, and of the same kind', () => {
+    const bo = { id: 'b', name: 'bo', staff: false };
+    assert.throws(() => game.add(published(), rule, bo, fields, { id: 'x', now, replaces: 'v1' }), /of yours/);
+    assert.throws(() => game.add(published(), rule, ann, fields, { id: 'x', now, replaces: 'none' }), /of yours/);
+    assert.throws(() => game.add(published(), rule, ann, { ...fields, kind: 'poem' }, { id: 'x', now, replaces: 'v1' }), { message: 'a new version keeps its kind' });
+    assert.throws(() => game.add(game.add([], rule, ann, fields, { id: 'v1', now }), rule, ann, fields, { id: 'x', now, replaces: 'v1' }), /of yours/);
+    assert.throws(() => game.add([], game.collection('projects'), ann, { name: 'W', what: 'flag', x: 0, z: 0 }, { id: 'x', now, replaces: 'v1' }), /of yours/);
+  });
+});

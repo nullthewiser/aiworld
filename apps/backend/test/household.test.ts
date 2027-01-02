@@ -109,3 +109,15 @@ describe('a correction by staff', () => {
     assert.equal(server.wallets.get(bo), 0);
   });
 });
+
+describe('a new version in the library', () => {
+  it('replaces the old one once staff approve it', () => {
+    const fields = { kind: 'idea', name: 'Paths', body: 'Walk them' };
+    const first = game.must(commons.change(as(bo), { collection: 'library', move: 'add', fields }).entries[0]).id;
+    commons.change(as(root), { collection: 'library', move: 'approve', id: first });
+    const second = game.must(commons.change(as(bo), { collection: 'library', move: 'add', id: first, fields }).entries[0]);
+    assert.equal(second.version, 2);
+    const after = commons.change(as(root), { collection: 'library', move: 'approve', id: second.id }).entries;
+    assert.deepEqual(after.map((e) => e.status), ['published', 'replaced']);
+  });
+});

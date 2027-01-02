@@ -203,3 +203,15 @@ test('places, courses and careers can be searched', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Search places, courses and careers' }).fill('zzz');
   await expect(page.getByText('Nothing matches.')).toBeVisible();
 });
+
+test('a published entry can be offered again as a new version', async ({ page }) => {
+  await gateway(page);
+  const entry = { id: 'e1', byName: 'ann', mine: true, at: 0, status: 'published', version: 2, fields: { kind: 'idea', name: 'Paths', body: 'Walk them' }, counts: {}, moves: [] };
+  await page.route('**/bff/rpc/commons_list', (route) => route.fulfill({ json: { entries: [entry], board: [] } }));
+  await open(page, 'Community');
+  await expect(page.getByText('version 2')).toBeVisible();
+  await page.getByRole('button', { name: 'New version' }).click();
+  await expect(page.getByText('Writing a new version.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Paths');
+  await accessible(page);
+});

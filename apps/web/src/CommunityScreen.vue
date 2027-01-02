@@ -39,7 +39,17 @@ async function run(work: () => Promise<Rpc['commons_list']['out']>): Promise<voi
 }
 const load = () => run(() => call('commons_list', { collection: which.value, search: search.value }));
 const value = (f: Field) => (f.type === 'number' ? Number(form.value[f.name] ?? 0) : form.value[f.name] ?? f.choices?.[0]?.value ?? '');
-const add = () => run(() => call('commons_do', { collection: which.value, move: 'add', fields: Object.fromEntries(rule.value.fields.map((f) => [f.name, value(f)])) }));
+// The published entry the form is a new version of, if any.
+const replacing = ref<string>();
+function revise(entry: Rpc['commons_list']['out']['entries'][number]) {
+  replacing.value = entry.id;
+  form.value = Object.fromEntries(Object.entries(entry.fields).map(([name, v]) => [name, String(v)]));
+}
+const add = () => run(async () => {
+  const out = await call('commons_do', { collection: which.value, move: 'add', ...(replacing.value ? { id: replacing.value } : {}), fields: Object.fromEntries(rule.value.fields.map((f) => [f.name, value(f)])) });
+  replacing.value = undefined;
+  return out;
+});
 const move = (id: string, name: string) => run(() => call('commons_do', { collection: which.value, id, move: name, value: answer.value }));
 // A gallery of one kind at a time, for the collections that have kinds.
 const kind = ref('');
@@ -66,6 +76,7 @@ function teach(text: string) {
 }
 watch(which, () => {
   form.value = {};
+  replacing.value = undefined;
   kind.value = '';
   search.value = '';
   void load();
@@ -81,6 +92,7 @@ watch(which, () => {
       <ion-item v-else><ion-input v-model="form[f.name]" :type="f.type === 'number' ? 'number' : 'text'" :label="word(f.title)" label-placement="stacked" /></ion-item>
     </template>
     <p v-if="prices">{{ t('commons.costs', { prices }) }}</p>
+    <p v-if="replacing" role="status">{{ t('commons.revising') }}</p>
     <ion-button type="submit">{{ t('commons.add') }}</ion-button>
   </form>
   <ion-item><ion-input v-model="search" :label="t('commons.search')" @ion-change="load" /></ion-item>
@@ -88,11 +100,12 @@ watch(which, () => {
   <ChoiceSelect v-if="kinds.length" v-model="kind" :label="t('commons.show')" :options="kinds" />
   <p v-if="!listed.length">{{ t('commons.none') }}</p>
   <article v-for="entry in listed" :key="entry.id">
-    <p><strong>{{ entry.byName }}</strong> · {{ d(entry.at) }} · {{ entry.status }}</p>
+    <p><strong>{{ entry.byName }}</strong> · {{ d(entry.at) }} · {{ entry.status }}<template v-if="entry.version"> · {{ t('commons.version', { n: entry.version }) }}</template></p>
         <p v-if="entry.readyAt">{{ t('commons.readyAt', { time: d(entry.readyAt) }) }}</p>
     <p v-for="(v, name) in entry.fields" :key="name">{{ shownValue(String(name), v) }}</p>
     <p v-if="entry.result">{{ entry.result }}</p>
     <ion-button v-if="pet && entry.fields.kind === 'skill' && entry.status === 'published'" fill="clear" @click="teach(String(entry.fields.body))">{{ t('commons.teach', { name: pet.name }) }}</ion-button>
+    <ion-button v-if="rule.versions && entry.mine && entry.status === rule.versions.live" fill="clear" @click="revise(entry)">{{ t('commons.revise') }}</ion-button>
     <ion-button v-if="townOf(entry)" fill="clear" @click="showTown(townOf(entry))">{{ t('commons.visit') }}</ion-button>
     <ion-button v-for="name in entry.moves" :key="name" fill="outline" @click="move(entry.id, name)">{{ word(rule.moves[name]!.title) }}<template v-if="entry.counts[name]"> ({{ entry.counts[name] }})</template></ion-button>
   </article>

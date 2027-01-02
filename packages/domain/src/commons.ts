@@ -19,6 +19,8 @@ export interface Collection {
   perDay: number; private?: boolean; /** A character may make this move for the people who look after it, while doing one thing. */ lend?: { move: string; while: string; energy: number; least: number };
   /** What a build takes, by what was chosen: things brought from beyond the town, then hours once enough hands have helped. */
   works?: { field: string; hours: Record<string, number>; finds: Record<string, Record<string, number>> };
+  /** An owner may offer a new version of a live entry; once that one is live too, the earlier one steps back. */
+  versions?: { live: string; old: string };
   /** One kind of entry may carry a file the game reads. It is checked against that file's shape before it is taken. */
   file?: { kind: string; field: string };
   /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
@@ -30,10 +32,11 @@ export interface Entry {
   joined: Record<string, string[]>;
   results?: Record<string, string>;
   /** When a finished build is done being put up. */ readyAt?: number;
+  /** Which version this is, and the entry it takes the place of. */ version?: number; replaces?: string;
 }
 export interface Actor { id: string; name: string; staff: boolean }
 /** An entry as one person may see it, with what they may do to it. */
-export interface Seen { id: string; byName: string; mine: boolean; at: number; status: string; fields: Entry['fields']; counts: Record<string, number>; moves: string[]; result?: string; readyAt?: number }
+export interface Seen { id: string; byName: string; mine: boolean; at: number; status: string; fields: Entry['fields']; counts: Record<string, number>; moves: string[]; result?: string; readyAt?: number; version?: number }
 
 export const collections = rules.collections as unknown as Record<string, Collection>;
 export const collection = (id: unknown): Collection => pick(collections, String(id), 'collection');
@@ -89,13 +92,27 @@ export function payout(entries: Entry[], rule: Collection, { id, name }: { id: s
   return coins ? to.map((userId) => ({ userId, coins })) : [];
 }
 
-export function add(entries: Entry[], rule: Collection, actor: Actor, given: Record<string, unknown>, { id, now }: { id: string; now: number }): Entry[] {
+// A new version is only of your own live entry, of the same kind.
+function follows(entries: Entry[], rule: Collection, actor: Actor, fields: Entry['fields'], replaces: string): Pick<Entry, 'version' | 'replaces'> {
+  const before = entries.find((e) => e.id === replaces);
+  if (!rule.versions || before?.by !== actor.id || before.status !== rule.versions.live) throw new RuleError('a new version is of something of yours that is published');
+  if (before.fields.kind !== fields.kind) throw new RuleError('a new version keeps its kind');
+  return { version: (before.version ?? 1) + 1, replaces };
+}
+
+function supersede(entries: Entry[], rule: Collection, entry: Entry): void {
+  const { versions } = rule;
+  const before = entries.find((e) => e.id === entry.replaces);
+  if (versions && before?.status === versions.live && entry.status === versions.live) before.status = versions.old;
+}
+
+export function add(entries: Entry[], rule: Collection, actor: Actor, given: Record<string, unknown>, { id, now, replaces }: { id: string; now: number; replaces?: string }): Entry[] {
   if (rule.create === 'staff' && !actor.staff) throw new RuleError('only staff can add these');
   if (entries.filter((e) => e.by === actor.id && dayOf(e.at) === dayOf(now)).length >= rule.perDay) throw new RuleError('that is enough for today');
   const fields: Entry['fields'] = {};
   for (const f of rule.fields) fields[f.name] = read(given[f.name], f, actor);
   checkFile(rule, fields);
-  const entry = { id, by: actor.id, byName: actor.name, at: now, status: rule.start, fields, joined: {} };
+  const entry = { id, by: actor.id, byName: actor.name, at: now, status: rule.start, fields, joined: {}, ...(replaces ? follows(entries, rule, actor, fields, replaces) : {}) };
   // The oldest go first when a collection is full.
   return [...entries, entry].slice(-rules.keep);
 }
@@ -176,6 +193,7 @@ export function act(entries: Entry[], rule: Collection, actor: Actor, { id, name
   entry.joined[name] = [...(entry.joined[name] ?? []), actor.id];
   entry.status = move.to ?? entry.status;
   settle(entry, name, move, rule, now);
+  supersede(entries, rule, entry);
   return entries;
 }
 
@@ -197,7 +215,7 @@ function seen(e: Entry, rule: Collection, actor: Actor, now: number): Seen {
   for (const [name, users] of Object.entries(e.joined)) counts[name] = users.length;
   const agreed = rule.moves.result && e.status === rule.moves.result.agree?.to;
   return {
-    id: e.id, byName: e.byName, mine: e.by === actor.id, at: e.at, fields: e.fields, counts, ...progress(e, now),
+    id: e.id, byName: e.byName, mine: e.by === actor.id, at: e.at, fields: e.fields, counts, ...progress(e, now), ...(e.version ? { version: e.version } : {}),
     moves: Object.keys(rule.moves).filter((name) => may(e, actor, name, rule)),
     ...(agreed && (e.by === actor.id) ? { result: Object.values(e.results ?? {})[0] } : {}),
   };

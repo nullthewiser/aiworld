@@ -23,6 +23,7 @@
    "start": "waiting",
    "visible": "approved",
    "perDay": 10,
+   "versions": {"live": "published", "old": "replaced"},
    "file": {"kind": "town", "field": "body"},
    "fields": [
     {

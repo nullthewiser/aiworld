@@ -60,7 +60,7 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
   const { entries, version } = kept(call, id);
   const given = req.fields ?? {};
   const next = req.move === 'add'
-    ? game.add(entries, rule, actor(call), given, { id: call.nk.uuidv4(), now: call.now })
+    ? game.add(entries, rule, actor(call), given, { id: call.nk.uuidv4(), now: call.now, ...(req.id ? { replaces: req.id } : {}) })
     : game.act(entries, rule, actor(call), { id: String(req.id), name: String(req.move), now: call.now }, req.value);
   const price = req.move === 'add' ? game.costOf(rule, given) : 0;
   const earned = req.move === 'add' ? [] : game.payout(next, rule, { id: String(req.id), name: String(req.move) });

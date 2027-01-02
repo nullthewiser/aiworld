@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 82 |
+| Ready to build now | 81 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -47,7 +47,7 @@ step-by-step guides in [setup](setup/index.md).
 | The continuous AI loop | 18 | 1 | 14 | 56% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
-| Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
+| Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
 | Later: recognising supporters | 8 | 1 | 4 | 65% |
 | Later: the world as the interface | 7 | 1 | 3 | 68% |
 | Also not built | 6 | 0 | 3 | 67% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 182 | 24 | 162 | 53% |
+| Whole backlog | 182 | 25 | 161 | 53% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -536,7 +536,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Forums, profiles and leaderboards for players and developers; use an existing forum (for example Discourse, GPL) with our sign-in | open |
 | A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | built on `ai/0.2` (Community screen): skills, routines, towns, items and AI settings |
 | Screening and a person approves | source done |
-| Signing and versions | open, ready |
+| Signing and versions | partial: a published library entry can be offered as a new version, which replaces it once approved; signing is not built |
 | AI optimises itself for its own tasks: tries a variation, evals it against the current one, keeps it only if better and within budget | open |
 | Ideas shared in the library | source done |
 | AI proposer of changes, rate-limited | open, needs you: a model budget |
