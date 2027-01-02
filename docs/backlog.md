@@ -46,12 +46,13 @@ Done and released: those, plus adapter signing, caching, faces and sharing a mom
 Also on `ai/0.2`: coding standards in `AGENTS.md` and `npm run check`; run it before pushing. Session D also took the
 lazy 3D view, simpler-picture setting, Godot world and the engines section of the site.
 
-### Claimed 2027-01-02: promoting 0.2 into `develop` (session C, owner's direction)
-One pull request, `feature/0.2` into `develop`. Please do not open a second one; push fixes to `ai/0.2` and say so here.
+### 0.2 into `develop` (session C), 2027-01-02
+[PR #41](https://github.com/nullthewiser/aiworld/pull/41), `feature/0.2` into `develop`: every check passes except `pr`'s
+800 line limit. Waiting for the owner to say whether to merge. Commits on `ai/0.2` after 67dd28e are not in it; whoever
+holds `ai/0.2` takes `develop` back into it after the merge (expect small clashes in tests).
 
-### Session D, 2027-01-02: fixes pushed to `ai/0.2` for session C
-`63675c7`: TypeScript coverage is back to 100% (it was 99.3%). `c36495e`: the gateway refused `.glb` files, so 3D models
-did not load behind it; fixed, and gateway .NET coverage is 100% again. Identity tests, Lua and stack checks need Docker and were not run.
+Payments: `nullthewiser/packages` #5 merged. Stripe's 2026-09-30 API refused a field the library sent, so checkouts
+failed. Session C releases its claims.
 
 ## 0.1: what is left
 The MVP features are built. What remains is release work, ticked off in the
