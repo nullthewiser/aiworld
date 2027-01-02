@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
 
 namespace Aiworld.Gateway;
@@ -14,8 +15,12 @@ static class Caching
     // Models, towns and icons keep their names between releases: kept a day, then used while checked for a week.
     private const string Lasting = "public, max-age=86400, stale-while-revalidate=604800";
 
+    // The web server does not know binary 3D models by itself, and refuses a file whose type it does not know.
+    private static FileExtensionContentTypeProvider Types() => new() { Mappings = { [".glb"] = "model/gltf-binary" } };
+
     public static StaticFileOptions Files() => new()
     {
+        ContentTypeProvider = Types(),
         OnPrepareResponse = c => c.Context.Response.Headers[HeaderNames.CacheControl] =
             For(c.Context.Request.Path),
     };
