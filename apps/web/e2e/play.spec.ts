@@ -215,3 +215,14 @@ test('a published entry can be offered again as a new version', async ({ page })
   await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Paths');
   await accessible(page);
 });
+
+test('a signed-in newcomer is asked how their character talks and where they live', async ({ page }) => {
+  await gateway(page);
+  await page.route('**/bff/rpc/me', (route) => route.fulfill({ json: { ...me, pets: [] } }));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+  await expect(page.getByText('Your character lives in the shared world.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Model' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Create your character' })).toBeVisible();
+  await accessible(page);
+});

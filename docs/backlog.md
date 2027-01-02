@@ -32,7 +32,7 @@ step-by-step guides in [setup](setup/index.md).
 | Developer experience and AI tooling | 5 | 1 | 3 | 61% |
 | Game and community | 6 | 1 | 6 | 50% |
 | 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
-| Integrations, community building and AI as a service | 5 | 1 | 4 | 55% |
+| Integrations, community building and AI as a service | 6 | 0 | 4 | 60% |
 | Community making things | 6 | 0 | 3 | 67% |
 | Magic and abilities | 4 | 0 | 1 | 80% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 183 | 25 | 160 | 53% |
+| Whole backlog | 184 | 24 | 160 | 53% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -254,7 +254,7 @@ their names, characters or art.
 | Town files: build, share and load | built on `ai/0.2`, with a browser test |
 | Ready-made towns in the game | source done |
 | Gallery with review and licence checks | source done: the library filters by kind, entries are reviewed and state a licence, and a shared town can be visited |
-| One setup screen as the entry point: pick how your character talks and which world you use | partial: on the desktop, first start asks how the character talks and which town; online play still picks its AI under Profile |
+| One setup screen as the entry point: pick how your character talks and which world you use | source done: before you have a character, on the desktop and online, the first screen asks how it talks and which town |
 | World generators as opt-in add-ons with your own key (Genie 4) or your own hardware (Matrix-Game) | open; [notes](world-models.md) |
 | Routing, caching and per-player limits | source done |
 | Hosted service with shared capacity | open, needs you: hosting, billing and terms |

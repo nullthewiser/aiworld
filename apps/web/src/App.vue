@@ -16,7 +16,7 @@ import MarketScreen from './MarketScreen.vue';
 import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
-import LocalWelcome from './LocalWelcome.vue';
+import WelcomeSetup from './WelcomeSetup.vue';
 import { refresh, store } from './store';
 import { isLocal, staffHere, tellWeather } from './api';
 import { settings } from './settings';
@@ -68,8 +68,8 @@ async function step() {
 useIntervalFn(() => { if (!store.me?.pets.length) void step(); }, 2000);
 onMounted(() => {
   void resume(settings.server, browser);
-  void isLocal().then((local) => { store.local = local; });
-  void Promise.allSettled([refresh(), staffHere().then((here) => { portal.value = here; })]).then(() => { known.value = true; });
+  // Where this is running must be known before deciding what a newcomer is told.
+  void Promise.allSettled([isLocal().then((local) => { store.local = local; }), refresh(), staffHere().then((here) => { portal.value = here; })]).then(() => { known.value = true; });
 });
 const signIn = () => { location.assign('bff/login'); };
 
@@ -93,10 +93,10 @@ const inTown = computed(() => {
     ...(p.companions ?? []).map((c) => ({ id: `${p.id} ${c.kind}`, place: p.at, color: COMPANION_COLOURS[c.kind], species: c.kind, size: 0.4 }))]);
   return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
 });
-// On your own computer nobody else's animal is shown: until you have a character, say how to begin.
+// Until you have a character, say how to begin: on your own computer, and online once signed in.
 // A benchmark needs the town, whether or not anyone has been created yet.
 const benching = plan(location.search, import.meta.env.VITE_BENCH as string | undefined, false).bench > 0;
-const beginning = computed(() => store.local && !own.value);
+const beginning = computed(() => !own.value && (store.local || (known.value && Boolean(store.me))));
 const heading = computed(() => (beginning.value ? 'AIWorld' : `${title.value.name} the ${title.value.species}`));
 const screens = computed(() => screensFor(store.me, portal.value));
 const region = useTemplateRef<HTMLElement>('region');
@@ -124,7 +124,7 @@ useController({ list: () => screens.value, current: () => page.value, show: (nam
       <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
-        <LocalWelcome v-if="page === 'world' && beginning && !benching" />
+        <WelcomeSetup v-if="page === 'world' && beginning && !benching" />
         <template v-else-if="page === 'world'">
         <GameWorld :characters="inTown" :scene="weather?.scene" :worn="trodden" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
