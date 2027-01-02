@@ -33,6 +33,6 @@ export function sharedTown(text: string): TownFile | undefined {
 }
 
 export async function visitTown(id: string): Promise<void> {
-  const file = await (await fetch(`${import.meta.env.BASE_URL}towns/${id}.json`)).json() as object;
+  const file = await (await fetch(`towns/${id}.json`)).json() as object;
   showTown(townFile(file));
 }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'mocha';
+import learning from '../rules/learning.json' with { type: 'json' };
 import * as game from '../src/index.ts';
 
 const DAY = game.DAY;
@@ -89,5 +90,60 @@ describe('expeditions', () => {
     p.needs.energy = 90;
     p.purse = 0;
     assert.throws(() => { decide(p, 'venture', 'coast'); }, /cannot cover/);
+  });
+});
+
+describe('outings that are refused', () => {
+  it('needs them free, home and rested, and asks only what someone teaches', () => {
+    const p = pet();
+    p.busyUntil = 10;
+    assert.throws(() => { decide(p, 'venture', 'forest'); }, { message: 'still busy' });
+    p.busyUntil = 0;
+    p.needs.energy = 0;
+    assert.throws(() => { decide(p, 'venture', 'forest'); }, { message: 'Bo is too tired to go that far' });
+    p.needs.energy = 100;
+    decide(p, 'venture', 'forest');
+    assert.throws(() => { decide(p, 'venture', 'forest', DAY); }, { message: 'welcome them back first' });
+    assert.throws(() => { decide(pet(), 'ask', 'juggling'); }, { message: 'nobody teaches that' });
+  });
+  it('finds nothing or something when asking, once a day', () => {
+    const skill = game.must(Object.values(learning.places)[0]).skill;
+    const answers = new Set<unknown>();
+    for (let day = 0; day < 40 && answers.size < 2; day++) {
+      const p = pet();
+      decide(p, 'ask', skill, day * DAY);
+      answers.add(p.life?.answered);
+      assert.throws(() => { decide(p, 'ask', skill, day * DAY); }, { message: 'one question a day' });
+    }
+    assert.deepEqual([answers.size, answers.has('learned'), answers.has('nothing')], [2, true, true]);
+  });
+});
+
+describe('asking around', () => {
+  const skill = game.must(Object.values(learning.places)[0]).skill;
+  it('takes some nerve', () => {
+    const shy = pet();
+    shy.nature.sociability = shy.nurture.sociability = 0;
+    assert.throws(() => { decide(shy, 'ask', skill); }, { message: 'Bo is too shy to ask' });
+  });
+  it('adds to lessons already had', () => {
+    for (let day = 0; day < 40; day++) {
+      const p = pet();
+      p.lessons = { [skill]: 2 };
+      decide(p, 'ask', skill, day * DAY);
+      if (p.life?.answered !== 'learned') continue;
+      assert.equal(p.lessons[skill], 3);
+      return;
+    }
+    assert.fail('nobody ever told them');
+  });
+});
+
+describe('a setting added after they were born', () => {
+  it('starts at its tightest', () => {
+    const p = pet();
+    delete (p.settings as Partial<game.Settings>).builds;
+    assert.equal(game.setSetting(p, 'ann', 'builds', false), true);
+    assert.equal(p.settings.builds, false);
   });
 });

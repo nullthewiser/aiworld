@@ -50,3 +50,19 @@ describe('branches and the household', () => {
     assert.throws(() => { game.useAbility(p, 'feast', 0); }, /not learned/);
   });
 });
+
+describe('abilities that ask for nothing but energy', () => {
+  it('can be tried and used', () => {
+    const p = pet();
+    assert.deepEqual([game.learned(undefined), game.learned({ path: 'gone', chosenDay: 0, uses: 0, readyAt: {} })], [[], []]);
+    game.tryAbility(p, 'gadget');
+    assert.throws(() => { game.tryAbility({ ...pet(), needs: { ...p.needs, energy: 0 } }, 'gadget'); }, { message: 'too tired' });
+    game.choosePath(p, 'tinker', 0);
+    const coins = p.purse;
+    p.needs.energy = 100;
+    game.useAbility(p, 'gadget', 0);
+    assert.equal(p.purse, coins + 1);
+    p.needs.energy = 0;
+    assert.throws(() => { game.useAbility(p, 'gadget', 7 * game.DAY); }, { message: 'too tired' });
+  });
+});

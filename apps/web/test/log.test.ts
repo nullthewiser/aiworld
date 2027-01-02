@@ -66,3 +66,15 @@ describe('app log', () => {
     assert.equal(log.recent()[0]?.screen, 'world');
   });
 });
+
+describe('app log on the first screen', () => {
+  it('names no screen', async () => {
+    const { log } = await import('../src/app-log.ts');
+    location.hash = '';
+    const error = console.error;
+    console.error = () => undefined;
+    log.error('test', 'at the start');
+    console.error = error;
+    assert.equal(log.recent().at(-1)?.screen, '');
+  });
+});

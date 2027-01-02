@@ -158,3 +158,12 @@ describe('web api talking to the game server directly', () => {
     assert.deepEqual([told.host, told.port, told.serverkey, told.useSSL], ['h', '1', 'k', true]);
   });
 });
+
+describe('choosing memories', () => {
+  it('posts the choice for that character', async () => {
+    const { api, asked } = gateway({ 'bff/memories/a%20b': () => json({}) });
+    await api.chooseMemory('a b', 5, 'keep');
+    assert.equal(asked.at(-1)?.url, 'bff/memories/a%20b');
+    assert.equal(asked.at(-1)?.init?.body, JSON.stringify({ at: 5, choice: 'keep' }));
+  });
+});

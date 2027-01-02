@@ -273,8 +273,8 @@ function run({ renderer, step, render, time, probe }: Drawing) {
   });
 }
 
-function webgl(plain = false): Renderer {
-  const renderer = new THREE.WebGLRenderer({ antialias: !plain });
+export function webgl(plain = false, Made: new (options: { antialias: boolean }) => THREE.WebGLRenderer = THREE.WebGLRenderer): Renderer {
+  const renderer = new Made({ antialias: !plain });
   renderer.shadowMap.enabled = !plain;
   return renderer;
 }

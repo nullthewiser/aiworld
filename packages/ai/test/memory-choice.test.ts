@@ -14,5 +14,6 @@ describe('choosing what to remember', () => {
   it('lets go of one again, or forgets it at once', () => {
     assert.deepEqual(chooseMemory(chooseMemory([old], 1, 'keep'), 1, 'release'), [{ ...old, kept: false }]);
     assert.deepEqual(chooseMemory([old], 1, 'forget'), []);
+    assert.deepEqual(chooseMemory([old], 2, 'keep'), [old]);
   });
 });

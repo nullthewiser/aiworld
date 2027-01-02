@@ -104,6 +104,16 @@ describe('town models', () => {
   });
 });
 
+describe('a simpler picture', () => {
+  it('asks the graphics for one', async () => {
+    const gpu = stand();
+    let asked: boolean | undefined;
+    const town = await createTown(host(), { places: [], editing: false, plain: true, drawn: () => undefined }, (plain) => { asked = plain; return gpu.renderer; });
+    assert.equal(asked, true);
+    town.dispose();
+  });
+});
+
 describe('town characters', () => {
   const look = { model: 'robot.glb', size: 1, idle: 'Idle', walk: 'Walk' };
   const open = async (loaded: THREE.Group[]) => {
