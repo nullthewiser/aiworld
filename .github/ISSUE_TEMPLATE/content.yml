@@ -1,0 +1,31 @@
+name: Share art or a town
+description: Send models, textures or a town without writing code
+labels: [content]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is it?
+      description: Say what it is and drag your files in here (zip them if GitHub refuses a file type).
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Who made it, and where is it from?
+    validations:
+      required: true
+  - type: dropdown
+    id: licence
+    attributes:
+      label: Licence
+      options: [CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, MIT]
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights
+      options:
+        - label: I made this or may share it under that licence, and it copies no one's characters or art.
+          required: true

@@ -1,7 +1,10 @@
 // Nakama runtime module: the only thing allowed to change game state.
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
+import * as commons from './commons.ts';
+import * as market from './market.ts';
 import * as account from './account.ts';
 import * as admin from './admin.ts';
+import * as connect from './connect.ts';
 import * as ai from './ai.ts';
 import * as edge from './edge.ts';
 import * as family from './family.ts';
@@ -45,6 +48,27 @@ function rpcPetLive(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 function rpcPetStop(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_stop', { ctx, logger, nk }, payload, pets.stop);
 }
+function rpcChatConnect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('chat_connect', { ctx, logger, nk }, payload, connect.connect);
+}
+function rpcPetDecide(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_decide', { ctx, logger, nk }, payload, pets.decide);
+}
+function rpcCommonsList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('commons_list', { ctx, logger, nk }, payload, commons.list);
+}
+function rpcCommonsDo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('commons_do', { ctx, logger, nk }, payload, commons.change);
+}
+function rpcPetAttend(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_attend', { ctx, logger, nk }, payload, pets.attend);
+}
+function rpcPetBefriend(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_befriend', { ctx, logger, nk }, payload, pets.befriend);
+}
+function rpcPetBreed(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_breed', { ctx, logger, nk }, payload, pets.breed);
+}
 function rpcPetMind(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_mind', { ctx, logger, nk }, payload, pets.mind);
 }
@@ -82,6 +106,12 @@ function rpcPrefsSet(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
   return handle('prefs_set', { ctx, logger, nk }, payload, social.setPrefs);
 }
 
+function rpcMarketList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('market_list', { ctx, logger, nk }, payload, market.list);
+}
+function rpcMarketDo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('market_do', { ctx, logger, nk }, payload, market.change);
+}
 function rpcReportPlayer(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('report_player', { ctx, logger, nk }, payload, admin.report);
 }
@@ -102,6 +132,9 @@ function rpcAdminBanRequest(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
 }
 function rpcAdminBanApprove(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('admin_ban_approve', { ctx, logger, nk }, payload, admin.approveBan);
+}
+function rpcAdminRevoke(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_revoke', { ctx, logger, nk }, payload, admin.revoke);
 }
 function rpcAdminUnban(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('admin_unban', { ctx, logger, nk }, payload, admin.unban);
@@ -143,10 +176,14 @@ function afterAuth(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkrunt
   welcome(ctx, nk, out.created);
 }
 
-function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, initializer: nkruntime.Initializer): void {
-  // The enums only exist as types here, so pass the server their text values.
+// The enums only exist as types here, so pass the server their text values.
+function createBoard(nk: nkruntime.Nakama): void {
   const order: unknown = 'descending', operator: unknown = 'increment';
   nk.leaderboardCreate(BOARD, true, order as nkruntime.SortOrder, operator as nkruntime.Operator);
+}
+
+function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, initializer: nkruntime.Initializer): void {
+  createBoard(nk);
   // Nakama reads these calls from the source of InitModule itself, so they cannot move into a helper.
   initializer.registerRpc('me', rpcMe);
   initializer.registerRpc('pet_create', rpcPetCreate);
@@ -160,7 +197,16 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('shop_buy', rpcShopBuy);
   initializer.registerRpc('pet_live', rpcPetLive);
   initializer.registerRpc('pet_mind', rpcPetMind);
+  initializer.registerRpc('market_list', rpcMarketList);
+  initializer.registerRpc('market_do', rpcMarketDo);
   initializer.registerRpc('pet_stop', rpcPetStop);
+  initializer.registerRpc('pet_befriend', rpcPetBefriend);
+  initializer.registerRpc('pet_attend', rpcPetAttend);
+  initializer.registerRpc('commons_list', rpcCommonsList);
+  initializer.registerRpc('commons_do', rpcCommonsDo);
+  initializer.registerRpc('pet_decide', rpcPetDecide);
+  initializer.registerRpc('chat_connect', rpcChatConnect);
+  initializer.registerRpc('pet_breed', rpcPetBreed);
   initializer.registerRpc('pet_setting', rpcPetSetting);
   initializer.registerRpc('pet_gesture', rpcPetGesture);
   initializer.registerRpc('pet_meet', rpcPetMeet);
@@ -180,6 +226,7 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('admin_suspend', rpcAdminSuspend);
   initializer.registerRpc('admin_ban_request', rpcAdminBanRequest);
   initializer.registerRpc('admin_ban_approve', rpcAdminBanApprove);
+  initializer.registerRpc('admin_revoke', rpcAdminRevoke);
   initializer.registerRpc('admin_unban', rpcAdminUnban);
   initializer.registerRpc('admin_report_close', rpcAdminReportClose);
   initializer.registerRpc('admin_site', rpcAdminSite);

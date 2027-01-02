@@ -1,0 +1,12 @@
+# The front page may be read; screens about players are not for indexing.
+User-agent: *
+Disallow: /pets
+Disallow: /friends
+Disallow: /profile
+Disallow: /settings
+Disallow: /community
+Disallow: /market
+Disallow: /staff
+Disallow: /bff/
+Disallow: /api/
+Disallow: /auth/

@@ -1,17 +1,50 @@
 // Pure rules engine: no network, database or clock. Every number and policy lives in ../rules/*.json.
+import { skillBonus } from './learning.ts';
+import { countJob, spend } from './life.ts';
 import { RuleError, must, dayOf, range, SPECIES, actions, items, jobs, settingLevels, holds, pick, ageDays, stage, advance, alive, guardian, apply, HOUR, game } from './pet.ts';
 import type { Trait, Guardian, Settings, Design, Pet } from './pet.ts';
 export * from './access.ts';
 export * from './ai.ts';
 export * from './input.ts';
+export * from './breeding.ts';
+export * from './chance.ts';
+export * from './creatures.ts';
+export * from './environment.ts';
+export * from './guard.ts';
+export * from './learning.ts';
+export * from './outings.ts';
+export * from './events.ts';
+export * from './scene.ts';
+export * from './integrations.ts';
+export * from './townfile.ts';
 export * from './offline.ts';
+export * from './personality.ts';
+export * from './places.ts';
+export * from './asks.ts';
+export * from './connectors.ts';
+export * from './travel.ts';
+export * from './surroundings.ts';
+export * from './life.ts';
+export * from './abilities.ts';
+export * from './screen.ts';
+export * from './moods.ts';
+export * from './quiz.ts';
+export * from './commons.ts';
+export * from './pack.ts';
+export * from './tiled.ts';
 export * from './living.ts';
+export { marketView } from './marketview.ts';
+export type * from './marketview.ts';
+export { bundle, marketRules, priceOf, leaveMarket, theirListings, post as postListing, move as moveListing, review as reviewListing, waitingOn } from './market.ts';
+export type * from './market.ts';
+export * from './profile.ts';
+export { guardian as guardianOf } from './pet.ts';
 export * from './mind.ts';
 export * from './social.ts';
 export * from './world.ts';
 export type * from './protocol.ts';
-export { DAY, HOUR, RuleError, SPECIES, advance, ageDays, game, lifespanDays, must, policies, retired, stage, temperament } from './pet.ts';
-export type { ActionName, LoopDay, Pace, Arrangement, CareDay, Design, Guardian, Invite, Need, Pet, Settings, Trait, Visits } from './pet.ts';
+export { DAY, HOUR, dayOf, RuleError, SPECIES, advance, ageDays, game, items, lifespanDays, must, policies, retired, stage, temperament } from './pet.ts';
+export type { Happening, Companion, Past, ActionName, LoopDay, Pace, Arrangement, CareDay, Design, Guardian, Invite, Need, Pet, Settings, Trait, Visits } from './pet.ts';
 
 // Nature: fixed at birth, derived from the id so it cannot be rerolled by a client.
 function gene(id: string, salt: string): number {
@@ -119,10 +152,12 @@ export function work(pet: Pet, userId: string, job: string, now: number): number
   if (now < pet.jobReadyAt) throw new RuleError('still resting from the last job');
   if (pet.needs.energy < j.energy) throw new RuleError('too tired');
   pet.needs.energy -= j.energy;
-  pet.purse += j.pay;
+  const pay = j.pay + skillBonus(pet);
+  pet.purse += pay;
+  countJob(pet, job, pay);
   pet.jobReadyAt = now + j.cooldownHours * HOUR;
   award(pet, now);
-  return j.pay;
+  return pay;
 }
 
 // Returns the price the guardian's wallet must pay (0 when the pet pays from its purse).
@@ -132,7 +167,7 @@ export function buy(pet: Pet, userId: string, item: string, from: 'wallet' | 'pu
   guardian(pet, userId);
   const it = pick(items, item, 'item');
   if (from === 'purse' && pet.purse < it.price) throw new RuleError('not enough coins in the purse');
-  if (from === 'purse') pet.purse -= it.price;
+  if (from === 'purse') spend(pet, it.price, now);
   apply(pet, it);
   return from === 'purse' ? 0 : it.price;
 }

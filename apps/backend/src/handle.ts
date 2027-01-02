@@ -6,6 +6,9 @@ const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export interface Host { ctx: nkruntime.Context; logger: nkruntime.Logger; nk: nkruntime.Nakama }
 
+// A key made before permissions could be chosen may only look. A person signed in needs none.
+const scopesOf = (ctx: nkruntime.Context): string[] => (ctx.vars?.via === 'key' ? (ctx.vars.may ?? 'look').split(' ') : []);
+
 export function handle(name: string, { ctx, logger, nk }: Host, payload: string, op: (call: Call, req: object) => unknown): string {
   if (!ctx.userId) throw Error('sign in first');
   // Ids only: names and payloads can hold personal data.
@@ -15,8 +18,9 @@ export function handle(name: string, { ctx, logger, nk }: Host, payload: string,
   try {
     const req = (payload ? JSON.parse(payload) : {}) as object;
     const admins = (ctx.env.ADMINS ?? '').split(',').filter(Boolean);
-    const call: Call = { nk, userId: ctx.userId, username: ctx.username ?? '', now: started, programmatic, admins, env: ctx.env };
-    gate(call, name);
+    const call: Call = { nk, userId: ctx.userId, username: ctx.username ?? '', now: started, programmatic, scopes: scopesOf(ctx), admins, env: ctx.env };
+    const { move } = req as { move?: unknown };
+    gate(call, name, name === 'market_do' ? String(move) : undefined);
     if (programmatic) markScripted(call);
     const out = op(call, req);
     log.debug('answered in %d ms', Date.now() - started);

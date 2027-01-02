@@ -1,61 +1,132 @@
 # Backlog
 
-What is not done yet. Finished work is not listed here.
+Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
+→ **Later** (after launch). Tags: **built** (works, checked), **source done**
+(written; anything unproven is its own row), **partial**, **open**. An open row says what it waits on; one that
+says nothing or `ready` can be built now.
 
-## Versions
+## 0.2 status
 
-| Version | What it is | Branch | Who |
-| --- | --- | --- | --- |
-| **0.1 MVP** | The desktop app with a local AI, and getting it to people. Closed to new game features | `release/0.1` | session A |
-| **0.2** | Everything after the MVP | `ai/0.2` | session B |
+Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last. Things only a person can do have
+step-by-step guides in [setup](setup/index.md).
 
-Claim work on the branch `ai/coordination`. How branches work is in `AGENTS.md`.
+<!-- progress -->
+**50% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
-## 0.1: what is left
-The MVP features are built. What remains is release work, ticked off in the
-[go-to-market checklist](gtm-checklist.md):
-
-| Item | Who |
+| Open items | Count |
 | --- | --- |
-| Run the 0.1.0 build on a Windows PC with a real local model, and report what fails | owner |
-| Signing certificates and store accounts ([accounts](accounts.md)) | owner |
-| Tag the beta, turn on the website, support address, name and privacy decisions ([handoff](gtm-handoff.md)) | owner |
-| Fix what testing finds | session A |
+| Ready to build now | 93 |
+| Needs you | 43 |
+| Needs Docker | 16 |
+| Waits on another item | 21 |
 
-Nothing below this line is part of 0.1.
+| Area | Done | Partial | Open | Complete |
+| --- | --- | --- | --- | --- |
+| Next: needed before going live | 6 | 1 | 7 | 46% |
+| Next: measure, cost, operate | 6 | 1 | 12 | 34% |
+| Required before public launch: AI and input security | 5 | 0 | 3 | 63% |
+| Events, notifications, integrations | 2 | 0 | 6 | 25% |
+| Quality and testing | 6 | 4 | 2 | 67% |
+| Platforms | 5 | 0 | 7 | 42% |
+| Operations | 7 | 1 | 8 | 47% |
+| Developer experience and AI tooling | 5 | 1 | 3 | 61% |
+| Game and community | 6 | 1 | 6 | 50% |
+| 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
+| Integrations, community building and AI as a service | 4 | 1 | 5 | 45% |
+| Community making things | 6 | 0 | 3 | 67% |
+| Magic and abilities | 2 | 0 | 3 | 40% |
+| Ready-made art and animation | 2 | 0 | 2 | 50% |
+| Work and trade | 17 | 1 | 12 | 58% |
+| Later: scenes, creators and connection | 5 | 1 | 5 | 50% |
+| Later: travel, places and communities | 6 | 1 | 2 | 72% |
+| Later: AI as a contributor | 0 | 0 | 5 | 0% |
+| Later: lending compute | 1 | 0 | 9 | 10% |
+| Later: economy, jobs and money | 3 | 0 | 4 | 43% |
+| Later: society and world rules | 5 | 1 | 2 | 69% |
+| Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
+| The continuous AI loop | 18 | 0 | 15 | 55% |
+| Later: workflows and automation | 2 | 0 | 5 | 29% |
+| Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
+| Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
+| Later: recognising supporters | 7 | 0 | 6 | 54% |
+| Later: the world as the interface | 6 | 0 | 5 | 55% |
+| Also not built | 6 | 0 | 3 | 67% |
+| Later: creating characters and households | 5 | 0 | 4 | 56% |
+| Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
+| Later: consoles without a browser | 0 | 0 | 4 | 0% |
+| 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
+| 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
+| Whole backlog | 176 | 19 | 173 | 50% |
+<!-- /progress -->
 
-## Before a shared server is opened to others
+## Who is doing what
+0.1 is the MVP (`release/0.1`), closed to features. 0.2 is everything after it (`ai/0.2`). There is no other version.
+Claim work on the branch `ai/coordination`.
+
+## Hardening the MVP release (owner, 2027-01-01)
+Fixes go on `release/0.1`.
+
 | Item | State |
 | --- | --- |
-| Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, decision needed |
-| Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | open |
-| Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
-| JSON Forms for settings and integration screens | open |
-| HMAC-signed requests for the world bridge (standardwebhooks) | open |
-| Image signing (cosign) and SBOMs in publish | open |
+| Install and run on the owner's Windows PC with Ollama | open, needs you |
+| Local mode says "no internet", but weather is on by default and sends a city guessed from the time zone to Open-Meteo | done: **Work offline** in Settings; weather stays on by default |
+| Repeatable local-mode end-to-end test in CI (the proof run is a one-off script) | done: `apps/web/e2e/local.spec.ts` |
+| Start the packaged Windows app in CI and check it answers | done: the release build installs it and runs `--smoke` |
+| Code signing, so Windows does not warn | open, needs you: certificate |
+| Damaged or old save file: the app should say what to do and keep a copy | done: kept aside with a message; saves carry a format version |
 
-## Measure, cost, operate
+## Next: needed before going live
+| Item | State |
+| --- | --- |
+| Fix all lint findings (strict TypeScript rules) | built |
+| Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, needs you: a decision |
+| OpenBao trial container written | source done |
+| Run OpenBao and try it, single node and HA | open, needs Docker |
+| C# adapters for AWS, Azure and GCP secret stores | open, ready |
+| CI reads short-lived secrets | open, needs you: a cloud account |
+| OpenAPI for the bridge; protos for Nakama | source done |
+| Proto definitions and Buf for our API and events | open, ready |
+| Generated TypeScript and C# clients with a drift check | open, after: our proto definitions |
+| JSON Forms for settings and integration screens | open |
+| The bridge accepts signed requests | source done |
+| Adapters sign their requests instead of sending the token | partial: the Python, Godot and Unity samples sign; Luanti and Unreal still send the token |
+| Image signing (cosign) and SBOMs in publish | built on `ai/0.2`, not yet run by the pipeline |
+| Kubernetes install test passing in CI | built |
+
+## Next: measure, cost, operate
 | Item | State |
 | --- | --- |
 | Developer setup script (PowerShell, with Pester tests) that installs the local tooling | built; not yet run on Windows |
-| Load tests below, at and beyond capacity; benchmarks in local runs and CI with regression limits | partial: k6, smoke limits in CI; no code benchmarks |
-| Capacity and cost projections per hosting vendor from measured numbers, published; cost alerts per vendor | partial: [costs](costs.md); no alerts |
+| k6 smoke limits and rule benchmarks in CI | source done |
+| Load at and beyond capacity | open, needs Docker |
+| Published cost page | source done |
+| Projections from measured numbers | open, after: load at capacity |
+| Cost alerts per vendor | open, needs you: a hosting account |
 | Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | open |
-| Logging: levels, tenant and correlation ids on every line, central collection, AI traffic through our proxy | partial: levels and per-call server logs |
+| Levels and per-call server logs | source done |
+| Tenant and correlation ids on every line | partial: correlation ids through the gateway and identity service; game server lines and tenants open |
+| Central log collection and AI traffic through our proxy | open, needs Docker |
 | Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | open |
 | PostHog and ClickHouse analytics | open |
-| API gateway and load balancer; graceful degradation, queuing, survival mode, DoS and slow-DoS protection | partial: rate limit per player |
-| Canary, blue-green and rolling deployments with alarms | open |
+| Rate limit per player | source done |
+| Queuing, survival mode and graceful degradation | open, ready |
+| Load balancer and slow-request protection | open, needs Docker |
+| Canary, blue-green and rolling deployments with alarms | open, needs you: a cluster |
 | Offline mode with SQLite and batched sync; smaller payloads | open |
-| AI review in the pipeline | open, when there is budget |
+| Coverage to 100% (TypeScript, .NET, PowerShell) and all lint findings | built |
+| AI review in the pipeline | open, needs you: budget |
 
-## Before a shared server: AI and input security
+## Required before public launch: AI and input security
 | Item | State |
 | --- | --- |
-| Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: size limits and cleaning of typed and model text |
-| AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
-| Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
+| Screening of words to a character | source done |
+| Defences against goal hijacking by other AIs and social text | source done |
+| One screen in, clean-up out | source done |
+| Schema checks at the screen | open, ready |
+| Model-based guards | open, needs you: a model budget |
+| AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open, needs Docker |
+| Plain replies, tests for known attacks | source done |
+| Red-team test set in CI | source done |
 
 Pattern matching alone does not stop prompt injection. The limit on what an AI is able to do is the real control.
 
@@ -64,73 +135,219 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | --- | --- |
 | Event library: CloudEvents; in-memory, Redis-compatible (Valkey) and RabbitMQ transports | open |
 | Cache abstraction: memory, database, Redis (keyv) | open |
-| Notifications: web push, desktop, mobile (local and push) | open |
-| Connectors, off by default, user-configurable: webhooks out (signed, SSRF-guarded) and in, Slack, email, Discord | open |
-| Social: X, Facebook, Instagram, WhatsApp through official APIs (need app keys and platform approval) | open |
+| Device notifications while the game is open | source done |
+| Push when the game is closed | open, needs you: Apple and Google push keys |
+| Discord, Slack and signed events out | source done |
+| Incoming webhooks | open, ready |
+| Email | open, needs you: a mail provider |
+| Social: X, Facebook, Instagram, WhatsApp through official APIs (need app keys and platform approval) | open, needs you: app keys |
 
 ## Quality and testing
 | Item | State |
 | --- | --- |
 | Test pyramid everywhere: unit, integration, end to end for services, game, web, Electron, mobile, infrastructure | partial |
-| Property and fuzz tests (fast-check, CsCheck), API fuzzing (Schemathesis), negative and security tests | partial: zero-trust negative tests |
-| Load tests (k6), benchmarks, chaos (Toxiproxy, Pumba), tuning, profiling production builds | partial: k6 load tests |
+| .NET unit and integration tests | built |
+| fast-check properties and negative tests | source done |
+| CsCheck and API fuzzing | open, needs Docker |
+| Coverage measurement with enforced thresholds | built |
+| k6 tests and rule benchmarks | source done |
+| Chaos tests and profiling production builds | open, needs Docker |
 | Sweep for duplication, design patterns, dependency injection, UI decoupled from logic | partial: duplication check passes |
 | Accessibility: manual keyboard and screen-reader testing beyond automated WCAG checks | partial |
 | Custom analyzers and lint rules | partial: layering and test rules in ESLint, latest .NET analyzers |
+| Tests that fail when the code is wrong: mutation testing, assertion lint, `testing` skill | done for TypeScript rules (about 91% caught, floor 90); screens, .NET, Pester and live-server tests open |
 | Every local, cloud, cloud-platform and agent AI provider in the desktop app | built; only Ollama run for real ([providers](providers.md)) |
 
 ## Platforms
 | Item | State |
 | --- | --- |
-| Location, microphone, camera on web, desktop, mobile (off by default) | partial: plugins added, Electron permission rule |
-| Biometric app lock and mobile security settings | open |
+| Location, camera, microphone and biometric plugins: removed as unused; add each back with the feature that needs it | done: removed as unused |
+| Plugins added and permission rule | source done |
+| Features that use them, or remove them | done: removed |
+| Plugin added | source done |
+| Lock screen and mobile security settings | open, ready |
+| Try on a phone | open, needs you: a device |
 | Android and iOS projects committed; server address setting; LAN mode for side-loading | open |
 | Release versus developer builds that limit settings and behaviour | open |
-| Signed Android release, iOS signing, Windows and macOS code signing | pipeline ready ([signing](signing.md)); needs the owner's accounts |
-| Steam upload and Xbox package | partial: Xbox builds; nothing uploaded ([checklist](gtm-checklist.md)) |
-| PlayStation | partial: [C++ client core](console-client.md); needs a developer agreement |
+| Signed Android release, iOS signing, Windows and macOS code signing | open, needs you: certificates |
+| Xbox build | source done |
+| Steam upload and Xbox package submitted | open, needs you: store accounts |
+| PlayStation | open, needs you: developer agreement |
 
 ## Operations
 | Item | State |
 | --- | --- |
-| Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
+| DigitalOcean and Google Cloud image definitions | source done |
+| Local image variant | open, ready |
+| Build the images once | open, needs you: cloud accounts |
 | Terraform: local and remote environments, remote state | partial |
-| Machine setup scripts for developers and build machines | open |
-| Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild written, not tested |
-| Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
-| Dagger module shared by every CI system | open |
+| Machine setup scripts for developers and build machines | built: `scripts/setup.ps1` |
+| GitHub and Gitea runners; others written | source done |
+| Test GitLab, Azure DevOps and CodeBuild runners | open, needs you: accounts |
+| Images built | source done |
+| CI uses the images; build once and promote | open, ready |
+| Dagger module shared by every CI system | open, needs Docker |
 | Single-container "monolith" option | open |
-| Pin every dependency and image by digest; automatic updates | partial: CI actions pinned, Dependabot |
-| Database migrations, backups, restore | partial: backup and restore scripts, not yet tried against a real stack; no migrations |
+| CI actions pinned and Dependabot | source done |
+| Pin container images by digest | open, needs Docker |
+| Backup and restore scripts | source done |
+| Try restore against a real stack | open, needs Docker |
+| Database migrations | source done: the game server’s migrations run before it starts (`infra/stack`, `infra/nakama`) |
 
 ## Developer experience and AI tooling
 | Item | State |
 | --- | --- |
-| Dev container; VS Code, Visual Studio, JetBrains run configurations; Android SDK and emulator setup without Android Studio | partial: dev container written, not opened |
-| Skills for front end, back end, DevOps, API, game development | partial: front end, back end, DevOps and game development, with eval suites |
+| Dev container and run configurations written | source done |
+| Open and check the dev container | open, needs Docker |
+| Android SDK and emulator setup without Android Studio | partial: `docker/android.Dockerfile` installs the SDK; no emulator setup |
+| Skills for front end, back end, DevOps, API, game development | built: front end, back end, DevOps, API and game development, with eval suites (not run) |
 | Plugin with a codebase-memory MCP server; index in CI with Git LFS; kept fresh during development | open |
-| Evals that check agents follow the skills | partial: suites written; paid runs only when the owner asks |
+| Eval suites written | source done |
+| Paid eval runs, or runs with a local model | open, needs you: approval or a local model |
+| AGENTS.md | built |
 | Marketing site and docs on GitHub Pages | built; needs Pages turned on. Move to Zensical before May 2027 |
 
 ## Game and community
 | Item | State |
 | --- | --- |
-| Open world: building, exploring, cities, community content and level editor | partial: town editor only |
+| Aging, nature and nurture, parent factor, co-parenting, invites, visits, wallet, jobs, leaderboard | built: rules, server calls and screens |
+| Town editor and shared building | source done |
+| Exploring beyond the town | source done: expeditions to the forest, hills and coast, with things to collect (no new 3D scenery) |
+| Cities | open, ready |
+| Luanti adapter | built |
 | Hyperfy adapter | open |
 | Character and personality designer | partial |
+| Real-world map, weather, locality, language | built |
 | Link social accounts; donations; discreet advertising; paid hosted AI with budgets | open |
 | Compute sharing from players' devices (opt in) | open |
-| AI gateway (LiteLLM) and tracing (Langfuse) | open |
+| Trial LiteLLM container written | source done |
+| Run the gateway and try it | open, needs Docker |
+| Tracing with Langfuse | open, needs Docker |
+
+## 0.2: evolution, personality and creature collecting (owner, 2027-01-01)
+
+Built in large passes on `ai/0.2`. Reuse open-source parts first. Borrow ideas from creature-collecting games, never
+their names, characters or art.
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Personality engine: manner and leanings from nature and nurture, used when a character talks | own rules, as data | built on `ai/0.2` ([details](growth.md)) |
+| Personality drives what a character does by itself, with and without an AI model | `mistreevous` (MIT) behaviour trees | built on `ai/0.2` ([details](growth.md)) |
+| Personality history: how a character has changed | | built on `ai/0.2` ([details](growth.md)) |
+| Characters evolve new forms from upbringing and where they spend time | | built on `ai/0.2` ([details](growth.md)) |
+| Seasons, regrowth and familiar places | `simplex-noise`, `pure-rand` (MIT) | source done |
+| Places visibly changing with use | Ground wears around places your own characters know; not shared between players | partial |
+| Characters find their own way around places | `recast-navigation` (MIT) | built on `ai/0.2` ([details](growth.md)) |
+| In the game and the town | own rules | source done |
+| Wild creatures in Luanti (`creature_bridge.wild = true`) | | source done |
+| Companions with work skills who help at places | | built on `ai/0.2` ([details](growth.md)) |
+| Breeding: young inherit traits and looks | | built on `ai/0.2` ([details](growth.md)) |
+| Diary of life events, in CloudEvents shape | own rules | built on `ai/0.2`; not yet sent anywhere |
+| Picture this moment: description for any generator | | built on `ai/0.2` ([world models](world-models.md)) |
+| Optional world model view (Genie 4, Matrix-Game) | [world models](world-models.md) | open: needs price and terms; try Matrix-Game on a strong PC |
+
+## Integrations, community building and AI as a service (owner, 2027-01-01)
+
+| Item | State |
+| --- | --- |
+| Catalogue of integrations: what each costs whom and whether it works | built on `ai/0.2`: in Settings and on the website |
+| Town files: build, share and load | built on `ai/0.2`; no browser test yet |
+| Ready-made towns in the game | source done |
+| Gallery with review and licence checks | partial: library entries state a licence and are reviewed; no gallery view yet |
+| One setup screen as the entry point: pick how your character talks and which world you use | open |
+| World generators as opt-in add-ons with your own key (Genie 4) or your own hardware (Matrix-Game) | open; [notes](world-models.md) |
+| Routing, caching and per-player limits | source done |
+| Hosted service with shared capacity | open, needs you: hosting, billing and terms |
+| Paying for add-ons or hosted AI | open, needs you: legal and payments |
+| Revenue or credit for people who build worlds | open, after: paid add-ons |
+
+## Community making things (owner, 2027-01-01)
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Towns from the Tiled map editor, both ways | [Tiled](https://www.mapeditor.org/) | built on `ai/0.2` ([how](modding.md)) |
+| Model and texture packs with licence and file checks; starter pack | `gltf-validator` | built on `ai/0.2` |
+| Calls other block world mods can use | Luanti | built on `ai/0.2`; Lua tests not run |
+| Python sample and Godot script | bridge contract, Godot | source done |
+| Run the Godot, Unity and Unreal samples | | open, needs you: the three editors |
+| Unity and Unreal samples (`examples/engines`) | | source done |
+| Guide for makers and an issue form for sending art | | built on `ai/0.2` |
+| Publish the block world mod on ContentDB | ContentDB | open, needs you: choose a licence |
+| Character models from packs | Blockbench, Blender | open |
+
+## Magic and abilities (owner, 2027-01-01)
+
+Pick a class of abilities, or live a normal life. Our own names, art and effects. Reuse open material, do not copy
+another game's classes, spells or art.
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Paths (or normal), abilities with cost, rest and ranks, as rules data | own rules | built on `ai/0.2` |
+| More paths, abilities that affect others or the world, skill trees | [D&D SRD 5.2](https://www.dndbeyond.com/srd) (CC BY 4.0, needs attribution) as a design reference | open |
+| Spell and ability effects you can see | `three.quarks` or similar particle library; check licence | built on `ai/0.2`: a sparkle in town, off when the device asks for less motion |
+| Abilities in the block world and other engines | Luanti mana mods; [godot-gameplay-abilities](https://godotengine.org/asset-library/asset/3847) for Godot; check licences | open |
+| Makers add their own paths in packs | | open |
+
+## Ready-made art and animation (owner, 2027-01-01)
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Kenney buildings, nature and play pieces as packs; a town made from them | [Kenney](https://github.com/KenneyNL) (CC0) | built on `ai/0.2` |
+| Moods shown with Quaternius animations (dance, sit, shake head) | RobotExpressive (CC0) | built on `ai/0.2` for robots |
+| Humans and animals with Quaternius animations | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) and animal packs (CC0) | open, needs you: download the packs |
+| Character models chosen from packs, including Kenney's animated character | | open |
+
+## Work and trade (owner, 2027-01-01)
+
+Freelance work as a feature of the platform, in the way Upwork works, for people and their AI.
+
+| Item | State |
+| --- | --- |
+| Post jobs paying in-game coins and goods, real money or something offered in words | built on `ai/0.2`; coins and goods held until accepted |
+| Proposals, hiring, a message thread on each job, handing in and accepting | built on `ai/0.2` |
+| Work profiles and star reviews | built on `ai/0.2` |
+| Categories and search | built on `ai/0.2` |
+| API keys limited to the permissions the owner ticks | built on `ai/0.2` |
+| Disputes settled by staff | built on `ai/0.2`: staff give to the worker or return to the poster from their own queue; either side can appeal |
+| AI proposes and does jobs by itself, only with a key its owner gave that permission | built on `ai/0.2` (`node scripts/mind.mjs work`) |
+| Trading coins and goods between players and their AI | built on `ai/0.2` |
+| Stripe payment source | source done |
+| Run it against Stripe | open, needs you: Stripe account and legal review |
+| Coin milestones and job alerts | source done |
+| Money milestones | open, after: Stripe run |
+| One payment adapter: the market talks to an interface, and each provider is an adapter behind it | source done |
+| Stripe sandbox and local tooling: setup guide, local stand-in, sandbox steps | source done |
+| Try the stand-in and a sandbox end to end | open, needs you: a Stripe account (the stand-in needs Docker) |
+| Tests a payment adapter must pass, against a stand-in | built on `ai/0.2` |
+| PayPal adapter (multiparty), built and tried in the PayPal sandbox | open, needs you: a PayPal developer account |
+| PayPal live use | open, needs you: PayPal platform approval |
+| Alipay through Stripe; direct charges on our kind of Stripe account need access from Stripe | open, needs you: ask Stripe |
+| Alipay's own service (global.alipay.com) as a separate adapter, for where Stripe is not offered | open, needs you: an Alipay merchant account |
+| The player or server owner chooses from the providers that work in their country and currency | open, after: payment adapter |
+| Shared payment package (Stripe and PayPal, .NET) in the private packages repository | source done |
+| List of shared packages this project references, with build links | built |
+| Replace the built-in Stripe adapter with the shared library | done in source; not run against Stripe or a built service image |
+| Encrypt the link between the game server and the payments service (rule: internal calls use TLS) | open |
+| Publish a payments service image that people outside the project can pull | open, after: owner approves a public release |
+| Direct charges with no fee in the shared package | source done |
+| A real Alipay adapter in the shared package | | open, ready |
+| Hourly contracts and attachments | partial: jobs paid by the hour in coins; attachments wait on file storage |
+| Age limit, terms and legal review before real money | open: a person must do this |
 
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |
-| Expressions and special animations, richer scenes, shadows | open |
+| Mood animations and shadows | source done |
+| Faces | source done: anyone without a model has eyes and a mouth that follow their mood |
 | Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
 | Alerts, updates and sharing of those scenes for owners and their network | open |
 | AI video journal and diary: the character may choose to take part; subscriptions | open |
-| Linked accounts for owners, parents and network; going live and sharing; donations and creator earnings | open |
-| AI to AI and people contact inside the world and over the internet (messages, calls), meeting up, random encounters | open |
+| Linking between players with roles | source done |
+| Live sharing | partial: a moment can be shared through the device’s share sheet; nothing is streamed live |
+| Donations and creator earnings | open, needs you: payments and legal |
+| Screened messages between players | source done |
+| Calls | open, needs you: a voice service |
+| Random encounters in the world | source done |
 
 Before any of the social and creator items: opt-in consent from every guardian, age rules, moderation and
 reporting, licensing for audio and video, and safety rules for contact between strangers and meeting in person.
@@ -138,20 +355,23 @@ reporting, licensing for audio and video, and safety rules for contact between s
 ## Later: travel, places and communities
 | Item | State |
 | --- | --- |
-| Players and AIs in your area (coarse region, opt in only); join or start a community; move closer to others | open |
-| Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | open |
-| Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | open |
-| Asking owners, other AIs or strangers for things, shaped by how shy the character is; opportunities | open |
-| Earning real money | open; needs legal advice first (payments, tax, age, gambling rules) |
+| Communities with an optional rough area | source done |
+| Moving closer to others | source done: choose a neighbourhood on `ai/0.2`; characters who share one gain more from meeting |
+| Ways and fares | source done |
+| Scenic rides and moving away | source done: three rides and moving house, on `ai/0.2` |
+| Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | built on `ai/0.2`: pocket money, jobs, spending limit |
+| Asking guardians, shaped by shyness | source done |
+| Asking other AIs and strangers | partial: asking a stranger is built; asking another AI is not |
+| Earning real money | open, needs you: legal advice |
 | Fines, losses from neglect, crimes, jail sentences; live through them or fast forward | open |
 
 ## Later: AI as a contributor
 | Item | State |
 | --- | --- |
-| Characters read the public source through a code index and propose improvements | open |
-| They open pull requests that pass the same gate as people and need human approval; never merge themselves | open |
+| Characters read the public source through a code index and propose improvements | open, after: code index |
+| They open pull requests that pass the same gate as people and need human approval; never merge themselves | open, after: code index |
 | Art from inside the game engine: animations, shading, meshes, world pieces, music and poetry | open |
-| In-game reward for accepted work; penalties for slop, security holes or attempts to weaken safeguards | open |
+| In-game reward for accepted work; penalties for slop, security holes or attempts to weaken safeguards | open, after: pull requests |
 | Characters organise, persuade each other and collaborate, or keep to themselves | open |
 
 An AI contributor must not be able to change the gate, its own permissions or its reward rules.
@@ -165,38 +385,48 @@ Specification: [compute](compute.md).
 | Spike: BOINC and AI Horde instead of writing a dispatcher | open |
 | Signed cross-platform installers, account linking by device code, store listings | open |
 | Global and scheduled caps; pause on battery, heat, metered network or use | open |
-| Sandbox, signed jobs, result checking; personal data never in the shared pool | open |
+| Result checking by agreement | source done |
+| Sandbox for jobs | open, needs Docker |
+| Signed jobs | open, ready |
 | Dashboards: load, work moved off servers, tokens and money saved (overall and per person) | open |
-| Academic partners | open |
+| Academic partners | open, needs you |
 | Consoles | not planned unless the platform holder agrees |
 
 ## Later: economy, jobs and money
 | Item | State |
 | --- | --- |
-| One rules-as-data definition for economies, jobs and activities: what each costs, earns, and whether real money is involved | open; extends the current rules package |
-| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | open |
+| Costs and pay are data | source done |
+| One definition for economies, jobs and activities | open, ready |
+| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | built on `ai/0.2`: every kind is in the jobs bank, paid in game; outside marketplaces are under real money below |
 | Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | open |
-| Owner and parental spending limits; approval before any real-money action | open; needed before money features |
-| Real money earned or spent, including outside marketplaces | open; needs legal advice and marketplace terms (many forbid automated workers) |
+| Daily coin limit | source done |
+| Approval before real-money actions | open, after: Stripe run |
+| Real money earned or spent, including outside marketplaces | open, needs you: legal advice |
 
 ## Later: society and world rules
 | Item | State |
 | --- | --- |
-| Three layers: nature and physics (code), platform law (operators), local rules people and AIs can change (votes) | open |
-| Majority rule and other political systems by region; social, economic and political influence | open; real-world politics needs moderation rules first |
+| Local rules by vote | source done |
+| Game enforces voted local rules | source done |
+| Local rules pass by vote | source done |
+| Other political systems and influence | open, after: enforced local rules |
 | Manage rules and settings from the admin portal; decide what stays in code | open |
 | Rules engine from an existing library (today: json-logic) with versioning, preview and rollback | partial |
-| Natural disasters and world events mirroring real ones | open; take care with real tragedies |
+| Invented festivals | source done |
+| World events and disasters | source done |
 
-## Later: voice, video and moderation
+## Required before public launch: voice, video and moderation
 | Item | State |
 | --- | --- |
 | Audio and video between players and AIs | open |
-| Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | open |
-| Deterministic filtering and flagging of text, audio and video (bad language, abuse) | open |
-| Report a player or an AI, by players and by AIs | open |
-| Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | partial: friend block |
-| Recording consent and retention rules | open; legal advice needed |
+| Town described in words | source done |
+| Audio and video captions | open, after: audio and video |
+| Text filtering | source done |
+| Audio and video filtering | open, after: audio and video |
+| Report a player or an AI, by players and by AIs | built on `ai/0.2`: players report people and messages; an AI can report with a key that allows it |
+| Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | built on `ai/0.2` (Community screen): sanctions, second moderator for bans, appeals, friend block |
+| Consent given and withdrawn | source done |
+| Retention rules | open, needs you: legal advice |
 
 ## Later: community-hosted worlds
 Specification: [worlds](worlds.md). Open: register and link a world, private and listed directory, limited tokens,
@@ -207,20 +437,27 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 
 | Item | Status |
 | --- | --- |
+| Senses from the game: place and travel time | built |
 | Senses from the game: weather, nearby characters, guardian messages | built (weather only in the desktop app; nearby means your own characters) |
-| Bench results for common local models and hardware | open |
-| Memory contents in the app; loop usage on the admin dashboards | partial: memory shown in the desktop app; admin dashboards open |
+| Bench results for common local models and hardware | open, needs you: a PC with local models |
+| Loop usage shown to guardians (as the runner reports it) | built |
+| Memory shown in the desktop app | source done |
+| Loop use on the admin dashboards | source done: a player’s last week, and totals across all players |
+| Pace, memory allowance and taught notes in the app | built |
+| Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
-| Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
-| Web, social, photo, video and camera senses, consent first, after input defences | open |
-| Journals, books, art; private and shared memories | open |
+| Memory size and thoughts a day | source done |
+| Disk, bandwidth, archive and getting more | open, ready |
+| Web, social, photo, video and camera senses, consent first, after input defences | open, after: input defences |
+| Journal, stories and poems | source done |
+| Pictures | open, ready |
 | Trading or giving away spare allowance; real money only after legal advice | open |
 | One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
 | Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
 | Skills per character with platform defaults and reviewed sharing | open; free-text notes are built |
 | Media shrinking for context and storage (images, audio, video), with retention | open |
 | Per-item and per-source access grants between people, characters and games, enforced on the server | open |
-| Private journals and memories a character chooses whether to share | open |
+| Private journals and memories a character chooses whether to share | built on `ai/0.2` (Community screen): a journal, private or shared |
 | Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |
 
 ### Time, distance and resources
@@ -228,10 +465,12 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 
 | Item | Status |
 | --- | --- |
-| Ways to travel (walk, car, train, plane): quicker costs more | open |
-| Long journeys can be skipped ahead, but never made instant | open |
-| Money and other resources can rule an option out | open |
-| Characters learn about places and routes, and use that when deciding | open |
+| Actions happen at places; getting there adds time; the character is told the times | built |
+| Abandon or change an action or journey part-way, with effects earned in proportion | built: stop, or ask for something else |
+| Ways to travel (walk, car, train, plane): quicker costs more | built on `ai/0.2`: walk, run, bus, taxi, train, boat, plane |
+| Long journeys can be skipped ahead, but never made instant | built on `ai/0.2`: pay to halve what is left |
+| Money and other resources can rule an option out | built on `ai/0.2` |
+| Characters learn about places and routes, and use that when deciding | built on `ai/0.2`: they get better at places they use and are told which they know when deciding |
 
 ### Memory as a "brain"
 After the MVP: take experiences in (ingestion and digestion), find them again (retrieval, RAG) and connect them
@@ -241,18 +480,20 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 | --- | --- |
 | Size-limited memory that forgets the least important, oldest first | built, on the runner |
 | Separate, limited allowances for the platform, each environment and each character | open |
-| Ingestion, retrieval and knowledge graph behind one interface, using a maintained AI toolkit (AI SDK and alternatives to be compared, licences checked) | open |
+| Recall of related memories | source done |
+| Knowledge graph behind one interface | open, ready |
 | Choose what to keep or forget, pay for more, or trade | open |
 
 ## Later: workflows and automation (after the MVP)
 | Item | Status |
 | --- | --- |
-| One list of standard events and actions, as the shared vocabulary (CloudEvents) | open; do this first |
+| One list of standard events and actions, as the shared vocabulary (CloudEvents) | built on `ai/0.2`: [events and actions](events.md), sent as CloudEvents |
 | Workflow engine from [Elsa Workflows](https://github.com/elsa-workflows/elsa-core) (open source, .NET), as its own service | open; confirm licence and version when starting |
-| Players build workflows, agents, skills and actions that govern their own AI, using their own data | open |
-| Tailored or evolving (genetic) workflows, scored against goals the player sets | open |
-| Admins manage rules, rewards and events with the same engine, in the admin portal (Elsa Studio) | open |
-| Definitions kept as code: exported, reviewed, versioned and tested, with code generation for custom activities | open |
+| Routines and limits, shared in the library | source done |
+| Agents, skills and actions built by players | open, after: workflow engine |
+| Tailored or evolving (genetic) workflows, scored against goals the player sets | open, after: workflow engine |
+| Admins manage rules, rewards and events with the same engine, in the admin portal (Elsa Studio) | open, after: workflow engine |
+| Definitions kept as code: exported, reviewed, versioned and tested, with code generation for custom activities | open, after: workflow engine |
 
 ### Constraints on a character
 The same engine sets limits on a character: per AI, per player, or for the whole world, by admins or by a
@@ -276,11 +517,14 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 ## Later: world content, in-game skills and AI insight (after the MVP)
 | Item | Status |
 | --- | --- |
-| Town: replace the simple scene with CC0 building, road and nature packs; more places | partial on `ai/0.2`: buildings, roads and scenery; no new places |
-| Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial on `ai/0.2`: town built; linking untested |
-| Characters build inside a world, within limits, and changes can be undone | open |
-| In-game skill creator: players write and try skills for their character | open |
-| In-game workflow and agent creator (with the workflow engine below) | open |
+| Town: replace the simple scene with CC0 building, road and nature packs; more places | built on `ai/0.2`: KayKit CC0 buildings and roads; more places open |
+| Town, positions and speech | source done |
+| Link Luanti to accounts and AI | open, needs Docker |
+| Players build shared projects with undo | source done |
+| Characters build, within limits | source done: if you allow it, your character helps with one other player’s shared build a day while out exploring |
+| Write, share and teach skills | source done |
+| Trying a skill out first | source done: one try a day of a first ability |
+| In-game workflow and agent creator (with the workflow engine below) | open, after: workflow engine |
 | More than one harness, chosen by the player or by the AI itself | open |
 | Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
 | Players and AI see use, cost and outcome per skill and harness; the same for admins | open; daily AI use and cost exist today |
@@ -290,11 +534,14 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Item | Status |
 | --- | --- |
 | Forums, profiles and leaderboards for players and developers; use an existing forum (for example Discourse, GPL) with our sign-in | open |
-| A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | open |
-| Publishing is reviewed first: automated checks, licence, safety scan, then a person; versioned and signed; can be withdrawn | open |
+| A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | built on `ai/0.2` (Community screen): skills, routines, towns, items and AI settings |
+| Screening and a person approves | source done |
+| Signing and versions | open, ready |
 | AI optimises itself for its own tasks: tries a variation, evals it against the current one, keeps it only if better and within budget | open |
-| AI proposes patterns, tools and platform changes as issues or pull requests; rate-limited and reviewed by people ([AI as a contributor](#later-ai-as-a-contributor)) | open |
-| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | open |
+| Ideas shared in the library | source done |
+| AI proposer of changes, rate-limited | open, needs you: a model budget |
+| In-game pay claimed, approved and paid | source done |
+| Real-money jobs in the bank | open, after: Stripe run |
 | Real-money earnings outside the platform (for example a sale on eBay) are only known if the player records them; mark them self-reported, never pay on them | open; needs legal and tax review |
 
 ## Later: recognising supporters (after the MVP)
@@ -303,25 +550,34 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Item | Status |
 | --- | --- |
 | Link a GitHub account; record merged pull requests, reviews and issues from GitHub's webhooks (commit text alone proves nothing) | open |
-| Record hosting support: linked worlds and servers, uptime and players served, as measured by the platform | open |
-| Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | open; see [lending compute](compute.md) |
-| Record donations and other help (moderation, art, translations, support) | open |
-| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | open |
-| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | open |
-| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | open |
-| Rewards that have real-money value need legal and tax review first | decision needed |
+| Hosts record it | source done |
+| Platform measures uptime and players | open, needs Docker |
+| Shared tasks accepted by agreement | source done |
+| Credit for lent compute, safe from collusion | open, ready |
+| Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
+| Records, staff checks and coin payouts | source done |
+| AI allowance earned, and correction entries | open, ready |
+| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | built on `ai/0.2`: staff check every rewarded entry, never their own; daily limits and a cap on each award |
+| Own entries, leaderboard, badges and rewards | source done |
+| Admin view and analytics | open, ready |
+| Setup guide | source done |
+| Legal and tax review | open, needs you: an adviser |
 
 ## Later: the world as the interface (after the MVP)
 Design: [the world is the interface](world-design.md).
 
 | Item | Status |
 | --- | --- |
-| Places with opening hours, capacity, prices and time, as data in the rules | open; do this first |
+| Hours and fees | source done |
+| Capacity and travel time | open, ready |
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
-| School: courses built from skills, with evals as exams; access levels earned and revocable | open |
-| Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
-| Building: costs money, materials, workers and time; shared projects; visible changes with undo | open |
-| Suggested paths, careers and collaborators; suggestions, never forced | open |
+| Courses and certificates | source done |
+| Timed exams and revoking access | source done: timed exams, and staff can take back a pass |
+| Workshop: the sandbox as a bookable place with metered tools | open, after: sandbox |
+| Shared projects with coin price and undo | source done |
+| Materials and build time | open, ready |
+| Next course suggested | source done |
+| Careers and collaborators suggested | source done: careers, and what your own characters could do together; friends’ characters are not considered |
 | Approve the guidelines and show them at sign-up | decision needed |
 
 ## Less hand-written code
@@ -338,23 +594,28 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 ## Also not built
 | Item | Status |
 | --- | --- |
-| VR through the 3D world | open |
-| Gamepad controls (needed for Xbox) | partial on `ai/0.2`: shoulder buttons change screen; no controller tried |
-| Native-speaker review of translations | open |
-| Location, camera, microphone and biometric plugins: removed as unused; add each back with the feature that needs it | open |
+| Enter VR button | source done |
+| Hand controls | open, ready |
+| Try on a headset | open, needs you: a headset |
+| Shoulder buttons and right stick | source done |
+| Full menu navigation by gamepad | source done: direction pad, A, B and shoulder buttons; not tried on a device |
+| Account deletion and data export | built |
+| Native-speaker review of translations | open, needs you: speakers |
+| Use the installed location, camera, microphone and biometric plugins, or remove them | done: removed |
+| Made-up API key in `ai.test.ts` history | done: history rewritten |
 
 ## Later: creating characters and households (after the MVP)
 | Item | Status |
 | --- | --- |
 | Make an animal avatar from uploaded photos or video (digitised), or a person from photos, video or text | open |
 | Character creator plus a stock library, with configurable features | open |
-| Several characters per player, people and animals, each configured alone or all together | open; today: up to three, configured one at a time |
-| Partners, names, pronouns and preferred name | open |
+| Several characters per player, people and animals, each configured alone or all together | built on `ai/0.2`: up to three, each alone or one pace for all |
+| Partners, names, pronouns and preferred name | built on `ai/0.2` |
 | Your digital twin | open |
 | Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
-| Choose a voice | partial on `ai/0.2`: replies read aloud; no picker |
-| Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | partial: tune, random and nurture work |
-| History: how personality changed over time, statistics, jobs and game history | open |
+| Choose a voice | built on `ai/0.2`: pitch and speed of a voice on your device |
+| Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | built on `ai/0.2`: tune, random, questionnaire (public-domain items) and experience |
+| History: how personality changed over time, statistics, jobs and game history | built on `ai/0.2`: personality history and jobs done |
 
 Guard rails:
 - A likeness or voice of a real person only with that person's consent; a digital twin only of yourself. No
@@ -370,9 +631,11 @@ Guard rails:
 | Load test and profile the whole stack (memory, CPU, throughput), then decide where Rust would pay off. Candidates to measure first: compression, media processing, the simulation, the gateway's hot paths | open; measure before rewriting anything |
 | One storage interface with an adapter per client: IndexedDB in browsers, SQLite in desktop and mobile | open |
 | Keep caches and private data on the device; sync only changes, batched and compressed on the client. The server still validates everything and stays the authority | open |
-| Versioned, cache-busted files with the longest cache times on every release | partial: hashed app files are kept for a year and the page is rechecked |
+| Hashed files kept for a year | source done |
+| Longest cache times for the remaining files | source done: models, towns and icons are kept a day and refreshed in the background |
 | Free CDNs for static files and downloads (GitHub Pages and Releases, jsDelivr, Cloudflare free tier), with self-hosting as the fallback | open |
-| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | partial: website only |
+| Search and sharing markup on the website and app: titles, descriptions, Open Graph, structured data, sitemap, robots rules | built for the website: social cards and `llms.txt`; open: robots rules (needs our own domain), structured data and the app |
+| Readability for AI crawlers (clean HTML, `llms.txt`) with a stated crawling policy; player pages are never indexed | built on `ai/0.2`: [crawling policy](crawlers.md), website `llms.txt` and `robots.txt` for the app |
 
 ## Later: consoles without a browser (after manual testing)
 See [portability](portability.md).
@@ -380,6 +643,28 @@ See [portability](portability.md).
 | Item | Status |
 | --- | --- |
 | Check the state of Godot's free console export and the makers' developer programmes | open |
-| Thin Godot client on Windows: sign in, see the creature and town, send actions | open |
-| Private repository for console-specific code | open |
+| Thin Godot client on Windows: sign in, see the creature and town, send actions | open, needs you: a Windows PC |
+| Private repository for console-specific code | open, needs you |
 | Trial an embedded HTML renderer for menus on the native client | open |
+
+## 0.2: client speed and diagnostics
+Built on `ai/0.2-performance`: steady 60 Hz stepping, fewer pictures when nothing moves, clean-up, recording,
+benchmark, browser logs and OpenTelemetry. See [diagnostics](diagnostics.md).
+
+| Item | State |
+| --- | --- |
+| Targets: 60 frames a second on desktop, 30 on a low-end Android, playable in 5 s on 4G | open; owner to confirm |
+| Measure on real devices and a device farm; run the benchmark from the pipeline | open; needs devices or accounts |
+| Instancing, a shadow budget and a quality setting, guided by those numbers | partial: a simpler-picture setting turns off shadows and extra pixels; instancing not done |
+| Load the 3D view and physics only when needed | source done: loaded the first time the world is shown |
+| Tracing from a screen to the server; review server and game server log messages and their added details | open |
+| Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | partial: a window or helper that stops is written to the local log; no tracing or sending |
+
+## 0.2: Godot as another world adapter, and reach
+| Item | State |
+| --- | --- |
+| `adapters/godot` over the same bridge contract as Luanti, starting from `examples/engines/godot` | source done: `adapters/godot`, not yet run in Godot |
+| Voxel worlds with Godot's Voxel Tools (its extension build has no web export) | open |
+| Reuse server rules, bridge contract, town data, glTF models and translations; three.js stays the main client | partial: the Godot world reuses the bridge contract and town data; models not yet |
+| Marketing site: show the engines and worlds supported; outreach to Godot and voxel communities | partial: the site lists engines and worlds; outreach needs a person |
+

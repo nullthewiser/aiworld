@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem } from '@ionic/vue';
 import { ai } from '@creature/domain';
 import { call } from './api';
+import { settings } from './settings';
+import { useAloud } from './speech';
 import { explain, store } from './store';
 
 const props = defineProps<{ petId: string; name: string }>();
@@ -12,6 +14,7 @@ const { t } = useI18n();
 const message = ref('');
 const reply = ref('');
 const waiting = ref(false);
+const aloud = useAloud(() => settings.language);
 
 async function say() {
   store.status = '';
@@ -19,6 +22,7 @@ async function say() {
   try {
     reply.value = (await call('pet_talk', { petId: props.petId, message: message.value })).reply;
     message.value = '';
+    if (settings.speak) aloud(reply.value);
   } catch (e) {
     explain(e);
   } finally {

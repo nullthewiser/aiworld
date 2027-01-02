@@ -1,0 +1,10 @@
+{ "source": "International Personality Item Pool (ipip.ori.org), public domain", "items": [
+  { "id": "trust1", "trait": "trust", "sign": 1, "text": "I trust others." },
+  { "id": "trust2", "trait": "trust", "sign": -1, "text": "I am wary of others." },
+  { "id": "confidence1", "trait": "confidence", "sign": 1, "text": "I feel comfortable with myself." },
+  { "id": "confidence2", "trait": "confidence", "sign": -1, "text": "I am afraid to draw attention to myself." },
+  { "id": "kindness1", "trait": "kindness", "sign": 1, "text": "I sympathize with others' feelings." },
+  { "id": "kindness2", "trait": "kindness", "sign": -1, "text": "I am not interested in other people's problems." },
+  { "id": "sociability1", "trait": "sociability", "sign": 1, "text": "I am the life of the party." },
+  { "id": "sociability2", "trait": "sociability", "sign": -1, "text": "I keep in the background." }
+] }

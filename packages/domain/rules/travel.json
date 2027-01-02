@@ -1,0 +1,72 @@
+{
+  "ways": {
+    "walk": {
+      "time": 1,
+      "fare": 0,
+      "energy": 0
+    },
+    "bus": {
+      "time": 0.5,
+      "fare": 1,
+      "energy": 0
+    },
+    "taxi": {
+      "time": 0.2,
+      "fare": 3,
+      "energy": 0
+    },
+    "train": {
+      "time": 0.3,
+      "fare": 2,
+      "energy": 0
+    },
+    "boat": {
+      "time": 0.7,
+      "fare": 2,
+      "energy": 0
+    },
+    "plane": {
+      "time": 0.1,
+      "fare": 6,
+      "energy": 0
+    },
+    "run": {
+      "time": 0.6,
+      "fare": 0,
+      "energy": 5
+    }
+  },
+  "rides": {
+    "river": {
+      "fare": 2,
+      "joy": 12
+    },
+    "hills": {
+      "fare": 3,
+      "joy": 16
+    },
+    "coast": {
+      "fare": 4,
+      "joy": 20
+    }
+  },
+  "homes": {
+    "names": [
+      "meadow",
+      "harbour",
+      "hillside"
+    ],
+    "fare": 5,
+    "everyDays": 7,
+    "neighbourJoy": 5
+  },
+  "asking": {
+    "leastSociability": 30,
+    "chance": 0.5
+  },
+  "beyond": {
+    "forest": { "hours": 2, "fare": 0, "energy": 20, "joy": 10, "finds": ["acorn", "feather", "mushroom"] },
+    "hills": { "hours": 4, "fare": 2, "energy": 30, "joy": 15, "finds": ["quartz", "fossil", "wildflower"] },
+    "coast": { "hours": 6, "fare": 4, "energy": 35, "joy": 20, "finds": ["shell", "seaglass", "driftwood"] }
+  }
+}

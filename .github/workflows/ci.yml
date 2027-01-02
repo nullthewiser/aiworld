@@ -31,6 +31,7 @@ jobs:
         run: npx turbo run test build e2e
       - if: github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main'
         run: npm run affected
+      - run: npm run bench
       - if: always()
         uses: ./.github/actions/artifact
         with: { name: web-e2e, path: "reports\napps/web/test-results" }

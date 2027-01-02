@@ -1,16 +1,18 @@
 // The endless loop: look around, decide, act, and look again when the action is done.
 // How fast it goes is the model's answer time plus the time the action takes.
-import { around } from '../../domain/src/living.ts';
+import { BehaviourTree, State } from 'mistreevous';
+import behaviour from '../../domain/rules/behaviour.json' with { type: 'json' };
+import { around, spentForToday } from '../../domain/src/living.ts';
 import { DOINGS, mind, type Doing } from '../../domain/src/mind.ts';
-import type { Pace } from '../../domain/src/pet.ts';
+import type { LoopDay, Pace } from '../../domain/src/pet.ts';
 import type { Used } from '../../domain/src/living.ts';
 import { pickWord } from './decide.ts';
-import { remember, type Memory } from './memory.ts';
+import { recall, remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
 /** What else they can notice; each is left out when there is nothing to tell. */
 interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
-export interface Observation extends Senses { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
+export interface Observation extends Senses { name: string; species: string; stage: string; manners?: string[]; leaning?: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace; loop?: LoopDay[]; familiar?: Record<string, number>; routine?: Doing; told?: string[] }
 export interface World {
   observe(): Promise<Observation>;
   /** Starts the action and says when it ends. used: what thinking about it took, when a model was asked. */
@@ -20,7 +22,7 @@ export interface Clock { now(): number; sleep(ms: number): Promise<void> }
 export interface Store { load(): Memory[]; save(entries: Memory[]): void }
 
 /** why: 'model' chose, 'urgent' need, 'ration' of thoughts used up, or the model gave 'no answer'. */
-export interface Step { doing: Doing; why: 'model' | 'urgent' | 'ration' | 'no answer'; answer?: Answer; until: number }
+export interface Step { doing: Doing; why: 'model' | 'routine' | 'urgent' | 'ration' | 'no answer'; answer?: Answer; until: number }
 
 export interface MindOptions {
   world: World;
@@ -32,12 +34,20 @@ export interface MindOptions {
   notes?: string;
 }
 
-const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies Record<string, Doing>;
+type NeedName = keyof Observation['needs'];
+const NEEDS: NeedName[] = ['food', 'energy', 'joy'];
 
-// What they do without thinking: look after the lowest need.
-export function habit(needs: Observation['needs']): Doing {
-  const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a), 'food');
-  return needs[lowest] < mind.selfCap ? restores[lowest] : 'wait';
+// What they do without thinking, as a behaviour tree in the rules: look after the lowest need, otherwise what they lean towards.
+export function habit(needs: Observation['needs'], leaning?: string): Doing {
+  const lowest = NEEDS.reduce<NeedName>((a, b) => (needs[b] < needs[a] ? b : a), 'food');
+  let chosen: Doing = 'wait';
+  const agent = {
+    Lowest: (need: NeedName) => need === lowest && needs[need] < mind.selfCap,
+    Do: (doing: Doing) => { chosen = doing; return State.SUCCEEDED; },
+    Lean: () => { chosen = DOINGS.find((d) => d === leaning) ?? 'wait'; return State.SUCCEEDED; },
+  };
+  new BehaviourTree(behaviour.tree, agent).step();
+  return chosen;
 }
 
 function senses({ weather, heard = [], nearby = [] }: Senses): string {
@@ -47,16 +57,29 @@ function senses({ weather, heard = [], nearby = [] }: Senses): string {
     (said ? `Your guardian said to you lately: ${said} ` : '');
 }
 
+// What their guardian asks of them and has taught them.
+function guidance({ told = [], pace }: Observation, notes: string): string {
+  const taught = [pace?.notes, notes].join('\n').trim().slice(0, mind.limits.notes);
+  return (told.length ? `${told.join(' ')} ` : '') + (taught ? `Your guardian taught you: ${taught} ` : '');
+}
+
+// Places they have been to often enough to know.
+function knows({ familiar = {} }: Observation): string {
+  const places = Object.keys(familiar).filter((place) => (familiar[place] ?? 0) > 0);
+  return places.length ? `You know these places well and do better there: ${places.join(', ')}. ` : '';
+}
+
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
+  const about = [seen.at, ...(seen.heard ?? []), ...(seen.nearby ?? []).map((n) => n.name)].join(' ');
   // Small models copy what they remember doing, and did one thing all day. Asking for a change breaks that.
-  const recent = memories.slice(-5).map((m) => m.text).join(' ');
-  const remembered = recent ? `${recent} Do something different from what you just did.` : 'Nothing yet.';
-  const taught = [seen.pace?.notes, notes].join('\n').trim().slice(0, mind.limits.notes);
+  const recalled = recall(memories, about).map((m) => m.text).join(' ');
+  const recent = recalled ? `${recalled} Do something different from what you just did.` : 'Nothing yet.';
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
-  return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
-    `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${remembered} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
+  const manners = seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : '';
+  return guidance(seen, notes) + knows(seen) + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${manners} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
+    `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
 export function createMind(options: MindOptions) {
@@ -69,11 +92,13 @@ export function createMind(options: MindOptions) {
   const limit = (seen: Observation) => ({ bytes: options.memoryBytes ?? seen.pace?.memoryBytes ?? mind.memoryBytes, halfLifeHours: mind.memoryHalfLifeHours });
 
   async function decide(seen: Observation): Promise<Omit<Step, 'until'>> {
-    const habitual = habit(seen.needs);
+    // What the guardian set down in advance comes first, and costs nothing.
+    if (seen.routine) return { doing: seen.routine, why: 'routine' };
+    const habitual = habit(seen.needs, seen.leaning);
     // A pressing need is handled by habit, which costs nothing.
     if (Math.min(...Object.values(seen.needs)) < mind.urgentBelow) return { doing: habitual, why: 'urgent' };
     thoughts = thoughts.filter((at) => at > clock.now() - 3_600_000);
-    if (thoughts.length >= perHour(seen)) return { doing: habitual, why: 'ration' };
+    if (thoughts.length >= perHour(seen) || spentForToday(seen.pace, seen.loop, clock.now())) return { doing: habitual, why: 'ration' };
     thoughts.push(clock.now());
     const answer = await options.think(prompt(seen, memories, options.notes));
     const chosen = answer ? pickWord(answer.text, DOINGS) : undefined;

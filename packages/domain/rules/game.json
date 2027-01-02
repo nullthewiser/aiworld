@@ -26,7 +26,8 @@
     "beaver",
     "fox",
     "owl",
-    "turtle"
+    "turtle",
+    "robot"
   ],
   "pet": {
     "startNeeds": {

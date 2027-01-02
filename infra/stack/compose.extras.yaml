@@ -1,0 +1,46 @@
+# Optional helpers, off unless asked for:
+#   docker compose -f infra/stack/compose.yaml -f infra/stack/compose.extras.yaml --profile ai-gateway up
+# Written from each project's documentation and not yet run here. For trying out, not for production.
+services:
+  # One address for many AI providers, with budgets per key. https://docs.litellm.ai
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    profiles: [ai-gateway]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+    ports: ["127.0.0.1:4000:4000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  # The shared payments service; it alone holds the Stripe key. Build its image first: docs/setup/paid-jobs.md.
+  payments:
+    image: ${PAYMENTS_IMAGE:-payments-service}
+    profiles: [payments]
+    networks: [app]
+    environment:
+      Payments__Token: ${PAYMENTS_TOKEN:-}
+      Payments__Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Payments__Stripe__BaseUrl: ${STRIPE_API_URL:-https://api.stripe.com}
+      Payments__AllowLive: ${PAYMENTS_ALLOW_LIVE:-false}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  # Stands in for Stripe's API, offline. Set STRIPE_API_URL=http://stripe-mock:12111 with a test key.
+  stripe-mock:
+    image: stripe/stripe-mock:latest
+    profiles: [payments]
+    networks: [app]
+    ports: ["127.0.0.1:12111:12111"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  # A secrets vault. Development mode keeps nothing after a restart. https://openbao.org/docs
+  openbao:
+    image: openbao/openbao:latest
+    profiles: [vault]
+    command: server -dev -dev-listen-address=0.0.0.0:8200
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${BAO_DEV_ROOT_TOKEN_ID:-}
+    ports: ["127.0.0.1:8200:8200"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped

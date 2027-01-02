@@ -1,0 +1,7 @@
+{
+  "places": { "grove": "a leafy grove with berry bushes", "lodge": "a warm timber lodge", "pond": "a quiet pond", "dam": "a wooden dam by running water" },
+  "anywhere": "a small friendly town",
+  "conditions": { "low": "looking bare", "normal": "", "plenty": "full of life" },
+  "doing": { "rest": "resting", "eat": "having a meal", "play": "playing", "explore": "exploring", "wait": "looking around" },
+  "style": "Soft, friendly, stylised 3D. No text, no real people, no brands."
+}

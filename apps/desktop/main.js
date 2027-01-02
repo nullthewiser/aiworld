@@ -95,6 +95,10 @@ const only = app.requestSingleInstanceLock();
 if (!only) app.quit();
 app.on('second-instance', () => BrowserWindow.getAllWindows()[0]?.focus());
 
+// A window or helper that dies is written to the log a player can send; nothing is uploaded.
+app.on('render-process-gone', (_event, _contents, { reason, exitCode }) => log.error(`a window stopped: ${reason} (${exitCode})`));
+app.on('child-process-gone', (_event, { type, reason, exitCode }) => log.error(`${type} stopped: ${reason} (${exitCode})`));
+
 if (only) app.whenReady().then(async () => {
   log.info(`AIWorld ${app.getVersion()} started`);
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && ours(contents.getURL())));

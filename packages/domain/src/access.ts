@@ -13,5 +13,11 @@ export const abilityFor = (role: Role): MongoAbility<[Deed, Thing]> =>
   createMongoAbility<[Deed, Thing]>(access.roles[role] as RawRuleOf<MongoAbility<[Deed, Thing]>>[]);
 
 /** An API key may only do the everyday things listed for scripts. */
-export const scriptMay = (rpc: string): boolean => access.scripts.includes(rpc);
+export const keyScopes: Record<string, string[]> = access.keyScopes;
+
+/** A key may do only what its owner ticked. A call with several moves is listed as "call:move". */
+export function keyMay(held: readonly string[], rpc: string, move?: string): boolean {
+  const wanted = move === undefined ? rpc : `${rpc}:${move}`;
+  return held.some((scope) => (Object.prototype.hasOwnProperty.call(keyScopes, scope) ? keyScopes[scope] : undefined)?.includes(wanted) === true);
+}
 export const allowedWhenReadOnly = (rpc: string): boolean => access.readOnly.includes(rpc);

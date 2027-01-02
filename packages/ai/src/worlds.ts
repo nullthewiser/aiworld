@@ -20,10 +20,10 @@ export function simulatedWorld(clock: Clock): World {
 
 export interface KeyLogin { url: string; id: string; secret: string; petId?: string; fetch?: typeof fetch }
 
-export function serverWorld(login: KeyLogin): World {
+/** Signed-in calls to a server with an API key. */
+export function keySession(login: KeyLogin) {
   const send = login.fetch ?? fetch;
   let token = '';
-  let petId = login.petId ?? '';
 
   async function signIn() {
     const res = await send(`${login.url}/auth/connect/token`, {
@@ -41,9 +41,16 @@ export function serverWorld(login: KeyLogin): World {
     if (!res.ok) throw new Error(`${name} was refused (${res.status})`);
     return (await res.json()) as T;
   }
+  return rpc;
+}
+
+export function serverWorld(login: KeyLogin): World {
+  const rpc = keySession(login);
+  let petId = login.petId ?? '';
+
   const observation = (pet: PetView): Observation => {
     if (!pet.needs) throw new Error('only a guardian can run a character');
-    return { name: pet.name, species: pet.species, stage: pet.stage, needs: pet.needs, busyUntil: pet.busyUntil ?? 0, retired: pet.retired, at: pet.at, pace: pet.pace, heard: pet.heard, nearby: pet.nearby };
+    return { name: pet.name, species: pet.species, stage: pet.stage, manners: pet.manners, leaning: pet.leaning, needs: pet.needs, busyUntil: pet.busyUntil ?? 0, retired: pet.retired, at: pet.at, pace: pet.pace, loop: pet.loop, familiar: pet.familiar, routine: pet.routine as Observation['routine'], told: pet.told, heard: pet.heard, nearby: pet.nearby };
   };
 
   return {

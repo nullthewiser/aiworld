@@ -8,7 +8,24 @@ once and stored hashed by OpenIddict.
       -d grant_type=client_credentials -d client_id=$KEY_ID -d client_secret=$KEY_SECRET | jq -r .access_token)
     curl -s http://localhost:8080/api/rpc/me -H "Authorization: Bearer $TOKEN" -d '{}'
 
-- A key can only do the everyday things listed under `scripts` in `packages/domain/rules/access.json`
+- **You tick what each key may do** when you make it. It starts with looking only. To change it, remove the key
+  and make another
+
+| Permission | Lets the key |
+| --- | --- |
+| look | see your characters, friends, coins, the market and AI use |
+| care | feed, play with, visit and send gestures, and send a character to a lesson |
+| live | let a character act and work by itself, stop it, befriend and meet |
+| spend | buy from the shop and use goods from your bag |
+| talk | talk to a character, which uses AI allowance |
+| jobs | send and withdraw proposals, message, hand in and give back jobs |
+| trade | accept trades that ask for little |
+| report | report a player |
+
+- No permission lets a key post or hire, accept work, pay, review, change settings, privacy or family
+- The list lives in `keyScopes` in `packages/domain/rules/access.json`, and the game server checks it on every call
+- What your own runner needs: `mind.mjs live` needs **look** and **live**; `mind.mjs work` needs **look** and **jobs**
+- Keys made before permissions existed may only look: remake them
 - A key cannot make, list or remove keys
 - The game knows a call came from a key. Others see it on the leaderboard
 - Removing a key takes effect within about 15 minutes (token lifetime plus the gateway's session cache)

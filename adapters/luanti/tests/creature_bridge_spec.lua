@@ -1,7 +1,19 @@
 -- The mod is loaded against a stand-in engine that records what it is asked to do.
 local function engine(settings)
   local e = { log = {}, fetches = {}, chat = {}, entities = {}, hooks = {}, emerged = {}, spawn = true }
+  e.nodes, e.defs, e.stored, e.later, e.town = {}, {}, {}, {}, {
+    places = { { name = "lodge", x = 8, z = -6 }, { name = "grove", x = -8, z = -6 }, { name = "pond", x = -8, z = 8 },
+      { name = "dam", x = 8, z = 8 }, { name = "cave", x = 0, z = 12 } },
+    scenery = { { model = "road_straight.glb", x = 3, z = 1 }, { model = "bench.glb", x = -4, z = -1 } },
+  }
   local core = {
+    get_modpath = function() return "creature_bridge" end,
+    register_node = function(name, def) e.defs[name] = def end,
+    set_node = function(p, node) e.nodes[p.x .. "," .. p.y .. "," .. p.z] = node.name end,
+    after = function(_, f) e.later[#e.later + 1] = f end,
+    get_mod_storage = function()
+      return { get_int = function(_, k) return e.stored[k] or 0 end, set_int = function(_, k, v) e.stored[k] = v end }
+    end,
     settings = { get = function(_, key) return settings[key] end },
     log = function(level, message) e.log[#e.log + 1] = level .. " " .. message end,
     register_entity = function(name, def) e.entity = { name = name, def = def } end,
@@ -25,7 +37,7 @@ local function engine(settings)
     end,
     chat_send_all = function(text) e.chat[#e.chat + 1] = text end,
     write_json = function(value) return value end,
-    parse_json = function(value) return value end,
+    parse_json = function(value) if type(value) == "string" then return e.town end return value end,
     register_on_joinplayer = function(f) e.hooks.join = f end,
     register_on_leaveplayer = function(f) e.hooks.leave = f end,
     register_globalstep = function(f) e.hooks.step = f end,
@@ -130,5 +142,69 @@ describe("creature_bridge", function()
       { type = "show", characterId = "a", name = "Pip", near = "x" },
       { type = "say", characterId = "a", text = "again" }))
     assert.are.same({ "<Someone> hi", "<Pip> again" }, e.chat)
+  end)
+end)
+
+describe("other mods", function()
+  after_each(function() _G.core, _G.minetest, _G.creature_bridge = nil, nil, nil end)
+
+  it("can move a place and hear who appears and what they say", function()
+    local e = load({ ["creature_bridge.token"] = "t" })
+    local heard = {}
+    _G.creature_bridge.register_place("pond", { x = 1, y = 2, z = 3 })
+    _G.creature_bridge.register_on_show(function(id, name) heard[#heard + 1] = id .. " " .. name end)
+    _G.creature_bridge.register_on_say(function(_, name, text) heard[#heard + 1] = name .. " " .. text end)
+    answer(e, commands({ type = "show", characterId = "a", name = "Birch", near = "pond" },
+      { type = "say", characterId = "a", text = "hi" }))
+    assert.are.same({ x = 1, y = 2, z = 3 }, e.entities[1].pos)
+    assert.are.same({ "a Birch", "Birch hi" }, heard)
+  end)
+end)
+
+describe("creature town", function()
+  after_each(function() _G.core, _G.minetest = nil, nil end)
+  local function node(e, x, y, z) return e.nodes[x .. "," .. y .. "," .. z] end
+  local function run(e) for _, f in ipairs(e.later) do f() end end
+
+  it("is not built unless asked for", function()
+    local e = load({})
+    assert.are.equal(0, #e.later)
+  end)
+
+  it("builds the four places and the roads once", function()
+    local e = load({ ["creature_bridge.build_town"] = "true" })
+    run(e)
+    assert.are.equal("creature_bridge:roof", node(e, 8, 13, -6))
+    assert.are.equal("air", node(e, 8, 10, -8))
+    assert.are.equal("creature_bridge:wood", node(e, -8, 10, -4))
+    assert.are.equal("creature_bridge:water", node(e, -8, 9, 8))
+    assert.are.equal("creature_bridge:stone", node(e, 8, 10, 10))
+    assert.are.equal("creature_bridge:road", node(e, 3, 9, 1))
+    assert.are.equal("creature_bridge:grass", node(e, -4, 9, -1))
+    assert.are.equal("air", node(e, 0, 10, 12))
+    assert.is_not_nil(e.defs["creature_bridge:leaves"])
+    assert.are.equal(1, e.stored.built)
+  end)
+
+  it("does not build over a world that already has it", function()
+    local e, core = engine({ ["creature_bridge.build_town"] = "true" })
+    e.stored.built = 1
+    _G.core = core
+    dofile("creature_bridge/init.lua")
+    assert.are.equal(0, #e.later)
+  end)
+
+  it("can be moved, and characters stand at its places", function()
+    local e = load({ ["creature_bridge.token"] = "t", ["creature_bridge.town_origin"] = "100,20,0" })
+    answer(e, commands({ type = "show", characterId = "a", name = "Birch", near = "lodge" },
+      { type = "show", characterId = "b", name = "Fern", near = "nowhere" }))
+    assert.are.same({ x = 108, y = 20, z = -6 }, e.entities[1].pos)
+    assert.are.same({ x = 100, y = 20, z = 0 }, e.entities[2].pos)
+  end)
+
+  it("falls back to the usual spot when the origin is not a position", function()
+    local e = load({ ["creature_bridge.token"] = "t", ["creature_bridge.town_origin"] = "here" })
+    answer(e, commands({ type = "show", characterId = "a", name = "Birch", near = "pond" }))
+    assert.are.same({ x = -8, y = 10, z = 8 }, e.entities[1].pos)
   end)
 end)

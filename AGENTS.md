@@ -22,7 +22,9 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
   while `develop` still holds the current release.
 - **Several agents:** each version has one owner. Claim work in `docs/backlog.md` on `ai/coordination`, and never push
   to a branch someone else owns.
-- **Bulk work:** on `ai/` you may write a lot before checking it. Run the full checks once, before promoting.
+- **Bulk work:** write in batches. End each batch with `npm run check` (no Docker needed) and push only what passes. Run the
+  full checks once, before promoting.
+- **Do not stop on a blocker.** Set it aside, say what it waits on in `docs/backlog.md`, and carry on with the rest.
 - **Do what was asked.** Ask before deleting branches, closing or merging pull requests, or changing a release.
 - **Report plainly:** say which version and branch you mean, and keep the two versions apart.
 
@@ -33,6 +35,7 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
   do into one list (`docs/gtm-handoff.md`).
 - **The owner tests a proper release build only:** from `release/x.y`, carrying that version number, from the
   pipeline. Do not ask them to test an older or differently numbered build.
+- **Anything only a person can do gets a step-by-step guide in `docs/setup/`,** not just a message in a chat.
 - **Everything lives in GitHub:** code, documentation and instructions; builds are pipeline artifacts. Do not hand
   over files any other way.
 - **Status in plain words:** what is done, what is not, and what the owner must do, each with its version, branch and
@@ -49,6 +52,18 @@ Skills: `pr-review` before a pull request, `rca` for any failure, then `bug-fix`
 Default tests are free and deterministic: never call a paid model from them. Paid evals need `AI_PAID=1` and are
 run only when the owner asks (`docs/ai-testing.md`). After changing a skill or the character loop, say that its eval
 is out of date, or run it with a local model. A new skill needs a suite in `evals/suites/`.
+
+## Coding standards
+- **Plain words** in messages, docs and status. Say what is done, what is not, and what was not run.
+- **One library, used as is.** Never a second implementation per language; other languages get a generated build or a
+  thin wrapper that is the same for every library. Reusable code lives in `nullthewiser/packages`.
+- **Search before writing.** If a helper, rule or type exists, use it. If two places need it, move it to one.
+- **Small pieces:** a function fits on a screen (60 lines), a file in 300, and complexity stays at 10 or less.
+- **Data over code:** numbers, lists and wording are data (`rules/`, `messages/`), in all three languages.
+- **Every feature arrives complete:** rule, screen or call, wording, a test that fails when it is wrong, and its backlog
+  row. A row is `source done` only when someone can use it; otherwise it is `partial` and says what is missing.
+- **Setup a person must do** is written in `docs/setup/`.
+- **Tests compare values, not whole engine objects:** a failed deep comparison of a 3D scene exhausts memory.
 
 ## Rules
 - Never silence a checker (no disable comments, ignore files for findings, or `NoWarn`). Fix the cause or ask.

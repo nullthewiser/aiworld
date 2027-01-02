@@ -6,11 +6,13 @@ import { useRouter } from 'vue-router';
 import { IonApp, IonButton, IonContent, IonHeader, IonItem, IonLabel, IonList, IonSegment, IonSegmentButton, IonTitle, IonToolbar } from '@ionic/vue';
 import { ACTIONS, newState, tick } from '@creature/core';
 import profile from '../../../packages/core/config/animal.json';
-import GameWorld from './GameWorld.vue';
+import { plan } from './perf';
 import PetDesigner from './PetDesigner.vue';
 import AppSettings from './AppSettings.vue';
 import MyPets from './MyPets.vue';
 import FriendList from './FriendList.vue';
+import CommunityScreen from './CommunityScreen.vue';
+import MarketScreen from './MarketScreen.vue';
 import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
@@ -26,6 +28,8 @@ import { screensFor, useScreen } from './screens';
 import { useController } from './gamepad';
 
 // The map library is large, so it only loads when asked for.
+// The 3D view and its physics are large, so they load when the world is first shown.
+const GameWorld = defineAsyncComponent(() => import('./GameWorld.vue'));
 const MapView = defineAsyncComponent(() => import('./MapView.vue'));
 const { t } = useI18n();
 const showMap = ref(false);
@@ -70,9 +74,28 @@ onMounted(() => {
 const signIn = () => { location.assign('bff/login'); };
 
 // The player's own pet once they have one; a local demo animal until then.
+const COMPANION_COLOURS: Record<string, string> = { firefly: '#f5e663', otter: '#7a5230', squirrel: '#b5651d', hedgehog: '#8b7d6b' };
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
+// Everyone of yours is in the town together; before that, the demo animal.
+// The best any of your characters knows each place.
+const trodden = computed(() => {
+  const levels: Record<string, number> = {};
+  for (const known of (store.me?.pets ?? []).map((p) => p.familiar ?? {})) {
+    for (const [place, level] of Object.entries(known)) levels[place] = Math.max(level, levels[place] ?? 0);
+  }
+  return levels;
+});
+const inTown = computed(() => {
+  const pets = store.me?.pets ?? [];
+  // Companions trot along, small, wherever their character goes.
+  if (pets.length) return pets.flatMap((p) => [{ id: p.id, place: p.at, color: p.color, species: p.species, mood: p.mood, power: p.calling?.uses, name: p.name },
+    ...(p.companions ?? []).map((c) => ({ id: `${p.id} ${c.kind}`, place: p.at, color: COMPANION_COLOURS[c.kind], species: c.kind, size: 0.4 }))]);
+  return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
+});
 // On your own computer nobody else's animal is shown: until you have a character, say how to begin.
+// A benchmark needs the town, whether or not anyone has been created yet.
+const benching = plan(location.search, import.meta.env.VITE_BENCH as string | undefined, false).bench > 0;
 const beginning = computed(() => store.local && !own.value);
 const heading = computed(() => (beginning.value ? 'AIWorld' : `${title.value.name} the ${title.value.species}`));
 const screens = computed(() => screensFor(store.me, portal.value));
@@ -101,9 +124,9 @@ useController({ list: () => screens.value, current: () => page.value, show: (nam
       <p v-if="store.me && store.me.suspendedUntil > Date.now()" role="alert">{{ t('suspended') }}</p>
       <p role="status">{{ store.status }}</p>
       <section ref="region" tabindex="-1" :aria-label="page && t(page)">
-        <LocalWelcome v-if="page === 'world' && beginning" />
+        <LocalWelcome v-if="page === 'world' && beginning && !benching" />
         <template v-else-if="page === 'world'">
-        <GameWorld :place="own ? own.at : state.last && ACTIONS[state.last].place" :color="own?.color" :scene="weather?.scene" />
+        <GameWorld :characters="inTown" :scene="weather?.scene" :worn="trodden" />
         <p v-if="weather">{{ weather.city }} · {{ degrees(weather.temperature) }} · Open-Meteo</p>
         <MapView v-if="showMap && weather" :latitude="weather.latitude" :longitude="weather.longitude" />
         <ion-button v-else-if="weather" fill="outline" @click="showMap = true">{{ t('map') }}</ion-button>
@@ -124,6 +147,8 @@ useController({ list: () => screens.value, current: () => page.value, show: (nam
         <PetDesigner v-else-if="page === 'create'" />
         <StaffPanel v-else-if="page === 'staffScreen'" />
         <AppSettings v-else-if="page === 'settings'" />
+        <CommunityScreen v-else-if="page === 'community'" />
+        <MarketScreen v-else-if="page === 'market'" />
       </section>
     </ion-content>
   </ion-app>

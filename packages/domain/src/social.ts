@@ -1,4 +1,5 @@
 // Contact between characters and people, privacy settings and shared guardianship.
+import { neighbours } from './outings.ts';
 import { RuleError, must, dayOf, gestures, settingLevels, holds, own, pick, advance, temperament, alive, guardian, apply, game, policies } from './pet.ts';
 import type { Arrangement, Settings, Pet } from './pet.ts';
 
@@ -59,6 +60,7 @@ export function meet(a: Pet, b: Pet, now: number, r: Relation): boolean {
   const lean = (theirs: number, mine: number) => Math.sign(theirs - mine) * game.social.meet.kindnessPull;
   apply(a, game.social.meet);
   apply(b, game.social.meet);
+  neighbours(a, b);
   apply(a, { nurture: { kindness: lean(kb, ka) } });
   apply(b, { nurture: { kindness: lean(ka, kb) } });
   return true;
@@ -70,7 +72,8 @@ export function setSetting(pet: Pet, userId: string, key: string, value: unknown
   const levels = own(settingLevels, key) ? must(settingLevels[key]) : [];
   if (!levels.includes(value)) throw new RuleError('unknown setting');
   const k = key as keyof Settings;
-  const tighter = levels.indexOf(value) <= levels.indexOf(pet.settings[k]);
+  // A setting added since they were born starts at its tightest.
+  const tighter = levels.indexOf(value) <= levels.indexOf(pet.settings[k] ?? levels[0]);
   let p = pet.proposals.find((x) => x.key === k && x.value === value);
   if (!tighter) {
     if (!p) { p = { key: k, value, approvals: [] }; pet.proposals.push(p); }

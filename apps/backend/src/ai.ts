@@ -4,6 +4,7 @@ import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } 
 import { record } from './staff.ts';
 import { isGuardian, load, type Call, petWrite } from './store.ts';
 import { add, history, today } from './usage.ts';
+import { announce } from './world.ts';
 
 export function overview(call: Call): game.AiOverview {
   const stored = linkOf(call);
@@ -38,7 +39,7 @@ function persona(pet: game.Pet, now: number): string {
   const temper = game.temperament(pet);
   const traits = (Object.keys(temper) as game.Trait[]).map((t) => `${t} ${Math.round(temper[t])}/100`).join(', ');
   const feeling = low.length ? `You are low on ${low.join(' and ')}.` : 'You feel fine.';
-  return `You are ${pet.name}, a ${game.stage(pet, now)} ${pet.species} in a friendly game. Your temperament: ${traits}. ${feeling} ` +
+  return `You are ${pet.name}, a ${game.stage(pet, now)} ${pet.species} in a friendly game. Your temperament: ${traits}. You come across as ${game.manners(pet).join(', ')}. Left to yourself you would rather ${game.leanings(pet)[0]}. ${feeling} ` +
     'Reply in character in at most two short sentences, suitable for all ages, in the language you are spoken to. You cannot do anything except talk.';
 }
 
@@ -65,21 +66,28 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
   }
   withinBudget(call, to);
   const answer = complete(call, to, system, message);
-  const text = game.withoutSecrets(game.cleanText(answer.text));
+  const text = game.withoutSecrets(game.safeReply(answer.text));
   const usd = cost(to, answer.inputTokens, answer.outputTokens);
   add(call, to.source, { calls: 1, inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, usd });
   nk.storageWrite([record('ai_cache', key, { text, tokens: answer.inputTokens + answer.outputTokens, usd }, userId)]);
   return { reply: text, source: to.source, cached: false };
 }
 
+// Words that try to give it new orders reach the model only as a quotation of what someone said.
+const asSaid = (words: string): string => (game.screen(words).flags.includes('injection') ? game.quoted(words) : words);
+
 export function talk(call: Call, req: { petId?: unknown; message?: unknown }): game.AiReply {
   const { pet, version } = load(call, req.petId);
   if (!isGuardian(pet, call.userId)) throw Error('only a guardian can talk to them');
-  const said = typeof req.message === 'string' && req.message.length <= game.ai.maxMessage ? game.cleanText(req.message) : '';
+  const heard = typeof req.message === 'string' && req.message.length <= game.ai.maxMessage ? game.screen(req.message) : undefined;
+  if (heard?.flags.includes('abuse')) throw Error('that is not a kind thing to say');
+  const said = heard?.text ?? '';
   if (!said) throw Error(`say something, up to ${game.ai.maxMessage} characters`);
   game.advance(pet, call.now);
   const words = game.withoutSecrets(said);
   game.hear(pet, call.userId, words, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
-  return ask(call, providerFor(call), persona(pet, call.now), words);
+  const answer = ask(call, providerFor(call), persona(pet, call.now), asSaid(words));
+  announce(call, pet, answer.reply);
+  return answer;
 }

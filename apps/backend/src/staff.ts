@@ -24,8 +24,8 @@ export const sanctionOf = (call: Call, userId: string): Sanction =>
 export const siteOf = (call: Call): game.Site => (read(call, 'settings', 'site') as unknown as game.Site | undefined) ?? { announcement: '', readOnly: false };
 
 /** Refuses the call before it starts: limited keys, suspended players and a read-only site. */
-export function gate(call: Call, rpc: string): void {
-  if (call.programmatic && !game.scriptMay(rpc)) throw Error('an API key cannot do this; sign in instead');
+export function gate(call: Call, rpc: string, move?: string): void {
+  if (call.programmatic && !game.keyMay(call.scopes, rpc, move)) throw Error('this API key has not been allowed to do that');
   if (game.allowedWhenReadOnly(rpc)) return;
   if (sanctionOf(call, call.userId).until > call.now) throw Error('your account is suspended');
   if (siteOf(call).readOnly && roleOf(call, call.userId) === 'player') throw Error('the world is read-only for now');

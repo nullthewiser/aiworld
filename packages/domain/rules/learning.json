@@ -1,0 +1,82 @@
+{
+  "places": {
+    "school": {
+      "opens": 9,
+      "closes": 16,
+      "fee": 0,
+      "energy": 10,
+      "skill": "learning"
+    },
+    "workshop": {
+      "opens": 8,
+      "closes": 18,
+      "fee": 2,
+      "energy": 15,
+      "skill": "crafting"
+    },
+    "library": {
+      "opens": 10,
+      "closes": 20,
+      "fee": 0,
+      "energy": 5,
+      "skill": "lore"
+    }
+  },
+  "restHours": 4,
+  "stages": [
+    "child",
+    "teen",
+    "adult",
+    "elder"
+  ],
+  "lessonsPerLevel": 3,
+  "payPerLevel": 1,
+  "courses": {
+    "apprentice": {
+      "learning": 1
+    },
+    "maker": {
+      "crafting": 2,
+      "learning": 1
+    },
+    "scholar": {
+      "lore": 2,
+      "learning": 2
+    }
+  },
+  "careers": {
+    "teacher": {
+      "learning": 2
+    },
+    "builder": {
+      "crafting": 2
+    },
+    "archivist": {
+      "lore": 2
+    },
+    "inventor": {
+      "crafting": 1,
+      "lore": 1
+    }
+  },
+  "exams": {
+    "minutes": 5,
+    "answers": {
+      "apprentice": [
+        1,
+        0,
+        2
+      ],
+      "maker": [
+        2,
+        1,
+        0
+      ],
+      "scholar": [
+        0,
+        2,
+        1
+      ]
+    }
+  }
+}

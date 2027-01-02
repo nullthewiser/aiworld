@@ -9,6 +9,8 @@ export interface Call {
   nk: nkruntime.Nakama; userId: string; username: string; now: number;
   /** Made with an API key rather than by a signed-in person. */
   programmatic: boolean;
+  /** What the key's owner allowed it to do. */
+  scopes: string[];
   /** Account ids that are always admins. */
   admins: string[];
   /** Server settings, such as where the platform’s AI is. */
@@ -64,9 +66,9 @@ export function view(pet: game.Pet, call: Call): game.PetView {
   const { now } = call;
   game.advance(pet, now);
   const shared = { id: pet.id, name: pet.name, kind: pet.kind, species: pet.species, color: pet.color, stage: game.stage(pet, now), ageDays: game.ageDays(pet, now),
-    temperament: game.temperament(pet), retired: game.retired(pet, now), achievements: pet.achievements };
+    temperament: game.temperament(pet), manners: game.manners(pet), leaning: game.leanings(pet)[0] as string, form: game.form(pet, now), retired: game.retired(pet, now), achievements: pet.achievements };
   if (!isGuardian(pet, call.userId)) return shared;
-  return { ...shared, settings: pet.settings, proposals: pet.proposals, environment: pet.environment, needs: pet.needs, purse: pet.purse, jobReadyAt: pet.jobReadyAt, doing: pet.doing, busyUntil: pet.busyUntil, at: pet.at, pace: pet.pace ?? game.defaultPace(), loop: pet.loop ?? [], heard: game.heardFrom(pet, call.userId, now),
+  return { ...shared, skills: game.skillLevels(pet), familiar: game.familiarPlaces(pet), asks: game.asking(pet), life: pet.life ?? {}, mood: game.mood(pet), festival: game.festival(now), event: game.worldEvent(now), calling: pet.calling, routine: game.routineFor(pet), told: game.toldLimits(pet), certificates: game.certificates(pet), nextCourse: game.suggestedCourse(pet), favourite: game.favourite(pet), diary: pet.diary ?? [], scene: game.scene(pet, now), companions: pet.companions ?? [], history: game.must(pet.history), season: game.season(now), here: pet.at ? game.condition(pet.at, now) : undefined, wild: game.wild(pet, now), settings: pet.settings, proposals: pet.proposals, environment: pet.environment, needs: pet.needs, purse: pet.purse, jobReadyAt: pet.jobReadyAt, doing: pet.doing, busyUntil: pet.busyUntil, at: pet.at, pace: pet.pace ?? game.defaultPace(), loop: pet.loop ?? [], heard: game.heardFrom(pet, call.userId, now),
     arrangement: pet.arrangement, parentFactor: game.parentFactor(pet, now), guardians: pet.guardians.map((g) => ({ userId: g.userId, share: g.share })) };
 }
 

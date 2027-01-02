@@ -21,6 +21,14 @@ flowchart LR
   `develop`. Nobody pushes straight to `develop`, `release/*` or `main`.
 - The full rules, including versions and working alongside other agents, are in [AGENTS.md](AGENTS.md#ways-of-working).
 
+## Setup
+
+Anything only a person can do (accounts, keys, certificates, approvals) has a guide in [docs/setup](docs/setup/index.md).
+
+## Not a programmer?
+
+Towns, models, textures and mods are welcome: see [Make things for the world](docs/modding.md).
+
 ## Before a pull request
 
 1. Install Node 24, PowerShell 7 and Docker.

@@ -1,0 +1,6 @@
+{ "festivals": [
+  { "name": "newyear", "month": 1, "from": 1, "to": 3 },
+  { "name": "bloom", "month": 5, "from": 1, "to": 14 },
+  { "name": "lanterns", "month": 9, "from": 10, "to": 24 },
+  { "name": "snowfest", "month": 12, "from": 15, "to": 31 }
+] }

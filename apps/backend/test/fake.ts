@@ -28,7 +28,7 @@ export class FakeServer extends LocalNakama {
   }
 
   call(userId: string, now = Date.UTC(2027, 0, 1), programmatic = false): Call {
-    return { nk: this as unknown as nkruntime.Nakama, userId, username: this.names.get(userId) ?? '', now, programmatic, admins: this.admins, env: this.env };
+    return { nk: this as unknown as nkruntime.Nakama, userId, username: this.names.get(userId) ?? '', now, programmatic, scopes: programmatic ? ['look', 'care'] : [], admins: this.admins, env: this.env };
   }
 }
 

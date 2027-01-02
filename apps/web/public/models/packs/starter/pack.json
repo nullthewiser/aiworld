@@ -1,0 +1,9 @@
+{
+  "id": "starter",
+  "title": "Starter pack",
+  "author": "AI World",
+  "licence": "CC0-1.0",
+  "source": "made for this project",
+  "models": ["signpost.glb", "campfire.glb", "fence.glb"],
+  "textures": ["cobbles.png"]
+}

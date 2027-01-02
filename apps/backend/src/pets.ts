@@ -1,5 +1,8 @@
 // What a guardian does with their own pet.
 import * as game from '../../../packages/domain/src/index.ts';
+import { lend, townRules } from './commons.ts';
+import { announce } from './world.ts';
+import { tell } from './connect.ts';
 import { link, load, petIdsOf, petWrite, score, view, type Call } from './store.ts';
 
 type In<K extends keyof game.Rpc> = Partial<game.Rpc[K]['in']>;
@@ -8,6 +11,7 @@ type Out<K extends keyof game.Rpc> = game.Rpc[K]['out'];
 export function create(call: Call, req: In<'pet_create'>): Out<'pet_create'> {
   if (petIdsOf(call, call.userId).length >= 3) throw Error('at most three pets');
   const pet = game.createPet(call.nk.uuidv4(), req.name ?? '', call.userId, call.now, req.design ?? {});
+  game.record(pet, 'born', call.now);
   call.nk.storageWrite([petWrite(pet, '*'), link(call.userId, pet.id)]);
   return view(pet, call);
 }
@@ -32,10 +36,14 @@ export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   const { pet, version } = load(call, req.petId);
   const instead = req.instead === true;
   if (instead && pet.activity && call.now < Number(pet.busyUntil)) game.stopDoing(pet, call.userId, call.now);
-  game.liveOn(pet, call.userId, String(req.doing), call.now);
+  game.liveOn(pet, call.userId, String(req.doing), call.now, { way: typeof req.by === 'string' ? req.by : 'walk', voted: townRules(call) });
   // Only their own loop counts as use; being asked by a person does not.
   if (!instead) game.tally(pet, req.used, call.now);
-  call.nk.storageWrite([petWrite(pet, version)]);
+  // Only what it chose itself: being sent somewhere does not make it lend a hand.
+  const lent = instead ? [] : lend(call, pet);
+  call.nk.storageWrite([...lent, petWrite(pet, version)]);
+  announce(call, pet);
+  tell(call, pet);
   return view(pet, call);
 }
 
@@ -44,6 +52,41 @@ export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
   game.stopDoing(pet, call.userId, call.now);
   call.nk.storageWrite([petWrite(pet, version)]);
   return view(pet, call);
+}
+
+export function attend(call: Call, req: In<'pet_attend'>): Out<'pet_attend'> {
+  const { pet, version } = load(call, req.petId);
+  game.attend(pet, call.userId, String(req.place), Number(req.offsetMinutes), call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
+export function decide(call: Call, req: In<'pet_decide'>): Out<'pet_decide'> {
+  const { pet, version } = load(call, req.petId);
+  game.decide(pet, call.userId, String(req.what), req.value, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
+export function befriend(call: Call, req: In<'pet_befriend'>): Out<'pet_befriend'> {
+  const { pet, version } = load(call, req.petId);
+  const result = game.befriend(pet, call.userId, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return { ...result, pet: view(pet, call) };
+}
+
+export function breed(call: Call, req: In<'pet_breed'>): Out<'pet_breed'> {
+  if (petIdsOf(call, call.userId).length >= 3) throw Error('at most three pets');
+  const a = load(call, req.petId), b = load(call, req.otherPetId);
+  const id = call.nk.uuidv4();
+  const design = game.breed(a.pet, b.pet, call.userId, id, call.now);
+  const young = game.createPet(id, req.name ?? '', call.userId, call.now, design);
+  young.parents = [a.pet.id, b.pet.id];
+  game.record(young, 'born', call.now);
+  game.record(a.pet, 'young', call.now, young.name);
+  game.record(b.pet, 'young', call.now, young.name);
+  call.nk.storageWrite([petWrite(a.pet, a.version), petWrite(b.pet, b.version), petWrite(young, '*'), link(call.userId, young.id)]);
+  return view(young, call);
 }
 
 export function mind(call: Call, req: In<'pet_mind'>): Out<'pet_mind'> {

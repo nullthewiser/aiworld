@@ -120,9 +120,10 @@ describe('what stopping costs and caps', () => {
 });
 
 describe('loop settings', () => {
-  const chosen = { thoughtsPerHour: 6, memoryBytes: 8192, notes: 'Likes rain. Key sk-abc123def456' };
+    const chosen = { thoughtsPerHour: 6, memoryBytes: 8192, notes: 'Likes rain. Key sk-abc123def456' };
 
   it('are set by a guardian, and never keep a pasted key', () => {
+    assert.equal(setPace(pet(), 'ann', { thoughtsPerHour: 1, memoryBytes: 8192, notes: '', thoughtsPerDay: 5 }).thoughtsPerDay, 5);
     const p = pet();
     assert.deepEqual(setPace(p, 'ann', chosen), { thoughtsPerHour: 6, memoryBytes: 8192, notes: 'Likes rain. Key [removed]' });
     assert.deepEqual(p.pace, setPace(p, 'ann', p.pace ?? defaultPace()));

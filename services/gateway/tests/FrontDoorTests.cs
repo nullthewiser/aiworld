@@ -46,6 +46,24 @@ public sealed class FrontDoorTests : IDisposable
     }
 
     [Theory]
+    [InlineData("models/tree.glb")]
+    [InlineData("towns/home.json")]
+    [InlineData("icon.png")]
+    [InlineData("icon.svg")]
+    public async Task FilesThatKeepTheirNamesAreKeptForADay(string file)
+    {
+        var full = System.IO.Path.Combine(_web, file);
+        Directory.CreateDirectory(System.IO.Path.GetDirectoryName(full)!);
+        await File.WriteAllTextAsync(full, "x");
+        using var host = new Host();
+        host.Settings["webroot"] = _web;
+        var reply = await host.Browser().GetAsync(Path("/" + file));
+        Assert.Equal(HttpStatusCode.OK, reply.StatusCode);
+        var kept = reply.Headers.CacheControl!;
+        Assert.Equal((TimeSpan.FromDays(1), true), (kept.MaxAge, kept.ToString().Contains("stale-while-revalidate=604800", StringComparison.Ordinal)));
+    }
+
+    [Theory]
     [InlineData("https://play.test", true)]
     [InlineData("http://play.test", false)]
     public async Task ProductionInsistsOnHttps(string url, bool strict)

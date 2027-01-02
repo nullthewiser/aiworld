@@ -1,0 +1,3 @@
+{
+  "tree": "root { selector { sequence { condition [Lowest, \"food\"] action [Do, \"eat\"] } sequence { condition [Lowest, \"energy\"] action [Do, \"rest\"] } sequence { condition [Lowest, \"joy\"] action [Do, \"play\"] } action [Lean] } }"
+}

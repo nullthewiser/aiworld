@@ -78,10 +78,10 @@ try {
   const seen = (await ann.rpc('me')).board;
   assert.ok(seen.some((row) => row.username === annCode), annCode + ' not in ' + JSON.stringify(seen));
 
-  // Scripts: a key gets its owner's token, for everyday things only.
+  // Scripts: a key gets its owner's token, for what the owner ticked and nothing else.
   const csrf = { 'X-CSRF': '1' };
   assert.equal((await ann.page.request.get(base + '/bff/keys')).status(), 403, 'keys need the CSRF header');
-  const made = await ann.page.request.post(base + '/bff/keys', { headers: csrf, data: { name: 'e2e', days: 1 } });
+  const made = await ann.page.request.post(base + '/bff/keys', { headers: csrf, data: { name: 'e2e', days: 1, scopes: ['look', 'care', 'live'] } });
   assert.equal(made.status(), 200, await made.text());
   const key = await made.json();
   const token = () => fetch(base + '/auth/connect/token', { method: 'POST', body: new URLSearchParams({ grant_type: 'client_credentials', client_id: key.id, client_secret: key.secret }) });
@@ -98,6 +98,7 @@ try {
   const script = (id, data = {}) => fetch(base + '/api/rpc/' + id, { method: 'POST', headers: { Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   assert.equal((await (await script('me')).json()).programmatic, true, 'the game knows it is a script');
   assert.equal((await script('prefs_set', { leaderboard: false })).ok, false, 'a key cannot change privacy');
+  assert.equal((await script('shop_buy', { petId: id, item: 'treat' })).ok, false, 'a key cannot do what was not ticked');
   assert.equal((await fetch(base + '/auth/keys', { headers: { Authorization: 'Bearer ' + bearer } })).status, 403, 'a key cannot manage keys');
   assert.equal((await fetch(base + '/api/rpc/me', { method: 'POST', headers: { Authorization: 'Bearer made-up' } })).status, 401);
   await script('pet_care', { petId: id, action: 'feed' });

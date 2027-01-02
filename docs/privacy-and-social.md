@@ -18,6 +18,12 @@ Reports, sanctions and the audit log are kept, and an account under moderation o
 deleted. The AI provider key is never exported. Deleting also removes your API keys and signs you out. The sign-in service keeps its own record of your sign-in, which
 this does not yet remove.
 
+## Performance recording
+Off unless switched on (Settings, Performance, or `?perf` or `?bench` on the address). It holds frame times, what
+was drawn, error messages from the screens, and the device's browser, processor, memory, screen and graphics chip,
+with a random session number and no name. The desktop app keeps it on your computer unless a collector is named. A
+hosted game passes it to its operator's monitoring. See [diagnostics](diagnostics.md).
+
 ## Outside services
 | Service | Gets | Default |
 | --- | --- | --- |

@@ -1,8 +1,10 @@
 import { describe, it, beforeEach } from 'mocha';
 import assert from 'node:assert/strict';
+import * as game from '../../../packages/domain/src/index.ts';
 import * as admin from '../src/admin.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
+import { load, petWrite } from '../src/store.ts';
 import { me } from '../src/me.ts';
 import { gate, markScripted } from '../src/staff.ts';
 import { FakeServer } from './fake.ts';
@@ -66,8 +68,18 @@ describe('sanctions', () => {
     assert.throws(() => { gate(as(bo), 'pet_care'); }, { message: 'your account is suspended' });
     gate(as(bo), 'me');
     assert.ok(admin.player(as(mod), { username: 'bo' }).suspendedUntil > 0);
+    assert.deepEqual(admin.player(as(mod), { username: 'bo' }).loop, { thoughts: 0, tokens: 0 });
+    assert.deepEqual(admin.player(as(mod), { username: 'bo' }).exams, []);
+    assert.throws(() => admin.revoke(as(mod), { username: 'bo', course: 'apprentice' }), { message: 'they have not passed that' });
     admin.suspend(as(mod), { username: 'bo', hours: 0, reason: 'lifted' });
     gate(as(bo), 'pet_care');
+  });
+  it('takes a pass away, so the exam is sat again', () => {
+    const kept = pets.create(as(bo), { name: 'Birch' });
+    const held = load(as(bo), kept.id);
+    server.storageWrite([petWrite({ ...held.pet, life: { passed: ['apprentice', 'guide'] } }, held.version)]);
+    admin.revoke(as(mod), { username: 'bo', course: 'apprentice' });
+    assert.deepEqual(load(as(bo), kept.id).pet.life?.passed, ['guide']);
   });
   it('bans only with a second person', () => {
     assert.throws(() => admin.approveBan(as(root), { username: 'bo' }), { message: 'ask for the ban first' });
@@ -98,8 +110,8 @@ describe('site switches', () => {
 describe('API keys', () => {
   it('may do everyday things only, even for an admin', () => {
     gate(as(root, true), 'pet_care');
-    assert.throws(() => { gate(as(root, true), 'admin_role'); }, /API key cannot/);
-    assert.throws(() => { gate(as(bo, true), 'prefs_set'); }, /API key cannot/);
+    assert.throws(() => { gate(as(root, true), 'admin_role'); }, /not been allowed/);
+    assert.throws(() => { gate(as(bo, true), 'prefs_set'); }, /not been allowed/);
   });
   it('are shown on the leaderboard', () => {
     const pet = pets.create(as(bo), { name: 'Bit' });
@@ -108,5 +120,14 @@ describe('API keys', () => {
     pets.care(as(bo, true), { petId: pet.id, action: 'play' });
     assert.equal(me(as(bo)).board[0]?.scripted, true);
     assert.equal(me(as(bo, true)).programmatic, true);
+  });
+});
+
+describe('AI use across players', () => {
+  it('adds up the last week of every character’s loop', () => {
+    const now = as(root).now;
+    const day = (ago: number) => ({ day: game.dayOf(now) - ago, actions: 1, thoughts: 2, inputTokens: 30, outputTokens: 5 });
+    server.storageWrite([[0, 40], [1]].map((ages, i) => petWrite({ id: `p${i}`, loop: ages.map(day) } as game.Pet)));
+    assert.deepEqual(admin.overview(as(root)).loop, { characters: 2, thoughts: 4, tokens: 70 });
   });
 });

@@ -1,0 +1,1367 @@
+{
+ "keep": 500,
+ "publicStatuses": [
+  "published",
+  "open",
+  "claimed",
+  "submitted",
+  "done",
+  "voting",
+  "accepted",
+  "building",
+  "built",
+  "queued"
+ ],
+ "collections": {
+  "library": {
+   "title": [
+    "Library",
+    "Bibliothèque",
+    "Biblioteca"
+   ],
+   "create": "anyone",
+   "start": "waiting",
+   "visible": "approved",
+   "perDay": 10,
+   "fields": [
+    {
+     "name": "kind",
+     "type": "choice",
+     "title": [
+      "Kind",
+      "Type",
+      "Tipo"
+     ],
+     "choices": [
+      {
+       "value": "skill",
+       "title": [
+        "Skill",
+        "Savoir-faire",
+        "Habilidad"
+       ]
+      },
+      {
+       "value": "workflow",
+       "title": [
+        "Routine",
+        "Routine",
+        "Rutina"
+       ]
+      },
+      {
+       "value": "town",
+       "title": [
+        "Town",
+        "Village",
+        "Pueblo"
+       ]
+      },
+      {
+       "value": "item",
+       "title": [
+        "Game item",
+        "Objet",
+        "Objeto"
+       ]
+      },
+      {
+       "value": "settings",
+       "title": [
+        "AI settings",
+        "Réglages d’IA",
+        "Ajustes de IA"
+       ]
+      },
+      {
+       "value": "idea",
+       "title": [
+        "Idea or pattern",
+        "Idée",
+        "Idea"
+       ]
+      },
+      {
+       "value": "story",
+       "title": [
+        "Story or book",
+        "Histoire ou livre",
+        "Cuento o libro"
+       ]
+      },
+      {
+       "value": "poem",
+       "title": [
+        "Poem",
+        "Poème",
+        "Poema"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "title": [
+      "Name",
+      "Nom",
+      "Nombre"
+     ],
+     "max": 60
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    },
+    {
+     "name": "licence",
+     "type": "choice",
+     "optional": true,
+     "title": [
+      "Others may",
+      "Les autres peuvent",
+      "Otros pueden"
+     ],
+     "choices": [
+      {
+       "value": "CC0-1.0",
+       "title": [
+        "use it freely (CC0)",
+        "l’utiliser librement (CC0)",
+        "usarlo libremente (CC0)"
+       ]
+      },
+      {
+       "value": "CC-BY-4.0",
+       "title": [
+        "use it and credit me (CC BY)",
+        "l’utiliser en me citant (CC BY)",
+        "usarlo citándome (CC BY)"
+       ]
+      },
+      {
+       "value": "MIT",
+       "title": [
+        "use the code with its notice (MIT)",
+        "utiliser le code avec sa mention (MIT)",
+        "usar el código con su aviso (MIT)"
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": {
+    "approve": {
+     "by": "staff",
+     "from": [
+      "waiting"
+     ],
+     "to": "published",
+     "title": [
+      "Approve",
+      "Approuver",
+      "Aprobar"
+     ]
+    },
+    "refuse": {
+     "by": "staff",
+     "from": [
+      "waiting"
+     ],
+     "to": "refused",
+     "title": [
+      "Refuse",
+      "Refuser",
+      "Rechazar"
+     ]
+    },
+    "use": {
+     "by": "other",
+     "from": [
+      "published"
+     ],
+     "title": [
+      "Use this",
+      "Utiliser",
+      "Usar"
+     ],
+     "once": true
+    },
+    "withdraw": {
+     "by": "owner",
+     "from": [
+      "waiting",
+      "published"
+     ],
+     "to": "withdrawn",
+     "title": [
+      "Withdraw",
+      "Retirer",
+      "Retirar"
+     ]
+    }
+   }
+  },
+  "jobs": {
+   "title": [
+    "Jobs",
+    "Missions",
+    "Encargos"
+   ],
+   "create": "staff",
+   "start": "open",
+   "visible": "all",
+   "perDay": 50,
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "title": [
+      "Name",
+      "Nom",
+      "Nombre"
+     ],
+     "max": 60
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    },
+    {
+     "name": "kind",
+     "type": "choice",
+     "title": [
+      "Kind",
+      "Type",
+      "Tipo"
+     ],
+     "choices": [
+      {
+       "value": "code",
+       "title": [
+        "Code",
+        "Code",
+        "Código"
+       ]
+      },
+      {
+       "value": "art",
+       "title": [
+        "Art",
+        "Art",
+        "Arte"
+       ]
+      },
+      {
+       "value": "translation",
+       "title": [
+        "Translation",
+        "Traduction",
+        "Traducción"
+       ]
+      },
+      {
+       "value": "moderation",
+       "title": [
+        "Moderation",
+        "Modération",
+        "Moderación"
+       ]
+      },
+      {
+       "value": "support",
+       "title": [
+        "Helping others",
+        "Entraide",
+        "Ayuda"
+       ]
+      },
+      {
+       "value": "hosting",
+       "title": [
+        "Hosting",
+        "Hébergement",
+        "Alojamiento"
+       ]
+      },
+      {
+       "value": "compute",
+       "title": [
+        "Lent compute",
+        "Calcul prêté",
+        "Cómputo prestado"
+       ]
+      },
+      {
+       "value": "donation",
+       "title": [
+        "Donation",
+        "Don",
+        "Donación"
+       ]
+      },
+      {
+       "value": "players",
+       "title": [
+        "Welcoming players",
+        "Accueil",
+        "Dar la bienvenida"
+       ]
+      },
+      {
+       "value": "promotion",
+       "title": [
+        "Spreading the word",
+        "Faire connaître",
+        "Dar a conocer"
+       ]
+      },
+      {
+       "value": "volunteering",
+       "title": [
+        "Volunteering",
+        "Bénévolat",
+        "Voluntariado"
+       ]
+      },
+      {
+       "value": "developing",
+       "title": [
+        "Building in the world",
+        "Construire dans le monde",
+        "Construir en el mundo"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "pay",
+     "type": "number",
+     "title": [
+      "In-world coins",
+      "Pièces du jeu",
+      "Monedas del juego"
+     ],
+     "max": 100
+    }
+   ],
+   "moves": {
+    "claim": {
+     "by": "other",
+     "from": [
+      "open"
+     ],
+     "to": "claimed",
+     "title": [
+      "Take it",
+      "Prendre",
+      "Aceptar"
+     ],
+     "once": true
+    },
+    "submit": {
+     "by": "claimer",
+     "from": [
+      "claimed"
+     ],
+     "to": "submitted",
+     "title": [
+      "Hand in",
+      "Rendre",
+      "Entregar"
+     ]
+    },
+    "approve": {
+     "by": "staff",
+     "from": [
+      "submitted"
+     ],
+     "to": "done",
+     "title": [
+      "Approve",
+      "Approuver",
+      "Aprobar"
+     ],
+     "pays": {
+      "to": "claimer",
+      "field": "pay",
+      "most": 100
+     }
+    },
+    "reopen": {
+     "by": "staff",
+     "from": [
+      "claimed",
+      "submitted"
+     ],
+     "to": "open",
+     "title": [
+      "Reopen",
+      "Rouvrir",
+      "Reabrir"
+     ],
+     "clears": "claim"
+    }
+   }
+  },
+  "contributions": {
+   "title": [
+    "My contributions",
+    "Mes contributions",
+    "Mis contribuciones"
+   ],
+   "create": "anyone",
+   "start": "unverified",
+   "visible": "own",
+   "perDay": 10,
+   "board": {
+    "amount": "amount",
+    "show": "show",
+    "status": "verified",
+    "badges": [
+     {
+      "name": "pillar",
+      "from": 100
+     },
+     {
+      "name": "builder",
+      "from": 20
+     },
+     {
+      "name": "helper",
+      "from": 1
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "kind",
+     "type": "choice",
+     "title": [
+      "Kind",
+      "Type",
+      "Tipo"
+     ],
+     "choices": [
+      {
+       "value": "code",
+       "title": [
+        "Code",
+        "Code",
+        "Código"
+       ]
+      },
+      {
+       "value": "art",
+       "title": [
+        "Art",
+        "Art",
+        "Arte"
+       ]
+      },
+      {
+       "value": "translation",
+       "title": [
+        "Translation",
+        "Traduction",
+        "Traducción"
+       ]
+      },
+      {
+       "value": "moderation",
+       "title": [
+        "Moderation",
+        "Modération",
+        "Moderación"
+       ]
+      },
+      {
+       "value": "support",
+       "title": [
+        "Helping others",
+        "Entraide",
+        "Ayuda"
+       ]
+      },
+      {
+       "value": "hosting",
+       "title": [
+        "Hosting",
+        "Hébergement",
+        "Alojamiento"
+       ]
+      },
+      {
+       "value": "compute",
+       "title": [
+        "Lent compute",
+        "Calcul prêté",
+        "Cómputo prestado"
+       ]
+      },
+      {
+       "value": "donation",
+       "title": [
+        "Donation",
+        "Don",
+        "Donación"
+       ]
+      },
+      {
+       "value": "players",
+       "title": [
+        "Welcoming players",
+        "Accueil",
+        "Dar la bienvenida"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    },
+    {
+     "name": "amount",
+     "type": "number",
+     "title": [
+      "How much",
+      "Combien",
+      "Cuánto"
+     ],
+     "max": 1000
+    },
+    {
+     "name": "show",
+     "type": "choice",
+     "title": [
+      "Show me on the leaderboard",
+      "M’afficher au classement",
+      "Mostrarme en la clasificación"
+     ],
+     "choices": [
+      {
+       "value": "no",
+       "title": [
+        "No",
+        "Non",
+        "No"
+       ]
+      },
+      {
+       "value": "yes",
+       "title": [
+        "Yes",
+        "Oui",
+        "Sí"
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": {
+    "verify": {
+     "by": "staff",
+     "from": [
+      "unverified"
+     ],
+     "to": "verified",
+     "title": [
+      "Verify",
+      "Vérifier",
+      "Verificar"
+     ],
+     "pays": {
+      "to": "owner",
+      "field": "amount",
+      "most": 50
+     }
+    },
+    "refuse": {
+     "by": "staff",
+     "from": [
+      "unverified"
+     ],
+     "to": "refused",
+     "title": [
+      "Refuse",
+      "Refuser",
+      "Rechazar"
+     ]
+    }
+   }
+  },
+  "votes": {
+   "title": [
+    "Local rules",
+    "Règles locales",
+    "Normas locales"
+   ],
+   "create": "anyone",
+   "start": "voting",
+   "visible": "all",
+   "perDay": 3,
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "title": [
+      "Name",
+      "Nom",
+      "Nombre"
+     ],
+     "max": 60
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    },
+    {
+     "name": "rule",
+     "type": "choice",
+     "optional": true,
+     "title": [
+      "Town rule",
+      "Règle du village",
+      "Norma del pueblo"
+     ],
+     "choices": [
+      {
+       "value": "none",
+       "title": [
+        "Just an idea",
+        "Juste une idée",
+        "Solo una idea"
+       ]
+      },
+      {
+       "value": "no-running",
+       "title": [
+        "No running in town",
+        "Pas de course en ville",
+        "No correr en el pueblo"
+       ]
+      },
+      {
+       "value": "running-allowed",
+       "title": [
+        "Running allowed again",
+        "Courir est de nouveau permis",
+        "Se puede volver a correr"
+       ]
+      },
+      {
+       "value": "free-bus",
+       "title": [
+        "Free buses",
+        "Bus gratuits",
+        "Autobuses gratis"
+       ]
+      },
+      {
+       "value": "bus-fares",
+       "title": [
+        "Bus fares again",
+        "Bus de nouveau payants",
+        "Autobuses de pago otra vez"
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": {
+    "yes": {
+     "by": "anyone",
+     "from": [
+      "voting"
+     ],
+     "title": [
+      "Yes",
+      "Oui",
+      "Sí"
+     ],
+     "once": true,
+     "group": "vote",
+     "passes": {
+      "count": 3,
+      "against": "no",
+      "to": "accepted"
+     }
+    },
+    "no": {
+     "by": "anyone",
+     "from": [
+      "voting"
+     ],
+     "title": [
+      "No",
+      "Non",
+      "No"
+     ],
+     "once": true,
+     "group": "vote",
+     "passes": {
+      "count": 3,
+      "against": "yes",
+      "to": "declined"
+     }
+    }
+   }
+  },
+  "journal": {
+   "title": [
+    "Journal",
+    "Journal",
+    "Diario"
+   ],
+   "create": "anyone",
+   "start": "kept",
+   "visible": "shared",
+   "perDay": 30,
+   "private": true,
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "title": [
+      "Name",
+      "Nom",
+      "Nombre"
+     ],
+     "max": 60
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    },
+    {
+     "name": "share",
+     "type": "choice",
+     "title": [
+      "Who can read it",
+      "Qui peut lire",
+      "Quién puede leerlo"
+     ],
+     "choices": [
+      {
+       "value": "private",
+       "title": [
+        "Only me",
+        "Moi seul",
+        "Solo yo"
+       ]
+      },
+      {
+       "value": "everyone",
+       "title": [
+        "Everyone",
+        "Tout le monde",
+        "Todos"
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": {
+    "report": {
+     "by": "other",
+     "from": [
+      "kept"
+     ],
+     "title": [
+      "Report",
+      "Signaler",
+      "Denunciar"
+     ],
+     "once": true,
+     "passes": {
+      "count": 2,
+      "to": "hidden"
+     }
+    },
+    "remove": {
+     "by": "owner",
+     "from": [
+      "kept",
+      "hidden"
+     ],
+     "to": "removed",
+     "title": [
+      "Remove",
+      "Retirer",
+      "Quitar"
+     ]
+    }
+   }
+  },
+  "messages": {
+   "title": [
+    "Messages",
+    "Messages",
+    "Mensajes"
+   ],
+   "create": "anyone",
+   "start": "sent",
+   "visible": "parties",
+   "perDay": 20,
+   "private": true,
+   "fields": [
+    {
+     "name": "to",
+     "type": "text",
+     "title": [
+      "To (player name)",
+      "À (nom du joueur)",
+      "Para (nombre del jugador)"
+     ],
+     "max": 60
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Message",
+      "Message",
+      "Mensaje"
+     ],
+     "max": 300
+    }
+   ],
+   "moves": {
+    "read": {
+     "by": "target",
+     "from": [
+      "sent"
+     ],
+     "to": "read",
+     "title": [
+      "Mark read",
+      "Marquer lu",
+      "Marcar leído"
+     ]
+    },
+    "report": {
+     "by": "target",
+     "from": [
+      "sent",
+      "read"
+     ],
+     "to": "reported",
+     "title": [
+      "Report",
+      "Signaler",
+      "Denunciar"
+     ]
+    }
+   }
+  },
+  "projects": {
+      "lend": { "move": "help", "while": "explore", "energy": 5, "least": 30 },
+   "title": [
+    "Building together",
+    "Construire ensemble",
+    "Construir juntos"
+   ],
+   "create": "anyone",
+   "start": "building",
+   "visible": "all",
+   "perDay": 3,
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "title": [
+      "Name",
+      "Nom",
+      "Nombre"
+     ],
+     "max": 60
+    },
+    {
+     "name": "what",
+     "type": "choice",
+     "title": [
+      "What",
+      "Quoi",
+      "Qué"
+     ],
+     "choices": [
+      {
+       "value": "fountain",
+       "title": [
+        "Fountain",
+        "Fontaine",
+        "Fuente"
+       ]
+      },
+      {
+       "value": "grove",
+       "title": [
+        "Trees",
+        "Arbres",
+        "Árboles"
+       ]
+      },
+      {
+       "value": "house",
+       "title": [
+        "House",
+        "Maison",
+        "Casa"
+       ]
+      },
+      {
+       "value": "flag",
+       "title": [
+        "Flag",
+        "Drapeau",
+        "Bandera"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "x",
+     "type": "number",
+     "title": [
+      "East of the middle",
+      "À l’est du centre",
+      "Al este del centro"
+     ],
+     "min": -14,
+     "max": 14
+    },
+    {
+     "name": "z",
+     "type": "number",
+     "title": [
+      "South of the middle",
+      "Au sud du centre",
+      "Al sur del centro"
+     ],
+     "min": -14,
+     "max": 14
+    }
+   ],
+   "moves": {
+    "help": {
+     "by": "anyone",
+     "from": [
+      "building"
+     ],
+     "title": [
+      "Help build",
+      "Aider",
+      "Ayudar"
+     ],
+     "once": true,
+     "passes": {
+      "count": 2,
+      "to": "built"
+     }
+    },
+    "undo": {
+     "by": "owner",
+     "from": [
+      "building",
+      "built"
+     ],
+     "to": "removed",
+     "title": [
+      "Undo",
+      "Annuler",
+      "Deshacer"
+     ]
+    },
+    "clear": {
+     "by": "staff",
+     "from": [
+      "building",
+      "built"
+     ],
+     "to": "removed",
+     "title": [
+      "Remove",
+      "Retirer",
+      "Quitar"
+     ]
+    }
+   },
+   "costs": {
+    "field": "what",
+    "coins": {
+     "flag": 5,
+     "grove": 15,
+     "fountain": 40,
+     "house": 60
+    }
+   }
+  },
+  "compute": {
+   "title": [
+    "Shared compute",
+    "Calcul partagé",
+    "Cómputo compartido"
+   ],
+   "create": "anyone",
+   "start": "queued",
+   "visible": "all",
+   "perDay": 5,
+   "fields": [
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Task (nothing personal)",
+      "Tâche (rien de personnel)",
+      "Tarea (nada personal)"
+     ],
+     "max": 1000
+    }
+   ],
+   "moves": {
+    "result": {
+     "by": "other",
+     "from": [
+      "queued"
+     ],
+     "title": [
+      "Send a result",
+      "Envoyer un résultat",
+      "Enviar un resultado"
+     ],
+     "once": true,
+     "takes": "result",
+     "agree": {
+      "count": 2,
+      "to": "done"
+     }
+    },
+    "cancel": {
+     "by": "owner",
+     "from": [
+      "queued"
+     ],
+     "to": "cancelled",
+     "title": [
+      "Cancel",
+      "Annuler",
+      "Cancelar"
+     ]
+    }
+   }
+  },
+  "groups": {
+   "title": [
+    "Communities",
+    "Communautés",
+    "Comunidades"
+   ],
+   "create": "anyone",
+   "start": "open",
+   "visible": "all",
+   "perDay": 2,
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "title": [
+      "Name",
+      "Nom",
+      "Nombre"
+     ],
+     "max": 60
+    },
+    {
+     "name": "region",
+     "type": "text",
+     "title": [
+      "Rough area (optional)",
+      "Région approximative (facultatif)",
+      "Zona aproximada (opcional)"
+     ],
+     "max": 40,
+     "optional": true
+    },
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    }
+   ],
+   "moves": {
+    "join": {
+     "by": "other",
+     "from": [
+      "open"
+     ],
+     "title": [
+      "Join",
+      "Rejoindre",
+      "Unirse"
+     ],
+     "once": true
+    },
+    "close": {
+     "by": "owner",
+     "from": [
+      "open"
+     ],
+     "to": "closed",
+     "title": [
+      "Close",
+      "Fermer",
+      "Cerrar"
+     ]
+    }
+   }
+  },
+  "links": {
+   "title": [
+    "Linked accounts",
+    "Comptes liés",
+    "Cuentas vinculadas"
+   ],
+   "create": "anyone",
+   "start": "asked",
+   "visible": "parties",
+   "perDay": 5,
+   "private": true,
+   "fields": [
+    {
+     "name": "to",
+     "type": "text",
+     "title": [
+      "To (player name)",
+      "À (nom du joueur)",
+      "Para (nombre del jugador)"
+     ],
+     "max": 60
+    },
+    {
+     "name": "role",
+     "type": "choice",
+     "title": [
+      "They are",
+      "C’est",
+      "Es"
+     ],
+     "choices": [
+      {
+       "value": "parent",
+       "title": [
+        "Parent or carer",
+        "Parent",
+        "Padre o tutor"
+       ]
+      },
+      {
+       "value": "family",
+       "title": [
+        "Family",
+        "Famille",
+        "Familia"
+       ]
+      },
+      {
+       "value": "friend",
+       "title": [
+        "Friend",
+        "Ami",
+        "Amigo"
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": {
+    "accept": {
+     "by": "target",
+     "from": [
+      "asked"
+     ],
+     "to": "linked",
+     "title": [
+      "Approve",
+      "Approuver",
+      "Aprobar"
+     ]
+    },
+    "end": {
+     "by": "owner",
+     "from": [
+      "asked",
+      "linked"
+     ],
+     "to": "ended",
+     "title": [
+      "Remove",
+      "Retirer",
+      "Quitar"
+     ]
+    },
+    "decline": {
+     "by": "target",
+     "from": [
+      "asked",
+      "linked"
+     ],
+     "to": "ended",
+     "title": [
+      "Refuse",
+      "Refuser",
+      "Rechazar"
+     ]
+    }
+   }
+  },
+  "appeals": {
+   "title": [
+    "Appeals",
+    "Recours",
+    "Apelaciones"
+   ],
+   "create": "anyone",
+   "start": "waiting",
+   "visible": "own",
+   "perDay": 2,
+   "private": true,
+   "fields": [
+    {
+     "name": "body",
+     "type": "long",
+     "title": [
+      "Details",
+      "Détails",
+      "Detalles"
+     ],
+     "max": 2000
+    }
+   ],
+   "moves": {
+    "accept": {
+     "by": "staff",
+     "from": [
+      "waiting"
+     ],
+     "to": "upheld",
+     "title": [
+      "Approve",
+      "Approuver",
+      "Aprobar"
+     ]
+    },
+    "refuse": {
+     "by": "staff",
+     "from": [
+      "waiting"
+     ],
+     "to": "refused",
+     "title": [
+      "Refuse",
+      "Refuser",
+      "Rechazar"
+     ]
+    }
+   }
+  },
+  "consent": {
+   "title": [
+    "Consent",
+    "Consentements",
+    "Consentimientos"
+   ],
+   "create": "anyone",
+   "start": "given",
+   "visible": "own",
+   "perDay": 10,
+   "private": true,
+   "fields": [
+    {
+     "name": "what",
+     "type": "choice",
+     "title": [
+      "For",
+      "Pour",
+      "Para"
+     ],
+     "choices": [
+      {
+       "value": "recording",
+       "title": [
+        "Being recorded",
+        "Être enregistré",
+        "Ser grabado"
+       ]
+      },
+      {
+       "value": "likeness",
+       "title": [
+        "Using my likeness",
+        "Utiliser mon image",
+        "Usar mi imagen"
+       ]
+      },
+      {
+       "value": "sharing",
+       "title": [
+        "Sharing scenes",
+        "Partager des scènes",
+        "Compartir escenas"
+       ]
+      }
+     ]
+    }
+   ],
+   "moves": {
+    "withdraw": {
+     "by": "owner",
+     "from": [
+      "given"
+     ],
+     "to": "withdrawn",
+     "title": [
+      "Withdraw",
+      "Retirer",
+      "Retirar"
+     ]
+    }
+   }
+  }
+ }
+}

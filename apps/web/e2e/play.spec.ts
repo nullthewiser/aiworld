@@ -21,7 +21,7 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
     const method = route.request().method();
     if (method === 'DELETE') { keys.length = 0; return route.fulfill({ status: 204 }); }
     if (method === 'GET') return route.fulfill({ json: keys });
-    keys.push({ id: 'aw_1', name: 'bot', ends: '2027-03-01T00:00:00Z' });
+    keys.push({ id: 'aw_1', name: 'bot', ends: '2027-03-01T00:00:00Z', scopes: ['look'] });
     return route.fulfill({ json: { ...keys[0], secret: 'aws_secret' } });
   });
   await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
@@ -29,9 +29,13 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
   await page.route('**/bff/rpc/*', async (route) => {
     const id = route.request().url().split('/').pop() ?? '';
     if (!signedIn) return route.fulfill({ status: 401, json: {} });
+    // The town asks for shared buildings as it opens, whatever the test is doing.
+    const listing = { id: 'l1', kind: 'job', title: 'Write a poem', details: 'About rain', byName: 'bo-code', give: { coins: 5, goods: { toy: 1 } }, want: { coins: 0, goods: {} }, cents: 500, currency: 'cad', other: 'a drawing', forAi: true, status: 'open', mine: false, moves: ['apply'], category: 'writing', proposals: [], proposalCount: 0, thread: [], canReview: false, milestones: [] };
+    if (id.startsWith('market_')) return route.fulfill({ json: { listings: [listing], bag: { treat: 1 }, profile: { headline: '', skills: '', stars: 0, ratings: 0 }, coins: 50, money: 'test', payouts: false } });
+    if (id === 'commons_list') return route.fulfill({ json: { entries: [], board: [] } });
     if (id !== 'me') calls.push({ id, body: route.request().postDataJSON() as unknown });
     if (id === 'shop_buy') return route.fulfill({ status: 400, json: { message: 'Error: not enough coins at shopBuy (index.js:1)' } });
-    const answers: Record<string, object> = { me: { ...me, role }, pet_talk: { reply: 'Hello friend', source: 'platform', cached: false }, ai_overview: aiOverview, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
+    const answers: Record<string, object> = { me: { ...me, role }, pet_talk: { reply: 'Hello friend', source: 'platform', cached: false }, ai_overview: aiOverview, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false, exams: [], loop: { thoughts: 2, tokens: 70 } }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
     return route.fulfill({ json: answers[id] ?? { counted: true, pay: 5, applied: true } });
   });
   return calls;
@@ -173,4 +177,19 @@ test('unknown and forbidden links open the world screen', async ({ page }) => {
     await expect(page).toHaveURL('/#/');
     await expect(page).toHaveTitle('World · AIWorld');
   }
+});
+
+test('the community screen writes to the library and shows what others wrote', async ({ page }) => {
+  await gateway(page);
+  await open(page, 'Community');
+  await expect(page.getByRole('button', { name: 'Add' })).toBeVisible();
+  await accessible(page);
+});
+
+test('the market shows offers, the bag and how to post', async ({ page }) => {
+  await gateway(page);
+  await open(page, 'Market');
+  await expect(page.getByRole('heading', { name: 'Write a poem' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Post it' })).toBeVisible();
+  await accessible(page);
 });

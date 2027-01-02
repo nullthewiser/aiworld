@@ -1,0 +1,13 @@
+# npm run perf:collector, then start the game with OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318
+services:
+  collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    user: "0"
+    entrypoint: ["/otelcol-contrib"]
+    command: ["--config=/etc/perf/collector.yaml", "${PERF_REMOTE_CONFIG:---config=/etc/perf/collector.yaml}"]
+    environment:
+      PERF_REMOTE_ENDPOINT: ${PERF_REMOTE_ENDPOINT:-}
+    ports: ["127.0.0.1:4318:4318"]
+    volumes:
+      - .:/etc/perf:ro
+      - ../../reports/perf:/data

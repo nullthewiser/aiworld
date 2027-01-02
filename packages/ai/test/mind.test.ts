@@ -2,7 +2,7 @@ import { describe, it } from 'mocha';
 import assert from 'node:assert/strict';
 import { createPet, mind, liveOn } from '../../domain/src/index.ts';
 import { createMind, habit, prompt, type Clock, type Observation, type Step, type World } from '../src/mind.ts';
-import { remember, sizeOf, type Memory } from '../src/memory.ts';
+import { recall, remember, sizeOf, type Memory } from '../src/memory.ts';
 import { simulate } from '../src/simulate.ts';
 import { serverWorld } from '../src/worlds.ts';
 import type { Answer } from '../src/router.ts';
@@ -24,6 +24,14 @@ function setup(seen: Partial<Observation> = {}, reply: () => Promise<Answer | nu
     think: (text) => { prompts.push(text); return reply(); } });
   return { subject, slept, acted, prompts, saved: () => saved, clock };
 }
+
+describe('places they know', () => {
+  const seen = { name: 'Bo', species: 'otter', stage: 'adult', needs: { food: 50, energy: 50, joy: 50 }, busyUntil: 0, retired: false };
+  it('are mentioned only once they have become familiar', () => {
+    assert.match(prompt({ ...seen, familiar: { pond: 2, dam: 0 } }, []), /know these places well and do better there: pond\./);
+    assert.doesNotMatch(prompt({ ...seen, familiar: { dam: 0 } }, []), /know these places/);
+  });
+});
 
 describe('a mind', () => {
   it('lets the model choose, waits as long as the action takes, and remembers it', async () => {
@@ -47,6 +55,7 @@ describe('a mind', () => {
   it('carries on by habit when the ration is used up or the model does not answer', async () => {
     const rationed = setup({}, undefined, 1);
     await rationed.subject.step();
+    assert.ok(Array.isArray(rationed.subject.memories()));
     assert.equal((await rationed.subject.step() as Step).why, 'ration');
     assert.equal((await setup({}, give(null)).subject.step() as Step).why, 'no answer');
     assert.equal((await setup({}, give(answer('fly'))).subject.step() as Step).doing, 'play');
@@ -188,5 +197,22 @@ describe('what else a character notices', () => {
     assert.ok(text.includes('Others you know: Moss is at the pond, Fern.'));
     assert.ok(text.includes('Your guardian said to you lately: "come \\"home\\""'));
     for (const label of ['The weather', 'Others you know', 'said to you']) assert.ok(!prompt(seen, []).includes(label));
+  });
+});
+
+describe('what a guardian set down', () => {
+  it('is followed before the model is asked', async () => {
+    const t = setup({ routine: 'rest' });
+    const step = await t.subject.step();
+    assert.equal((step as Step).why, 'routine');
+    assert.equal((step as Step).doing, 'rest');
+    assert.deepEqual(t.prompts, []);
+  });
+  it('includes the limits they were told', () => {
+    assert.match(prompt({ ...calm, told: ['You are not to swim.'] }, []), /You are not to swim\./);
+  });
+  it('brings an older memory to mind when it is about the same thing', () => {
+    const memories = ['The dam leaked.', 'I ate.', 'I slept.', 'I played.', 'I swam.'].map((text, at) => ({ at, text, importance: 1 }));
+    assert.deepEqual(recall([...memories, { at: 9, text: 'I sang.', importance: 1 }], 'dam').map((m) => m.text), ['The dam leaked.', 'I slept.', 'I played.', 'I swam.', 'I sang.']);
   });
 });

@@ -11,7 +11,7 @@ export class SignInNeeded extends Refused {}
 // Nakama adds the script position to rule errors; players only need the sentence.
 const sentence = (message: string) => message.replace(/^(GoError: |Error: )+/, '').split(' at ', 1).join('');
 
-export interface ApiKey { id: string; name: string; ends: string }
+export interface ApiKey { id: string; name: string; ends: string; scopes?: string[] }
 
 export type Env = Partial<Record<'VITE_NAKAMA_KEY' | 'VITE_NAKAMA_HOST' | 'VITE_NAKAMA_PORT' | 'VITE_NAKAMA_SSL', string>>;
 
@@ -144,7 +144,7 @@ export function createApi(client: Server, web: Web) {
     return answer;
   }
   const listKeys = async (): Promise<ApiKey[]> => await keys('GET') as ApiKey[];
-  const createKey = async (name: string, days: number): Promise<ApiKey & { secret: string }> => await keys('POST', '', { name, days }) as ApiKey & { secret: string };
+  const createKey = async (name: string, days: number, scopes: string[]): Promise<ApiKey & { secret: string }> => await keys('POST', '', { name, days, scopes }) as ApiKey & { secret: string };
   const deleteKey = async (id: string): Promise<void> => { await keys('DELETE', '/' + encodeURIComponent(id)); };
 
   /** Ends the browser session; the apps that talk to the game server directly forget theirs. */

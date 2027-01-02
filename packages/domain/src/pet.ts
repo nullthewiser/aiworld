@@ -1,7 +1,11 @@
 // A character and what time does to it. Everything else in the rules builds on this.
+import type { Calling } from './abilities.ts';
+import type { Life } from './life.ts';
+import { familiarity, spendTime } from './places.ts';
 import jsonLogic from 'json-logic-js';
 import game from '../rules/game.json' with { type: 'json' };
 import policies from '../rules/policies.json' with { type: 'json' };
+import growth from '../rules/growth.json' with { type: 'json' };
 import { mind } from './mind.ts';
 
 export const DAY = 86400000;
@@ -17,7 +21,7 @@ export interface CareDay { day: number; done: Record<string, number> }
 export interface Guardian { userId: string; share: number; joinedAt: number; days: CareDay[] }
 export interface Invite { userId: string; from: string; share: number; arrangement: Arrangement }
 export type Visits = 'nobody' | 'friends' | 'anyone';
-export interface Settings { visits: Visits; gestures: boolean; meet: boolean }
+export interface Settings { visits: Visits; gestures: boolean; meet: boolean; blockWorld: boolean; /** Lends a hand to other people’s shared builds while out exploring. */ builds?: boolean }
 export interface Design {
   kind?: 'animal' | 'person'; species?: string; color?: string;
   traits?: Partial<Record<Trait, number>>;  // leave out for a random personality
@@ -26,12 +30,25 @@ export interface Design {
 /** The action under way: when the work itself begins (after any journey), and where they set out from. */
 export interface Activity { workFrom: number; from?: string }
 /** How their guardians want their own AI loop to run. */
-export interface Pace { thoughtsPerHour: number; memoryBytes: number; notes: string }
+export interface Pace { thoughtsPerHour: number; /** Their allowance for one day. None set means no limit of its own. */ thoughtsPerDay?: number; memoryBytes: number; notes: string }
 /** What a day of their loop used, as reported by whoever runs it. */
 export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number }
 /** Something a guardian said to them lately. */
 interface Heard { at: number; by: string; text: string }
+export interface Companion { kind: string; since: number }
+/** How they came across on a day. */
+export interface Past { day: number; temperament: Record<Trait, number> }
+export interface Happening { type: 'born' | 'befriended' | 'young' | 'went' | 'met' | 'helped'; at: number; about: string }
 export interface Pet {
+  calling?: Calling;
+  /** What their guardians decided about daily life. */
+  life?: Life;
+  /** Finished visits of their own, by place. */
+  visits?: Record<string, number>;
+  /** Lessons taken, by skill. */
+  lessons?: Record<string, number>; lessonReadyAt?: number;
+  diary?: Happening[];
+  companions?: Companion[]; triedDay?: number; bredAt?: number; parents?: string[]; history?: Past[];
   heard?: Heard[];
   kind: 'animal' | 'person'; species: string; color: string; environment: boolean;
   settings: Settings; proposals: { key: keyof Settings; value: unknown; approvals: string[] }[];
@@ -45,13 +62,15 @@ export interface Pet {
   activity?: Activity;
   /** Where they are, or are heading. */
   at?: string; pace?: Pace; loop?: LoopDay[];
+  /** The day they last lent a hand. */
+  lentOn?: number;
 }
 
 export class RuleError extends Error {
   constructor(message: string) { super(message); Object.setPrototypeOf(this, RuleError.prototype); }
 }
 
-const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
+export const clamp = (n: number, min = 0, max = 100) => Math.max(min, Math.min(max, n));
 /** Rule data that must exist; a missing entry is a broken rules file. */
 export function must<T>(value: T | undefined): T {
   if (value === undefined) throw new Error('missing rule data');
@@ -92,14 +111,16 @@ export function stage(pet: Pet, now: number): string {
   return name;
 }
 
-const ownActions = mind.actions as Record<string, { needs: Partial<Record<Need, number>> }>;
+const ownActions = mind.actions as Record<string, { at?: string; needs: Partial<Record<Need, number>> }>;
 
 /** Pays what the action under way has earned by `until`, once. The journey there earns nothing. */
 export function earn(pet: Pet, activity: Activity, until: number): void {
   const doing = String(pet.doing);
   const whole = Number(pet.busyUntil) - activity.workFrom;
   const done = clamp(until - activity.workFrom, 0, whole);
-  const changes = must(ownActions[doing]).needs;
+  const { at, needs } = must(ownActions[doing]);
+  const changes = helped(pet, needs, familiarity(pet, at));
+  if (at && done === whole) spendTime(pet, at);
   for (const key in changes) {
     const need = key as Need, full = must(changes[need]), value = pet.needs[need];
     // Rounding down shrinks gains and grows costs, so stopping and starting again never pays more than finishing.
@@ -110,6 +131,23 @@ export function earn(pet: Pet, activity: Activity, until: number): void {
   delete pet.activity;
 }
 
+const helpers = growth.creatures as Record<string, { skill: string; bonus: number }>;
+
+// Knowing the place adds to every gain there; a companion adds to whatever it is good at.
+function helped(pet: Pet, needs: Partial<Record<Need, number>>, known: number): Partial<Record<Need, number>> {
+  const more = { ...needs };
+  for (const key in more) {
+    const need = key as Need, by = must(more[need]);
+    if (by > 0) more[need] = by + known;
+  }
+  for (const c of pet.companions ?? []) {
+    const { skill, bonus } = must(helpers[c.kind]);
+    const need = skill as Need, gain = more[need] ?? 0;
+    if (gain > 0) more[need] = gain + bonus;
+  }
+  return more;
+}
+
 // Time passing. An action that has run its course pays out as of the moment it ended.
 export function advance(pet: Pet, now: number): void {
   const ends = pet.busyUntil ?? 0;
@@ -118,6 +156,15 @@ export function advance(pet: Pet, now: number): void {
     earn(pet, pet.activity, ends);
   }
   elapse(pet, now);
+  remember(pet, now);
+}
+
+// One entry for each day on which they had changed.
+function remember(pet: Pet, now: number): void {
+  const past = pet.history ?? [];
+  const mix = temperament(pet), last = past[past.length - 1];
+  if (last && (last.day === dayOf(now) || JSON.stringify(last.temperament) === JSON.stringify(mix))) return;
+  pet.history = [...past, { day: dayOf(now), temperament: mix }].slice(-growth.historyDays);
 }
 
 // Absence is felt but capped: needs and trust have floors, and nobody dies of neglect.

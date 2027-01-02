@@ -8,7 +8,7 @@ import ChoiceSelect from './ChoiceSelect.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 
-const { t, d } = useI18n();
+const { t, d, n } = useI18n();
 const username = ref('');
 const found = ref<PlayerView>();
 const hours = ref('24');
@@ -38,6 +38,7 @@ const suspend = () => done(act('admin_suspend', { ...who(), hours: Number(hours.
 const askBan = () => done(act('admin_ban_request', who()));
 const approveBan = () => done(act('admin_ban_approve', who()));
 const unban = () => done(act('admin_unban', who()));
+const revoke = (course: string) => done(act('admin_revoke', { username: who().username, course }));
 const setRole = (role: string) => done(act('admin_role', { username: who().username, role: role as Role }));
 </script>
 
@@ -53,11 +54,13 @@ const setRole = (role: string) => done(act('admin_role', { username: who().usern
       <span v-if="found.banned">· {{ t('staff.banned') }}</span>
       <span v-else-if="found.suspendedUntil > Date.now()">· {{ t('staff.until', { date: d(new Date(found.suspendedUntil)) }) }}</span>
     </p>
+    <p>{{ t('staff.loop', { thoughts: n(found.loop.thoughts), tokens: n(found.loop.tokens) }) }}</p>
     <ion-item><ion-input v-model="reason" :label="t('staff.reason')" :maxlength="500" /></ion-item>
     <template v-if="can.can('suspend', 'Player')">
       <ion-item><ion-input v-model="hours" type="number" :label="t('staff.hours')" /></ion-item>
       <ion-button :disabled="!reason.trim()" @click="suspend">{{ t('staff.suspend') }}</ion-button>
       <ion-button :disabled="!reason.trim()" fill="outline" @click="askBan">{{ t('staff.askBan') }}</ion-button>
+      <ion-button v-for="course in found.exams" :key="course" fill="outline" @click="revoke(course)">{{ t('staff.revoke', { course: t('growth.courses.' + course) }) }}</ion-button>
     </template>
     <template v-if="can.can('ban', 'Player')">
       <ion-button v-if="found.banRequestedBy && !found.banned" color="danger" @click="approveBan">{{ t('staff.approveBan') }}</ion-button>

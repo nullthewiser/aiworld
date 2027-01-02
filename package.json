@@ -1,7 +1,7 @@
 {
   "name": "community-ai-creature",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
@@ -22,6 +22,9 @@
     "test:e2e": "turbo run e2e",
     "affected": "turbo run test build e2e --affected",
     "regression": "turbo run test build e2e --force",
+    "progress": "node scripts/progress.mjs",
+    "packs": "node scripts/packs.mjs",
+    "bench": "node scripts/bench.mjs",
     "ai:check": "node scripts/ai-check.mjs",
     "test:mutation": "stryker run",
     "evals": "node scripts/evals.mjs run",
@@ -34,11 +37,14 @@
     "backend": "npm run build -w apps/backend && docker compose -f infra/nakama/compose.yaml up -d --wait",
     "stack": "node scripts/stack.mjs",
     "lint": "eslint . --max-warnings 0",
+    "check": "pwsh scripts/quality.ps1 suppressions evals types lint powershell duplication unused && turbo run build test",
     "quality": "pwsh scripts/quality.ps1",
     "test:ci": "pwsh scripts/ci/test.ps1",
     "test:zero-trust": "node scripts/zero-trust.mjs",
     "test:admin-portal": "node scripts/admin-portal-e2e.mjs",
-    "test:stack": "node scripts/stack-e2e.mjs"
+    "test:stack": "node scripts/stack-e2e.mjs",
+    "bench:client": "npm run build && node scripts/perf-bench.mjs",
+    "perf:collector": "docker compose -f infra/perf/compose.yaml up"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -58,11 +64,13 @@
     "eslint-plugin-vuejs-accessibility": "^2.6.3",
     "eslint-plugin-yml": "^3.10.1",
     "globals": "^17.15.1",
+    "gltf-validator": "^2.0.0-dev.3.10",
     "happy-dom": "^21.0.4",
     "jscpd": "^5.5.0",
     "knip": "^6.59.0",
     "mocha": "^12",
     "testcontainers": "^12.2.4",
+    "tinybench": "^6.2.6",
     "turbo": "^2",
     "typescript": "~5.9",
     "typescript-eslint": "^8.79.0",

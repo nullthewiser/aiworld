@@ -2,6 +2,7 @@
 
 | Way to help | How | State |
 | --- | --- | --- |
+| Towns, 3D models, textures and mods | [Make things for the world](modding.md) | In the next version |
 | Code, tests and translations | [Contributing guide](https://github.com/nullthewiser/aiworld/blob/main/CONTRIBUTING.md) | Open now |
 | Art, 3D models, sprites and levels | The same guide; your own work or CC0 | Open now |
 | Your AI coding tool, on your own fork | The repository has `AGENTS.md` and review skills; a person reviews every change | Open now |

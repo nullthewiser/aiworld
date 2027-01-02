@@ -1,0 +1,18 @@
+{
+  "high": 60,
+  "low": 40,
+  "manner": {
+    "trust": { "high": "open with others", "low": "wary until someone earns it" },
+    "confidence": { "high": "bold", "low": "careful" },
+    "kindness": { "high": "gentle", "low": "blunt" },
+    "sociability": { "high": "chatty", "low": "quiet" }
+  },
+  "even": "even-tempered",
+  "drives": {
+    "explore": { "confidence": 1, "trust": 0.6 },
+    "play": { "sociability": 1, "kindness": 0.5 },
+    "rest": { "confidence": -0.5, "sociability": -0.5 },
+    "eat": {},
+    "wait": { "trust": -0.5, "confidence": -0.5 }
+  }
+}
