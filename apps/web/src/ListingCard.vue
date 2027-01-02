@@ -30,7 +30,7 @@ const rating = (p: { stars: number; ratings: number }) => (p.ratings ? `${n(p.st
 <template>
   <article>
     <h4>{{ listing.title }}</h4>
-    <p>{{ listing.byName }} · {{ t('trading.' + listing.kind) }} · {{ t('trading.status.' + listing.status) }}<template v-if="listing.worker"> · {{ listing.worker }}</template></p>
+    <p>{{ listing.byName }}<template v-if="listing.poster"> ({{ rating(listing.poster) }})</template> · {{ t('trading.' + listing.kind) }} · {{ t('trading.status.' + listing.status) }}<template v-if="listing.worker"> · {{ listing.worker }}</template></p>
     <p v-if="listing.details">{{ listing.details }}</p>
     <p>{{ t('trading.offers', { what: worth(listing.give, listing.cents, listing.other) }) }}</p>
     <p v-if="listing.kind === 'trade'">{{ t('trading.wants', { what: worth(listing.want) }) }}</p>

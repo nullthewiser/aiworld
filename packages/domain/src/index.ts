@@ -31,7 +31,7 @@ export * from './commons.ts';
 export * from './pack.ts';
 export * from './tiled.ts';
 export * from './living.ts';
-export { bundle, marketRules, marketView, priceOf, leaveMarket, theirListings, post as postListing, move as moveListing, review as reviewListing } from './market.ts';
+export { bundle, marketRules, marketView, priceOf, leaveMarket, theirListings, post as postListing, move as moveListing, review as reviewListing, waitingOn } from './market.ts';
 export type * from './market.ts';
 export * from './profile.ts';
 export { guardian as guardianOf } from './pet.ts';

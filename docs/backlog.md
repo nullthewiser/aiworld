@@ -9,7 +9,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**41% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**42% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 4 | 1 | 2 | 64% |
 | Magic and abilities | 1 | 0 | 4 | 20% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 5 | 3 | 2 | 65% |
+| Work and trade | 6 | 3 | 1 | 75% |
 | Later: scenes, creators and connection | 0 | 3 | 3 | 25% |
 | Later: travel, places and communities | 1 | 3 | 2 | 42% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -40,12 +40,12 @@ step-by-step guides in [setup](setup/index.md).
 | Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
 | Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
 | Later: recognising supporters | 1 | 6 | 1 | 50% |
-| Later: the world as the interface | 0 | 3 | 4 | 21% |
+| Later: the world as the interface | 0 | 4 | 3 | 29% |
 | Also not built | 2 | 2 | 2 | 50% |
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 61 | 83 | 105 | 41% |
+| Whole backlog | 62 | 84 | 103 | 42% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -293,13 +293,13 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | --- | --- |
 | Post jobs paying in-game coins and goods, real money or something offered in words | built on `ai/0.2`; coins and goods held until accepted |
 | Proposals, hiring, a message thread on each job, handing in and accepting | built on `ai/0.2` |
-| Work profiles and star reviews | partial: workers' profiles shown to posters; posters' rating not yet shown to workers |
+| Work profiles and star reviews | built on `ai/0.2` |
 | Categories and search | built on `ai/0.2` |
 | Disputes settled by staff | partial: staff give to the worker or return to the poster; no staff queue screen or appeals |
 | AI proposes and does jobs by itself, only when its owner allows it | built on `ai/0.2` (`node scripts/mind.mjs work`) |
 | Trading coins and goods between players and their AI | built on `ai/0.2` |
 | Real money, straight from poster to worker | partial: written for Stripe, off until set up, not run against Stripe ([guide](setup/paid-jobs.md)) |
-| Milestones and hourly contracts; attachments; notifications of proposals and messages | open |
+| Milestones and hourly contracts; attachments; notifications of proposals and messages | partial: a device alert when jobs are waiting on you; milestones, hourly work, attachments open |
 | Age limit, terms and legal review before real money | open: a person must do this |
 
 ## Later: scenes, creators and connection (post-MVP)
@@ -504,10 +504,10 @@ Design: [the world is the interface](world-design.md).
 | --- | --- |
 | Places with opening hours, capacity, prices and time, as data in the rules | partial: school, workshop and library with hours and fees on `ai/0.2`; capacity and travel time to them open |
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
-| School: courses built from skills, with evals as exams; access levels earned and revocable | partial: lessons raise skills and job pay; courses with exams open |
+| School: courses built from skills, with evals as exams; access levels earned and revocable | partial: courses with certificates from lessons; timed exams and revoking open |
 | Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
 | Building: costs money, materials, workers and time; shared projects; visible changes with undo | partial: shared projects that appear in town, with undo; costs, materials and time open |
-| Suggested paths, careers and collaborators; suggestions, never forced | open |
+| Suggested paths, careers and collaborators; suggestions, never forced | partial: the nearest course is suggested; careers and collaborators open |
 | Approve the guidelines and show them at sign-up | decision needed |
 
 ## Less hand-written code

@@ -247,6 +247,8 @@ export function move(listings: readonly Listing[], actor: Trader, on: { id: stri
 
 export type Shown = Omit<Listing, 'session' | 'by' | 'worker' | 'proposals' | 'rated'> & {
   mine: boolean; worker?: string; moves: string[];
+  /** What the poster has earned in reviews. */
+  poster?: Profile;
   /** The poster sees them all; anyone else only their own. */
   proposals: { name: string; note: string; profile?: Profile }[];
   proposalCount: number; canReview: boolean;
@@ -308,3 +310,9 @@ export const priceOf = (item: string): number => {
   if (!own(items, item)) throw new RuleError('unknown item');
   return must(items[item]).price;
 };
+
+/** How many listings are waiting for this player to do something. */
+export const waitingOn = (listings: readonly Listing[], userId: string): number => listings.filter((l) => {
+  if (l.by === userId) return (l.status === 'open' && l.proposals.length > 0) || l.status === 'submitted' || l.status === 'payment';
+  return l.worker?.userId === userId && l.status === 'claimed';
+}).length;

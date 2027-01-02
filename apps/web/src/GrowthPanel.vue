@@ -60,6 +60,8 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
   <template v-if="!pet.retired && pet.stage !== 'baby'">
     <h4>{{ t('growth.learn') }}</h4>
     <ion-button v-for="(rule, place) in lessons" :key="place" fill="outline" @click="attend(place)">{{ t('growth.lesson', { place: t('growth.places.' + place), opens: rule.opens, closes: rule.closes, fee: rule.fee }) }}</ion-button>
+    <p v-if="pet.certificates?.length">{{ t('growth.certificates', { list: pet.certificates.map((c) => t('growth.courses.' + c)).join(', ') }) }}</p>
+    <p v-if="pet.nextCourse">{{ t('growth.nextCourse', { course: t('growth.courses.' + pet.nextCourse.course), left: pet.nextCourse.left }) }}</p>
     <ul><li v-for="(level, skill) in pet.skills" :key="skill">{{ t('growth.skill', { skill: t('growth.skills.' + skill), level }) }}</li></ul>
   </template>
   <template v-if="diary.length">

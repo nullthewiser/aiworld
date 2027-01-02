@@ -1,7 +1,7 @@
 // What is worth telling someone about while the app is open: compared between two looks at the server.
 import { mind, type Me } from '@creature/domain';
 
-export interface Notice { key: 'invite' | 'friend' | 'needs'; name: string }
+export interface Notice { key: 'invite' | 'friend' | 'needs' | 'work'; name: string }
 
 /** Only changes count, so the first look says nothing. */
 export function news(before: Me | undefined, after: Me): Notice[] {
@@ -10,7 +10,9 @@ export function news(before: Me | undefined, after: Me): Notice[] {
   const requests = after.friends.filter((f) => f.state === 2 && !before.friends.some((old) => old.userId === f.userId && old.state === 2));
   const low = (pet: Me['pets'][number] | undefined) => Object.values(pet?.needs ?? {}).some((v) => v < mind.urgentBelow);
   const hungry = after.pets.filter((p) => low(p) && !low(before.pets.find((old) => old.id === p.id)));
+  const work = (after.waiting ?? 0) > (before.waiting ?? 0) ? [{ key: 'work' as const, name: String(after.waiting) }] : [];
   return [
+    ...work,
     ...invites.map((i) => ({ key: 'invite' as const, name: i.petName })),
     ...requests.map((f) => ({ key: 'friend' as const, name: f.username })),
     ...hungry.map((p) => ({ key: 'needs' as const, name: p.name })),

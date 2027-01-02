@@ -58,12 +58,13 @@ function apply(call: Call, changed: game.Changed, version: string): void {
   call.nk.multiUpdate(null, writes, null, wallets, true);
 }
 
-// Who applied is shown to the poster with what they have done before.
+// Both sides see what the other has earned in reviews before working together.
 function withProfiles(call: Call, listings: game.Shown[]): game.Shown[] {
-  return listings.map((l) => ({ ...l, proposals: l.proposals.map((p) => {
-    const found = call.nk.usersGetUsername([p.name])[0];
-    return found ? { ...p, profile: profileOf(call, found.userId) } : p;
-  }) }));
+  const known = (name: string) => {
+    const found = call.nk.usersGetUsername([name])[0];
+    return found ? profileOf(call, found.userId) : undefined;
+  };
+  return listings.map((l) => ({ ...l, poster: known(l.byName), proposals: l.proposals.map((p) => ({ ...p, profile: known(p.name) })) }));
 }
 function view(call: Call, url?: string): Out {
   const { goods, auto } = bagOf(call, call.userId);
@@ -168,3 +169,5 @@ export function erase(call: Call): void {
   const left = game.leaveMarket(listings, call.userId);
   apply(call, { listings: left.listings, moved: left.moved }, version);
 }
+
+export const waiting = (call: Call): number => game.waitingOn(market(call).listings, call.userId);

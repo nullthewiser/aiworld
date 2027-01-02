@@ -1,5 +1,6 @@
 // Everything one player's screens need, in a single round trip.
 import type * as game from '../../../packages/domain/src/index.ts';
+import * as market from './market.ts';
 import { roleOf, sanctionOf, siteOf } from './staff.ts';
 import { BOARD, friendsOf, load, optedIn, petIdsOf, view, type Call } from './store.ts';
 
@@ -30,5 +31,6 @@ export function me(call: Call): game.Me {
     programmatic: call.programmatic,
     suspendedUntil: sanctionOf(call, userId).until,
     site: siteOf(call),
+    waiting: market.waiting(call),
   };
 }

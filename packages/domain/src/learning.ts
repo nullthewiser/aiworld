@@ -43,3 +43,17 @@ export function attend(pet: Pet, userId: string, place: string, offsetMinutes: n
   pet.lessons = { ...pet.lessons, [rule.skill]: (pet.lessons?.[rule.skill] ?? 0) + 1 };
   pet.lessonReadyAt = now + rules.restHours * HOUR;
 }
+
+export const courses: Record<string, Record<string, number>> = rules.courses;
+
+/** Lessons still needed to finish a course; none left means they hold its certificate. */
+export function lessonsLeft(pet: Pick<Pet, 'lessons'>, course: string): number {
+  return Object.entries(courses[course] ?? {}).reduce((sum, [skill, level]) => sum + Math.max(0, level * rules.lessonsPerLevel - (pet.lessons?.[skill] ?? 0)), 0);
+}
+
+export const certificates = (pet: Pick<Pet, 'lessons'>): string[] => Object.keys(courses).filter((course) => lessonsLeft(pet, course) === 0);
+
+/** The course they are closest to finishing, offered and never forced. */
+export function suggestedCourse(pet: Pick<Pet, 'lessons'>): { course: string; left: number } | undefined {
+  return Object.keys(courses).map((course) => ({ course, left: lessonsLeft(pet, course) })).filter((c) => c.left > 0).sort((a, b) => a.left - b.left)[0];
+}

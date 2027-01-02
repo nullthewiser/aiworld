@@ -13,7 +13,7 @@ export interface PetView {
   stage: string; ageDays: number; temperament: Record<Trait, number>; retired: boolean; achievements: string[];
   // Present for guardians only.
   settings?: Settings; proposals?: ProposalView[]; environment?: boolean; needs?: Record<Need, number>;
-  doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[]; told?: string[];
+  doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[]; told?: string[]; certificates?: string[]; nextCourse?: { course: string; left: number };
   /** How they come across, and what they have grown into. */
   manners: string[]; leaning: string; form?: string;
   diary?: Happening[]; scene?: string; skills?: Record<string, number>; familiar?: Record<string, number>; favourite?: string; asks?: { wants: string[]; shy: boolean }; life?: Life; mood?: string; festival?: string | undefined; calling?: Calling | undefined; routine?: string | undefined; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
@@ -31,6 +31,8 @@ export interface Me {
   userId: string; username: string; coins: number; leaderboard: boolean;
   pets: PetView[]; invites: InviteView[]; friends: FriendView[]; board: ScoreView[];
   role: Role; programmatic: boolean; suspendedUntil: number; site: Site;
+  /** Jobs waiting on this player: proposals to read, work to do or accept, payments to make. */
+  waiting?: number;
 }
 export interface Site { announcement: string; readOnly: boolean }
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
