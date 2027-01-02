@@ -1,6 +1,8 @@
 // The messages between clients and the game server. Both sides compile against this one file.
 import type { Arrangement, Companion, Condition, Design, Happening, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
 
+import type { Calling } from './abilities.ts';
+import type { Life } from './life.ts';
 export interface GuardianView { userId: string; share: number }
 export interface ProposalView { key: keyof Settings; value: unknown; approvals: string[] }
 export interface PetView {
@@ -11,7 +13,7 @@ export interface PetView {
   doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[];
   /** How they come across, and what they have grown into. */
   manners: string[]; leaning: string; form?: string;
-  diary?: Happening[]; scene?: string; skills?: Record<string, number>; familiar?: Record<string, number>; favourite?: string; asks?: { wants: string[]; shy: boolean }; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
+  diary?: Happening[]; scene?: string; skills?: Record<string, number>; familiar?: Record<string, number>; favourite?: string; asks?: { wants: string[]; shy: boolean }; life?: Life; calling?: Calling | undefined; routine?: string | undefined; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
   /** What you said to them lately. */
   heard?: string[];
   /** Your other characters and where they are; only when one is asked for. */
@@ -58,6 +60,8 @@ export interface Rpc {
   /** offsetMinutes: how far the player's clock is ahead of UTC. */
   /** An empty address stops the posts. */
   chat_connect: { in: { url: string }; out: { chat?: string } };
+  /** One thing a guardian decides: pocket money, limits, routines, voice and so on. */
+  pet_decide: { in: PetRef & { what: string; value?: unknown }; out: PetView };
   pet_attend: { in: PetRef & { place: string; offsetMinutes: number }; out: PetView };
   pet_befriend: { in: PetRef; out: { joined: boolean; kind: string; pet: PetView } };
   pet_breed: { in: PetRef & { otherPetId: string; name: string }; out: PetView };

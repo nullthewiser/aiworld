@@ -2,5 +2,8 @@
   "walk": { "time": 1, "fare": 0, "energy": 0 },
   "bus": { "time": 0.5, "fare": 1, "energy": 0 },
   "taxi": { "time": 0.2, "fare": 3, "energy": 0 },
+  "train": { "time": 0.3, "fare": 2, "energy": 0 },
+  "boat": { "time": 0.7, "fare": 2, "energy": 0 },
+  "plane": { "time": 0.1, "fare": 6, "energy": 0 },
   "run": { "time": 0.6, "fare": 0, "energy": 5 }
 } }

@@ -1,0 +1,23 @@
+{
+  "changeEveryDays": 7,
+  "usesPerRank": 5,
+  "paths": {
+    "normal": [],
+    "warden": [
+      { "name": "steady", "rank": 0, "energy": 10, "hours": 4, "needs": { "joy": 12 } },
+      { "name": "hearth", "rank": 1, "energy": 15, "hours": 8, "needs": { "food": 15, "joy": 10 } }
+    ],
+    "mender": [
+      { "name": "soothe", "rank": 0, "energy": 10, "hours": 4, "needs": { "joy": 10 } },
+      { "name": "bloom", "rank": 1, "energy": 20, "hours": 8, "needs": { "food": 20 } }
+    ],
+    "tinker": [
+      { "name": "gadget", "rank": 0, "energy": 12, "hours": 6, "coins": 1 },
+      { "name": "contraption", "rank": 1, "energy": 25, "hours": 12, "coins": 3 }
+    ],
+    "sparkcaller": [
+      { "name": "glow", "rank": 0, "energy": 8, "hours": 2, "needs": { "joy": 8 } },
+      { "name": "starfall", "rank": 2, "energy": 30, "hours": 24, "needs": { "joy": 30 } }
+    ]
+  }
+}

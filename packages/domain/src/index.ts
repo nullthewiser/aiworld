@@ -1,5 +1,6 @@
 // Pure rules engine: no network, database or clock. Every number and policy lives in ../rules/*.json.
 import { skillBonus } from './learning.ts';
+import { countJob, spend } from './life.ts';
 import { RuleError, must, dayOf, range, SPECIES, actions, items, jobs, settingLevels, holds, pick, ageDays, stage, advance, alive, guardian, apply, HOUR, game } from './pet.ts';
 import type { Trait, Guardian, Settings, Design, Pet } from './pet.ts';
 export * from './access.ts';
@@ -21,6 +22,8 @@ export * from './places.ts';
 export * from './asks.ts';
 export * from './connectors.ts';
 export * from './travel.ts';
+export * from './life.ts';
+export * from './abilities.ts';
 export * from './pack.ts';
 export * from './tiled.ts';
 export * from './living.ts';
@@ -139,6 +142,7 @@ export function work(pet: Pet, userId: string, job: string, now: number): number
   pet.needs.energy -= j.energy;
   const pay = j.pay + skillBonus(pet);
   pet.purse += pay;
+  countJob(pet, job, pay);
   pet.jobReadyAt = now + j.cooldownHours * HOUR;
   award(pet, now);
   return pay;
@@ -151,7 +155,7 @@ export function buy(pet: Pet, userId: string, item: string, from: 'wallet' | 'pu
   guardian(pet, userId);
   const it = pick(items, item, 'item');
   if (from === 'purse' && pet.purse < it.price) throw new RuleError('not enough coins in the purse');
-  if (from === 'purse') pet.purse -= it.price;
+  if (from === 'purse') spend(pet, it.price, now);
   apply(pet, it);
   return from === 'purse' ? 0 : it.price;
 }

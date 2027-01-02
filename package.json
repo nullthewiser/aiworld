@@ -22,6 +22,7 @@
     "test:e2e": "turbo run e2e",
     "affected": "turbo run test build e2e --affected",
     "regression": "turbo run test build e2e --force",
+    "progress": "node scripts/progress.mjs",
     "packs": "node scripts/packs.mjs",
     "ai:check": "node scripts/ai-check.mjs",
     "test:mutation": "stryker run",

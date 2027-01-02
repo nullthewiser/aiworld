@@ -36,3 +36,8 @@ sounds have their own terms and need checking one by one before any are shipped.
 - Places that develop with use, which needs shared world state.
 - Screen and browser tests for the growth panel and the town paths; mutation tests for the new rules.
 - Translations checked by a native speaker.
+
+## Paths and abilities
+
+A character can take a path (warden, mender, tinker, sparkcaller) or stay with a normal life. Abilities cost energy,
+need rest between uses and unlock by practice. Paths are data in `packages/domain/rules/abilities.json`.

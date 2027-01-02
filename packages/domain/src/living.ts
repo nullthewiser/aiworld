@@ -2,6 +2,7 @@
 import town from '../../../levels/town.json' with { type: 'json' };
 import { withoutSecrets } from './ai.ts';
 import { record } from './events.ts';
+import { limitOn } from './life.ts';
 import { journey } from './travel.ts';
 import { isDoing, mind, DOINGS } from './mind.ts';
 import { HOUR, RuleError, advance, alive, earn, guardian, dayOf, must, type LoopDay, type Need, type Pace, type Pet } from './pet.ts';
@@ -33,8 +34,9 @@ export function liveOn(pet: Pet, userId: string, doing: string, now: number, way
   guardian(pet, userId);
   if (!isDoing(doing)) throw new RuleError('unknown action');
   if (now < (pet.busyUntil ?? 0)) throw new RuleError('still busy');
+  if (limitOn(pet, doing)) throw new RuleError(`${pet.name} cannot ${doing}`);
   const rule = must(actions[doing]);
-  const travel = journey(pet, way, travelSeconds(pet.at, rule.at));
+  const travel = journey(pet, way, travelSeconds(pet.at, rule.at), now);
   // Nothing is earned yet: needs change when the action ends, or in part when it is stopped.
   pet.activity = { workFrom: now + travel * 1000, from: pet.at };
   // Going somewhere new is worth writing down.

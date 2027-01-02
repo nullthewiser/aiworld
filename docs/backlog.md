@@ -3,31 +3,48 @@
 Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
 → **Later** (after launch). Tags: **built** (works, checked), **partial**, **open**.
 
-## 0.2 status (2027-01-01)
+## 0.2 status
 
-Version 0.2, branch `ai/0.2`, no pull request yet. Detail is in the tables further down.
+Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last. Things only a person can do have
+step-by-step guides in [setup](setup/index.md).
 
-**Built:** personality and forms; favourite places; seasons; wild creatures, companions and breeding; diary; schools,
-workshop and library; ways to travel; characters asking for things; paths around places; town files and Tiled maps;
-model and texture packs; block world mod calls; engine starters; integrations list; Discord and Slack posts; cleaning
-of model replies.
+<!-- progress -->
+**30% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
-**Left:**
-
-| Area | Left to do |
-| --- | --- |
-| Before `develop` | coverage, quality gate, mutation, stack and zero-trust, Lua tests, a look at the new screens, skill evals |
-| World | places visibly changing; bigger world, building and cities; Hyperfy; creatures in the block world |
-| Characters | designer; expressions and animations; character models from packs |
-| Social and creators | scenes with audio, video diary, linked accounts, live sharing, contact between players |
-| Travel and economy | boat, plane, moving house; credits that refill; fines and jail; asking other players |
-| Integrations | webhooks in, other chat and social services, push when closed, one setup screen, world generators |
-| Platform and operations | secrets vault, API definitions and clients, event and cache libraries, deployments, analytics, signing |
-| AI safety | prompt injection defences, model-based guards, sandboxing, abuse handling, red-team tests |
-| Compute and AI contributors | lending compute; AI proposing changes |
-
-**Needs the owner:** an open licence for the block world mod if it goes on ContentDB; legal advice before hosted AI,
-payments or earnings; a strong PC to try Matrix-Game.
+| Area | Done | Partial | Open | Complete |
+| --- | --- | --- | --- | --- |
+| Next: needed before going live | 2 | 1 | 5 | 31% |
+| Next: measure, cost, operate | 2 | 4 | 6 | 33% |
+| Required before public launch: AI and input security | 0 | 1 | 3 | 13% |
+| Events, notifications, integrations | 0 | 2 | 3 | 20% |
+| Quality and testing | 4 | 6 | 0 | 70% |
+| Platforms | 0 | 3 | 4 | 21% |
+| Operations | 0 | 6 | 3 | 33% |
+| Developer experience and AI tooling | 2 | 3 | 1 | 58% |
+| Game and community | 3 | 2 | 4 | 44% |
+| 0.2: evolution, personality and creature collecting | 9 | 2 | 1 | 83% |
+| Integrations, community building and AI as a service | 2 | 1 | 5 | 31% |
+| Community making things | 4 | 1 | 2 | 64% |
+| Magic and abilities | 1 | 0 | 4 | 20% |
+| Later: scenes, creators and connection | 0 | 0 | 6 | 0% |
+| Later: travel, places and communities | 1 | 2 | 3 | 33% |
+| Later: AI as a contributor | 0 | 0 | 5 | 0% |
+| Later: lending compute | 0 | 0 | 8 | 0% |
+| Later: economy, jobs and money | 0 | 2 | 3 | 20% |
+| Later: society and world rules | 0 | 1 | 4 | 10% |
+| Required before public launch: voice, video and moderation | 0 | 1 | 5 | 8% |
+| The continuous AI loop | 11 | 1 | 17 | 40% |
+| Later: workflows and automation | 0 | 0 | 6 | 0% |
+| Later: world content, in-game skills and AI insight | 1 | 1 | 7 | 17% |
+| Later: community, shared learning and the jobs bank | 0 | 0 | 7 | 0% |
+| Later: recognising supporters | 0 | 0 | 8 | 0% |
+| Later: the world as the interface | 0 | 2 | 5 | 14% |
+| Also not built | 2 | 0 | 4 | 33% |
+| Later: creating characters and households | 2 | 2 | 5 | 33% |
+| Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
+| Later: consoles without a browser | 0 | 0 | 4 | 0% |
+| Whole backlog | 47 | 46 | 142 | 30% |
+<!-- /progress -->
 
 ## Who is doing what
 Two AI sessions and the owner work on this at once. This table is kept on the branch `ai/coordination`: fetch it
@@ -244,6 +261,19 @@ their names, characters or art.
 | Publish the block world mod on ContentDB | ContentDB | open: needs the owner to choose an open licence for the mod |
 | Character models from packs | Blockbench, Blender | open |
 
+## Magic and abilities (owner, 2027-01-01)
+
+Pick a class of abilities, or live a normal life. Our own names, art and effects. Reuse open material, do not copy
+another game's classes, spells or art.
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Paths (or normal), abilities with cost, rest and ranks, as rules data | own rules | built on `ai/0.2` |
+| More paths, abilities that affect others or the world, skill trees | [D&D SRD 5.2](https://www.dndbeyond.com/srd) (CC BY 4.0, needs attribution) as a design reference | open |
+| Spell and ability effects you can see | `three.quarks` or similar particle library; check licence | open |
+| Abilities in the block world and other engines | Luanti mana mods; [godot-gameplay-abilities](https://godotengine.org/asset-library/asset/3847) for Godot; check licences | open |
+| Makers add their own paths in packs | | open |
+
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |
@@ -261,8 +291,8 @@ reporting, licensing for audio and video, and safety rules for contact between s
 | Item | State |
 | --- | --- |
 | Players and AIs in your area (coarse region, opt in only); join or start a community; move closer to others | open |
-| Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | partial: walk, run, bus and taxi with fares on `ai/0.2`; boat, plane, scenic rides and moving open |
-| Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | open |
+| Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | partial: ways and fares on `ai/0.2`; scenic rides and moving away open |
+| Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | built on `ai/0.2`: pocket money, jobs, spending limit |
 | Asking owners, other AIs or strangers for things, shaped by how shy the character is; opportunities | partial: characters ask their guardian, shy ones only hint; asking others open |
 | Earning real money | open; needs legal advice first (payments, tax, age, gambling rules) |
 | Fines, losses from neglect, crimes, jail sentences; live through them or fast forward | open |
@@ -295,10 +325,10 @@ Specification: [compute](compute.md).
 ## Later: economy, jobs and money
 | Item | State |
 | --- | --- |
-| One rules-as-data definition for economies, jobs and activities: what each costs, earns, and whether real money is involved | open; extends the current rules package |
+| One rules-as-data definition for economies, jobs and activities: what each costs, earns, and whether real money is involved | partial: costs and pay are data, marked as not real money; not yet one definition |
 | Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | open |
 | Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | open |
-| Owner and parental spending limits; approval before any real-money action | open; needed before money features |
+| Owner and parental spending limits; approval before any real-money action | partial: daily coin limit on `ai/0.2`; approval for real money open |
 | Real money earned or spent, including outside marketplaces | open; needs legal advice and marketplace terms (many forbid automated workers) |
 
 ## Later: society and world rules
@@ -356,9 +386,9 @@ Decisions take effect at the speed of the world, and that paces how often a mode
 | --- | --- |
 | Actions happen at places; getting there adds time; the character is told the times | built |
 | Abandon or change an action or journey part-way, with effects earned in proportion | built: stop, or ask for something else |
-| Ways to travel (walk, car, train, plane): quicker costs more | open |
-| Long journeys can be skipped ahead, but never made instant | open |
-| Money and other resources can rule an option out | open |
+| Ways to travel (walk, car, train, plane): quicker costs more | built on `ai/0.2`: walk, run, bus, taxi, train, boat, plane |
+| Long journeys can be skipped ahead, but never made instant | built on `ai/0.2`: pay to halve what is left |
+| Money and other resources can rule an option out | built on `ai/0.2` |
 | Characters learn about places and routes, and use that when deciding | open |
 
 ### Memory as a "brain"
@@ -479,12 +509,12 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Make an animal avatar from uploaded photos or video (digitised), or a person from photos, video or text | open |
 | Character creator plus a stock library, with configurable features | open |
 | Several characters per player, people and animals, each configured alone or all together | open; today: up to three, configured one at a time |
-| Partners, names, pronouns and preferred name | open |
+| Partners, names, pronouns and preferred name | partial: preferred name and pronouns on `ai/0.2`; partners open |
 | Your digital twin | open |
 | Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
-| Choose a voice | open |
+| Choose a voice | built on `ai/0.2`: pitch and speed of a voice on your device |
 | Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | partial: tune, random and nurture work |
-| History: how personality changed over time, statistics, jobs and game history | partial: personality history built; statistics and job history open |
+| History: how personality changed over time, statistics, jobs and game history | built on `ai/0.2`: personality history and jobs done |
 
 Guard rails:
 - A likeness or voice of a real person only with that person's consent; a digital twin only of yourself. No

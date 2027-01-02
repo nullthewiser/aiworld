@@ -1,0 +1,9 @@
+{
+  "allowance": { "coinsPerDay": 2, "upToPurse": 20 },
+  "spendingMost": 100,
+  "routines": { "most": 5 },
+  "awareness": ["nature", "rule", "author"],
+  "skip": { "fare": 2, "share": 0.5 },
+  "voice": { "pitch": [0.5, 1.5], "rate": [0.7, 1.3] },
+  "currency": { "name": "coins", "realMoney": false }
+}

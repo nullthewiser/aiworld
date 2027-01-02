@@ -49,6 +49,9 @@ function rpcPetStop(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
 function rpcChatConnect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('chat_connect', { ctx, logger, nk }, payload, connect.connect);
 }
+function rpcPetDecide(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('pet_decide', { ctx, logger, nk }, payload, pets.decide);
+}
 function rpcPetAttend(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_attend', { ctx, logger, nk }, payload, pets.attend);
 }
@@ -176,6 +179,7 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('pet_stop', rpcPetStop);
   initializer.registerRpc('pet_befriend', rpcPetBefriend);
   initializer.registerRpc('pet_attend', rpcPetAttend);
+  initializer.registerRpc('pet_decide', rpcPetDecide);
   initializer.registerRpc('chat_connect', rpcChatConnect);
   initializer.registerRpc('pet_breed', rpcPetBreed);
   initializer.registerRpc('pet_setting', rpcPetSetting);

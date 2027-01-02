@@ -1,4 +1,6 @@
 // A character and what time does to it. Everything else in the rules builds on this.
+import type { Calling } from './abilities.ts';
+import type { Life } from './life.ts';
 import { familiarity, spendTime } from './places.ts';
 import jsonLogic from 'json-logic-js';
 import game from '../rules/game.json' with { type: 'json' };
@@ -38,6 +40,9 @@ export interface Companion { kind: string; since: number }
 export interface Past { day: number; temperament: Record<Trait, number> }
 export interface Happening { type: 'born' | 'befriended' | 'young' | 'went'; at: number; about: string }
 export interface Pet {
+  calling?: Calling;
+  /** What their guardians decided about daily life. */
+  life?: Life;
   /** Finished visits of their own, by place. */
   visits?: Record<string, number>;
   /** Lessons taken, by skill. */

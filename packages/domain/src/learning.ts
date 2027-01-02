@@ -1,5 +1,6 @@
 // Places with opening hours and fees, where a character picks up skills that raise what jobs pay.
 import rules from '../rules/learning.json' with { type: 'json' };
+import { spend } from './life.ts';
 import { HOUR, RuleError, advance, alive, guardian, pick, stage, type Pet } from './pet.ts';
 
 export const lessons = rules.places;
@@ -37,8 +38,7 @@ export function attend(pet: Pet, userId: string, place: string, offsetMinutes: n
   admits(pet, place as Lesson, offsetMinutes, now);
   if (now < (pet.lessonReadyAt ?? 0)) throw new RuleError('still taking in the last lesson');
   if (pet.needs.energy < rule.energy) throw new RuleError(`${pet.name} is too tired`);
-  if (pet.purse < rule.fee) throw new RuleError('the purse cannot cover the fee');
-  pet.purse -= rule.fee;
+  spend(pet, rule.fee, now, 'the fee');
   pet.needs.energy -= rule.energy;
   pet.lessons = { ...pet.lessons, [rule.skill]: (pet.lessons?.[rule.skill] ?? 0) + 1 };
   pet.lessonReadyAt = now + rules.restHours * HOUR;
