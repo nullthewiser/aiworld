@@ -97,7 +97,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Item | State |
 | --- | --- |
 | Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: size limits and cleaning of typed and model text |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: typed text cleaned; model replies lose links, addresses and markup; schema checks and model guards open |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
 | Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
 
@@ -197,7 +197,7 @@ their names, characters or art.
 
 | Item | State |
 | --- | --- |
-| Catalogue of integrations: what each costs whom and whether it works | partial: data in `rules/integrations.json` and [page](integrations.md); not in the app yet |
+| Catalogue of integrations: what each costs whom and whether it works | built on `ai/0.2`: in Settings and on the website |
 | Town files: build, share and load | built on `ai/0.2`; no browser test yet |
 | Shared gallery of towns and models, with review and licence checks | open |
 | One setup screen as the entry point: pick how your character talks and which world you use | open |
@@ -406,9 +406,9 @@ Design: [the world is the interface](world-design.md).
 
 | Item | Status |
 | --- | --- |
-| Places with opening hours, capacity, prices and time, as data in the rules | open; do this first |
+| Places with opening hours, capacity, prices and time, as data in the rules | partial: school, workshop and library with hours and fees on `ai/0.2`; capacity and travel time to them open |
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
-| School: courses built from skills, with evals as exams; access levels earned and revocable | open |
+| School: courses built from skills, with evals as exams; access levels earned and revocable | partial: lessons raise skills and job pay; courses with exams open |
 | Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
 | Building: costs money, materials, workers and time; shared projects; visible changes with undo | open |
 | Suggested paths, careers and collaborators; suggestions, never forced | open |

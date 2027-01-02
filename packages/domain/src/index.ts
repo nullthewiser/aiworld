@@ -1,4 +1,5 @@
 // Pure rules engine: no network, database or clock. Every number and policy lives in ../rules/*.json.
+import { skillBonus } from './learning.ts';
 import { RuleError, must, dayOf, range, SPECIES, actions, items, jobs, settingLevels, holds, pick, ageDays, stage, advance, alive, guardian, apply, HOUR, game } from './pet.ts';
 import type { Trait, Guardian, Settings, Design, Pet } from './pet.ts';
 export * from './access.ts';
@@ -8,6 +9,8 @@ export * from './breeding.ts';
 export * from './chance.ts';
 export * from './creatures.ts';
 export * from './environment.ts';
+export * from './guard.ts';
+export * from './learning.ts';
 export * from './events.ts';
 export * from './scene.ts';
 export * from './integrations.ts';
@@ -128,10 +131,11 @@ export function work(pet: Pet, userId: string, job: string, now: number): number
   if (now < pet.jobReadyAt) throw new RuleError('still resting from the last job');
   if (pet.needs.energy < j.energy) throw new RuleError('too tired');
   pet.needs.energy -= j.energy;
-  pet.purse += j.pay;
+  const pay = j.pay + skillBonus(pet);
+  pet.purse += pay;
   pet.jobReadyAt = now + j.cooldownHours * HOUR;
   award(pet, now);
-  return j.pay;
+  return pay;
 }
 
 // Returns the price the guardian's wallet must pay (0 when the pet pays from its purse).

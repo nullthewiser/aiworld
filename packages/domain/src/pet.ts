@@ -37,6 +37,8 @@ export interface Companion { kind: string; since: number }
 export interface Past { day: number; temperament: Record<Trait, number> }
 export interface Happening { type: 'born' | 'befriended' | 'young' | 'went'; at: number; about: string }
 export interface Pet {
+  /** Lessons taken, by skill. */
+  lessons?: Record<string, number>; lessonReadyAt?: number;
   diary?: Happening[];
   companions?: Companion[]; triedDay?: number; bredAt?: number; parents?: string[]; history?: Past[];
   heard?: Heard[];

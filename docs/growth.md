@@ -9,9 +9,11 @@ What is built on `ai/0.2`, which open-source parts it uses, and what is left. It
 - Seasons, and places that run low and recover by themselves.
 - Wild creatures to befriend, up to three companions who help and walk with their character.
 - Two grown characters of yours can have young, who inherit from both.
+- A school, workshop and library with opening hours: lessons build skills that raise job pay.
 
 ## Where the rules are
 All numbers are data in `packages/domain/rules`: `personality.json`, `behaviour.json` (the behaviour tree) and
+`learning.json` (places and skills), `guard.json` (what is removed from model replies) and
 `growth.json` (forms, seasons, places, creatures, companions and young).
 
 ## Open-source parts

@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem } from '@ionic/vue';
-import type { Happening, PetView } from '@creature/domain';
+import { lessons, type Happening, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { act, store } from './store';
 
@@ -26,6 +26,8 @@ async function copyScene() {
 }
 const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
 
+// East of Greenwich is ahead; the browser counts the other way round.
+const attend = (place: string) => act('pet_attend', { petId: props.pet.id, place, offsetMinutes: -new Date().getTimezoneOffset() }, t('growth.learned'));
 async function befriend() {
   const out = await act('pet_befriend', { petId: props.pet.id });
   if (out) store.status = t(out.joined ? 'growth.joined' : 'growth.shy');
@@ -50,6 +52,11 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
     <ChoiceSelect :label="t('growth.young')" :model-value="other || partners[0]!.value" :options="partners" @update:model-value="other = $event" />
     <ion-item><ion-input v-model="childName" :maxlength="20" :label="t('growth.childName')" /></ion-item>
     <ion-button @click="breed">{{ t('growth.breed') }}</ion-button>
+  </template>
+  <template v-if="!pet.retired && pet.stage !== 'baby'">
+    <h4>{{ t('growth.learn') }}</h4>
+    <ion-button v-for="(rule, place) in lessons" :key="place" fill="outline" @click="attend(place)">{{ t('growth.lesson', { place: t('growth.places.' + place), opens: rule.opens, closes: rule.closes, fee: rule.fee }) }}</ion-button>
+    <ul><li v-for="(level, skill) in pet.skills" :key="skill">{{ t('growth.skill', { skill: t('growth.skills.' + skill), level }) }}</li></ul>
   </template>
   <template v-if="diary.length">
     <h4>{{ t('growth.diary') }}</h4>

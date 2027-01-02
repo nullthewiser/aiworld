@@ -65,7 +65,7 @@ function ask(call: Call, to: Provider, system: string, message: string): game.Ai
   }
   withinBudget(call, to);
   const answer = complete(call, to, system, message);
-  const text = game.withoutSecrets(game.cleanText(answer.text));
+  const text = game.withoutSecrets(game.safeReply(answer.text));
   const usd = cost(to, answer.inputTokens, answer.outputTokens);
   add(call, to.source, { calls: 1, inputTokens: answer.inputTokens, outputTokens: answer.outputTokens, usd });
   nk.storageWrite([record('ai_cache', key, { text, tokens: answer.inputTokens + answer.outputTokens, usd }, userId)]);

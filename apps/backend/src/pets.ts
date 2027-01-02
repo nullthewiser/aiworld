@@ -49,6 +49,13 @@ export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
   return view(pet, call);
 }
 
+export function attend(call: Call, req: In<'pet_attend'>): Out<'pet_attend'> {
+  const { pet, version } = load(call, req.petId);
+  game.attend(pet, call.userId, String(req.place), Number(req.offsetMinutes), call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return view(pet, call);
+}
+
 export function befriend(call: Call, req: In<'pet_befriend'>): Out<'pet_befriend'> {
   const { pet, version } = load(call, req.petId);
   const result = game.befriend(pet, call.userId, call.now);

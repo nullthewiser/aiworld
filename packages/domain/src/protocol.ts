@@ -11,7 +11,7 @@ export interface PetView {
   doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[];
   /** How they come across, and what they have grown into. */
   manners: string[]; leaning: string; form?: string;
-  diary?: Happening[]; scene?: string; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
+  diary?: Happening[]; scene?: string; skills?: Record<string, number>; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;
   /** What you said to them lately. */
   heard?: string[];
   /** Your other characters and where they are; only when one is asked for. */
@@ -55,6 +55,8 @@ export interface Rpc {
   pet_live: { in: PetRef & { doing: string; used?: Used; instead?: boolean }; out: PetView };
   pet_mind: { in: PetRef & Pace; out: PetView };
   pet_stop: { in: PetRef; out: PetView };
+  /** offsetMinutes: how far the player's clock is ahead of UTC. */
+  pet_attend: { in: PetRef & { place: string; offsetMinutes: number }; out: PetView };
   pet_befriend: { in: PetRef; out: { joined: boolean; kind: string; pet: PetView } };
   pet_breed: { in: PetRef & { otherPetId: string; name: string }; out: PetView };
   pet_care: { in: PetRef & { action: string }; out: { counted: boolean; points: number; coins: number; pet: PetView } };
