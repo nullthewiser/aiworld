@@ -36,7 +36,7 @@ export interface Me {
   /** Jobs waiting on this player: proposals to read, work to do or accept, payments to make. */
   waiting?: number;
 }
-export interface Site { announcement: string; readOnly: boolean }
+export interface Site { announcement: string; readOnly: boolean; /** Staff have stopped the platform's AI for now. */ aiPaused?: boolean }
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
 export interface AuditView { at: number; by: string; action: string; target: string }
 export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string; /** Exams their characters have passed. */ exams: string[]; /** What their characters’ AI loops used in the last week. */ loop: { thoughts: number; tokens: number } }

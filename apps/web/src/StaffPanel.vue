@@ -14,6 +14,7 @@ const { t, d, n } = useI18n();
 const overview = ref<Overview>();
 const announcement = ref('');
 const readOnly = ref(false);
+const aiPaused = ref(false);
 const kinds = collections.contributions?.fields.find((f) => f.name === 'kind')?.choices ?? [];
 const kindName = (kind: string) => kinds.find((c) => c.value === kind)?.title[Math.max(0, ['en', 'fr', 'es'].indexOf(settings.language))] ?? kind;
 const can = computed(() => abilityFor(store.me?.role ?? 'player'));
@@ -21,14 +22,14 @@ const can = computed(() => abilityFor(store.me?.role ?? 'player'));
 async function load() {
   try {
     overview.value = await call('admin_overview', {});
-    ({ announcement: announcement.value, readOnly: readOnly.value } = overview.value.site);
+    ({ announcement: announcement.value, readOnly: readOnly.value, aiPaused: aiPaused.value = false } = overview.value.site);
   } catch (e) {
     explain(e);
   }
 }
 onMounted(load);
 const close = async (reportId: string, resolution: string) => { if (await act('admin_report_close', { reportId, resolution }, t('done'))) await load(); };
-const saveSite = async () => { if (await act('admin_site', { announcement: announcement.value, readOnly: readOnly.value }, t('done'))) await load(); };
+const saveSite = async () => { if (await act('admin_site', { announcement: announcement.value, readOnly: readOnly.value, aiPaused: aiPaused.value }, t('done'))) await load(); };
 </script>
 
 <template>
@@ -49,6 +50,7 @@ const saveSite = async () => { if (await act('admin_site', { announcement: annou
       <h2>{{ t('staff.site') }}</h2>
       <ion-item><ion-input v-model="announcement" :label="t('staff.announcement')" :maxlength="200" /></ion-item>
       <ion-item><ion-toggle v-model="readOnly">{{ t('staff.readOnly') }}</ion-toggle></ion-item>
+      <ion-item><ion-toggle v-model="aiPaused">{{ t('staff.aiPaused') }}</ion-toggle></ion-item>
       <ion-button @click="saveSite">{{ t('staff.saveSite') }}</ion-button>
     </template>
     <template v-if="overview.audit.length">

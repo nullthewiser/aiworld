@@ -63,6 +63,9 @@ Ollama on the same machine:
 (20,000) and everyone together `AI_TOTAL_DAILY_TOKENS` (2,000,000). Each environment sets its own.
 `AI_DAILY_TOKENS=0` turns all three off, for a model on your own computer.
 
+Staff can also **pause the free AI** from the Staff screen when it is costing too much or misbehaving. Everything
+else carries on, and players' own accounts still work.
+
 **Your own provider.** Link OpenAI, OpenRouter, Mistral or Groq from **Profile**. Players choose from that list
 (`packages/domain/rules/ai.json`) rather than typing an address, so the server cannot be made to call anything
 else. Your key is encrypted and never returned. Costs use the prices you enter.

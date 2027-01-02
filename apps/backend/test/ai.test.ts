@@ -2,6 +2,7 @@ import { describe, it, beforeEach } from 'mocha';
 import * as domain from '../../../packages/domain/src/index.ts';
 import { complete } from '../src/provider.ts';
 import assert from 'node:assert/strict';
+import * as admin from '../src/admin.ts';
 import * as ai from '../src/ai.ts';
 import * as pets from '../src/pets.ts';
 import { FakeServer } from './fake.ts';
@@ -51,6 +52,13 @@ describe('talking', () => {
     assert.throws(() => ai.talk(server.call(bo), { petId: other, message: 'one' }), { message: 'the free AI is used up for everyone today' });
     server.env.AI_DAILY_TOKENS = '0';
     assert.equal(ai.talk(a(), { petId, message: 'two' }).reply, 'Hello!');
+  });
+  it('stops the free AI while staff have it paused, and leaves own accounts alone', () => {
+    server.admins.push('dev:ann');
+    assert.deepEqual(admin.setSite(a(), { announcement: '', readOnly: false, aiPaused: true }), { announcement: '', readOnly: false, aiPaused: true });
+    assert.throws(() => ai.talk(a(), { petId, message: 'hi' }), { message: /talking is paused/ });
+    ai.link(a(), { ...mine, dailyUsd: 0 });
+    assert.equal(ai.talk(a(), { petId, message: 'hi' }).source, 'own');
   });
   it('stops at the daily allowance', () => {
     server.answer = { code: 200, body: JSON.stringify({ choices: [{ message: { content: 'x' } }], usage: { prompt_tokens: 20000, completion_tokens: 1 } }) };

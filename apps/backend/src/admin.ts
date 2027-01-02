@@ -175,11 +175,16 @@ export function closeReport(call: Call, req: { reportId?: unknown; resolution?: 
   return {};
 }
 
-export function setSite(call: Call, req: { announcement?: unknown; readOnly?: unknown }): game.Site {
+function siteChange(site: game.Site): string {
+  if (site.readOnly) return 'site read-only';
+  return site.aiPaused ? 'AI paused' : 'site updated';
+}
+
+export function setSite(call: Call, req: { announcement?: unknown; readOnly?: unknown; aiPaused?: unknown }): game.Site {
   need(call, 'update', 'Site');
   if (typeof req.announcement !== 'string' || req.announcement.length > 200 || typeof req.readOnly !== 'boolean') throw Error('an announcement up to 200 characters, and read-only yes or no');
-  const site = { announcement: req.announcement, readOnly: req.readOnly };
+  const site = { announcement: req.announcement, readOnly: req.readOnly, aiPaused: req.aiPaused === true };
   call.nk.storageWrite([record('settings', 'site', site)]);
-  audit(call, req.readOnly ? 'site read-only' : 'site updated', 'site');
+  audit(call, siteChange(site), 'site');
   return site;
 }

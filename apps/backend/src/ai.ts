@@ -1,7 +1,7 @@
 // Talking with your character. The model gets text only: no tools, no account data, no keys.
 import * as game from '../../../packages/domain/src/index.ts';
 import { complete, hasPlatform, linkOf, providerFor, secretKey, type Provider } from './provider.ts';
-import { record } from './staff.ts';
+import { record, siteOf } from './staff.ts';
 import { isGuardian, load, type Call, petWrite } from './store.ts';
 import { add, count, history, today, used } from './usage.ts';
 import { announce } from './world.ts';
@@ -60,6 +60,8 @@ function freeShare(call: Call, petId: string, mine: game.AiTotals): void {
 
 function withinBudget(call: Call, to: Provider, petId: string): void {
   const mine = today(call, to.source);
+  // The one costly thing staff can switch off while everything else carries on; players' own accounts are theirs.
+  if (to.source === 'platform' && siteOf(call).aiPaused) throw Error('talking is paused for now; everything else still works');
   if (to.source === 'platform') freeShare(call, petId, mine);
   else if (to.dailyUsd > 0 && mine.usd >= to.dailyUsd) throw Error('your daily AI limit is reached');
 }
