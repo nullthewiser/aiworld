@@ -11,7 +11,7 @@ export interface PetView {
   stage: string; ageDays: number; temperament: Record<Trait, number>; retired: boolean; achievements: string[];
   // Present for guardians only.
   settings?: Settings; proposals?: ProposalView[]; environment?: boolean; needs?: Record<Need, number>;
-  doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[];
+  doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[]; told?: string[];
   /** How they come across, and what they have grown into. */
   manners: string[]; leaning: string; form?: string;
   diary?: Happening[]; scene?: string; skills?: Record<string, number>; familiar?: Record<string, number>; favourite?: string; asks?: { wants: string[]; shy: boolean }; life?: Life; mood?: string; festival?: string | undefined; calling?: Calling | undefined; routine?: string | undefined; companions?: Companion[]; history?: Past[]; season?: Season; here?: Condition; wild?: string;

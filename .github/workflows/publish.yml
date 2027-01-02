@@ -7,7 +7,7 @@ jobs:
   images:
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
-    permissions: { contents: read, packages: write }
+    permissions: { contents: read, packages: write, id-token: write }
     strategy:
       fail-fast: false
       matrix:
@@ -17,6 +17,7 @@ jobs:
           - { name: nakama, file: docker/nakama.Dockerfile }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - run: echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       # Pre-releases get their own tag and leave "latest" alone.
       - name: Build and push
@@ -27,9 +28,15 @@ jobs:
           set -o pipefail
           IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY/${{ matrix.name }}" | tr A-Z a-z)
           # A container builder can attach a bill of materials and record how the image was built.
-          { docker buildx create --use && docker buildx build --sbom=true --provenance=mode=max --push \
+          { docker buildx create --use && docker buildx build --sbom=true --provenance=mode=max --metadata-file meta.json --push \
               -f ${{ matrix.file }} -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:$TAG" .; } 2>&1 | tee build.log \
             || { echo "::error::$(tail -n 8 build.log | tr '\n' ' ' | cut -c1-900)"; exit 1; }
+      # Keyless: the signature says this repository's pipeline built exactly this image.
+      - name: Sign
+        shell: bash
+        run: |
+          IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY/${{ matrix.name }}" | tr A-Z a-z)
+          cosign sign --yes "$IMAGE@$(jq -r '."containerimage.digest"' meta.json)"
   libraries:
     runs-on: ubuntu-latest
     steps:

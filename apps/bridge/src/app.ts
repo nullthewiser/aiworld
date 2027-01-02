@@ -2,6 +2,7 @@
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify';
 import swagger from '@fastify/swagger';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { Webhook } from 'standardwebhooks';
 
 export type Command =
   | { type: 'show'; characterId: string; name: string; near: string }
@@ -26,6 +27,15 @@ const event = {
 } as const;
 
 // Comparing digests takes the same time however much of a guess is right.
+// A world may sign each request (standardwebhooks) so that its secret never travels.
+function signed(secret: string, body: string, headers: Record<string, unknown>): boolean {
+  try {
+    new Webhook(secret, { format: 'raw' }).verify(body, headers as Record<string, string>);
+    return true;
+  } catch {
+    return false;
+  }
+}
 const digest = (text: string) => createHash('sha256').update(text).digest();
 const matches = (given: string, expected: string) => expected !== '' && timingSafeEqual(digest(given), digest(expected));
 
@@ -34,6 +44,16 @@ export async function buildApp(tokens: Record<string, string>, adminToken: strin
   const app = Fastify({ ajv: { customOptions: { removeAdditional: false, coerceTypes: false } } });
   await app.register(swagger, { openapi: { info: { title: 'World bridge', version: '1' }, components: { securitySchemes: { token: { type: 'http', scheme: 'bearer' } } } } });
 
+  // The exact bytes are what was signed.
+  const bodies = new WeakMap<object, string>();
+  app.addContentTypeParser('application/json', { parseAs: 'string' }, (req, body, done) => {
+    bodies.set(req, String(body));
+    try {
+      done(null, JSON.parse(String(body)) as unknown);
+    } catch {
+      done(Object.assign(new Error('body is not JSON'), { statusCode: 400 }));
+    }
+  });
   const queues = new Map<string, Command[]>();
   const players = new Map<string, Set<string>>();
   const bearer = (header = '') => header.replace(/^Bearer /, '');
@@ -42,7 +62,8 @@ export async function buildApp(tokens: Record<string, string>, adminToken: strin
   const worldOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     const { world } = (req as FastifyRequest<InWorld>).params;
     const expected = Object.hasOwn(tokens, world) ? String(tokens[world]) : '';
-    if (!matches(bearer(req.headers.authorization), expected)) return reply.code(401).send({ error: 'unauthorised' });
+    const trusted = matches(bearer(req.headers.authorization), expected) || (expected !== '' && signed(expected, bodies.get(req) ?? '', req.headers));
+    if (!trusted) return reply.code(401).send({ error: 'unauthorised' });
   };
   const adminOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     if (!matches(bearer(req.headers.authorization), adminToken)) return reply.code(401).send({ error: 'unauthorised' });

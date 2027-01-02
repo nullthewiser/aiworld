@@ -43,7 +43,7 @@ export function serverWorld(login: KeyLogin): World {
   }
   const observation = (pet: PetView): Observation => {
     if (!pet.needs) throw new Error('only a guardian can run a character');
-    return { name: pet.name, species: pet.species, stage: pet.stage, manners: pet.manners, leaning: pet.leaning, needs: pet.needs, busyUntil: pet.busyUntil ?? 0, retired: pet.retired, at: pet.at, pace: pet.pace, heard: pet.heard, nearby: pet.nearby };
+    return { name: pet.name, species: pet.species, stage: pet.stage, manners: pet.manners, leaning: pet.leaning, needs: pet.needs, busyUntil: pet.busyUntil ?? 0, retired: pet.retired, at: pet.at, pace: pet.pace, routine: pet.routine as Observation['routine'], told: pet.told, heard: pet.heard, nearby: pet.nearby };
   };
 
   return {

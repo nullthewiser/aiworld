@@ -9,19 +9,19 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**38% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**40% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
-| Next: needed before going live | 2 | 1 | 5 | 31% |
+| Next: needed before going live | 3 | 3 | 2 | 56% |
 | Next: measure, cost, operate | 2 | 4 | 6 | 33% |
 | Required before public launch: AI and input security | 0 | 3 | 1 | 38% |
 | Events, notifications, integrations | 0 | 2 | 3 | 20% |
 | Quality and testing | 4 | 6 | 0 | 70% |
 | Platforms | 0 | 3 | 4 | 21% |
-| Operations | 0 | 6 | 3 | 33% |
+| Operations | 1 | 6 | 2 | 44% |
 | Developer experience and AI tooling | 2 | 3 | 1 | 58% |
-| Game and community | 3 | 2 | 4 | 44% |
+| Game and community | 3 | 3 | 3 | 50% |
 | 0.2: evolution, personality and creature collecting | 9 | 2 | 1 | 83% |
 | Integrations, community building and AI as a service | 2 | 2 | 4 | 38% |
 | Community making things | 4 | 1 | 2 | 64% |
@@ -34,9 +34,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 0 | 3 | 2 | 30% |
 | Later: society and world rules | 0 | 4 | 1 | 40% |
 | Required before public launch: voice, video and moderation | 1 | 3 | 2 | 42% |
-| The continuous AI loop | 12 | 2 | 15 | 45% |
-| Later: workflows and automation | 0 | 1 | 5 | 8% |
-| Later: world content, in-game skills and AI insight | 1 | 2 | 6 | 22% |
+| The continuous AI loop | 12 | 3 | 14 | 47% |
+| Later: workflows and automation | 0 | 2 | 4 | 17% |
+| Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
 | Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
 | Later: recognising supporters | 1 | 6 | 1 | 50% |
 | Later: the world as the interface | 0 | 3 | 4 | 21% |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 54 | 74 | 111 | 38% |
+| Whole backlog | 56 | 80 | 103 | 40% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -114,11 +114,11 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | --- | --- |
 | Fix all lint findings (strict TypeScript rules) | built |
 | Cloud Terraform findings: public ingress/egress (AWS), public IP (GCP); needs a load balancer or an agreed exception | open, decision needed |
-| Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | open |
+| Secrets vault: OpenBao (single node and HA), adapters in C# for AWS, Azure, GCP; CI reads short-lived secrets; no secrets in files | partial: trial container only (`compose.extras.yaml`), not run |
 | Proto definitions for our API and events; Buf; OpenAPI/Swagger; generated TypeScript and C# clients, drift check | partial: gRPC to Nakama uses its own protos; only the bridge publishes OpenAPI |
 | JSON Forms for settings and integration screens | open |
-| HMAC-signed requests for the world bridge (standardwebhooks) | open |
-| Image signing (cosign) and SBOMs in publish | open |
+| HMAC-signed requests for the world bridge (standardwebhooks) | partial: the bridge accepts signed requests on `ai/0.2`; adapters still send the token |
+| Image signing (cosign) and SBOMs in publish | built on `ai/0.2`, not yet run by the pipeline |
 | Kubernetes install test passing in CI | built |
 
 ## Next: measure, cost, operate
@@ -186,7 +186,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | --- | --- |
 | Packer golden VM image, hardened; local and cloud variants | partial: DigitalOcean and Google Cloud written and validated, never built; no local variant |
 | Terraform: local and remote environments, remote state | partial |
-| Machine setup scripts for developers and build machines | open |
+| Machine setup scripts for developers and build machines | built: `scripts/setup.ps1` |
 | Own runners: GitHub Actions, Gitea, GitLab, Azure DevOps, AWS CodeBuild | partial: GitHub and Gitea; GitLab, Azure DevOps and CodeBuild written, not tested |
 | Runner images that CI actually uses, prebuilt dependencies, caching, build once and promote | partial: images built, not yet used |
 | Dagger module shared by every CI system | open |
@@ -215,7 +215,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Real-world map, weather, locality, language | built |
 | Link social accounts; donations; discreet advertising; paid hosted AI with budgets | open |
 | Compute sharing from players' devices (opt in) | open |
-| AI gateway (LiteLLM) and tracing (Langfuse) | open |
+| AI gateway (LiteLLM) and tracing (Langfuse) | partial: trial LiteLLM container, not run; tracing open |
 
 ## 0.2: evolution, personality and creature collecting (owner, 2027-01-01)
 
@@ -409,7 +409,7 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 | --- | --- |
 | Size-limited memory that forgets the least important, oldest first | built, on the runner |
 | Separate, limited allowances for the platform, each environment and each character | open |
-| Ingestion, retrieval and knowledge graph behind one interface, using a maintained AI toolkit (AI SDK and alternatives to be compared, licences checked) | open |
+| Ingestion, retrieval and knowledge graph behind one interface, using a maintained AI toolkit (AI SDK and alternatives to be compared, licences checked) | partial: older related memories are recalled (MiniSearch); no knowledge graph |
 | Choose what to keep or forget, pay for more, or trade | open |
 
 ## Later: workflows and automation (after the MVP)
@@ -417,7 +417,7 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 | --- | --- |
 | One list of standard events and actions, as the shared vocabulary (CloudEvents) | partial: character events are CloudEvents; actions not listed yet |
 | Workflow engine from [Elsa Workflows](https://github.com/elsa-workflows/elsa-core) (open source, .NET), as its own service | open; confirm licence and version when starting |
-| Players build workflows, agents, skills and actions that govern their own AI, using their own data | open |
+| Players build workflows, agents, skills and actions that govern their own AI, using their own data | partial: routines (when a need is low, do this) and limits, now followed by the AI loop; shared through the library |
 | Tailored or evolving (genetic) workflows, scored against goals the player sets | open |
 | Admins manage rules, rewards and events with the same engine, in the admin portal (Elsa Studio) | open |
 | Definitions kept as code: exported, reviewed, versioned and tested, with code generation for custom activities | open |
@@ -447,7 +447,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Town: replace the simple scene with CC0 building, road and nature packs; more places | built on `ai/0.2`: KayKit CC0 buildings and roads; more places open |
 | Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial: town built on `ai/0.2`; linking to accounts and AI: positions and speech only |
 | Characters build inside a world, within limits, and changes can be undone | partial: players build shared projects with undo; characters do not yet |
-| In-game skill creator: players write and try skills for their character | open |
+| In-game skill creator: players write and try skills for their character | partial: notes you teach them, and skills shared in the library |
 | In-game workflow and agent creator (with the workflow engine below) | open |
 | More than one harness, chosen by the player or by the AI itself | open |
 | Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
