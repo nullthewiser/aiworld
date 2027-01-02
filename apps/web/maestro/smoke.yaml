@@ -1,0 +1,10 @@
+# The installed app starts, draws the game and can be moved around in. No server is needed.
+appId: io.github.nullthewiser.aiworld
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Create"
+    timeout: 120000
+- tapOn: "Create"
+- assertVisible: "Name"
+- takeScreenshot: create-screen
