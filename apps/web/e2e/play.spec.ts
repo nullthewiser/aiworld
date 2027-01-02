@@ -232,6 +232,15 @@ test('free AI earned by helping is shown on the profile', async ({ page }) => {
   await expect(page.getByText('Earned today by helping: 2,000 extra tokens.')).toBeVisible();
 });
 
+test('what your own harness decided is shown beside the thoughts', async ({ page }) => {
+  await gateway(page);
+  const looped = { ...pet, loop: [{ day: 20000, actions: 5, thoughts: 4, own: 3, inputTokens: 10, outputTokens: 2 }] };
+  await page.route('**/bff/rpc/me', (route) => route.fulfill({ json: { ...me, role: 'player', pets: [looped] } }));
+  await open(page, 'My pets');
+  await expect(page.getByRole('columnheader', { name: 'By your own harness' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '3', exact: true })).toBeVisible();
+});
+
 test('the market shows offers, the bag and how to post', async ({ page }) => {
   await gateway(page);
   await open(page, 'Market');

@@ -60,7 +60,7 @@ export function serverWorld(login: KeyLogin): World {
       return observation(await rpc<PetView>('pet_get', { petId }));
     },
     async act(doing, used) {
-      const report = used && { inputTokens: used.inputTokens, outputTokens: used.outputTokens };
+      const report = used && { inputTokens: used.inputTokens, outputTokens: used.outputTokens, ...(used.provider === 'harness' ? { harness: 'own' } : {}) };
       return { busyUntil: (await rpc<PetView>('pet_live', { petId, doing, used: report })).busyUntil ?? 0 };
     },
   };

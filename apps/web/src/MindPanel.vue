@@ -28,6 +28,9 @@ watch(skill, (id) => {
   skill.value = '';
 });
 const days = computed(() => [...(props.pet.loop ?? [])].reverse());
+// Shown once a harness of their own has decided something.
+const own = computed(() => days.value.some((d) => d.own));
+const columns = computed(() => ['day', 'actions', 'thoughts', ...(own.value ? ['own'] : []), 'tokens']);
 
 const now = ref(Date.now());
 useIntervalFn(() => { now.value = Date.now(); }, 1000);
@@ -70,10 +73,10 @@ async function saveAll() {
   <p v-if="!days.length">{{ t('mind.unused') }}</p>
   <table v-else>
     <caption>{{ t('mind.usage') }}</caption>
-    <thead><tr><th v-for="head in ['day', 'actions', 'thoughts', 'tokens']" :key="head" scope="col">{{ t('mind.column.' + head) }}</th></tr></thead>
+    <thead><tr><th v-for="head in columns" :key="head" scope="col">{{ t('mind.column.' + head) }}</th></tr></thead>
     <tbody>
       <tr v-for="d in days" :key="d.day">
-        <td>{{ new Date(d.day * DAY).toISOString().slice(0, 10) }}</td><td>{{ n(d.actions) }}</td><td>{{ n(d.thoughts) }}</td><td>{{ n(d.inputTokens + d.outputTokens) }}</td>
+        <td>{{ new Date(d.day * DAY).toISOString().slice(0, 10) }}</td><td>{{ n(d.actions) }}</td><td>{{ n(d.thoughts) }}</td><td v-if="own">{{ n(d.own ?? 0) }}</td><td>{{ n(d.inputTokens + d.outputTokens) }}</td>
       </tr>
     </tbody>
   </table>

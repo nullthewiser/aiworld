@@ -34,7 +34,7 @@ export interface Activity { workFrom: number; from?: string }
 /** How their guardians want their own AI loop to run. */
 export interface Pace { thoughtsPerHour: number; /** Their allowance for one day. None set means no limit of its own. */ thoughtsPerDay?: number; memoryBytes: number; notes: string }
 /** What a day of their loop used, as reported by whoever runs it. */
-export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number }
+export interface LoopDay { day: number; actions: number; thoughts: number; inputTokens: number; outputTokens: number; /** Thoughts decided by the guardian's own harness. */ own?: number }
 /** Something a guardian said to them lately. */
 interface Heard { at: number; by: string; text: string }
 export interface Companion { kind: string; since: number }

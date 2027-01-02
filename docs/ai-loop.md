@@ -98,7 +98,7 @@ It answers with one of the actions, and the tokens it used if any:
 
 No answer, an error or an action not on the list leaves the turn to habit. Pressing needs, the routine you set and
 the hourly limit are handled before the harness is asked. It is sent no key, and the server decides what an action
-does. It is sent what your character sees, including what you said to it, so use an address you trust.
+does. **Their own life** shows how many thoughts your harness decided each day. It is sent what your character sees, including what you said to it, so use an address you trust.
 
 Adapters for existing harnesses are not built:
 

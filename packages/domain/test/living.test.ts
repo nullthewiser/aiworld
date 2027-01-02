@@ -172,3 +172,13 @@ describe('the limits on what is set and reported', () => {
     assert.equal(p.loop[0].actions, 5);
   });
 });
+
+describe('which harness decided', () => {
+  it('counts only the thoughts said to be from the guardian’s own', () => {
+    const p = createPet('p', 'Bo', 'u', 0);
+    tally(p, { harness: 'own' }, 0);
+    tally(p, { harness: 'someone' }, 1);
+    tally(p, { harness: 'own' }, 2);
+    assert.deepEqual([p.loop?.[0]?.thoughts, p.loop?.[0]?.own], [3, 2]);
+  });
+});

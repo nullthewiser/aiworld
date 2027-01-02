@@ -120,6 +120,18 @@ describe('simulation edges', () => {
 });
 
 describe('a server by API key', () => {
+  it('says when the guardian’s own harness decided', async () => {
+    const bodies: string[] = [];
+    const fetch = ((url: string, init: RequestInit) => {
+      if (url.endsWith('pet_live')) bodies.push(init.body as string);
+      return Promise.resolve(Response.json(url.endsWith('token') ? { access_token: 't' } : { busyUntil: 1 }));
+    }) as unknown as typeof globalThis.fetch;
+    const world = serverWorld({ url: 'http://town', id: 'i', secret: 's', petId: 'p', fetch });
+    const answered = { text: 'rest', provider: 'harness', inputTokens: 1, outputTokens: 2, usd: 0 };
+    await world.act('rest', answered);
+    assert.deepEqual(JSON.parse(bodies[0] ?? '{}'), { petId: 'p', doing: 'rest', used: { inputTokens: 1, outputTokens: 2, harness: 'own' } });
+  });
+
   it('uses the real network by default and copes with an idle character', async () => {
     const realFetch = globalThis.fetch;
     const answer = (url: string) => {

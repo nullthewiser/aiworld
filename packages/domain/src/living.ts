@@ -97,7 +97,7 @@ export function setPace(pet: Pet, userId: string, wanted: Partial<Record<keyof P
 }
 
 /** What the runner says one turn used. It is only shown back, so odd numbers count as nothing. */
-export interface Used { inputTokens?: unknown; outputTokens?: unknown }
+export interface Used { inputTokens?: unknown; outputTokens?: unknown; /** 'own' when the runner's own harness decided. */ harness?: unknown }
 
 const count = (value: unknown): number =>
   typeof value === 'number' && value > 0 && value <= mind.limits.reportedTokens ? Math.round(value) : 0;
@@ -112,6 +112,7 @@ export function tally(pet: Pet, used: Used | undefined, now: number): void {
   if (!entry) { entry = { day: today, actions: 0, thoughts: 0, inputTokens: 0, outputTokens: 0 }; days.push(entry); }
   entry.actions += 1;
   entry.thoughts += used ? 1 : 0;
+  if (used?.harness === 'own') entry.own = (entry.own ?? 0) + 1;
   entry.inputTokens += count(used?.inputTokens);
   entry.outputTokens += count(used?.outputTokens);
   pet.loop = days;

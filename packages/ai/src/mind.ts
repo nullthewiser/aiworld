@@ -17,7 +17,7 @@ export interface Observation extends Senses { name: string; species: string; sta
 export interface World {
   observe(): Promise<Observation>;
   /** Starts the action and says when it ends. used: what thinking about it took, when a model was asked. */
-  act(doing: Doing, used?: Used): Promise<{ busyUntil: number }>;
+  act(doing: Doing, used?: Used & { provider?: string }): Promise<{ busyUntil: number }>;
 }
 export interface Clock { now(): number; sleep(ms: number): Promise<void> }
 export interface Store { load(): Memory[]; save(entries: Memory[]): void }

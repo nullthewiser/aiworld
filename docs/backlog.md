@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 59 |
+| Ready to build now | 58 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -46,7 +46,7 @@ step-by-step guides in [setup](setup/index.md).
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
 | The continuous AI loop | 21 | 3 | 9 | 68% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
-| Later: world content, in-game skills and AI insight | 6 | 1 | 5 | 54% |
+| Later: world content, in-game skills and AI insight | 6 | 2 | 4 | 58% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
 | Later: recognising supporters | 9 | 0 | 4 | 69% |
 | Later: the world as the interface | 9 | 0 | 2 | 82% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 195 | 34 | 139 | 58% |
+| Whole backlog | 195 | 35 | 138 | 58% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -527,7 +527,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | In-game workflow and agent creator (with the workflow engine below) | open, after: workflow engine |
 | More than one harness, chosen by the player or by the AI itself | partial: a player can point their runner at their own harness; the AI does not choose one |
 | Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
-| Players and AI see use, cost and outcome per skill and harness; the same for admins | open; daily AI use and cost exist today |
+| Players and AI see use, cost and outcome per skill and harness; the same for admins | partial: a guardian sees how many of a character’s thoughts their own harness decided, beside daily use; nothing per skill, no cost or outcome, and nothing for admins |
 | Compare harnesses and models with evals, tune, then pin | open; pinning and evals exist for the repo ([testing](ai-testing.md)) |
 
 ## Later: community, shared learning and the jobs bank (after the MVP)
