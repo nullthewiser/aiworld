@@ -39,3 +39,26 @@ Describe 'Build-TestImage' {
         }
     }
 }
+
+Describe 'Get-DockerEngine' {
+    BeforeEach {
+        # Shared with the mock and the start action, which run in the module's scope.
+        $script:engine = @{ os = 'windows'; starts = 0 }
+        Mock -ModuleName Container docker { $engine.os }
+    }
+
+    It 'leaves a running engine alone' {
+        Get-DockerEngine -Start { $engine.starts++ } | Should -Be 'windows'
+        $engine.starts | Should -Be 0
+    }
+    It 'starts a stopped engine once and asks again' {
+        $engine.os = $null
+        Get-DockerEngine -Start { $engine.starts++; $engine.os = 'windows' } | Should -Be 'windows'
+        $engine.starts | Should -Be 1
+    }
+    It 'reports nothing when the engine still does not answer' {
+        $engine.os = $null
+        Get-DockerEngine -Start { $engine.starts++ } | Should -BeNullOrEmpty
+        $engine.starts | Should -Be 1
+    }
+}

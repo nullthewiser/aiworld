@@ -14,7 +14,10 @@ $pester = Invoke-Pester -Path scripts/ci/tests -PassThru -Output Detailed
 $failed = [System.Collections.Generic.List[string]]::new()
 if ($pester.FailedCount) { $failed.Add("$($pester.FailedCount) Pester tests") }
 
-if ((docker version --format '{{.Server.Os}}') -ne 'windows') { throw 'Switch Docker to Windows containers, then run this again.' }
+# A stopped engine makes the first question fail; that is what Get-DockerEngine recovers from.
+$PSNativeCommandUseErrorActionPreference = $false
+Import-Module "$PSScriptRoot/Container.psm1" -Force
+if ((Get-DockerEngine) -ne 'windows') { throw 'Switch Docker to Windows containers, then run this again.' }
 foreach ($project in Get-ChildItem -Path services/*/tests, apps/*/tests -Filter *.csproj -Recurse -Depth 0 | Sort-Object FullName) {
     $folder = [IO.Path]::GetRelativePath($PWD, $project.DirectoryName)
     # Nano Server is a small download; its default user cannot write to the mounted source.
