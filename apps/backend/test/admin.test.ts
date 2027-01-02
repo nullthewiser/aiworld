@@ -2,7 +2,6 @@ import { describe, it, beforeEach } from 'mocha';
 import assert from 'node:assert/strict';
 import * as game from '../../../packages/domain/src/index.ts';
 import * as admin from '../src/admin.ts';
-import { petWrite } from '../src/store.ts';
 import * as pets from '../src/pets.ts';
 import * as social from '../src/social.ts';
 import { load, petWrite } from '../src/store.ts';
