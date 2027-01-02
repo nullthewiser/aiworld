@@ -16,6 +16,8 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `@heroiclabs/nakama-js` | 2.8.0 | Apache-2.0 | apps/backend, apps/web | runtime |
 | `@ionic/vue` | 9.1.2 | MIT | apps/web | runtime |
 | `@playwright/test` | 1.66.1 | Apache-2.0 | apps/web | dev |
+| `@recast-navigation/core` | 0.44.0 | MIT | apps/web | runtime |
+| `@recast-navigation/generators` | 0.44.0 | MIT | apps/web | runtime |
 | `@rollup/plugin-commonjs` | 29.1.2 | MIT | apps/backend | dev |
 | `@rollup/plugin-json` | 6.2.0 | MIT | apps/backend | dev |
 | `@rollup/plugin-node-resolve` | 16.1.0 | MIT | apps/backend | dev |
@@ -30,10 +32,13 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `fastify` | 5.12.10 | MIT | apps/server | runtime |
 | `json-logic-js` | 2.0.5 | MIT | packages/domain | runtime |
 | `maplibre-gl` | 5.24.2 | BSD-3-Clause | apps/web | runtime |
+| `mistreevous` | 4.3.1 | MIT | packages/ai | runtime |
 | `mocha` | 11.8.2 | MIT | root | dev |
 | `nakama-runtime` | 1.50.0 | Apache-2.0 | apps/backend | dev |
+| `pure-rand` | 8.4.2 | MIT | packages/domain | runtime |
 | `rollup` | 5.2.1 | MIT | apps/backend | dev |
 | `ipaddr.js` | 2.5.0 | MIT | apps/web | runtime |
+| `simplex-noise` | 4.0.3 | MIT | packages/domain | runtime |
 | `testcontainers` | 12.2.4 | MIT | apps/backend tests | dev |
 | `three` | 0.188.0 | MIT | apps/web | runtime |
 | `tslib` | 2.9.1 | 0BSD | apps/backend | dev |

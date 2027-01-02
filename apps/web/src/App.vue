@@ -70,12 +70,15 @@ onMounted(() => {
 const signIn = () => { location.assign('bff/login'); };
 
 // The player's own pet once they have one; a local demo animal until then.
+const COMPANION_COLOURS: Record<string, string> = { firefly: '#f5e663', otter: '#7a5230', squirrel: '#b5651d', hedgehog: '#8b7d6b' };
 const own = computed(() => store.me?.pets[0]);
 const title = computed(() => own.value ?? profile);
 // Everyone of yours is in the town together; before that, the demo animal.
 const inTown = computed(() => {
   const pets = store.me?.pets ?? [];
-  if (pets.length) return pets.map((p) => ({ id: p.id, place: p.at, color: p.color, species: p.species }));
+  // Companions trot along, small, wherever their character goes.
+  if (pets.length) return pets.flatMap((p) => [{ id: p.id, place: p.at, color: p.color, species: p.species },
+    ...(p.companions ?? []).map((c) => ({ id: `${p.id} ${c.kind}`, place: p.at, color: COMPANION_COLOURS[c.kind], species: c.kind, size: 0.4 }))]);
   return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
 });
 // On your own computer nobody else's animal is shown: until you have a character, say how to begin.

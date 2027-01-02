@@ -6,7 +6,7 @@ import level from '../../../levels/town.json';
 import type { Look } from './actor';
 import { createTown, type Place, type Prop, type Town } from './town';
 
-const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string }[]; scene?: Scene }>();
+const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number }[]; scene?: Scene }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
 const { places, scenery = [] } = structuredClone(level) as { places: Place[]; scenery?: Prop[] };

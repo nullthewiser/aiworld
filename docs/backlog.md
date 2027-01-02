@@ -180,15 +180,15 @@ their names, characters or art.
 
 | Item | Reuse | State |
 | --- | --- | --- |
-| Personality engine: manner and leanings from nature and nurture, used when a character talks | own rules, as data | partial: rules and prompt |
-| Personality drives what a character does by itself, with and without an AI model | `mistreevous` (MIT) behaviour trees | open |
-| Personality history: how a character has changed | | open |
-| Characters evolve new forms from upbringing and where they spend time | | open |
-| The environment evolves: seasons, and places that run low, regrow and develop with use | `simplex-noise`, `pure-rand` (MIT) | open |
-| Characters find their own way around places | `recast-navigation` (MIT) | open |
-| Wild creatures to meet, befriend and bring home | Luanti animal mods, after a licence check | open |
-| Companions with work skills who help at places | | open |
-| Breeding: young inherit traits and looks | | open |
+| Personality engine: manner and leanings from nature and nurture, used when a character talks | own rules, as data | built on `ai/0.2` ([details](growth.md)) |
+| Personality drives what a character does by itself, with and without an AI model | `mistreevous` (MIT) behaviour trees | built on `ai/0.2` ([details](growth.md)) |
+| Personality history: how a character has changed | | built on `ai/0.2` ([details](growth.md)) |
+| Characters evolve new forms from upbringing and where they spend time | | partial: forms from upbringing ([details](growth.md)); where they spend time is not counted yet |
+| The environment evolves: seasons, and places that run low, regrow and develop with use | `simplex-noise`, `pure-rand` (MIT) | partial: seasons and places that run low and regrow; developing with use is open |
+| Characters find their own way around places | `recast-navigation` (MIT) | built on `ai/0.2` ([details](growth.md)) |
+| Wild creatures to meet, befriend and bring home | own rules | partial: in the game and town; not in Luanti |
+| Companions with work skills who help at places | | built on `ai/0.2` ([details](growth.md)) |
+| Breeding: young inherit traits and looks | | built on `ai/0.2` ([details](growth.md)) |
 
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
@@ -350,8 +350,8 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 ## Later: world content, in-game skills and AI insight (after the MVP)
 | Item | Status |
 | --- | --- |
-| Town: replace the simple scene with CC0 building, road and nature packs; more places | open ([sources](build.md)) |
-| Luanti: a starter town with the same four places; link the adapter to accounts and AI | open |
+| Town: replace the simple scene with CC0 building, road and nature packs; more places | built on `ai/0.2`: KayKit CC0 buildings and roads; more places open |
+| Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial: town built on `ai/0.2`; linking to accounts and AI: positions and speech only |
 | Characters build inside a world, within limits, and changes can be undone | open |
 | In-game skill creator: players write and try skills for their character | open |
 | In-game workflow and agent creator (with the workflow engine below) | open |
@@ -430,7 +430,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
 | Choose a voice | open |
 | Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | partial: tune, random and nurture work |
-| History: how personality changed over time, statistics, jobs and game history | open |
+| History: how personality changed over time, statistics, jobs and game history | partial: personality history built; statistics and job history open |
 
 Guard rails:
 - A likeness or voice of a real person only with that person's consent; a digital twin only of yourself. No

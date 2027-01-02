@@ -54,6 +54,7 @@ nav:
       - Release notes 0.1.0 beta 1: release-notes/v0.1.0-beta.1.md
       - Windows test checklist: windows-test.md
       - Build the world: build.md
+      - Growth and creatures: growth.md
       - API keys and roles: api-keys.md
       - AI setup: ai.md
       - Admin portal and Cloudflare: cloudflare.md

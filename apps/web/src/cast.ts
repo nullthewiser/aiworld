@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { actor, type Look } from './actor.ts';
 
-export interface Character { id: string; place?: string; color?: string; look?: Look }
+export interface Character { id: string; place?: string; color?: string; look?: Look; /** 1 is full size. */ size?: number }
 interface Spot { name: string; x: number; z: number }
 /** The next point to head for on the way somewhere. */
 export type Route = (from: { x: number; z: number }, to: { x: number; z: number }) => { x: number; z: number };
@@ -26,6 +26,7 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
   const become = async (c: Character) => {
     target = c.place;
     ball.material.color.set(c.color ?? FUR);
+    ball.scale.setScalar(c.size ?? 1);
     if (c.look?.model === worn?.model) return;
     worn = c.look;
     await skin.wear(c.look);
@@ -41,6 +42,8 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
   };
   const draw = () => {
     ball.position.copy(body.translation());
+    // A smaller one still stands on the ground.
+    ball.position.y -= (1 - ball.scale.y) * 0.8;
     const speed = body.linvel();
     skin.move(speed.x, speed.z);
   };

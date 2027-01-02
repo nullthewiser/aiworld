@@ -1,0 +1,34 @@
+# Growth, personality and creatures (0.2)
+
+What is built on `ai/0.2`, which open-source parts it uses, and what is left. It is not in a release yet.
+
+## What a player gets
+- A character comes across in a way that follows its nature and upbringing, and says so when it talks.
+- Left to itself it does what it leans towards, with or without an AI model.
+- Grown characters take a form earned by how they were raised, and their changes over time are listed.
+- Seasons, and places that run low and recover by themselves.
+- Wild creatures to befriend, up to three companions who help and walk with their character.
+- Two grown characters of yours can have young, who inherit from both.
+
+## Where the rules are
+All numbers are data in `packages/domain/rules`: `personality.json`, `behaviour.json` (the behaviour tree) and
+`growth.json` (forms, seasons, places, creatures, companions and young).
+
+## Open-source parts
+| Part | Licence | Does |
+| --- | --- | --- |
+| [mistreevous](https://github.com/nikkorn/mistreevous) | MIT | behaviour tree for what a character does unprompted |
+| [recast-navigation](https://github.com/isaac-mason/recast-navigation-js) | MIT | ways around buildings in the town |
+| [simplex-noise](https://github.com/jwagner/simplex-noise.js) | MIT | places running low and recovering |
+| [pure-rand](https://github.com/dubzzz/pure-rand) | MIT | chance that cannot be rerolled |
+| [three.js](https://threejs.org), [Rapier](https://rapier.rs) | MIT, Apache-2.0 | the town and movement |
+| KayKit City Builder Bits and characters, three.js RobotExpressive | CC0 | models |
+
+Considered for the block world: [mobs_redo](https://github.com/sys4-fr/mobs_redo). Its code is MIT; its textures and
+sounds have their own terms and need checking one by one before any are shipped.
+
+## Left to do
+- Companions and wild creatures in the Luanti world, and models for them in the town (they are plain shapes).
+- Places that develop with use, which needs shared world state.
+- Screen and browser tests for the growth panel and the town paths; mutation tests for the new rules.
+- Translations checked by a native speaker.
