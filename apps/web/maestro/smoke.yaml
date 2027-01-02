@@ -2,9 +2,10 @@
 appId: io.github.nullthewiser.aiworld
 ---
 - launchApp
+# The tabs a narrow phone shows first; without a server, My pets says so.
 - extendedWaitUntil:
-    visible: "Create"
+    visible: "My pets"
     timeout: 120000
-- tapOn: "Create"
-- assertVisible: "Name"
-- takeScreenshot: create-screen
+- tapOn: "My pets"
+- assertVisible: "The game server is not reachable."
+- takeScreenshot: my-pets-screen
