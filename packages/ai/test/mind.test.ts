@@ -1,5 +1,7 @@
 import { describe, it } from 'mocha';
 import assert from 'node:assert/strict';
+import { DOINGS } from '../../domain/src/mind.ts';
+import type { Harness, View } from '../src/harness.ts';
 import { createPet, mind, liveOn } from '../../domain/src/index.ts';
 import { createMind, habit, prompt, type Clock, type Observation, type Step, type World } from '../src/mind.ts';
 import { recall, remember, sizeOf, type Memory } from '../src/memory.ts';
@@ -213,5 +215,26 @@ describe('what a guardian set down', () => {
   it('brings an older memory to mind when it is about the same thing', () => {
     const memories = ['The dam leaked.', 'I ate.', 'I slept.', 'I played.', 'I swam.'].map((text, at) => ({ at, text, importance: 1 }));
     assert.deepEqual(recall([...memories, { at: 9, text: 'I sang.', importance: 1 }], 'dam').map((m) => m.text), ['The dam leaked.', 'I slept.', 'I played.', 'I swam.', 'I sang.']);
+  });
+});
+
+describe('a harness of your own', () => {
+  const seen = { ...calm, needs: { food: 60, energy: 70, joy: 50 } };
+  const run = async (harness?: Harness) => {
+    const world: World = { observe: give(seen), act: () => Promise.resolve({ busyUntil: 0 }) };
+    const clock: Clock = { now: () => 0, sleep: () => Promise.resolve() };
+    const store = { load: () => [{ at: 0, text: 'I chose to eat.', importance: 1 }], save: () => undefined };
+    return await createMind({ world, clock, store, ...(harness ? { harness } : {}), maxThoughtsPerHour: 5 }).step() as Step;
+  };
+
+  it('is told what it sees, may do, remembers and may spend, and is listened to', async () => {
+    const views: View[] = [];
+    const step = await run({ choose: (view) => { views.push(view); return Promise.resolve(answer('explore')); } });
+    assert.deepEqual([step.doing, step.why], ['explore', 'model']);
+    assert.deepEqual(views, [{ see: seen, may: DOINGS, remember: ['I chose to eat.'], spend: { thoughtsLeft: 5 } }]);
+  });
+
+  it('is not needed for the character to carry on by habit', async () => {
+    assert.equal((await run()).why, 'no answer');
   });
 });

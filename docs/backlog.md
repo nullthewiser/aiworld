@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**57% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**58% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 61 |
+| Ready to build now | 59 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -44,9 +44,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 1 | 3 | 50% |
 | Later: society and world rules | 5 | 2 | 1 | 75% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 21 | 2 | 10 | 67% |
+| The continuous AI loop | 21 | 3 | 9 | 68% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
-| Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
+| Later: world content, in-game skills and AI insight | 6 | 1 | 5 | 54% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
 | Later: recognising supporters | 9 | 0 | 4 | 69% |
 | Later: the world as the interface | 9 | 0 | 2 | 82% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 195 | 32 | 141 | 57% |
+| Whole backlog | 195 | 34 | 139 | 58% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -453,7 +453,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Pictures | source done: 10 by 10 pictures on the Community screen, private or shared; a character draws one when asked (`mind:draw`) with a key that allows it |
 | Trading or giving away spare allowance; real money only after legal advice | partial: a player can give unused free AI for the day to a friend; trading it is not built, and real money waits on legal advice |
 | One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
-| Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
+| Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | partial: one contract, with the built-in harness and your own over HTTP (`mind --harness`); no adapters or sandbox for the named harnesses |
 | Skills per character with platform defaults and reviewed sharing | source done: ready-made skills, skills shared in the library after review, and free text, per character |
 | Media shrinking for context and storage (images, audio, video), with retention | open |
 | Per-item and per-source access grants between people, characters and games, enforced on the server | open |
@@ -525,7 +525,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Write, share and teach skills | source done |
 | Trying a skill out first | source done: one try a day of a first ability |
 | In-game workflow and agent creator (with the workflow engine below) | open, after: workflow engine |
-| More than one harness, chosen by the player or by the AI itself | open |
+| More than one harness, chosen by the player or by the AI itself | partial: a player can point their runner at their own harness; the AI does not choose one |
 | Record which skill and harness was used, and who chose it, in OpenTelemetry | open |
 | Players and AI see use, cost and outcome per skill and harness; the same for admins | open; daily AI use and cost exist today |
 | Compare harnesses and models with evals, tune, then pin | open; pinning and evals exist for the repo ([testing](ai-testing.md)) |

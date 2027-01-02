@@ -7,6 +7,7 @@ import { DOINGS, mind, type Doing } from '../../domain/src/mind.ts';
 import type { LoopDay, Pace } from '../../domain/src/pet.ts';
 import type { Used } from '../../domain/src/living.ts';
 import { pickWord } from './decide.ts';
+import type { Harness } from './harness.ts';
 import { recall, remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
@@ -28,7 +29,10 @@ export interface MindOptions {
   world: World;
   clock: Clock;
   store: Store;
-  think(prompt: string): Promise<Answer | null>;
+  /** The built-in harness asks this. */
+  think?: (prompt: string) => Promise<Answer | null>;
+  /** Your own harness, used instead of the built-in one. */
+  harness?: Harness;
   maxThoughtsPerHour?: number;
   memoryBytes?: number;
   notes?: string;
@@ -69,11 +73,13 @@ function knows({ familiar = {} }: Observation): string {
   return places.length ? `You know these places well and do better there: ${places.join(', ')}. ` : '';
 }
 
+// What is on their mind now, to pick the memories that matter.
+const about = (seen: Observation): string => [seen.at, ...(seen.heard ?? []), ...(seen.nearby ?? []).map((n) => n.name)].join(' ');
+
 /** notes: context and skills the guardian gives their own character. */
 export function prompt(seen: Observation, memories: readonly Memory[], notes = ''): string {
-  const about = [seen.at, ...(seen.heard ?? []), ...(seen.nearby ?? []).map((n) => n.name)].join(' ');
   // Small models copy what they remember doing, and did one thing all day. Asking for a change breaks that.
-  const recalled = recall(memories, about).map((m) => m.text).join(' ');
+  const recalled = recall(memories, about(seen)).map((m) => m.text).join(' ');
   const recent = recalled ? `${recalled} Do something different from what you just did.` : 'Nothing yet.';
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
@@ -82,8 +88,14 @@ export function prompt(seen: Observation, memories: readonly Memory[], notes = '
     `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
+// Asks a model for one word. Without a model there is nothing to ask, and habit takes the turn.
+const builtIn = ({ think, notes }: MindOptions): Harness => ({
+  choose: async ({ see }, memories) => (think ? think(prompt(see, memories, notes)) : null),
+});
+
 export function createMind(options: MindOptions) {
   const { world, clock, store } = options;
+  const harness = options.harness ?? builtIn(options);
   let thoughts: number[] = [];
   let memories = store.load();
 
@@ -99,8 +111,9 @@ export function createMind(options: MindOptions) {
     if (Math.min(...Object.values(seen.needs)) < mind.urgentBelow) return { doing: habitual, why: 'urgent' };
     thoughts = thoughts.filter((at) => at > clock.now() - 3_600_000);
     if (thoughts.length >= perHour(seen) || spentForToday(seen.pace, seen.loop, clock.now())) return { doing: habitual, why: 'ration' };
+    const thoughtsLeft = perHour(seen) - thoughts.length;
     thoughts.push(clock.now());
-    const answer = await options.think(prompt(seen, memories, options.notes));
+    const answer = await harness.choose({ see: seen, may: DOINGS, remember: recall(memories, about(seen)).map((m) => m.text), spend: { thoughtsLeft } }, memories);
     const chosen = answer ? pickWord(answer.text, DOINGS) : undefined;
     if (!answer || !chosen) return { doing: habitual, why: 'no answer', ...(answer ? { answer } : {}) };
     return { doing: chosen, why: 'model', answer };

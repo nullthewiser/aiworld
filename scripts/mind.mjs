@@ -1,7 +1,7 @@
 // Runs a character's mind.
 //   node scripts/mind.mjs sim    [--hours 24] [--latency 3] [--tokens 200]   pretend model, no network
 //   node scripts/mind.mjs bench  [--hours 24]                                your model (ai.config.json), virtual actions
-//   node scripts/mind.mjs live                                               your character on a server, with an API key
+//   node scripts/mind.mjs live  [--harness http://localhost:9000]            your character on a server, with an API key
 //   node scripts/mind.mjs work  [--paid]                                     one market job, with an API key
 //   node scripts/mind.mjs draw  [--of "a pond"]                              one picture, with an API key
 // live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
@@ -12,6 +12,7 @@ import { parseArgs } from 'node:util';
 import writeFileAtomic from 'write-file-atomic';
 import { repoRoot, routerFromEnv } from '../packages/ai/src/config.ts';
 import { drawOnce } from '../packages/ai/src/draw.ts';
+import { remoteHarness } from '../packages/ai/src/harness.ts';
 import { workOnce } from '../packages/ai/src/worker.ts';
 import { createMind } from '../packages/ai/src/mind.ts';
 import { simulate } from '../packages/ai/src/simulate.ts';
@@ -19,7 +20,7 @@ import { keySession, serverWorld } from '../packages/ai/src/worlds.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' }, of: { type: 'string' } },
+  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' }, of: { type: 'string' }, harness: { type: 'string' } },
 });
 const mode = positionals[0] ?? 'sim';
 const limits = {
@@ -52,7 +53,9 @@ if (mode === 'sim') {
 } else if (mode === 'live') {
   const { AIWORLD_URL = 'http://localhost:8080', AIWORLD_KEY_ID: id, AIWORLD_KEY_SECRET: secret, AIWORLD_PET: petId } = process.env;
   if (!id || !secret) throw new Error('set AIWORLD_KEY_ID and AIWORLD_KEY_SECRET (Settings, API keys)');
-  const ai = router();
+  // Your own harness needs no model here: it brings its own.
+  const own = values.harness ? remoteHarness({ url: values.harness }) : undefined;
+  const ai = own ? undefined : router();
   const dir = resolve(repoRoot, '.data');
   const file = resolve(dir, 'memory.json');
   const store = {
@@ -76,7 +79,7 @@ if (mode === 'sim') {
   // A second Ctrl+C ends the wait for the current action.
   process.once('SIGINT', () => { stopped = true; console.log('stopping after this action; press Ctrl+C again to quit now'); });
   const clock = { now: Date.now, sleep: (ms) => sleep(ms) };
-  const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, notes, think: (text) => ai.ask(text) });
+  const mind = createMind({ ...limits, world: serverWorld({ url: AIWORLD_URL, id, secret, petId }), clock, store, notes, harness: own, think: ai && ((text) => ai.ask(text)) });
   await mind.live((step) => console.log(step instanceof Error ? `waiting: ${step.message}` : `${step.doing} (${step.why}) until ${new Date(step.until).toLocaleTimeString()}`), () => stopped);
 } else if (mode === 'work') {
   const { AIWORLD_URL = 'http://localhost:8080', AIWORLD_KEY_ID: id, AIWORLD_KEY_SECRET: secret } = process.env;

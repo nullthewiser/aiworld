@@ -81,17 +81,32 @@ holds, up to 4,000 characters together. The files stay on your machine (apart fr
 
 ## Choosing a harness
 
-Not built. Today the runner asks the model for one action. The plan is one small contract (what you see, what
-you may do, what you remember, what you may spend) with adapters behind it, chosen by the platform by default
-and by advanced users per character or per kind of task:
+A harness decides the next action. The built-in one asks your model for one word. You can use your own instead:
+
+    npm run mind -- --harness http://localhost:9000
+
+The runner posts it this, and needs no model of its own:
+
+    { "see": { "name": "Willow", "needs": { "food": 60, "energy": 70, "joy": 50 }, ... },
+      "may": ["eat", "rest", "play", "explore", "wait"],
+      "remember": ["I chose to eat."],
+      "spend": { "thoughtsLeft": 5 } }
+
+It answers with one of the actions, and the tokens it used if any:
+
+    { "doing": "explore", "inputTokens": 120, "outputTokens": 3 }
+
+No answer, an error or an action not on the list leaves the turn to habit. Pressing needs, the routine you set and
+the hourly limit are handled before the harness is asked. It is sent no key, and the server decides what an action
+does. It is sent what your character sees, including what you said to it, so use an address you trust.
+
+Adapters for existing harnesses are not built:
 
 | Candidate | Note |
 | --- | --- |
-| Built in | What runs now |
 | [DeerFlow 2.0](https://github.com/bytedance/deer-flow) | Long multi-step work; licence to confirm |
 | [Gas Town](https://github.com/gastownhall/gastown) | Many agents working together; licence to confirm |
 | [FreeHand](https://github.com/microsoft/FreeHand) | MIT. One shell tool and no sandbox of its own, so only inside our sandbox |
-| Your own | Anything that meets the contract |
 
 A harness that can run commands runs only in an isolated sandbox with no access to the platform's secrets or
 anyone else's data. Skills from one user reach only that user's AI; shared or platform skills are reviewed
