@@ -3,9 +3,9 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton } from '@ionic/vue';
-import { careersFor, homes, lessons, paths, rides, type PetView } from '@creature/domain';
+import { careersFor, homes, lessons, paths, rides, teamCareers, type PetView } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
-import { act } from './store';
+import { act, store } from './store';
 
 const props = defineProps<{ pet: PetView }>();
 const { t } = useI18n();
@@ -21,6 +21,7 @@ const abilities = computed(() => Object.values(paths).flat().filter((a) => a.ran
 // Courses whose lessons are done and whose exam is still to pass.
 const ready = computed(() => (props.pet.certificates ?? []).filter((c) => !life.value.passed?.includes(c)));
 const careers = computed(() => careersFor(props.pet.skills ?? {}));
+const teams = computed(() => teamCareers(props.pet.skills ?? {}, (store.me?.pets ?? []).filter((p) => p.id !== props.pet.id)));
 const options = computed(() => ['0', '1', '2'].map((value) => ({ value, text: t('out.answer.' + value) })));
 </script>
 
@@ -40,4 +41,5 @@ const options = computed(() => ['0', '1', '2'].map((value) => ({ value, text: t(
   </template>
   <p v-if="life.answered" role="status">{{ t('out.went.' + life.answered) }}</p>
   <p v-if="careers.length">{{ t('out.careers', { list: careers.map((c) => t('out.career.' + c)).join(', ') }) }}</p>
+  <p v-for="team in teams" :key="team.career">{{ t('out.together', { name: team.with, career: t('out.career.' + team.career) }) }}</p>
 </template>

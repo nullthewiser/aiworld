@@ -1,7 +1,7 @@
 // Reports and moderation. Every staff action is checked against the caller's role and written to the audit log.
 import * as game from '../../../packages/domain/src/index.ts';
 import { record, roleOf, sanctionOf, siteOf, type Sanction } from './staff.ts';
-import { SYSTEM, load, petIdsOf, userId, type Call } from './store.ts';
+import { SYSTEM, load, petIdsOf, petWrite, userId, type Call } from './store.ts';
 
 const HOUR = game.HOUR;
 
@@ -53,19 +53,26 @@ export function overview(call: Call): game.Overview {
   };
 }
 
+const petsOf = (call: Call, id: string) => petIdsOf(call, id).map((petId) => load(call, petId));
+
 // Counts only, never what was thought or said.
 function loopUse(call: Call, id: string): game.PlayerView['loop'] {
   const since = game.dayOf(call.now) - 7;
-  const all = ([] as game.LoopDay[]).concat(...petIdsOf(call, id).map((petId) => load(call, petId).pet.loop ?? []));
+  const all = ([] as game.LoopDay[]).concat(...petsOf(call, id).map(({ pet }) => pet.loop ?? []));
   const days = all.filter((d) => d.day > since);
   return { thoughts: days.reduce((sum, d) => sum + d.thoughts, 0), tokens: days.reduce((sum, d) => sum + d.inputTokens + d.outputTokens, 0) };
+}
+
+function examsOf(call: Call, id: string): string[] {
+  const passed = ([] as string[]).concat(...petsOf(call, id).map(({ pet }) => pet.life?.passed ?? []));
+  return passed.filter((course, i) => passed.indexOf(course) === i);
 }
 
 export function player(call: Call, req: { username?: unknown }): game.PlayerView {
   need(call, 'read', 'Player');
   const id = userId(call, req.username);
   const s = sanctionOf(call, id);
-  return { userId: id, username: nameOf(call, id), role: roleOf(call, id), suspendedUntil: s.until, banned: s.banned, banRequestedBy: s.banRequestedBy, loop: loopUse(call, id) };
+  return { userId: id, username: nameOf(call, id), role: roleOf(call, id), suspendedUntil: s.until, banned: s.banned, banRequestedBy: s.banRequestedBy, loop: loopUse(call, id), exams: examsOf(call, id) };
 }
 
 export function setRole(call: Call, req: { username?: unknown; role?: unknown }): object {
@@ -117,6 +124,17 @@ export function approveBan(call: Call, req: { username?: unknown }): object {
   sanction(call, id, { banned: true, until: Number.MAX_SAFE_INTEGER });
   call.nk.usersBanId([id]);
   audit(call, 'ban approved', nameOf(call, id));
+  return {};
+}
+
+/** Takes an exam pass away from a player's characters, so it has to be sat again. */
+export function revoke(call: Call, req: { username?: unknown; course?: unknown }): object {
+  need(call, 'suspend', 'Player');
+  const id = userId(call, req.username);
+  const held = petsOf(call, id).filter(({ pet }) => pet.life?.passed?.includes(String(req.course)));
+  if (!held.length) throw Error('they have not passed that');
+  call.nk.storageWrite(held.map(({ pet, version }) => petWrite({ ...pet, life: { ...pet.life, passed: pet.life?.passed?.filter((c) => c !== req.course) } }, version)));
+  audit(call, 'revoke ' + String(req.course), nameOf(call, id));
   return {};
 }
 

@@ -11,7 +11,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**49% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**50% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
@@ -49,14 +49,14 @@ step-by-step guides in [setup](setup/index.md).
 | Later: world content, in-game skills and AI insight | 5 | 0 | 7 | 42% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
 | Later: recognising supporters | 7 | 0 | 6 | 54% |
-| Later: the world as the interface | 4 | 2 | 5 | 45% |
+| Later: the world as the interface | 6 | 0 | 5 | 55% |
 | Also not built | 6 | 0 | 3 | 67% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 171 | 21 | 176 | 49% |
+| Whole backlog | 173 | 19 | 176 | 50% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -572,12 +572,12 @@ Design: [the world is the interface](world-design.md).
 | Capacity and travel time | open, ready |
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
 | Courses and certificates | source done |
-| Timed exams and revoking access | partial: timed exams built; staff cannot yet revoke |
+| Timed exams and revoking access | source done: timed exams, and staff can take back a pass |
 | Workshop: the sandbox as a bookable place with metered tools | open, after: sandbox |
 | Shared projects with coin price and undo | source done |
 | Materials and build time | open, ready |
 | Next course suggested | source done |
-| Careers and collaborators suggested | partial: careers are suggested; collaborators are not |
+| Careers and collaborators suggested | source done: careers, and what your own characters could do together; friends’ characters are not considered |
 | Approve the guidelines and show them at sign-up | decision needed |
 
 ## Less hand-written code

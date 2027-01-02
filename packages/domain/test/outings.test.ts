@@ -56,6 +56,11 @@ describe('outings', () => {
     assert.throws(() => { decide(p, 'trial', 'steady'); }, { message: 'one try a day' });
     assert.throws(() => { decide(p, 'trial', 'starfall', DAY); }, { message: 'that cannot be tried' });
   });
+  it('suggests who could complete a career together', () => {
+    const others = [{ name: 'Al', skills: { lore: 1 } }, { name: 'Cy' }];
+    assert.deepEqual(game.teamCareers({ crafting: 1 }, others), [{ career: 'inventor', with: 'Al' }]);
+    assert.deepEqual(game.teamCareers({ crafting: 1, lore: 1 }, others), []);
+  });
   it('suggests careers that fit the skills', () => {
     assert.deepEqual(game.careersFor({ crafting: 2, lore: 1 }), ['builder', 'inventor']);
     assert.deepEqual(game.careersFor({}), []);

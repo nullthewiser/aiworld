@@ -133,6 +133,9 @@ function rpcAdminBanRequest(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
 function rpcAdminBanApprove(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('admin_ban_approve', { ctx, logger, nk }, payload, admin.approveBan);
 }
+function rpcAdminRevoke(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('admin_revoke', { ctx, logger, nk }, payload, admin.revoke);
+}
 function rpcAdminUnban(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('admin_unban', { ctx, logger, nk }, payload, admin.unban);
 }
@@ -173,10 +176,14 @@ function afterAuth(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkrunt
   welcome(ctx, nk, out.created);
 }
 
-function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, initializer: nkruntime.Initializer): void {
-  // The enums only exist as types here, so pass the server their text values.
+// The enums only exist as types here, so pass the server their text values.
+function createBoard(nk: nkruntime.Nakama): void {
   const order: unknown = 'descending', operator: unknown = 'increment';
   nk.leaderboardCreate(BOARD, true, order as nkruntime.SortOrder, operator as nkruntime.Operator);
+}
+
+function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, initializer: nkruntime.Initializer): void {
+  createBoard(nk);
   // Nakama reads these calls from the source of InitModule itself, so they cannot move into a helper.
   initializer.registerRpc('me', rpcMe);
   initializer.registerRpc('pet_create', rpcPetCreate);
@@ -219,6 +226,7 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('admin_suspend', rpcAdminSuspend);
   initializer.registerRpc('admin_ban_request', rpcAdminBanRequest);
   initializer.registerRpc('admin_ban_approve', rpcAdminBanApprove);
+  initializer.registerRpc('admin_revoke', rpcAdminRevoke);
   initializer.registerRpc('admin_unban', rpcAdminUnban);
   initializer.registerRpc('admin_report_close', rpcAdminReportClose);
   initializer.registerRpc('admin_site', rpcAdminSite);

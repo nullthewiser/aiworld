@@ -38,6 +38,7 @@ const suspend = () => done(act('admin_suspend', { ...who(), hours: Number(hours.
 const askBan = () => done(act('admin_ban_request', who()));
 const approveBan = () => done(act('admin_ban_approve', who()));
 const unban = () => done(act('admin_unban', who()));
+const revoke = (course: string) => done(act('admin_revoke', { username: who().username, course }));
 const setRole = (role: string) => done(act('admin_role', { username: who().username, role: role as Role }));
 </script>
 
@@ -59,6 +60,7 @@ const setRole = (role: string) => done(act('admin_role', { username: who().usern
       <ion-item><ion-input v-model="hours" type="number" :label="t('staff.hours')" /></ion-item>
       <ion-button :disabled="!reason.trim()" @click="suspend">{{ t('staff.suspend') }}</ion-button>
       <ion-button :disabled="!reason.trim()" fill="outline" @click="askBan">{{ t('staff.askBan') }}</ion-button>
+      <ion-button v-for="course in found.exams" :key="course" fill="outline" @click="revoke(course)">{{ t('staff.revoke', { course: t('growth.courses.' + course) }) }}</ion-button>
     </template>
     <template v-if="can.can('ban', 'Player')">
       <ion-button v-if="found.banRequestedBy && !found.banned" color="danger" @click="approveBan">{{ t('staff.approveBan') }}</ion-button>

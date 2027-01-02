@@ -59,6 +59,21 @@ export const careersFor = (skills: Record<string, number>): string[] =>
     .filter(([, needs]) => Object.entries(needs).every(([skill, level]) => (skills[skill] ?? 0) >= level))
     .map(([career]) => career);
 
+/** Careers a pair could reach together that this one cannot alone, with who would help. */
+export function teamCareers(mine: Record<string, number>, others: { name: string; skills?: Record<string, number> }[]): { career: string; with: string }[] {
+  const alone = careersFor(mine);
+  const found: { career: string; with: string }[] = [];
+  for (const other of others) {
+    const together: Record<string, number> = { ...mine };
+    for (const [skill, level] of Object.entries(other.skills ?? {})) together[skill] = Math.max(together[skill] ?? 0, level);
+    const theirs = careersFor(other.skills ?? {});
+    for (const career of careersFor(together)) {
+      if (!alone.includes(career) && !theirs.includes(career) && !found.some((f) => f.career === career)) found.push({ career, with: other.name });
+    }
+  }
+  return found;
+}
+
 /** The course they are closest to finishing, offered and never forced. */
 export function suggestedCourse(pet: Pick<Pet, 'lessons'>): { course: string; left: number } | undefined {
   return Object.keys(courses).map((course) => ({ course, left: lessonsLeft(pet, course) })).filter((c) => c.left > 0).sort((a, b) => a.left - b.left)[0];
