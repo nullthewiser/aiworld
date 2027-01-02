@@ -60,11 +60,11 @@ step-by-step guides in [setup](setup/index.md).
 <!-- /progress -->
 
 ## Who is doing what
-Claims are kept on the branch `ai/coordination`: fetch it before starting something, add a row, and never push to a
-branch someone else holds. There are two versions: 0.1 (the first release) and 0.2 (this backlog).
+0.1 is the MVP (`release/0.1`), closed to features. 0.2 is everything after it (`ai/0.2`). There is no other version.
+Claim work on the branch `ai/coordination`.
 
-## Hardening the MVP release (owner, 2027-01-01 13:58)
-Claim a row in the table above before starting one. Fixes go on `release/0.2`.
+## Hardening the MVP release (owner, 2027-01-01)
+Fixes go on `release/0.1`.
 
 | Item | State |
 | --- | --- |

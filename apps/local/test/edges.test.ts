@@ -1,9 +1,11 @@
 // The front door's refusals and the exact edges of what a player can choose.
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { modelChoice, type Settings } from '../src/model.ts';
+import { LocalNakama } from '../src/nk.ts';
 import { noVault } from '../src/vault.ts';
 import { COOKIE, frontDoor, type FrontDoor } from '../src/web.ts';
 
@@ -61,5 +63,12 @@ describe('the edges of a choice', () => {
     const choice = await modelChoice(settings({ game }));
     await choice.choose({ ...chosen, model: '  m  ', key: '  k  ' });
     assert.deepEqual([game.AI_MODEL, game.AI_API_KEY], ['m', 'k']);
+  });
+});
+
+describe('signing what leaves', () => {
+  it('signs as the game server does', () => {
+    const nk = new LocalNakama(() => ({ code: 200, body: '' }));
+    assert.equal(Buffer.from(nk.hmacSha256Hash('news', 'secret')).toString('hex'), createHmac('sha256', 'secret').update('news').digest('hex'));
   });
 });

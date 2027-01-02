@@ -55,6 +55,7 @@ describe('a mind', () => {
   it('carries on by habit when the ration is used up or the model does not answer', async () => {
     const rationed = setup({}, undefined, 1);
     await rationed.subject.step();
+    assert.ok(Array.isArray(rationed.subject.memories()));
     assert.equal((await rationed.subject.step() as Step).why, 'ration');
     assert.equal((await setup({}, give(null)).subject.step() as Step).why, 'no answer');
     assert.equal((await setup({}, give(answer('fly'))).subject.step() as Step).doing, 'play');
