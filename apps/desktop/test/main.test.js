@@ -1,12 +1,13 @@
 // The window rules, checked against a stand-in for Electron.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
+import { join } from 'node:path';
 import { after, describe, it } from 'mocha';
 
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
 const now = (name) => new Proxy(function () {}, { get: (_, key) => globalThis.electron[name][key], construct: (_, args) => new (globalThis.electron[name])(...args) });
-export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog'), safeStorage = now('safeStorage');
+export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = now('session'), shell = now('shell'), utilityProcess = now('utilityProcess'), dialog = now('dialog'), safeStorage = now('safeStorage'), crashReporter = now('crashReporter'), contentTracing = now('contentTracing');
 `;
 // The log library writes real files, so a stand-in keeps the lines.
 const fakeLog = `
@@ -36,9 +37,18 @@ const safeStorage = {
   },
 };
 
+// Stand-ins that note what was asked of the crash reporter and the tracer.
+const recorders = (done) => ({
+  crashReporter: { start: (options) => { done.crashes = options; } },
+  contentTracing: {
+    startRecording: (options) => (globalThis.traceFails ? Promise.reject(new Error('busy')) : Promise.resolve(done.traced.push(options))),
+    stopRecording: (path) => Promise.resolve(done.traced.push(path) && path),
+  },
+});
+
 async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
   const crash = { code: second === 'crash' ? 1 : 0 };
-  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined, streams: [], lines: [] };
+  const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined, streams: [], lines: [], traced: [] };
   globalThis.lines = done.lines;
   class BrowserWindow {
     static all = [];
@@ -73,6 +83,7 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
       },
     },
     safeStorage,
+    ...recorders(done),
     dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
     app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', getVersion: () => '9.9.9', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; }, exit: (code) => { done.exited = code; } },
     session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
@@ -239,5 +250,29 @@ describe('a window or helper that stops', () => {
     app.app['render-process-gone'](undefined, undefined, { reason: 'crashed', exitCode: 5 });
     app.app['child-process-gone'](undefined, { type: 'GPU', reason: 'killed', exitCode: 9 });
     assert.deepEqual(app.lines.slice(-2), [['error', 'a window stopped: crashed (5)'], ['error', 'GPU stopped: killed (9)']]);
+  });
+});
+
+describe('crashes and traces', () => {
+  const up = { url: 'http://127.0.0.1:47615/', token: 't' };
+  after(() => { delete process.env.AIWORLD_TRACE; delete globalThis.traceFails; });
+
+  it('keeps crash dumps on this computer and records nothing unless asked', async () => {
+    const app = await start({ tag: 'dumps', local: up });
+    assert.deepEqual(app.crashes, { uploadToServer: false });
+    assert.deepEqual(app.traced, []);
+    assert.ok(app.lines.some(([, text]) => text === 'crash dumps are kept in /data'));
+  });
+  it('records a trace for as long as asked, into the game’s folder', async () => {
+    process.env.AIWORLD_TRACE = '0.001';
+    const app = await start({ tag: 'trace', local: up });
+    while (!app.lines.some(([, text]) => text.startsWith('trace written'))) await new Promise(setImmediate);
+    assert.deepEqual(app.traced, [{ included_categories: ['*'] }, join('/data', 'trace.json')]);
+  });
+  it('says when a trace cannot be recorded', async () => {
+    process.env.AIWORLD_TRACE = '1';
+    globalThis.traceFails = true;
+    const app = await start({ tag: 'trace-fail', local: up });
+    assert.ok(app.lines.some(([level, text]) => level === 'error' && text === 'could not record a trace: busy'));
   });
 });

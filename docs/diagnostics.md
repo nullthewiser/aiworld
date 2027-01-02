@@ -105,6 +105,13 @@ The collector writes `reports/perf/telemetry.jsonl`. To send on to a monitoring 
 Each browser batch carries the service name, a random session number and the device details. It does not carry a
 name, friend code or anything typed, though an error message could quote something: treat the files as private.
 
+## Crashes and traces in the desktop app
+
+A crash leaves a dump in the folder named near the top of the log file. Nothing is uploaded. To record what the app
+does, start it with `AIWORLD_TRACE=30` (seconds, 300 at most): `trace.json` appears in the game's data folder. Open it
+in `chrome://tracing` or [Perfetto](https://ui.perfetto.dev). A trace can hold addresses and text from the screen, so
+check it before sharing.
+
 ## Following one call
 Each call a screen makes through the gateway carries its own id (`X-Correlation-ID`). The gateway, identity service and
 game server put that id on their log lines, and the screen notes it when the call fails (`call.failed`,
@@ -112,4 +119,4 @@ game server put that id on their log lines, and the screen notes it when the cal
 refusals are warnings, faults in the code are errors. A development connection straight to the game server sends no id.
 
 ## Not done yet
-Device farm runs from the pipeline, crash capture in the desktop shell, and agreed frame rate targets. See the [backlog](backlog.md).
+Device farm runs from the pipeline, batches from packaged phone and console apps, and agreed frame rate targets. See the [backlog](backlog.md).

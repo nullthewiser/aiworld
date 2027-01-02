@@ -1,6 +1,8 @@
-import { app, BrowserWindow, dialog, safeStorage, session, shell, utilityProcess } from 'electron';
+import { app, BrowserWindow, contentTracing, crashReporter, dialog, safeStorage, session, shell, utilityProcess } from 'electron';
 import log from 'electron-log/main.js';
 import updater from 'electron-updater';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
@@ -95,12 +97,25 @@ const only = app.requestSingleInstanceLock();
 if (!only) app.quit();
 app.on('second-instance', () => BrowserWindow.getAllWindows()[0]?.focus());
 
+// A crash leaves a dump on this computer, named in the log so a player can attach it.
+crashReporter.start({ uploadToServer: false });
+
+// AIWORLD_TRACE=30 records what the app does for 30 seconds (300 at most), to a file only this computer holds.
+async function trace(seconds) {
+  await contentTracing.startRecording({ included_categories: ['*'] });
+  await sleep(Math.min(seconds, 300) * 1000);
+  log.info(`trace written to ${await contentTracing.stopRecording(join(app.getPath('userData'), 'trace.json'))}`);
+}
+
 // A window or helper that dies is written to the log a player can send; nothing is uploaded.
 app.on('render-process-gone', (_event, _contents, { reason, exitCode }) => log.error(`a window stopped: ${reason} (${exitCode})`));
 app.on('child-process-gone', (_event, { type, reason, exitCode }) => log.error(`${type} stopped: ${reason} (${exitCode})`));
 
 if (only) app.whenReady().then(async () => {
   log.info(`AIWorld ${app.getVersion()} started`);
+  log.info(`crash dumps are kept in ${app.getPath('crashDumps')}`);
+  const seconds = Number(process.env.AIWORLD_TRACE);
+  if (seconds > 0) trace(seconds).catch((error) => log.error(`could not record a trace: ${error.message}`));
   session.defaultSession.setPermissionRequestHandler((contents, permission, done) => done(allowed.has(permission) && ours(contents.getURL())));
   if (!server) {
     local = await startLocal();
