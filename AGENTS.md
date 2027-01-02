@@ -11,6 +11,8 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
 | `release/x.y` | release readiness | cut from `develop`; fixes only, by pull request | yes, and builds installers |
 | `main` | what is released | pull requests from `release/` or `hotfix/` only | yes |
 
+- **Only `develop`, `main` and `release/x.y` live on.** `ai/`, `feature/`, `fix/` and `hotfix/` branches are deleted
+  once merged. Delete your own the same day.
 - **Never** push straight to `develop`, `release/` or `main`, and never push to one to get a build.
 - **Versions** are the owner's. 0.1 is the MVP and 0.2 is post-MVP. Do not invent another.
 - **One scratch branch per version.** Do not scatter a version across several `ai/` branches.
@@ -23,6 +25,18 @@ We use gitflow. `ai/` branches sit in front of it so that work in progress does 
 - **Bulk work:** on `ai/` you may write a lot before checking it. Run the full checks once, before promoting.
 - **Do what was asked.** Ask before deleting branches, closing or merging pull requests, or changing a release.
 - **Report plainly:** say which version and branch you mean, and keep the two versions apart.
+
+## Finishing a release
+- **Finish the whole release.** Whoever owns a version closes everything in its scope, including what getting it to
+  people needs, and takes no work from another version. Nothing is left out to call it done.
+- **Do not wait on the owner** for what does not need them. Keep going while they test, and gather what only they can
+  do into one list (`docs/gtm-handoff.md`).
+- **The owner tests a proper release build only:** from `release/x.y`, carrying that version number, from the
+  pipeline. Do not ask them to test an older or differently numbered build.
+- **Everything lives in GitHub:** code, documentation and instructions; builds are pipeline artifacts. Do not hand
+  over files any other way.
+- **Status in plain words:** what is done, what is not, and what the owner must do, each with its version, branch and
+  pull request. Check the branch and version before saying either.
 
 ## Before you say it is done
 On `ai/`, this is due before promoting, not after each change.
