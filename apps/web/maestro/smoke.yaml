@@ -25,8 +25,12 @@ appId: io.github.nullthewiser.aiworld
           visible: "My pets"
           timeout: 120000
       - takeScreenshot: world-screen
-      - tapOn: "My pets"
-      - extendedWaitUntil:
-          visible: "The game server is not reachable."
-          timeout: 30000
+      # The tabs can show before they answer, so tap again until the screen changes.
+      - retry:
+          maxRetries: 3
+          commands:
+            - tapOn: "My pets"
+            - extendedWaitUntil:
+                visible: "The game server is not reachable."
+                timeout: 15000
       - takeScreenshot: my-pets-screen
