@@ -24,7 +24,7 @@ export interface Design {
   environment?: boolean;               // false: upbringing never changes the personality
 }
 /** The action under way: when the work itself begins (after any journey), and where they set out from. */
-export interface Activity { workFrom: number; from?: string | undefined }
+export interface Activity { workFrom: number; from?: string }
 /** How their guardians want their own AI loop to run. */
 export interface Pace { thoughtsPerHour: number; memoryBytes: number; notes: string }
 /** What a day of their loop used, as reported by whoever runs it. */

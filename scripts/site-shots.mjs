@@ -27,7 +27,7 @@ try {
   await page.getByRole('status').filter({ hasText: 'Created' }).waitFor();
   await shot('My pets', 'care.png', () => page.getByRole('heading', { name: 'Willow' }).waitFor());
   await shot('World', 'world.png', async () => {
-    await page.locator('canvas').first().waitFor();
+    await page.getByRole('img', { name: 'Town' }).waitFor();
     await page.evaluate(() => new Promise((done) => { let frames = 60; const next = () => (frames-- ? requestAnimationFrame(next) : done()); next(); }));
   });
 } finally {

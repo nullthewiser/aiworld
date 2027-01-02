@@ -34,7 +34,7 @@ export async function frontDoor(door: FrontDoor) {
   app.get<{ Params: { petId: string } }>('/bff/memories/:petId', (req, reply) => {
     // The id names a file, so only ids are accepted.
     if (!/^[\w-]+$/.test(req.params.petId)) return reply.code(400).send({ message: 'no such pet' });
-    return door.memory.of(req.params.petId).load();
+    return reply.send(door.memory.of(req.params.petId).load());
   });
   app.post<{ Body: { name?: unknown; temperature?: unknown } | undefined }>('/bff/weather', (req, reply) => {
     door.around.tell(req.body);

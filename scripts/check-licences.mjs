@@ -9,7 +9,7 @@ const computer = read('../web/dist/licences-computer.txt');
 
 const inside = new Set();
 for (const file of Object.keys(JSON.parse(read('local-bundle.json')).inputs)) {
-  const [, path] = /.*node_modules\/(.+)/.exec(file) ?? [];
+  const path = file.split('node_modules/').slice(1).pop();
   if (path) inside.add(path.split('/').slice(0, path.startsWith('@') ? 2 : 1).join('/'));
 }
 const missing = [...inside].filter((name) => !app.includes(`Name: ${name}\n`) && !computer.includes(`- ${name}@`));

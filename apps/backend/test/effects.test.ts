@@ -10,7 +10,7 @@ import { complete, secretKey, type Provider } from '../src/provider.ts';
 import * as social from '../src/social.ts';
 import { record } from '../src/staff.ts';
 import { load, petWrite, type Call } from '../src/store.ts';
-import { FakeServer } from './fake.ts';
+import { befriend as makeFriends, FakeServer, household } from './fake.ts';
 
 const NOON = Date.UTC(2027, 0, 1, 12);
 let server: FakeServer, ann: string, bo: string, id: string;
@@ -23,10 +23,7 @@ const change = (edit: (pet: game.Pet) => void, petId = id) => {
   edit(pet);
   server.storageWrite([petWrite(pet, version)]);
 };
-const befriend = () => {
-  social.addFriend(a(), { username: 'bo' });
-  social.addFriend(b(), { username: 'ann' });
-};
+const befriend = () => { makeFriends(server, ann, bo); };
 const share = () => {
   befriend();
   family.invite(a(), { petId: id, username: 'bo', share: 0.4, arrangement: 'co-parents' });
@@ -34,10 +31,7 @@ const share = () => {
 };
 
 beforeEach(() => {
-  server = new FakeServer();
-  ann = server.player('ann');
-  bo = server.player('bo');
-  id = pets.create(a(), { name: 'Birch' }).id;
+  ({ server, ann, bo, id } = household());
 });
 
 describe('what a guardian does is kept', () => {

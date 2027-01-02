@@ -22,6 +22,16 @@ registerHooks({
 });
 
 /** Starts the app once with the given settings and returns everything it did. */
+// Reversible, and refuses what it did not seal, like the system's key store.
+const safeStorage = {
+  isEncryptionAvailable: () => true, getSelectedStorageBackend: () => globalThis.backend,
+  encryptString: (text) => Buffer.from('x' + text),
+  decryptString: (data) => {
+    if (data[0] !== 120) throw new Error('not ours');
+    return data.toString().slice(1);
+  },
+};
+
 async function start({ tag, argv = [], env, packaged = false, platform = process.platform, local, second = false }) {
   const crash = { code: second === 'crash' ? 1 : 0 };
   const done = { windows: [], opened: [], quit: 0, loaded: [], granted: undefined, app: {}, forked: [], cookies: [], errors: [], focused: [], answers: [], say: undefined, streams: [], lines: [] };
@@ -51,14 +61,14 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
         return {
           stdout: stream(), stderr: stream(),
           postMessage: (message) => { done.answers.push(message); },
-          on: (name, f) => { if (name === 'message') done.say = f; if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code)); },
+          on: (name, f) => {
+            if (name === 'message') done.say = f;
+            if (name === (local ? 'message' : 'exit')) queueMicrotask(() => f(local ?? crash.code));
+          },
         };
       },
     },
-    safeStorage: {
-      isEncryptionAvailable: () => true, getSelectedStorageBackend: () => globalThis.backend,
-      encryptString: (text) => Buffer.from('x' + text), decryptString: (data) => { if (data[0] !== 120) throw new Error('not ours'); return data.toString().slice(1); },
-    },
+    safeStorage,
     dialog: { showErrorBox: (title, text) => { done.errors.push(text); } },
     app: { requestSingleInstanceLock: () => second !== true, getPath: () => '/data', getVersion: () => '9.9.9', isPackaged: packaged, whenReady: () => Promise.resolve(), on: (name, f) => { done.app[name] = f; }, quit: () => { done.quit++; }, exit: (code) => { done.exited = code; } },
     session: { defaultSession: { setPermissionRequestHandler: (f) => { done.granted = f; }, cookies: { set: async (c) => { done.cookies.push(c); } } } },
@@ -80,6 +90,14 @@ async function start({ tag, argv = [], env, packaged = false, platform = process
     Object.defineProperty(process, 'platform', { value: before.platform });
   }
   return { ...done, all: BrowserWindow.all };
+}
+
+// Follows a link to another server: whether the window was held back, and whether that server gets notifications.
+function visit(app, url) {
+  let stopped = false, allowed;
+  app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, url);
+  app.granted({ getURL: () => url }, 'notifications', (yes) => { allowed = yes; });
+  return [stopped, allowed];
 }
 
 describe('desktop window', () => {
@@ -106,10 +124,7 @@ describe('desktop window', () => {
   });
   it('follows the server picked inside the bundled app, which then gets the same permissions', async () => {
     const app = await start({ tag: 'pick' });
-    let stopped = false, answer;
-    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
-    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
-    assert.deepEqual([stopped, answer], [false, true]);
+    assert.deepEqual(visit(app, 'http://192.168.1.20:8080/'), [false, true]);
   });
   it('opens the bundled app without a server, and again on activate when all windows are gone', async () => {
     const app = await start({ tag: 'offline', platform: 'darwin' });
@@ -128,10 +143,7 @@ describe('desktop window', () => {
     assert.deepEqual(app.loaded, ['http://127.0.0.1:47615/']);
     assert.equal(app.forked[0].AIWORLD_DATA, '/data');
     assert.deepEqual(app.cookies, [{ url: 'http://127.0.0.1:47615/', name: 'aiworld_local', value: 't', httpOnly: true, sameSite: 'strict' }]);
-    let stopped = false, answer;
-    app.windows[0].on['will-navigate']({ preventDefault: () => { stopped = true; } }, 'http://192.168.1.20:8080/');
-    app.granted({ getURL: () => 'http://192.168.1.20:8080/' }, 'notifications', (yes) => { answer = yes; });
-    assert.deepEqual([stopped, answer], [false, true]);
+    assert.deepEqual(visit(app, 'http://192.168.1.20:8080/'), [false, true]);
   });
 });
 

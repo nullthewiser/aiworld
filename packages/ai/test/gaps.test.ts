@@ -3,27 +3,18 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createRouter, validate, type AiConfig, type Provider } from '../src/router.ts';
+import { createRouter, validate, type AiConfig } from '../src/router.ts';
 import { routerFromEnv } from '../src/config.ts';
 import { decide, pickWord } from '../src/decide.ts';
 import { remember } from '../src/memory.ts';
 import { simulate } from '../src/simulate.ts';
 import { serverWorld } from '../src/worlds.ts';
 import { newState } from '../../core/src/world.ts';
-import { fakeLlm } from '../../../scripts/fake-llm.mjs';
+import { fake, provider } from './fakes.ts';
 
-const open: { close(): void }[] = [];
-async function fake(options = {}) {
-  const f = fakeLlm(options);
-  open.push(f.server);
-  return { url: await f.listen(), seen: f.seen };
-}
-const provider = (name: string, baseURL = 'http://localhost:1/v1', extra: Partial<Provider> = {}): Provider =>
-  ({ name, baseURL, model: 'm', inputPerM: 1, outputPerM: 1, ...extra });
 const profile = { name: 'T', species: 'beaver', likes: { eat: 1, sleep: 1, swim: 1, build: 1 } };
 const usageFile = () => join(mkdtempSync(join(tmpdir(), 'ai-')), 'usage.json');
 
-afterEach(() => { for (const s of open.splice(0)) s.close(); });
 
 describe('ai settings', () => {
   const names = ['AI_CONFIG', 'AI_CONFIG_JSON', 'AI_USAGE_FILE'] as const;
@@ -131,8 +122,11 @@ describe('simulation edges', () => {
 describe('a server by API key', () => {
   it('uses the real network by default and copes with an idle character', async () => {
     const realFetch = globalThis.fetch;
-    globalThis.fetch = ((url: string) => Promise.resolve(new Response(JSON.stringify(
-      url.endsWith('token') ? { access_token: 't' } : url.endsWith('/me') ? { pets: [{ id: 'p' }] } : { name: 'W', needs: {} })))) as typeof fetch;
+    const answer = (url: string) => {
+      if (url.endsWith('token')) return { access_token: 't' };
+      return url.endsWith('/me') ? { pets: [{ id: 'p' }] } : { name: 'W', needs: {} };
+    };
+    globalThis.fetch = ((url: string) => Promise.resolve(new Response(JSON.stringify(answer(url))))) as typeof fetch;
     try {
       const world = serverWorld({ url: 'http://town', id: 'i', secret: 's' });
       assert.equal((await world.observe()).busyUntil, 0);

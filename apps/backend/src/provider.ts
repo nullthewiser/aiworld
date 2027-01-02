@@ -2,7 +2,7 @@
 import * as game from '../../../packages/domain/src/index.ts';
 import type { Call } from './store.ts';
 
-export interface Provider { source: game.AiSource; url: string; model: string; key: string; inputPerM: number; outputPerM: number; dailyUsd: number; tokenField?: string | undefined }
+export interface Provider { source: game.AiSource; url: string; model: string; key: string; inputPerM: number; outputPerM: number; dailyUsd: number; tokenField?: string }
 export interface Answer { text: string; inputTokens: number; outputTokens: number }
 
 export const secretKey = (call: Call): string | undefined => {
