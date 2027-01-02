@@ -6,7 +6,7 @@ import { face } from './face.ts';
 import { free } from './free.ts';
 import { sparkle } from './sparkle.ts';
 
-export interface Character { id: string; place?: string; color?: string; look?: Look; /** 1 is full size. */ size?: number; /** Abilities used so far: one more shows a sparkle. */ power?: number; mood?: string }
+export interface Character { id: string; place?: string; color?: string; /** A pack body chosen for them. */ body?: string; look?: Look; /** 1 is full size. */ size?: number; /** Abilities used so far: one more shows a sparkle. */ power?: number; mood?: string }
 interface Spot { name: string; x: number; z: number }
 /** The next point to head for on the way somewhere. */
 export type Route = (from: { x: number; z: number }, to: { x: number; z: number }) => { x: number; z: number };

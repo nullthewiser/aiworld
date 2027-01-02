@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n';
 import { createAvatar } from '@dicebear/core';
 import * as openPeeps from '@dicebear/open-peeps';
 import { IonButton, IonInput, IonItem, IonRange, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { game, quizItems, stockCharacters, traitsFrom, type Design } from '@creature/domain';
+import { bodies, game, quizItems, stockCharacters, traitsFrom, type Design } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
-import { settings } from './settings';
 import { act, store } from './store';
+import { titled } from './titles';
 
 const { t } = useI18n();
 const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
@@ -19,12 +19,15 @@ const portrait = computed(() => createAvatar(openPeeps, { seed: form.name || 'fr
 
 // Picking a ready-made one fills the form, which stays open to change.
 const start = ref('');
-const starts = computed(() => [{ value: '', text: t('stock.own') }, ...stockCharacters.map((c) => ({ value: c.id, text: c.title[Math.max(0, ['en', 'fr', 'es'].indexOf(settings.language))] ?? c.id }))]);
+const starts = computed(() => [{ value: '', text: t('stock.own') }, ...stockCharacters.map((c) => ({ value: c.id, text: titled(c.title) ?? c.id }))]);
 watch(start, (id) => {
   const chosen = stockCharacters.find((c) => c.id === id);
   if (!chosen) return;
   Object.assign(form, { kind: chosen.kind, species: chosen.species ?? '', color: chosen.color, randomTraits: false, traits: { ...chosen.traits } });
 });
+
+const body = ref('');
+const wearable = computed(() => [{ value: '', text: t('body.own') }, ...bodies.map((b) => ({ value: b.model, text: titled(b.title) ?? b.model }))]);
 
 const answers = reactive<Record<string, number>>({});
 function useQuiz() {
@@ -35,6 +38,7 @@ function useQuiz() {
 async function save() {
   const design: Design = { kind: form.kind, color: form.color, environment: form.environment };
   if (form.species) design.species = form.species;
+  if (body.value) design.body = body.value;
   if (!form.randomTraits) design.traits = { ...form.traits };
   await act('pet_create', { name: form.name, design }, t('saved'));
   if (store.signedOut) location.assign('bff/login');
@@ -56,6 +60,7 @@ async function save() {
       <ion-select-option v-for="s in game.species" :key="s" :value="s">{{ s }}</ion-select-option>
     </ion-select>
   </ion-item>
+  <ChoiceSelect v-model="body" :label="t('body.label')" :options="wearable" />
   <ion-item>{{ t('color') }}<input v-model="form.color" type="color" slot="end" :aria-label="t('color')" /></ion-item>
   <img v-if="form.kind === 'person'" :src="portrait" alt="portrait" width="160" height="160" />
   <ion-item><ion-toggle v-model="form.randomTraits">{{ t('personality') }}</ion-toggle></ion-item>

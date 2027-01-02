@@ -16,12 +16,13 @@ describe('contributed packs', () => {
     }
   });
   it('lists every pack in the repository, each with its licence', () => {
-    const installed = { models: [] as string[], textures: [] as string[], paths: [] as unknown[] };
+    const installed = { models: [] as string[], textures: [] as string[], paths: [] as unknown[], characters: [] as unknown[] };
     for (const id of existsSync(root) ? readdirSync(root).sort((a, b) => a.localeCompare(b)) : []) {
       const pack = game.packManifest(JSON.parse(readFileSync(new URL(`${id}/pack.json`, root), 'utf8')));
       assert.equal(pack.id, id);
       assert.ok(existsSync(new URL(`${id}/LICENSE`, root)));
       installed.paths.push(...(pack.paths ?? []));
+      installed.characters.push(...(pack.characters ?? []).map((c) => ({ ...c, model: `packs/${id}/${c.model}` })));
       for (const kind of ['models', 'textures'] as const) installed[kind].push(...pack[kind].map((f) => `packs/${id}/${f}`));
     }
     assert.deepEqual(game.packRules.installed, installed);

@@ -11,6 +11,8 @@ export interface ProposalView { key: keyof Settings; value: unknown; approvals: 
 export interface PetView {
   id: string; name: string; kind: 'animal' | 'person'; species: string; color: string;
   stage: string; ageDays: number; temperament: Record<Trait, number>; retired: boolean; achievements: string[];
+  /** A body from an installed pack, by its model file. */
+  body?: string;
   // Present for guardians only.
   settings?: Settings; proposals?: ProposalView[]; environment?: boolean; needs?: Record<Need, number>;
   doing?: string; busyUntil?: number; at?: string; pace?: Pace; loop?: LoopDay[]; told?: string[]; certificates?: string[]; nextCourse?: { course: string; left: number };

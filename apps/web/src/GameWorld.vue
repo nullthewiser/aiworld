@@ -3,10 +3,9 @@ import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
 import { fromTiled, toTiled, townFile, type Scene, type TownFile } from '@creature/domain';
 import { useI18n } from 'vue-i18n';
 import { useIntervalFn, useTimeoutFn } from '@vueuse/core';
-import looks from './characters.json';
+import { lookOf } from './looks.ts';
 import level from '../../../levels/town.json';
 import { save } from './download.ts';
-import type { Look } from './actor';
 import { call } from './api';
 import { createTown, type Place, type Prop, type Town } from './town';
 import { chip, plan } from './perf';
@@ -82,7 +81,7 @@ const finish = useTimeoutFn(() => {
 function bench(run: ReturnType<typeof session>) {
   let turn = 0;
   walk = () => {
-    void town?.setCast(run.characters(turn++).map((c) => ({ ...c, look: (looks as Record<string, Look>)[c.species] })));
+    void town?.setCast(run.characters(turn++).map((c) => ({ ...c, look: lookOf(c) })));
   };
   walk();
   turns.resume();
@@ -104,11 +103,8 @@ onMounted(async () => {
     return;
   }
   watch(() => props.characters, (list) => {
-    void town?.setCast(list.map((c) => {
-      const look = (looks as Record<string, Look>)[c.species ?? ''];
-      // Standing about, they show how they feel.
-      return { ...c, look: look && { ...look, idle: look.moods?.[c.mood ?? ''] ?? look.idle } };
-    }));
+    // Standing about, they show how they feel.
+    void town?.setCast(list.map((c) => ({ ...c, look: lookOf(c, c.mood) })));
   }, { immediate: true, deep: true });
 });
 onUnmounted(() => {

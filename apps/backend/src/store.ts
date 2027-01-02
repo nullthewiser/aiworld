@@ -65,7 +65,7 @@ export const isGuardian = (pet: game.Pet, id: string) => pet.guardians.some((g) 
 export function view(pet: game.Pet, call: Call): game.PetView {
   const { now } = call;
   game.advance(pet, now);
-  const shared = { id: pet.id, name: pet.name, kind: pet.kind, species: pet.species, color: pet.color, stage: game.stage(pet, now), ageDays: game.ageDays(pet, now),
+  const shared = { id: pet.id, name: pet.name, kind: pet.kind, species: pet.species, color: pet.color, body: pet.body, stage: game.stage(pet, now), ageDays: game.ageDays(pet, now),
     temperament: game.temperament(pet), manners: game.manners(pet), leaning: game.leanings(pet)[0] as string, form: game.form(pet, now), retired: game.retired(pet, now), achievements: pet.achievements };
   if (!isGuardian(pet, call.userId)) return shared;
   return { ...shared, skills: game.skillLevels(pet), familiar: game.familiarPlaces(pet), asks: game.asking(pet), life: pet.life ?? {}, mood: game.mood(pet), festival: game.festival(now), event: game.worldEvent(now), calling: pet.calling, routine: game.routineFor(pet), told: game.toldLimits(pet), certificates: game.certificates(pet), nextCourse: game.suggestedCourse(pet), favourite: game.favourite(pet), diary: pet.diary ?? [], scene: game.scene(pet, now), companions: pet.companions ?? [], history: game.must(pet.history), season: game.season(now), here: pet.at ? game.condition(pet.at, now) : undefined, wild: game.wild(pet, now), settings: pet.settings, proposals: pet.proposals, environment: pet.environment, needs: pet.needs, purse: pet.purse, jobReadyAt: pet.jobReadyAt, doing: pet.doing, busyUntil: pet.busyUntil, at: pet.at, pace: pet.pace ?? game.defaultPace(), loop: pet.loop ?? [], heard: game.heardFrom(pet, call.userId, now),

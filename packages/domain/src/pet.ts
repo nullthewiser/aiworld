@@ -26,6 +26,8 @@ export interface Design {
   kind?: 'animal' | 'person'; species?: string; color?: string;
   traits?: Partial<Record<Trait, number>>;  // leave out for a random personality
   environment?: boolean;               // false: upbringing never changes the personality
+  /** A body from an installed pack, by its model file. */
+  body?: string;
 }
 /** The action under way: when the work itself begins (after any journey), and where they set out from. */
 export interface Activity { workFrom: number; from?: string }
@@ -54,6 +56,7 @@ export interface Pet {
   settings: Settings; proposals: { key: keyof Settings; value: unknown; approvals: string[] }[];
   seen: Record<string, number>;
   id: string; name: string; bornAt: number; updatedAt: number;
+  body?: string;
   nature: Record<Trait, number>; nurture: Record<Trait, number>; needs: Record<Need, number>;
   arrangement: Arrangement; guardians: Guardian[]; invites: Invite[];
   purse: number; jobReadyAt: number; achievements: string[];

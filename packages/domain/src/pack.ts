@@ -7,7 +7,8 @@ import { RuleError, must, type Need } from './pet.ts';
 export interface PackAbility { name: string; title: string[]; rank: number; energy: number; hours: number; needs: Partial<Record<Need, number>> }
 /** A path a pack adds. Titles are in English, French and Spanish. */
 export interface PackPath { id: string; title: string[]; abilities: PackAbility[] }
-export interface Pack { id: string; title: string; author: string; licence: string; source?: string; models: string[]; textures: string[]; paths?: PackPath[] }
+export interface PackCharacter { model: string; size: number; /** In English, French and Spanish. */ title: string[]; idle: string; walk: string }
+export interface Pack { id: string; title: string; author: string; licence: string; source?: string; models: string[]; textures: string[]; characters?: PackCharacter[]; paths?: PackPath[] }
 
 export const packRules = rules;
 
@@ -59,17 +60,38 @@ const path = (input: unknown): PackPath => {
   return { id: newName(p.id), title: titles(p.title), abilities: several(p.abilities, rules.limits.paths.abilities, 'abilities').map(ability) };
 };
 
+// A body a character can wear: one of the pack's own models, with the names of its standing and walking moves.
+function character(input: unknown, models: string[]): PackCharacter {
+  const c = object(input);
+  const model = text(c.model, 'a model for each character'), size = c.size;
+  if (!models.includes(model)) throw new RuleError('a character uses a model the pack lists');
+  if (typeof size !== 'number' || !(size >= 0.1 && size <= 5)) throw new RuleError('a character size is from 0.1 to 5');
+  return { model, size, title: titles(c.title), idle: text(c.idle, 'an idle move'), walk: text(c.walk, 'a walking move') };
+}
+
 export function packManifest(input: unknown): Pack {
   const p = (input ?? {}) as Record<string, unknown>;
   const id = text(p.id, 'an id'), licence = text(p.licence, 'a licence');
   if (!/^[a-z0-9-]{2,30}$/.test(id)) throw new RuleError('a pack id uses lower-case letters, numbers and dashes');
   // No NC or ND: the game is also sold commercially, and packs must be adaptable.
   if (!rules.licences.includes(licence)) throw new RuleError(`the licence must be one of ${rules.licences.join(', ')}`);
+  const models = files(p.models, /^[a-z0-9_-]{1,40}\.glb$/, rules.limits.models, 'models');
   return {
     id, licence, title: text(p.title, 'a title'), author: text(p.author, 'an author'),
     ...(p.source === undefined ? {} : { source: text(p.source, 'a source') }),
-    models: files(p.models, /^[a-z0-9_-]{1,40}\.glb$/, rules.limits.models, 'models'),
+    models,
     textures: files(p.textures, /^[a-z0-9_-]{1,40}\.(png|jpg)$/, rules.limits.textures, 'textures'),
+    ...(p.characters === undefined ? {} : { characters: several(p.characters, rules.limits.characters, 'characters').map((c) => character(c, models)) }),
     ...(p.paths === undefined ? {} : { paths: several(p.paths, rules.limits.paths.most, 'paths').map(path) }),
   };
+}
+
+/** The bodies the installed packs offer. */
+export const bodies: PackCharacter[] = rules.installed.characters;
+
+/** The chosen body as it is stored with a character; nothing chosen stores nothing. */
+export function chosenBody(model: string | undefined): { body?: string } {
+  if (!model) return {};
+  if (!bodies.some((b) => b.model === model)) throw new RuleError('no installed pack has that body');
+  return { body: model };
 }

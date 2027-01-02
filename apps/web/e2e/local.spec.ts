@@ -181,3 +181,16 @@ test('a ready-made character fills the form and can be made', async ({ page }) =
   });
   expect(seen).toEqual([]);
 });
+
+test('a pack body can be chosen and is worn in the town', async ({ page }) => {
+  const seen = problems(page);
+  const worn = page.waitForResponse((r) => r.url().endsWith('packs/kenney-play/character.glb') && r.ok());
+  await create(page, async () => {
+    await page.getByText('The usual one').last().click();
+    await page.getByRole('radio', { name: 'Kenney figure' }).click();
+    await page.getByRole('button', { name: 'OK' }).click();
+  });
+  await show(page, 'World');
+  await worn;
+  expect(seen).toEqual([]);
+});

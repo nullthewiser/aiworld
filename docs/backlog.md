@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 79 |
+| Ready to build now | 77 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -33,9 +33,9 @@ step-by-step guides in [setup](setup/index.md).
 | Game and community | 6 | 1 | 6 | 50% |
 | 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
 | Integrations, community building and AI as a service | 6 | 0 | 4 | 60% |
-| Community making things | 6 | 0 | 3 | 67% |
+| Community making things | 7 | 0 | 2 | 78% |
 | Magic and abilities | 4 | 0 | 1 | 80% |
-| Ready-made art and animation | 2 | 0 | 2 | 50% |
+| Ready-made art and animation | 3 | 0 | 1 | 75% |
 | Work and trade | 17 | 1 | 12 | 58% |
 | Later: scenes, creators and connection | 5 | 1 | 5 | 50% |
 | Later: travel, places and communities | 6 | 1 | 2 | 72% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 185 | 24 | 159 | 54% |
+| Whole backlog | 187 | 24 | 157 | 54% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -273,7 +273,7 @@ their names, characters or art.
 | Unity and Unreal samples (`examples/engines`) | | source done |
 | Guide for makers and an issue form for sending art | | built on `ai/0.2` |
 | Publish the block world mod on ContentDB | ContentDB | open, needs you: choose a licence |
-| Character models from packs | Blockbench, Blender | open |
+| Character models from packs | Blockbench, Blender | source done: a pack can bring bodies ([how](modding.md)); one is chosen when a character is created, starting with Kenney's animated figure |
 
 ## Magic and abilities (owner, 2027-01-01)
 
@@ -295,7 +295,7 @@ another game's classes, spells or art.
 | Kenney buildings, nature and play pieces as packs; a town made from them | [Kenney](https://github.com/KenneyNL) (CC0) | built on `ai/0.2` |
 | Moods shown with Quaternius animations (dance, sit, shake head) | RobotExpressive (CC0) | built on `ai/0.2` for robots |
 | Humans and animals with Quaternius animations | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) and animal packs (CC0) | open, needs you: download the packs |
-| Character models chosen from packs, including Kenney's animated character | | open |
+| Character models chosen from packs, including Kenney's animated character | | source done: a pack can bring bodies ([how](modding.md)); one is chosen when a character is created, starting with Kenney's animated figure |
 
 ## Work and trade (owner, 2027-01-01)
 

@@ -9,6 +9,7 @@
     "models": 50,
     "textures": 20,
     "fileBytes": 2000000,
+    "characters": 10,
     "paths": {
       "most": 3,
       "abilities": 4,
@@ -85,6 +86,19 @@
             "hours": 10
           }
         ]
+      }
+    ],
+    "characters": [
+      {
+        "model": "packs/kenney-play/character.glb",
+        "size": 1.5,
+        "title": [
+          "Kenney figure",
+          "Figurine Kenney",
+          "Figura Kenney"
+        ],
+        "idle": "idle",
+        "walk": "walk"
       }
     ]
   }

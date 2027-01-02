@@ -118,3 +118,19 @@ describe('ready-made characters', () => {
     assert.equal(new Set(d.stockCharacters.map((c) => c.id)).size, d.stockCharacters.length);
   });
 });
+
+describe('bodies from packs', () => {
+  const pack = { id: 'pp', title: 'P', author: 'a', licence: 'CC0-1.0', models: ['one.glb'], textures: [] };
+  const body = { model: 'one.glb', size: 1, title: ['One', 'Un', 'Uno'], idle: 'idle', walk: 'walk' };
+  it('are read from a pack, and only for models it brings', () => {
+    assert.deepEqual(d.packManifest({ ...pack, characters: [body] }).characters, [body]);
+    assert.throws(() => d.packManifest({ ...pack, characters: [{ ...body, model: 'two.glb' }] }), /model the pack lists/);
+    for (const size of [0, 9, '1']) assert.throws(() => d.packManifest({ ...pack, characters: [{ ...body, size }] }), /size/);
+  });
+  it('can be chosen for a new character', () => {
+    const chosen = d.must(d.bodies[0]).model;
+    assert.equal(d.createPet('a', 'Bo', 'u', 0, { body: chosen }).body, chosen);
+    assert.equal(d.createPet('a', 'Bo', 'u', 0).body, undefined);
+    assert.throws(() => d.createPet('a', 'Bo', 'u', 0, { body: 'nothing.glb' }), /no installed pack/);
+  });
+});

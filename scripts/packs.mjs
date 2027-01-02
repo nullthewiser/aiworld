@@ -26,6 +26,19 @@ async function model(path) {
   return problems.map((p) => `${path}: ${p}`);
 }
 
+// The named moves must be in the file, or the character would slide about without them.
+function lacks(path, moves) {
+  const file = readFileSync(path);
+  const { animations = [] } = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString('utf8'));
+  return moves.filter((move) => !animations.some((a) => a.name === move)).map((move) => `${path}: has no animation called ${move}`);
+}
+
+// A file that is not there or not a model has already been reported, so its moves are not looked for.
+function addBodies(dir, id, bodies, installed, sound) {
+  installed.push(...bodies.map((body) => ({ ...body, model: `packs/${id}/${body.model}` })));
+  return sound ? bodies.flatMap((body) => lacks(join(dir, body.model), [body.idle, body.walk])) : [];
+}
+
 // Two packs cannot both bring a path or an ability of one name.
 function addPaths(dir, paths, installed) {
   const names = (list) => list.flatMap((p) => [p.id, ...p.abilities.map((a) => a.name)]);
@@ -54,6 +67,7 @@ async function check(id, installed) {
   installed.models.push(...pack.models.map((f) => `packs/${id}/${f}`));
   installed.textures.push(...pack.textures.map((f) => `packs/${id}/${f}`));
   problems.push(...addPaths(dir, pack.paths ?? [], installed.paths));
+  problems.push(...addBodies(dir, id, pack.characters ?? [], installed.characters, !problems.length));
   return problems;
 }
 
@@ -82,7 +96,7 @@ function embed(path) {
 if (command === 'embed') embed(name);
 else if (command === 'new') start(name);
 else {
-  const installed = { models: [], textures: [], paths: [] };
+  const installed = { models: [], textures: [], paths: [], characters: [] };
   const problems = [];
   for (const id of readdirSync(root).sort()) problems.push(...(await check(id, installed)));
   const rules = JSON.parse(readFileSync(list, 'utf8'));

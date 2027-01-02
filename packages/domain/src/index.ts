@@ -2,6 +2,7 @@
 import { skillBonus } from './learning.ts';
 import { countJob, spend } from './life.ts';
 import { RuleError, must, dayOf, range, SPECIES, actions, items, jobs, settingLevels, holds, pick, ageDays, stage, advance, alive, guardian, apply, HOUR, game } from './pet.ts';
+import { chosenBody } from './pack.ts';
 import type { Trait, Guardian, Settings, Design, Pet } from './pet.ts';
 export * from './access.ts';
 export * from './ai.ts';
@@ -72,7 +73,7 @@ export function createPet(id: string, name: string, userId: string, now: number,
     return Math.round(chosen);
   };
   return {
-    kind, species, color, environment: design.environment !== false,
+    kind, species, color, environment: design.environment !== false, ...chosenBody(design.body),
     // Private until the guardians say otherwise.
     settings: defaultSettings(), proposals: [], seen: {},
     id, name: clean, bornAt: now, updatedAt: now,

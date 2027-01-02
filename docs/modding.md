@@ -11,6 +11,10 @@ You do not need to write code. Pick what you like doing.
 | Add to the block world | [Luanti](https://www.luanti.org/) mods | Use the mod's calls below |
 | Bring characters into another game | Godot, Unity, Unreal or anything else | Start from `examples/engines` in the repository |
 
+**Character bodies.** A pack can offer its models as bodies for characters. Add `"characters"` to `pack.json`, each with
+a `model` from `models`, a `size` (0.1 to 5), a `title` in English, French and Spanish, and the names of the model's
+standing (`idle`) and walking (`walk`) animations. Blockbench and Blender both export animated `.glb` files.
+
 ## Towns in Tiled
 
 1. In the game, open "Build or swap the town" and choose "Download for the Tiled map editor".

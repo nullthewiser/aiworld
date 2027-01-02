@@ -89,7 +89,7 @@ const trodden = computed(() => {
 const inTown = computed(() => {
   const pets = store.me?.pets ?? [];
   // Companions trot along, small, wherever their character goes.
-  if (pets.length) return pets.flatMap((p) => [{ id: p.id, place: p.at, color: p.color, species: p.species, mood: p.mood, power: p.calling?.uses, name: p.name },
+  if (pets.length) return pets.flatMap((p) => [{ id: p.id, place: p.at, color: p.color, species: p.species, body: p.body, mood: p.mood, power: p.calling?.uses, name: p.name },
     ...(p.companions ?? []).map((c) => ({ id: `${p.id} ${c.kind}`, place: p.at, color: COMPANION_COLOURS[c.kind], species: c.kind, size: 0.4 }))]);
   return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
 });
