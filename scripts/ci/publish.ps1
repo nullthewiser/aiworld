@@ -17,7 +17,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($Tag -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "'$Tag' is not a version tag such as v0.2.0 or v0.2.0-beta.1." }
-$files = @(Get-ChildItem -LiteralPath $Path -File -Recurse | Sort-Object Name | ForEach-Object FullName)
+# The .appx is unsigned and only for uploading to the Microsoft Store: nobody can install it from a download.
+$files = @(Get-ChildItem -LiteralPath $Path -File -Recurse | Where-Object Extension -ne '.appx' | Sort-Object Name | ForEach-Object FullName)
 if (-not ($files -like '*.exe')) { throw "There is no Windows installer under '$Path'." }
 
 $arguments = @('release', 'create', $Tag) + $files

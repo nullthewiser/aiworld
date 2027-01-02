@@ -58,7 +58,7 @@ jobs:
       # A tag names the version, so a beta says that it is one; branches keep the version in package.json.
       - if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
-        run: npm version $env:GITHUB_REF_NAME.TrimStart('v') --no-git-tag-version --workspaces-update=false -w @creature/desktop
+        run: npm version $env:GITHUB_REF_NAME.TrimStart('v') --no-git-tag-version --allow-same-version --workspaces-update=false -w @creature/desktop
       - shell: pwsh
         env:
           WINDOWS_CERTIFICATE: ${{ matrix.os == 'windows-latest' && secrets.WINDOWS_CERTIFICATE || '' }}
@@ -108,7 +108,8 @@ jobs:
           cp -R /Volumes/aiworld/AIWorld.app /Applications/
           hdiutil detach /Volumes/aiworld
           node scripts/desktop-play.mjs /Applications/AIWorld.app/Contents/MacOS/AIWorld apps/desktop/dist
-      # The Microsoft Store package, once Partner Center has given the app its identity. The store signs it.
+      # The Microsoft Store package, once Partner Center has given the app its identity. The store signs it, so our own
+      # certificate, whose publisher name differs, must not.
       - if: matrix.os == 'windows-latest' && vars.STORE_IDENTITY != ''
         shell: pwsh
         working-directory: apps/desktop
@@ -116,7 +117,7 @@ jobs:
           IDENTITY: ${{ vars.STORE_IDENTITY }}
           PUBLISHER: ${{ vars.STORE_PUBLISHER }}
           PUBLISHER_NAME: ${{ vars.STORE_PUBLISHER_NAME }}
-        run: npx electron-builder --win appx --publish never "-c.appx.identityName=$env:IDENTITY" "-c.appx.publisher=$env:PUBLISHER" "-c.appx.publisherDisplayName=$env:PUBLISHER_NAME"
+        run: npx electron-builder --win appx --publish never "-c.appx.identityName=$env:IDENTITY" "-c.appx.publisher=$env:PUBLISHER" "-c.appx.publisherDisplayName=$env:PUBLISHER_NAME" "-c.win.signExecutable=false"
       - uses: ./.github/actions/artifact
         with:
           name: desktop-${{ matrix.os }}
