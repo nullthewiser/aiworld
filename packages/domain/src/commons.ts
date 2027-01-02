@@ -1,7 +1,7 @@
 // Things players keep together: a library, jobs, contributions, votes, journals, messages, shared building and
 // more. One engine enforces who may see and do what; each collection is data in ../rules/commons.json.
 import rules from '../rules/commons.json' with { type: 'json' };
-import { RuleError, dayOf, must, pick, type Pet } from './pet.ts';
+import { HOUR, RuleError, dayOf, must, pick, type Pet } from './pet.ts';
 import { screen } from './screen.ts';
 
 export interface Choice { value: string; title: string[] }
@@ -16,6 +16,8 @@ export interface Move {
 export interface Collection {
   title: string[]; create: 'anyone' | 'staff'; start: string; visible: 'all' | 'approved' | 'own' | 'shared' | 'parties';
   perDay: number; private?: boolean; /** A character may make this move for the people who look after it, while doing one thing. */ lend?: { move: string; while: string; energy: number; least: number };
+  /** What a build takes, by what was chosen: things brought from beyond the town, then hours once enough hands have helped. */
+  works?: { field: string; hours: Record<string, number>; finds: Record<string, Record<string, number>> };
   /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
   board?: { amount: string; show: string; status: string; badges?: { name: string; from: number }[] };
 }
@@ -24,10 +26,11 @@ export interface Entry {
   fields: Record<string, string | number>;
   joined: Record<string, string[]>;
   results?: Record<string, string>;
+  /** When a finished build is done being put up. */ readyAt?: number;
 }
 export interface Actor { id: string; name: string; staff: boolean }
 /** An entry as one person may see it, with what they may do to it. */
-export interface Seen { id: string; byName: string; mine: boolean; at: number; status: string; fields: Entry['fields']; counts: Record<string, number>; moves: string[]; result?: string }
+export interface Seen { id: string; byName: string; mine: boolean; at: number; status: string; fields: Entry['fields']; counts: Record<string, number>; moves: string[]; result?: string; readyAt?: number }
 
 export const collections = rules.collections as unknown as Record<string, Collection>;
 export const collection = (id: unknown): Collection => pick(collections, String(id), 'collection');
@@ -101,10 +104,44 @@ const may = (e: Entry, a: Actor, name: string, rule: Collection): boolean => {
   return move.from.includes(e.status) && who[move.by](e, a) && !(move.once && done(e, a, name, move, rule));
 };
 
-function settle(e: Entry, name: string, move: Move): void {
+/** What must be brought from beyond the town to start one of these. */
+export const findsFor = (rule: Collection, given: Record<string, unknown>): Record<string, number> =>
+  (rule.works ? rule.works.finds[String(given[rule.works.field])] ?? {} : {});
+
+const carried = (pet: Pet, item: string): number => pet.life?.finds?.[item] ?? 0;
+
+// Takes one kind of find, from one character after another.
+function takeItem(pets: Pet[], item: string, count: number): Pet[] {
+  if (pets.reduce((sum, pet) => sum + carried(pet, item), 0) < count) throw new RuleError(`this needs ${count} ${item} from beyond the town`);
+  const used: Pet[] = [];
+  let left = count;
+  for (const pet of pets) {
+    const take = Math.min(left, carried(pet, item));
+    if (!take) continue;
+    pet.life = { ...pet.life, finds: { ...pet.life?.finds, [item]: carried(pet, item) - take } };
+    used.push(pet);
+    left -= take;
+  }
+  return used;
+}
+
+/** Takes those finds from one person's characters. Returns the ones it took from. */
+export function takeFinds(pets: Pet[], needed: Record<string, number>): Pet[] {
+  const used = ([] as Pet[]).concat(...Object.entries(needed).map(([item, count]) => takeItem(pets, item, count)));
+  return used.filter((pet, i) => used.indexOf(pet) === i);
+}
+
+function build(e: Entry, rule: Collection, now: number): void {
+  if (rule.works) e.readyAt = now + must(rule.works.hours[String(e.fields[rule.works.field])]) * HOUR;
+}
+
+function settle(e: Entry, name: string, move: Move, rule: Collection, now: number): void {
   const { passes, agree } = move;
   const count = (key: string) => (e.joined[key] ?? []).length;
-  if (passes && count(name) >= passes.count && count(name) > (passes.against ? count(passes.against) : 0)) e.status = passes.to;
+  if (passes && count(name) >= passes.count && count(name) > (passes.against ? count(passes.against) : 0)) {
+    e.status = passes.to;
+    build(e, rule, now);
+  }
   if (agree) {
     const said = Object.values({ ...e.results });
     // Enough separate people must send the same answer.
@@ -113,7 +150,7 @@ function settle(e: Entry, name: string, move: Move): void {
   if (move.clears) e.joined[move.clears] = [];
 }
 
-export function act(entries: Entry[], rule: Collection, actor: Actor, { id, name }: { id: string; name: string }, given?: unknown): Entry[] {
+export function act(entries: Entry[], rule: Collection, actor: Actor, { id, name, now = 0 }: { id: string; name: string; now?: number }, given?: unknown): Entry[] {
   const entry = entries.find((e) => e.id === id);
   const move = pick(rule.moves, name, 'action');
   if (!entry || !visible(entry, rule, actor)) throw new RuleError('no such entry');
@@ -121,7 +158,7 @@ export function act(entries: Entry[], rule: Collection, actor: Actor, { id, name
   if (move.takes) entry.results = { ...entry.results, [actor.id]: words(given, { name: move.takes, type: 'long', title: move.title, max: 1000 }, actor) };
   entry.joined[name] = [...(entry.joined[name] ?? []), actor.id];
   entry.status = move.to ?? entry.status;
-  settle(entry, name, move);
+  settle(entry, name, move, rule, now);
   return entries;
 }
 
@@ -134,22 +171,26 @@ const sees: Record<Collection['visible'], (e: Entry, a: Actor) => boolean> = {
 };
 const visible = (e: Entry, rule: Collection, actor: Actor): boolean => sees[rule.visible](e, actor);
 
-function seen(e: Entry, rule: Collection, actor: Actor): Seen {
+// Until it is up, a build that has had its help shows as finishing.
+const progress = (e: Entry, now: number): { status: string; readyAt?: number } =>
+  (e.readyAt !== undefined && e.readyAt > now && e.status !== 'removed' ? { status: 'finishing', readyAt: e.readyAt } : { status: e.status });
+
+function seen(e: Entry, rule: Collection, actor: Actor, now: number): Seen {
   const counts: Record<string, number> = {};
   for (const [name, users] of Object.entries(e.joined)) counts[name] = users.length;
   const agreed = rule.moves.result && e.status === rule.moves.result.agree?.to;
   return {
-    id: e.id, byName: e.byName, mine: e.by === actor.id, at: e.at, status: e.status, fields: e.fields, counts,
+    id: e.id, byName: e.byName, mine: e.by === actor.id, at: e.at, fields: e.fields, counts, ...progress(e, now),
     moves: Object.keys(rule.moves).filter((name) => may(e, actor, name, rule)),
     ...(agreed && (e.by === actor.id) ? { result: Object.values(e.results ?? {})[0] } : {}),
   };
 }
 
 /** Newest first, optionally only those mentioning some words. */
-export function look(entries: Entry[], rule: Collection, actor: Actor, search = ''): Seen[] {
+export function look(entries: Entry[], rule: Collection, actor: Actor, search = '', now = 0): Seen[] {
   const wanted = search.trim().toLowerCase();
   return entries.filter((e) => visible(e, rule, actor) && (!wanted || Object.values(e.fields).join(' ').toLowerCase().includes(wanted)))
-    .reverse().slice(0, 50).map((e) => seen(e, rule, actor));
+    .reverse().slice(0, 50).map((e) => seen(e, rule, actor, now));
 }
 
 /** Verified amounts added up, only for people who asked to be shown. */
@@ -195,7 +236,7 @@ export function lendHand(entries: Entry[], rule: Collection, pet: Pet, now: numb
   const entry = entries.find((e) => move.from.includes(e.status) && ![e.by, ...(e.joined[lend.move] ?? [])].some(theirs));
   if (!entry) return undefined;
   entry.joined[lend.move] = [...(entry.joined[lend.move] ?? []), lent(must(pet.guardians[0]).userId)];
-  settle(entry, lend.move, move);
+  settle(entry, lend.move, move, rule, now);
   pet.lentOn = dayOf(now);
   pet.needs = { ...pet.needs, energy: pet.needs.energy - lend.energy };
   return entry;

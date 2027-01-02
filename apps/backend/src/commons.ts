@@ -1,7 +1,7 @@
 // Keeps the shared collections. Every rule about them lives in packages/domain.
 import * as game from '../../../packages/domain/src/index.ts';
 import { roleOf } from './staff.ts';
-import { SYSTEM, type Call } from './store.ts';
+import { SYSTEM, load, petIdsOf, petWrite, type Call } from './store.ts';
 
 type Out = game.Rpc['commons_list']['out'];
 interface Kept { entries: game.Entry[]; version: string }
@@ -24,14 +24,24 @@ function reward(call: Call, id: string, entries: game.Entry[], version: string, 
   call.nk.multiUpdate(null, [record(id, entries, version)], null, wallets, true);
 }
 
-// The coins leave and the record appears together, or neither does. A key cannot spend them.
-function pay(call: Call, id: string, entries: game.Entry[], version: string, price: number): void {
+type Write = ReturnType<typeof petWrite>;
+
+// The coins and materials leave and the record appears together, or none of it does. A key cannot spend them.
+function pay(call: Call, id: string, price: number, writes: (Write | ReturnType<typeof record>)[]): void {
   if (call.programmatic) throw Error('only a person can do that');
-  call.nk.multiUpdate(null, [record(id, entries, version)], null, [{ userId: call.userId, changeset: { coins: -price }, metadata: { built: id } }], true);
+  call.nk.multiUpdate(null, writes, null, [{ userId: call.userId, changeset: { coins: -price }, metadata: { built: id } }], true);
+}
+
+// The caller's own characters hand over what the build needs.
+function materials(call: Call, needed: Record<string, number>): Write[] {
+  if (!Object.keys(needed).length) return [];
+  const mine = petIdsOf(call, call.userId).map((petId) => load(call, petId));
+  const used = game.takeFinds(mine.map((m) => m.pet), needed);
+  return mine.filter((m) => used.includes(m.pet)).map((m) => petWrite(m.pet, m.version));
 }
 
 const shown = (call: Call, rule: game.Collection, entries: game.Entry[], search?: string): Out =>
-  ({ entries: game.look(entries, rule, actor(call), search), board: game.board(entries, rule) });
+  ({ entries: game.look(entries, rule, actor(call), search, call.now), board: game.board(entries, rule) });
 
 export const townRules = (call: Call): string[] => game.inForce(kept(call, 'votes').entries);
 
@@ -48,11 +58,11 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
   const given = req.fields ?? {};
   const next = req.move === 'add'
     ? game.add(entries, rule, actor(call), given, { id: call.nk.uuidv4(), now: call.now })
-    : game.act(entries, rule, actor(call), { id: String(req.id), name: String(req.move) }, req.value);
+    : game.act(entries, rule, actor(call), { id: String(req.id), name: String(req.move), now: call.now }, req.value);
   const price = req.move === 'add' ? game.costOf(rule, given) : 0;
   const earned = req.move === 'add' ? [] : game.payout(next, rule, { id: String(req.id), name: String(req.move) });
   // The version check makes two people acting at once safe: the second write fails and retries.
-  if (price) pay(call, id, next, version, price);
+  if (price) pay(call, id, price, [record(id, next, version), ...materials(call, game.findsFor(rule, given))]);
   else if (earned.length) reward(call, id, next, version, earned);
   else save(call, id, next, version);
   return shown(call, rule, next);

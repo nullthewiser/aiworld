@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 89 |
+| Ready to build now | 88 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -49,14 +49,14 @@ step-by-step guides in [setup](setup/index.md).
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
 | Later: recognising supporters | 7 | 0 | 6 | 54% |
-| Later: the world as the interface | 6 | 0 | 5 | 55% |
+| Later: the world as the interface | 7 | 0 | 4 | 64% |
 | Also not built | 6 | 0 | 3 | 67% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 178 | 21 | 169 | 51% |
+| Whole backlog | 179 | 21 | 168 | 51% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -575,7 +575,7 @@ Design: [the world is the interface](world-design.md).
 | Timed exams and revoking access | source done: timed exams, and staff can take back a pass |
 | Workshop: the sandbox as a bookable place with metered tools | open, after: sandbox |
 | Shared projects with coin price and undo | source done |
-| Materials and build time | open, ready |
+| Materials and build time | source done: fountains, trees and houses need finds from trips beyond town, and take hours to finish after the last helper |
 | Next course suggested | source done |
 | Careers and collaborators suggested | source done: careers, and what your own characters could do together; friends’ characters are not considered |
 | Approve the guidelines and show them at sign-up | decision needed |

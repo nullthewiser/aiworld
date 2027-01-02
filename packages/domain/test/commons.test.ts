@@ -128,3 +128,29 @@ describe('giving back', () => {
     assert.deepEqual(game.board(entries, rule), [{ name: 'ann', total: 25, badge: 'builder' }]);
   });
 });
+
+describe('materials and build time', () => {
+  const rule = game.collection('projects');
+  const now = Date.UTC(2027, 0, 1);
+  const owner = (id: string) => ({ id, name: id, staff: false });
+  const carrying = (id: string, finds: Record<string, number>) => ({ ...game.createPet(id, 'Bo', 'ann', now), life: { finds } }) as game.Pet;
+
+  it('asks for what each choice takes', () => {
+    assert.deepEqual(game.findsFor(rule, { what: 'house' }), { driftwood: 2 });
+    assert.deepEqual([game.findsFor(rule, { what: 'flag' }), game.findsFor(game.collection('library'), {})], [{}, {}]);
+  });
+  it('takes it from the household, and nothing when there is not enough', () => {
+    const a = carrying('a', { driftwood: 1 }), b = carrying('b', {}), c = carrying('c', { driftwood: 3 });
+    assert.throws(() => game.takeFinds([a, b], { driftwood: 2 }), { message: 'this needs 2 driftwood from beyond the town' });
+    assert.equal(a.life?.finds?.driftwood, 1);
+    assert.deepEqual(game.takeFinds([a, b, c], { driftwood: 2 }).map((p) => p.id), ['a', 'c']);
+    assert.deepEqual([a, c].map((p) => p.life?.finds?.driftwood), [0, 2]);
+  });
+  it('shows as finishing until its hours have passed', () => {
+    const entries = game.add([], rule, owner('ann'), { name: 'Home', what: 'house', x: 0, z: 0 }, { id: 'p1', now });
+    for (const id of ['b', 'c']) game.act(entries, rule, owner(id), { id: 'p1', name: 'help', now });
+    const seenAt = (at: number) => game.look(entries, rule, owner('ann'), '', at)[0];
+    assert.deepEqual([seenAt(now)?.status, seenAt(now)?.readyAt], ['finishing', now + 24 * 3_600_000]);
+    assert.deepEqual([seenAt(now + 24 * 3_600_000)?.status, seenAt(now + 24 * 3_600_000)?.readyAt], ['built', undefined]);
+  });
+});

@@ -887,7 +887,8 @@
   },
   "gifts": {"title": ["Giving back", "Rendre au village", "Devolver al pueblo"], "create": "anyone", "start": "given", "visible": "all", "perDay": 3, "costs": {"field": "amount", "coins": {"5": 5, "20": 20, "50": 50}}, "board": {"amount": "amount", "show": "show", "status": "given", "badges": [{"name": "pillar", "from": 100}, {"name": "builder", "from": 20}, {"name": "helper", "from": 1}]}, "fields": [{"name": "amount", "type": "choice", "title": ["Coins to give", "Pièces à donner", "Monedas para dar"], "choices": [{"value": "5", "title": ["5", "5", "5"]}, {"value": "20", "title": ["20", "20", "20"]}, {"value": "50", "title": ["50", "50", "50"]}]}, {"name": "show", "type": "choice", "title": ["Show me on the leaderboard", "M’afficher au classement", "Mostrarme en la clasificación"], "choices": [{"value": "yes", "title": ["Yes", "Oui", "Sí"]}, {"value": "no", "title": ["No", "Non", "No"]}]}], "moves": {}},
     "projects": {
-      "lend": { "move": "help", "while": "explore", "energy": 5, "least": 30 },
+      "works": {"field": "what", "hours": {"flag": 1, "grove": 4, "fountain": 8, "house": 24}, "finds": {"grove": {"acorn": 1}, "fountain": {"quartz": 1}, "house": {"driftwood": 2}}},
+   "lend": { "move": "help", "while": "explore", "energy": 5, "least": 30 },
    "title": [
     "Building together",
     "Construire ensemble",

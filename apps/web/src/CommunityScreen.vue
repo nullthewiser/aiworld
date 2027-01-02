@@ -3,7 +3,7 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
-import { collection, collections, defaultPace, mind, type Field, type Rpc } from '@creature/domain';
+import { collection, collections, defaultPace, mind, type Field, type Rpc, findsFor } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
@@ -20,7 +20,8 @@ const fields = computed(() => (rule.value.create === 'staff' && store.me?.role =
 const prices = computed(() => {
   const { costs, fields: all } = rule.value;
   const choices = all.find((f) => f.name === costs?.field)?.choices ?? [];
-  return choices.map((c) => `${word(c.title)} ${costs?.coins[c.value] ?? 0}`).join(', ');
+  const brought = (value: string) => Object.entries(findsFor(rule.value, { [String(costs?.field)]: value })).map(([item, count]) => ` + ${count} × ${t('beyond.item.' + item)}`).join('');
+  return choices.map((c) => `${word(c.title)} ${costs?.coins[c.value] ?? 0}${brought(c.value)}`).join(', ');
 });
 const form = ref<Record<string, string>>({});
 const search = ref('');
@@ -87,6 +88,7 @@ watch(which, () => {
   <p v-if="!listed.length">{{ t('commons.none') }}</p>
   <article v-for="entry in listed" :key="entry.id">
     <p><strong>{{ entry.byName }}</strong> · {{ d(entry.at) }} · {{ entry.status }}</p>
+        <p v-if="entry.readyAt">{{ t('commons.readyAt', { time: d(entry.readyAt) }) }}</p>
     <p v-for="(v, name) in entry.fields" :key="name">{{ shownValue(String(name), v) }}</p>
     <p v-if="entry.result">{{ entry.result }}</p>
     <ion-button v-if="pet && entry.fields.kind === 'skill' && entry.status === 'published'" fill="clear" @click="teach(String(entry.fields.body))">{{ t('commons.teach', { name: pet.name }) }}</ion-button>

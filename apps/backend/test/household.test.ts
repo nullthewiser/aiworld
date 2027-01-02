@@ -34,7 +34,7 @@ describe('a passed exam', () => {
 
 describe('a character lending a hand', () => {
   it('writes the build and notes it', () => {
-    commons.change(as(ann), { collection: 'projects', move: 'add', fields: { name: 'Well', what: 'fountain', x: 0, z: 0 } });
+    commons.change(as(ann), { collection: 'projects', move: 'add', fields: { name: 'Well', what: 'flag', x: 0, z: 0 } });
     const pet = game.createPet('c1', 'Bo', bo, as(bo).now);
     Object.assign(pet, { doing: 'explore', settings: { ...pet.settings, builds: true } });
     assert.equal(commons.lend(as(bo), pet).length, 1);
@@ -81,5 +81,18 @@ describe('totals over every character', () => {
   });
   it('is empty before anyone has a character', () => {
     assert.deepEqual(admin.overview(as(root)).loop, { characters: 0, thoughts: 0, tokens: 0 });
+  });
+});
+
+describe('materials for a shared build', () => {
+  const fields = { name: 'Well', what: 'fountain', x: 0, z: 0 };
+  it('leave the household with the coins', () => {
+    const { id } = pets.create(as(bo), { name: 'Birch' });
+    server.wallets.set(bo, 100);
+    assert.throws(() => commons.change(as(bo), { collection: 'projects', move: 'add', fields }), /needs 1 quartz/);
+    assert.equal(server.wallets.get(bo), 100);
+    shape(bo, id, (pet) => { pet.life = { ...pet.life, finds: { quartz: 2 } }; });
+    commons.change(as(bo), { collection: 'projects', move: 'add', fields });
+    assert.deepEqual([server.wallets.get(bo), load(as(bo), id).pet.life?.finds?.quartz], [60, 1]);
   });
 });

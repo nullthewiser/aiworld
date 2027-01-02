@@ -51,8 +51,8 @@ describe('building costs on the server', () => {
     assert.equal(call('market_list').coins, before - 5);
   });
   it('adds nothing when the coins are not there', () => {
-    for (let spent = call('market_list').coins; spent >= 20; spent -= 20) call('market_do', { move: 'post', fields: { kind: 'job', title: 'Hold', give: { coins: 20 } } });
-    assert.throws(() => build('house'), /enough/);
+    for (let left = call('market_list').coins; left > 0; left -= 20) call('market_do', { move: 'post', fields: { kind: 'job', title: 'Hold', give: { coins: Math.min(20, left) } } });
+    assert.throws(() => build('flag'), /enough/);
     assert.equal(call('commons_list', { collection: 'projects' }).entries.length, 1);
   });
 });
