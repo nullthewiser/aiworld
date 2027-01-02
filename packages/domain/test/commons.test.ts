@@ -117,3 +117,14 @@ describe('a character lending a hand', () => {
     assert.equal(game.lendHand(build(), rule, helper('a'), now), undefined);
   });
 });
+
+describe('giving back', () => {
+  const rule = game.collection('gifts');
+  const give = (entries: game.Entry[], name: string, amount: string, show: string) =>
+    game.add(entries, rule, { id: name, name, staff: false }, { amount, show }, { id: name + amount, now: 0 });
+  it('costs what is given and counts on the board only for those who want to be shown', () => {
+    assert.equal(game.costOf(rule, { amount: '20' }), 20);
+    const entries = give(give(give([], 'ann', '20', 'yes'), 'ann', '5', 'yes'), 'bo', '50', 'no');
+    assert.deepEqual(game.board(entries, rule), [{ name: 'ann', total: 25, badge: 'builder' }]);
+  });
+});

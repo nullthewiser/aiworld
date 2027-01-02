@@ -2,6 +2,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import Fastify, { type FastifyInstance } from 'fastify';
 import files from '@fastify/static';
+import { chooseMemory, type MemoryChoice } from '../../../packages/ai/src/memory.ts';
 import type { Backups } from './backup.ts';
 import type { memories } from './memories.ts';
 import type { ModelChoice } from './model.ts';
@@ -34,6 +35,18 @@ function supportRoutes(app: FastifyInstance, door: FrontDoor) {
   app.get('/bff/diagnostics', async () => ({ text: await door.report() }));
 }
 
+function memoryRoutes(app: FastifyInstance, door: FrontDoor) {
+  // The id names a file, so the schema lets only ids through.
+  const params = { type: 'object', properties: { petId: { type: 'string', pattern: '^[\\w-]+$' } } };
+  const body = { type: 'object', required: ['at', 'choice'], properties: { at: { type: 'number' }, choice: { enum: ['keep', 'release', 'forget'] } } };
+  app.get<{ Params: { petId: string } }>('/bff/memories/:petId', { schema: { params } }, (req) => door.memory.of(req.params.petId).load());
+  app.post<{ Params: { petId: string }; Body: { at: number; choice: MemoryChoice } }>('/bff/memories/:petId', { schema: { params, body } }, (req, reply) => {
+    const file = door.memory.of(req.params.petId);
+    file.save(chooseMemory(file.load(), req.body.at, req.body.choice));
+    return reply.code(204).send();
+  });
+}
+
 export async function frontDoor(door: FrontDoor) {
   const { root, token } = door;
   const app = Fastify();
@@ -52,9 +65,7 @@ export async function frontDoor(door: FrontDoor) {
   app.get('/bff/login', (_req, reply) => reply.redirect('/'));
   app.post('/bff/logout', (_req, reply) => reply.code(204).send());
   app.get('/bff/keys', () => []);
-  // The id names a file, so the schema lets only ids through.
-  const params = { type: 'object', properties: { petId: { type: 'string', pattern: '^[\\w-]+$' } } };
-  app.get<{ Params: { petId: string } }>('/bff/memories/:petId', { schema: { params } }, (req) => door.memory.of(req.params.petId).load());
+  memoryRoutes(app, door);
   app.post<{ Body: { name?: unknown; temperature?: unknown } | undefined }>('/bff/weather', (req, reply) => {
     door.around.tell(req.body);
     return reply.code(204).send();

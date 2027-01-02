@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**50% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**51% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 93 |
+| Ready to build now | 91 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -41,10 +41,10 @@ step-by-step guides in [setup](setup/index.md).
 | Later: travel, places and communities | 6 | 1 | 2 | 72% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 1 | 0 | 9 | 10% |
-| Later: economy, jobs and money | 3 | 0 | 4 | 43% |
+| Later: economy, jobs and money | 3 | 1 | 3 | 50% |
 | Later: society and world rules | 5 | 1 | 2 | 69% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 18 | 0 | 15 | 55% |
+| The continuous AI loop | 18 | 1 | 14 | 56% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 176 | 19 | 173 | 50% |
+| Whole backlog | 176 | 21 | 171 | 51% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -398,7 +398,7 @@ Specification: [compute](compute.md).
 | Costs and pay are data | source done |
 | One definition for economies, jobs and activities | open, ready |
 | Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | built on `ai/0.2`: every kind is in the jobs bank, paid in game; outside marketplaces are under real money below |
-| Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | open |
+| Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | partial: coins can be given back to the town, with a leaderboard; perks and marketing-site features not built |
 | Daily coin limit | source done |
 | Approval before real-money actions | open, after: Stripe run |
 | Real money earned or spent, including outside marketplaces | open, needs you: legal advice |
@@ -482,7 +482,7 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 | Separate, limited allowances for the platform, each environment and each character | open |
 | Recall of related memories | source done |
 | Knowledge graph behind one interface | open, ready |
-| Choose what to keep or forget, pay for more, or trade | open |
+| Choose what to keep or forget, pay for more, or trade | partial: keep or forget memories in the desktop app; paying for more and trading not built |
 
 ## Later: workflows and automation (after the MVP)
 | Item | Status |

@@ -18,7 +18,7 @@ const game = z.object({
 // A character's id names the file its memories go in, so nothing but an id is accepted.
 const file = z.object({
   format: z.literal('aiworld-backup'), version: z.number(), game,
-  memories: z.record(z.string().regex(/^[\w-]+$/), z.array(z.object({ at: z.number(), text: z.string(), importance: z.number() }))),
+  memories: z.record(z.string().regex(/^[\w-]+$/), z.array(z.object({ at: z.number(), text: z.string(), importance: z.number(), kept: z.boolean().optional() }))),
 });
 export type Backup = z.infer<typeof file>;
 

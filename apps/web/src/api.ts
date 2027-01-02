@@ -26,7 +26,7 @@ export function server(env: Env, hostname: string): Client {
 interface Web { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }
 
 /** A thing a character remembers, as the screens show it. */
-export interface Remembered { at: number; text: string }
+export interface Remembered { at: number; text: string; kept?: boolean }
 
 /** What only the game on your own computer has. */
 function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
@@ -43,6 +43,9 @@ function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
   /** Nothing on a shared server: memories stay with whoever runs the loop. */
   async function memoriesOf(petId: string): Promise<Remembered[] | undefined> {
     return await here() ? await (await fetch('bff/memories/' + encodeURIComponent(petId))).json() as Remembered[] : undefined;
+  }
+  async function chooseMemory(petId: string, at: number, choice: 'keep' | 'release' | 'forget'): Promise<void> {
+    await fetch('bff/memories/' + encodeURIComponent(petId), { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ at, choice }) });
   }
   async function tellWeather(seen: { name: string; temperature: number } | undefined): Promise<void> {
     if (await here()) await fetch('bff/weather', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(seen ?? {}) });
@@ -71,7 +74,7 @@ function localApi(fetch: Web['fetch'], here: () => Promise<boolean>) {
     if (await here()) await fetch('bff/offline', { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ offline }) });
   }
 
-  return { isLocal: here, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup };
+  return { isLocal: here, localAi, chooseModel, testModel, memoriesOf, chooseMemory, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup };
 }
 
 // This browser's own id, made on the first visit.
@@ -156,6 +159,6 @@ export function createApi(client: Server, web: Web) {
   return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { isLocal, localAi, chooseModel, testModel, memoriesOf, chooseMemory, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

@@ -114,9 +114,11 @@ export function createMind(options: MindOptions) {
       await clock.sleep(seen.busyUntil - clock.now());
       return undefined;
     }
+    // Their person may have kept or forgotten something since the last turn.
+    memories = store.load();
     const choice = await decide(seen);
     const { busyUntil } = await world.act(choice.doing, choice.answer);
-    memories = remember(memories, { at: clock.now(), text: `I chose to ${choice.doing}.`, importance: mind.actions[choice.doing].importance }, limit(seen));
+    memories = remember(store.load(), { at: clock.now(), text: `I chose to ${choice.doing}.`, importance: mind.actions[choice.doing].importance }, limit(seen));
     store.save(memories);
     // Never spin, even if the world says the action is already over.
     await clock.sleep(Math.max(1000, busyUntil - clock.now()));

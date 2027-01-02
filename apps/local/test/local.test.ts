@@ -245,6 +245,8 @@ describe('the front door', () => {
     assert.equal((await weather({ name: 'snow', temperature: -12 })).status, 204);
     assert.deepEqual(await (await fetch(run.url + 'bff/memories/nobody', { headers: { cookie } })).json(), []);
     assert.equal((await fetch(run.url + 'bff/memories/a.b', { headers: { cookie } })).status, 400);
+    const choose = (choice: string) => fetch(run.url + 'bff/memories/nobody', { method: 'POST', headers: { cookie, 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ at: 1, choice }) });
+    assert.deepEqual([(await choose('forget')).status, (await choose('rewrite')).status], [204, 400]);
     assert.equal((await fetch(run.url + 'bff/logout', { method: 'POST', headers: { cookie, 'X-CSRF': '1' } })).status, 204);
     assert.equal((await fetch(run.url + 'bff/login', { headers: { cookie }, redirect: 'manual' })).status, 302);
     const me = await (await post('me', { 'X-CSRF': '1' }, {})).json() as { username: string };

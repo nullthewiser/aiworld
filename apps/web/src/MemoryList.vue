@@ -3,7 +3,7 @@
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton } from '@ionic/vue';
-import { memoriesOf, type Remembered } from './api';
+import { chooseMemory, memoriesOf, type Remembered } from './api';
 import { explain } from './store';
 
 const props = defineProps<{ petId: string }>();
@@ -17,6 +17,10 @@ async function load() {
     explain(e);
   }
 }
+async function choose(at: number, choice: 'keep' | 'release' | 'forget') {
+  await chooseMemory(props.petId, at, choice);
+  await load();
+}
 onMounted(load);
 </script>
 
@@ -24,7 +28,13 @@ onMounted(load);
   <template v-if="memories">
     <h3>{{ t('memories.title') }}</h3>
     <p v-if="!memories.length">{{ t('memories.none') }}</p>
-    <ul v-else><li v-for="m in memories" :key="m.at">{{ d(m.at) }}: {{ m.text }}</li></ul>
+    <ul v-else>
+      <li v-for="m in memories" :key="m.at">
+        {{ d(m.at) }}: {{ m.text }}
+        <ion-button fill="clear" :aria-pressed="m.kept === true" @click="choose(m.at, m.kept ? 'release' : 'keep')">{{ t('memories.keep') }}</ion-button>
+        <ion-button fill="clear" @click="choose(m.at, 'forget')">{{ t('memories.forget') }}</ion-button>
+      </li>
+    </ul>
     <ion-button fill="outline" @click="load">{{ t('memories.again') }}</ion-button>
   </template>
 </template>
