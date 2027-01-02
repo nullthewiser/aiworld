@@ -37,6 +37,7 @@ nav:
   - Events and actions: events.md
   - Crawling policy: crawlers.md
   - Make things: modding.md
+  - Shared packages: shared-packages.md
   - Setup guides:
       - Overview: setup/index.md
       - Developers: setup/developers.md

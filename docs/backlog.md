@@ -36,7 +36,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 5 | 0 | 4 | 56% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 14 | 0 | 12 | 54% |
+| Work and trade | 15 | 0 | 12 | 56% |
 | Later: scenes, creators and connection | 3 | 0 | 8 | 27% |
 | Later: travel, places and communities | 4 | 0 | 5 | 44% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -54,7 +54,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 3 | 0 | 5 | 38% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 149 | 7 | 197 | 43% |
+| Whole backlog | 150 | 7 | 197 | 43% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -368,7 +368,8 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Alipay's own service (global.alipay.com) as a separate adapter, for where Stripe is not offered | open, needs you: an Alipay merchant account |
 | The player or server owner chooses from the providers that work in their country and currency | open, after: payment adapter |
 | Shared payment package (Stripe and PayPal, .NET) in the private packages repository | source done |
-| Use the shared package from aiworld: it is private and aiworld is public | open, needs you: a decision |
+| List of shared packages this project references, with build links | built |
+| Use the shared payment and contract packages in the .NET services | open, needs you: make the packages public |
 | Direct charges with no fee, and a real Alipay adapter, in the shared package | open, ready |
 | Hourly contracts and attachments | open, ready |
 | Age limit, terms and legal review before real money | open: a person must do this |
