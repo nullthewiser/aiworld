@@ -13,29 +13,37 @@ const { cast } = await import('../src/cast.ts');
 const { navigator: navigator_ } = await import('../src/nav.ts');
 const { host, stand } = await import('./stage.ts');
 
-describe('town devices', () => {
-  const put = (on: object, name: string, value: unknown) => {
-    const before = Object.getOwnPropertyDescriptor(on, name);
-    Object.defineProperty(on, name, { configurable: true, value });
-    return () => { if (before) Object.defineProperty(on, name, before); else Reflect.deleteProperty(on, name); };
-  };
-  const pictured = async (renderer: Renderer, more: object = {}) =>
-    createTown(host(), { places: structuredClone(level.places), editing: false, drawn: () => undefined, ...more }, () => renderer);
+const put = (on: object, name: string, value: unknown) => {
+  const before = Object.getOwnPropertyDescriptor(on, name);
+  Object.defineProperty(on, name, { configurable: true, value });
+  return () => { if (before) Object.defineProperty(on, name, before); else Reflect.deleteProperty(on, name); };
+};
+const pictured = async (renderer: Renderer, more: object = {}) =>
+  createTown(host(), { places: structuredClone(level.places), editing: false, drawn: () => undefined, ...more }, () => renderer);
 
+describe('a controller at the town', () => {
   it('turns the view with the right stick, and ignores one resting near the middle', async () => {
-    let tilt = 0.1;
-    const undo = put(navigator, 'getGamepads', () => [null, { axes: [0, 0, tilt] }]);
+    const pad = (tilt: number) => ({ index: 0, axes: [0, 0, tilt], buttons: [] });
+    let held = pad(0.1);
+    const undo = put(navigator, 'getGamepads', () => [held]);
+    const tell = (what: string) => { window.dispatchEvent(Object.assign(new CustomEvent(what), { gamepad: held })); };
     const gpu = stand();
     const town = await pictured(gpu.renderer);
+    tell('gamepadconnected');
     gpu.frames(1);
     const still = gpu.seen.camera?.position.clone();
     assert.ok(still);
-    tilt = 1;
+    tell('gamepaddisconnected');
+    held = pad(1);
+    tell('gamepadconnected');
     gpu.frames(30);
     assert.ok((gpu.seen.camera?.position.distanceTo(still) ?? 0) > 5);
     town.dispose();
     undo();
   });
+});
+
+describe('town devices', () => {
   it('lays a pack texture on the ground once it has loaded', async () => {
     const map = new THREE.Texture();
     const loader = THREE.TextureLoader.prototype;

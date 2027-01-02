@@ -1,7 +1,7 @@
 // The 3D town: three.js draws it, Rapier moves the animal. No screens here.
 import * as THREE from 'three';
-import { useEventListener, useGamepad } from '@vueuse/core';
-import { effectScope } from 'vue';
+import { useEventListener } from '@vueuse/core';
+import { stick } from './stick.ts';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
@@ -218,16 +218,6 @@ function shadowed(made: THREE.Object3D) {
   return made;
 }
 
-// The right stick of a controller turns the view around the town. True while it is turning.
-function turnWithStick(camera: THREE.Camera, pads: readonly Pick<Gamepad, 'axes'>[]): boolean {
-  const stick = pads[0]?.axes[2] ?? 0;
-  // Sticks rarely rest exactly in the middle.
-  if (Math.abs(stick) < 0.2) return false;
-  camera.position.applyAxisAngle(camera.up, stick * 0.03);
-  camera.lookAt(0, 0, 0);
-  return true;
-}
-
 /** What draws the picture. The browser's graphics card by default; tests pass a stand-in. */
 export type Renderer = Pick<THREE.WebGLRenderer, 'domElement' | 'setSize' | 'setPixelRatio' | 'setAnimationLoop' | 'render' | 'dispose'> & { info?: THREE.WebGLRenderer['info'] };
 
@@ -313,18 +303,15 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     return made && shadowed(made);
   });
   const disposeControls = controls(scene, camera, renderer.domElement, markers, { ...options, changed: time.wake });
-  const resized = () => { fit(); time.wake(); };
-  const stopResizing = useEventListener(globalThis, 'resize', resized);
-  // Controllers are watched until the town is taken down.
-  const watching = effectScope();
-  const pads = watching.run(() => useGamepad().gamepads);
+  const stopResizing = useEventListener(globalThis, 'resize', () => { fit(); time.wake(); });
+  const pad = stick(camera);
 
   const step = () => {
     characters.walk(options.places, route);
     world.step();
     weather.animate();
     characters.draw();
-    const turning = turnWithStick(camera, pads?.value ?? []);
+    const turning = pad.turn();
     return turning || weather.falling() || characters.busy();
   };
   const render = () => {
@@ -343,7 +330,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
     dispose: () => {
       renderer.setAnimationLoop(null);
       stopResizing();
-      watching.stop();
+      pad.stop();
       disposeControls();
       free(scene);
       weather.dispose();

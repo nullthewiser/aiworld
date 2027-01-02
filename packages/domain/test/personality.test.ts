@@ -16,6 +16,6 @@ describe('personality', () => {
   it('leans a bold character to explore and a timid one away from it', () => {
     assert.equal(game.leanings(pet(80))[0], 'explore');
     assert.equal(game.leanings(pet(20)).at(-1), 'explore');
-    assert.deepEqual([...game.leanings(pet(50))].sort(), [...game.DOINGS].sort());
+    assert.deepEqual([...game.leanings(pet(50))].sort((a, b) => a.localeCompare(b)), [...game.DOINGS].sort((a, b) => a.localeCompare(b)));
   });
 });

@@ -47,14 +47,15 @@ function chosen(value: unknown, field: Field): string {
   return picked as string;
 }
 
-type Value = string | number;
-function read(value: unknown, field: Field, actor: Actor): Value {
-  if (field.type === 'choice') return chosen(value, field);
-  if (field.type !== 'number') return words(value, field, actor);
+function bounded(value: unknown, field: Field): number {
   const [min, max] = [field.min ?? 0, must(field.max)];
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${must(field.title[0])} must be from ${min} to ${max}`);
   return value;
 }
+
+type Reader = (value: unknown, field: Field, actor: Actor) => string | number;
+const readers: Record<string, Reader> = { choice: chosen, number: bounded };
+const read: Reader = (value, field, actor) => (readers[field.type] ?? words)(value, field, actor);
 
 export const costOf = (rule: Collection, given: Record<string, unknown>): number =>
   (rule.costs ? rule.costs.coins[String(given[rule.costs.field])] ?? 0 : 0);

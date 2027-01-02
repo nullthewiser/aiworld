@@ -13,5 +13,7 @@ export function scene(pet: Pet, now: number): string {
   const who = [...manners(pet), form(pet, now), pet.species].filter(Boolean).join(', ');
   const friends = (pet.companions ?? []).map((c) => (/^[aeiou]/.test(c.kind) ? 'an ' : 'a ') + c.kind).join(' and ');
   const doing = lookup(scenes.doing, pet.doing, scenes.doing.wait);
-  return `${season(now)} in ${place}${state ? `, ${state}` : ''}. A ${who} in ${pet.color} is ${doing}${friends ? `, with ${friends}` : ''}. ${scenes.style}`;
+  const here = state ? `, ${state}` : '';
+  const company = friends ? `, with ${friends}` : '';
+  return `${season(now)} in ${place}${here}. A ${who} in ${pet.color} is ${doing}${company}. ${scenes.style}`;
 }

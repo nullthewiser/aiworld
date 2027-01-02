@@ -15,7 +15,7 @@ describe('seasons and places', () => {
   });
   it('lets a place run low and recover, the same for everyone', () => {
     const seen = new Set(Array.from({ length: 400 }, (_, d) => game.condition('grove', d * DAY)));
-    assert.deepEqual([...seen].sort(), ['low', 'normal', 'plenty']);
+    assert.deepEqual([...seen].sort((a, b) => a.localeCompare(b)), ['low', 'normal', 'plenty']);
     assert.equal(game.condition('pond', DAY), game.condition('pond', DAY));
   });
 });

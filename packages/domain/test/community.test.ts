@@ -17,7 +17,7 @@ describe('contributed packs', () => {
   });
   it('lists every pack in the repository, each with its licence', () => {
     const installed = { models: [] as string[], textures: [] as string[] };
-    for (const id of existsSync(root) ? readdirSync(root).sort() : []) {
+    for (const id of existsSync(root) ? readdirSync(root).sort((a, b) => a.localeCompare(b)) : []) {
       const pack = game.packManifest(JSON.parse(readFileSync(new URL(`${id}/pack.json`, root), 'utf8')));
       assert.equal(pack.id, id);
       assert.ok(existsSync(new URL(`${id}/LICENSE`, root)));
