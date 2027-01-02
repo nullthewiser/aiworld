@@ -3,6 +3,8 @@ import type { Charge, MoneyMode, PaymentProvider } from '../payments.ts';
 import type { Call } from '../store.ts';
 
 const API = 'https://api.stripe.com/v1/';
+// A local stand-in may be used with a test key only: a live key is never sent anywhere but Stripe.
+const api = ({ env }: Call): string => (env.STRIPE_API_URL && env.STRIPE_SECRET_KEY?.startsWith('sk_test_') ? env.STRIPE_API_URL : API);
 // Live keys need a second switch: real money has legal duties. See docs/setup/paid-jobs.md.
 function mode({ env }: Call): MoneyMode {
   const { STRIPE_SECRET_KEY: key = '', MARKET_LIVE_MONEY: live, MARKET_RETURN_URL: back } = env;
@@ -21,7 +23,7 @@ function ask(call: Call, path: string, { account, once, fields }: Ask = {}): unk
   const headers: Record<string, string> = { Authorization: 'Bearer ' + String(call.env.STRIPE_SECRET_KEY), 'Content-Type': 'application/x-www-form-urlencoded' };
   if (account) headers['Stripe-Account'] = account;
   if (once) headers['Idempotency-Key'] = once;
-  const res = call.nk.httpRequest(API + path, fields ? 'post' : 'get', headers, fields ? form(fields) : '', 10000);
+  const res = call.nk.httpRequest(api(call) + path, fields ? 'post' : 'get', headers, fields ? form(fields) : '', 10000);
   if (res.code !== 200) throw Error('the payment provider refused the request');
   return JSON.parse(res.body) as unknown;
 }

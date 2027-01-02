@@ -15,10 +15,10 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 116 |
-| Needs you | 42 |
+| Ready to build now | 117 |
+| Needs you | 44 |
 | Needs Docker | 16 |
-| Waits on another item | 22 |
+| Waits on another item | 21 |
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 5 | 0 | 4 | 56% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 11 | 0 | 11 | 50% |
+| Work and trade | 14 | 0 | 13 | 52% |
 | Later: scenes, creators and connection | 3 | 0 | 8 | 27% |
 | Later: travel, places and communities | 4 | 0 | 5 | 44% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -54,7 +54,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 3 | 0 | 5 | 38% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 146 | 7 | 196 | 43% |
+| Whole backlog | 149 | 7 | 198 | 43% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -359,13 +359,18 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Coin milestones and job alerts | source done |
 | Money milestones | open, after: Stripe run |
 | One payment adapter: the market talks to an interface, and each provider is an adapter behind it | source done |
-| Stripe sandbox and local tooling: setup guide, Stripe CLI, [stripe-mock](https://github.com/stripe/stripe-mock) for offline calls | open, ready |
-| Contract tests every payment adapter must pass, against a local stand-in | open, after: payment adapter |
+| Stripe sandbox and local tooling: setup guide, local stand-in, sandbox steps | source done |
+| Try the stand-in and a sandbox end to end | open, needs you: a Stripe account (the stand-in needs Docker) |
+| Tests a payment adapter must pass, against a stand-in | built on `ai/0.2` |
 | PayPal adapter (multiparty), built and tried in the PayPal sandbox | open, needs you: a PayPal developer account |
 | PayPal live use | open, needs you: PayPal platform approval |
 | Alipay through Stripe; direct charges on our kind of Stripe account need access from Stripe | open, needs you: ask Stripe |
 | Alipay's own service (global.alipay.com) as a separate adapter, for where Stripe is not offered | open, needs you: an Alipay merchant account |
 | The player or server owner chooses from the providers that work in their country and currency | open, after: payment adapter |
+| Shared payment package (Stripe and PayPal, .NET) in the private packages repository | source done |
+| Use the shared package from aiworld: it is private and aiworld is public | open, needs you: a decision |
+| Direct charges with no fee, and a real Alipay adapter, in the shared package | open, ready |
+| Move NexFab to the shared payment package | open, ready |
 | Hourly contracts and attachments | open, ready |
 | Age limit, terms and legal review before real money | open: a person must do this |
 
