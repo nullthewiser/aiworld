@@ -1,6 +1,6 @@
 # Setting up accounts, the first time
 
-Step by step for each account the [go-to-market checklist](gtm-checklist.md) needs. Fees and rules were checked on
+Start with the [release guide](release-guide.md). Step by step for each account the [go-to-market checklist](gtm-checklist.md) needs. Fees and rules were checked on
 2027-01-01; each site may have changed since. Turn on two-factor sign-in for every account, and keep recovery codes
 somewhere safe. Secrets go only into GitHub under **Settings**, **Secrets and variables**, **Actions**
 (names in [signing](signing.md)), never into a file in this repository.
@@ -81,7 +81,8 @@ concept; concept review is typically 10 to 15 business days.
 1. Make a new personal Microsoft account for Xbox and register as a partner. Sign the NDA.
 2. Apply to ID@Xbox with the concept text from the [launch kit](launch-kit.md).
 3. After approval, sign the licensing agreements and set the Partner Center identity in `apps/xbox/Package.appxmanifest`.
-4. Test the `.msix` on a console in Developer Mode. Controller support is not built yet and certification needs it.
+4. Test the `.msix` on a console in Developer Mode ([release guide](release-guide.md#8-consoles)). Controller support is
+   built but has not been tried on a console, which certification will check.
 
 ## 7. PlayStation
 Register at [PlayStation Partners](https://register.playstation.net/). The requirements are shown during
