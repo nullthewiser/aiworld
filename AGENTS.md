@@ -1,11 +1,45 @@
 # Guide for AI agents (and people)
 
-## Branches
-- Work on `ai/<topic>`. It triggers no pipeline, so iterate there: code, tests, docs, diagrams, this file and skills.
-- When it is done, run `pwsh scripts/promote.ps1`: it runs the checks and publishes `feature/<topic>` only if they pass.
-- Pull requests go to `develop`. Only `release/` and `hotfix/` target `main`. See CONTRIBUTING.md.
+## Ways of working
+We use gitflow. `ai/` branches sit in front of it so that work in progress does not congest CI.
+
+| Branch | For | How it changes | CI |
+| --- | --- | --- | --- |
+| `ai/<version>` | scratch work | push freely | none |
+| `feature/*`, `fix/*` | work that is ready | `pwsh scripts/promote.ps1` from `ai/`, then a pull request | on the pull request |
+| `develop` | the next release | merged pull requests only | yes |
+| `release/x.y` | release readiness | cut from `develop`; fixes only, by pull request | yes, and builds installers |
+| `main` | what is released | pull requests from `release/` or `hotfix/` only | yes |
+
+- **Only `develop`, `main` and `release/x.y` live on.** `ai/`, `feature/`, `fix/` and `hotfix/` branches are deleted
+  once merged. Delete your own the same day.
+- **Never** push straight to `develop`, `release/` or `main`, and never push to one to get a build.
+- **Versions** are the owner's. 0.1 is the MVP and 0.2 is post-MVP. Do not invent another.
+- **One scratch branch per version.** Do not scatter a version across several `ai/` branches.
+- **A release that is cut is closed to features.** New work goes to the next version. Fixes to a release go back
+  into `develop` too.
+- **Open a pull request only when the version is ready for it.** Never open one into `develop` for the next version
+  while `develop` still holds the current release.
+- **Several agents:** each version has one owner. Claim work in `docs/backlog.md` on `ai/coordination`, and never push
+  to a branch someone else owns.
+- **Bulk work:** on `ai/` you may write a lot before checking it. Run the full checks once, before promoting.
+- **Do what was asked.** Ask before deleting branches, closing or merging pull requests, or changing a release.
+- **Report plainly:** say which version and branch you mean, and keep the two versions apart.
+
+## Finishing a release
+- **Finish the whole release.** Whoever owns a version closes everything in its scope, including what getting it to
+  people needs, and takes no work from another version. Nothing is left out to call it done.
+- **Do not wait on the owner** for what does not need them. Keep going while they test, and gather what only they can
+  do into one list (`docs/gtm-handoff.md`).
+- **The owner tests a proper release build only:** from `release/x.y`, carrying that version number, from the
+  pipeline. Do not ask them to test an older or differently numbered build.
+- **Everything lives in GitHub:** code, documentation and instructions; builds are pipeline artifacts. Do not hand
+  over files any other way.
+- **Status in plain words:** what is done, what is not, and what the owner must do, each with its version, branch and
+  pull request. Check the branch and version before saying either.
 
 ## Before you say it is done
+On `ai/`, this is due before promoting, not after each change.
 Run `npm run affected`, `pwsh scripts/quality.ps1` and `pwsh scripts/ci/test.ps1`. For service or deployment changes also run
 `npm run stack && npm run test:stack && npm run test:zero-trust`. After changing rules or their tests, run
 `npm run test:mutation`. Report what you did not run.
