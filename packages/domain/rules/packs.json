@@ -1,0 +1,23 @@
+{
+  "licences": [
+    "CC0-1.0",
+    "CC-BY-4.0",
+    "CC-BY-SA-4.0",
+    "MIT"
+  ],
+  "limits": {
+    "models": 50,
+    "textures": 20,
+    "fileBytes": 2000000
+  },
+  "installed": {
+    "models": [
+      "packs/starter/signpost.glb",
+      "packs/starter/campfire.glb",
+      "packs/starter/fence.glb"
+    ],
+    "textures": [
+      "packs/starter/cobbles.png"
+    ]
+  }
+}

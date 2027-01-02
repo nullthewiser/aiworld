@@ -145,6 +145,22 @@ describe("creature_bridge", function()
   end)
 end)
 
+describe("other mods", function()
+  after_each(function() _G.core, _G.minetest, _G.creature_bridge = nil, nil, nil end)
+
+  it("can move a place and hear who appears and what they say", function()
+    local e = load({ ["creature_bridge.token"] = "t" })
+    local heard = {}
+    _G.creature_bridge.register_place("pond", { x = 1, y = 2, z = 3 })
+    _G.creature_bridge.register_on_show(function(id, name) heard[#heard + 1] = id .. " " .. name end)
+    _G.creature_bridge.register_on_say(function(_, name, text) heard[#heard + 1] = name .. " " .. text end)
+    answer(e, commands({ type = "show", characterId = "a", name = "Birch", near = "pond" },
+      { type = "say", characterId = "a", text = "hi" }))
+    assert.are.same({ x = 1, y = 2, z = 3 }, e.entities[1].pos)
+    assert.are.same({ "a Birch", "Birch hi" }, heard)
+  end)
+end)
+
 describe("creature town", function()
   after_each(function() _G.core, _G.minetest = nil, nil end)
   local function node(e, x, y, z) return e.nodes[x .. "," .. y .. "," .. z] end

@@ -18,6 +18,8 @@ export * from './townfile.ts';
 export * from './offline.ts';
 export * from './personality.ts';
 export * from './places.ts';
+export * from './pack.ts';
+export * from './tiled.ts';
 export * from './living.ts';
 export * from './mind.ts';
 export * from './social.ts';

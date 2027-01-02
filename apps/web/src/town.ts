@@ -24,6 +24,8 @@ export interface TownOptions {
   scenery?: Prop[];
   /** Folder the model files are served from, ending in a slash. Without it no models are loaded. */
   models?: string;
+  /** A pack texture to lay on the ground; the weather tints it. */
+  ground?: string;
   load?: LoadModel;
   editing: boolean;
   drawn: () => void;
@@ -47,6 +49,17 @@ const gltf: LoadModel = async (url) => {
 // A missing or broken model leaves the plain shape in place, so content can never stop the town.
 async function model(name: string | undefined, { models, load = gltf }: TownOptions): Promise<THREE.Object3D | undefined> {
   return name && models ? load(models + name).catch(() => undefined) : undefined;
+}
+
+function texture(ground: Solid, { models, ground: name }: TownOptions) {
+  if (!name || !models) return;
+  new THREE.TextureLoader().load(models + name, (map) => {
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(10, 10);
+    map.colorSpace = THREE.SRGBColorSpace;
+    ground.material.map = map;
+    ground.material.needsUpdate = true;
+  });
 }
 
 /** Puts the models in, and says what is in the way. */
@@ -184,6 +197,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   const ground = solid(scene, new THREE.BoxGeometry(30, 1, 30), '#79a35b');
   ground.position.y = -0.5;
   ground.receiveShadow = true;
+  texture(ground, options);
   sun(scene);
   const markers = options.places.map((p) => {
     const m = solid(scene, new THREE.ConeGeometry(2, 2, 6), p.color);

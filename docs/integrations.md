@@ -14,6 +14,9 @@ exist yet. No prices have been set and the project takes no money.
 | Option | Who pays | State |
 | --- | --- | --- |
 | Town files you build and share | free | Next version |
+| Towns made in the [Tiled](https://www.mapeditor.org/) map editor ([how](modding.md)) | free | Built |
+| Model and texture packs ([how](modding.md)) | free | Built |
+| Your own game or engine ([how](modding.md)) | free | Starter code |
 | Block world on [Luanti](https://www.luanti.org/) | free | Partly written |
 | Google Genie 4 scenes ([notes](world-models.md)) | you pay your provider | Planned |
 | Matrix-Game scenes on your own graphics card ([notes](world-models.md)) | free | Planned |

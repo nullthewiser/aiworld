@@ -3,6 +3,8 @@
 --   creature_bridge.url, creature_bridge.world, creature_bridge.token
 local core = core or minetest
 -- The town works without the bridge, so it loads first.
+creature_bridge = dofile(core.get_modpath("creature_bridge") .. "/api.lua")
+local api = creature_bridge
 local spot = dofile(core.get_modpath("creature_bridge") .. "/town.lua")
 local http = core.request_http_api()
 local url = core.settings:get("creature_bridge.url") or "http://127.0.0.1:8095"
@@ -22,10 +24,10 @@ core.register_entity("creature_bridge:character", {
     visual_size = { x = 0.8, y = 0.8 }, static_save = false },
 })
 
--- Places come from the town; a world can override them with creature_bridge.place_<name> = x,y,z
+-- Places come from the town; another mod or a setting (creature_bridge.place_<name> = x,y,z) can move them.
 local function place(name)
   local s = core.settings:get("creature_bridge.place_" .. name)
-  return (s and core.string_to_pos("(" .. s .. ")")) or spot(name)
+  return (s and core.string_to_pos("(" .. s .. ")")) or api.places[name] or spot(name)
 end
 
 local function run(c)
@@ -41,12 +43,14 @@ local function run(c)
         obj:set_properties({ nametag = c.name })
         objects[c.characterId] = obj
         core.log("action", "[creature_bridge] showing " .. c.name)
+        api.run(api.on_show, c.characterId, c.name, pos)
       end
     end)
   elseif c.type == "say" then
     local who = names[c.characterId] or "Someone"
     core.chat_send_all("<" .. who .. "> " .. c.text)
     core.log("action", "[creature_bridge] " .. who .. " said " .. c.text)
+    api.run(api.on_say, c.characterId, who, c.text)
   end
 end
 

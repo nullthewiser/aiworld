@@ -206,6 +206,18 @@ their names, characters or art.
 | Paying for add-ons or hosted AI | open; needs legal advice, provider terms on reselling, tax and a payment provider |
 | Revenue or credit for people who build worlds | open; needs the above |
 
+## Community making things (owner, 2027-01-01)
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Towns from the Tiled map editor, both ways | [Tiled](https://www.mapeditor.org/) | built on `ai/0.2` ([how](modding.md)) |
+| Model and texture packs with licence and file checks; starter pack | `gltf-validator` | built on `ai/0.2` |
+| Calls other block world mods can use | Luanti | built on `ai/0.2`; Lua tests not run |
+| Starter code for other games and engines | bridge contract, Godot | partial: Python run, Godot only parsed; no Unity or Unreal sample |
+| Guide for makers and an issue form for sending art | | built on `ai/0.2` |
+| Publish the block world mod on ContentDB | ContentDB | open: needs the owner to choose an open licence for the mod |
+| Character models from packs | Blockbench, Blender | open |
+
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |

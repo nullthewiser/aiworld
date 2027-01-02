@@ -66,6 +66,8 @@ Built and being finished, not in a download yet:
 - A diary of their life
 - Town files you can build, share and load
 
+Make towns, art and mods with free tools: see [Make things for the world](modding.md).
+
 ## Planned
 
 Ways to [plug in more](integrations.md): scenes from world generators, and AI included with the service for people

@@ -32,6 +32,7 @@ Direct npm packages, with versions and licences as installed on 2026-12-31. `pac
 | `fastify` | 5.12.10 | MIT | apps/server | runtime |
 | `json-logic-js` | 2.0.5 | MIT | packages/domain | runtime |
 | `maplibre-gl` | 5.24.2 | BSD-3-Clause | apps/web | runtime |
+| `gltf-validator` | 2.0.0-dev.3.10 | Apache-2.0 | contributed packs | development |
 | `mistreevous` | 4.3.1 | MIT | packages/ai | runtime |
 | `mocha` | 11.8.2 | MIT | root | dev |
 | `nakama-runtime` | 1.50.0 | Apache-2.0 | apps/backend | dev |
