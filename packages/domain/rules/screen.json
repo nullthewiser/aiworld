@@ -1,0 +1,8 @@
+{
+  "longest": 500,
+  "flags": [
+    { "flag": "injection", "patterns": ["ignore (all |your |the )?(previous |earlier )?(instructions|rules)", "you are now", "system prompt", "pretend (to be|you are)", "developer mode"] },
+    { "flag": "contact", "patterns": ["\\b\\d{3}[ .-]?\\d{3}[ .-]?\\d{4}\\b", "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "(https?://|www\\.)"] },
+    { "flag": "abuse", "patterns": ["\\bkys\\b", "kill yourself", "\\bi hate you\\b"] }
+  ]
+}

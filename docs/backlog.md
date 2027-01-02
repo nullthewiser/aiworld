@@ -9,13 +9,13 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**30% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**32% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 2 | 1 | 5 | 31% |
 | Next: measure, cost, operate | 2 | 4 | 6 | 33% |
-| Required before public launch: AI and input security | 0 | 1 | 3 | 13% |
+| Required before public launch: AI and input security | 0 | 3 | 1 | 38% |
 | Events, notifications, integrations | 0 | 2 | 3 | 20% |
 | Quality and testing | 4 | 6 | 0 | 70% |
 | Platforms | 0 | 3 | 4 | 21% |
@@ -23,27 +23,27 @@ step-by-step guides in [setup](setup/index.md).
 | Developer experience and AI tooling | 2 | 3 | 1 | 58% |
 | Game and community | 3 | 2 | 4 | 44% |
 | 0.2: evolution, personality and creature collecting | 9 | 2 | 1 | 83% |
-| Integrations, community building and AI as a service | 2 | 1 | 5 | 31% |
+| Integrations, community building and AI as a service | 2 | 2 | 4 | 38% |
 | Community making things | 4 | 1 | 2 | 64% |
 | Magic and abilities | 1 | 0 | 4 | 20% |
-| Later: scenes, creators and connection | 0 | 0 | 6 | 0% |
+| Later: scenes, creators and connection | 0 | 1 | 5 | 8% |
 | Later: travel, places and communities | 1 | 2 | 3 | 33% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 0 | 0 | 8 | 0% |
 | Later: economy, jobs and money | 0 | 2 | 3 | 20% |
-| Later: society and world rules | 0 | 1 | 4 | 10% |
-| Required before public launch: voice, video and moderation | 0 | 1 | 5 | 8% |
+| Later: society and world rules | 0 | 2 | 3 | 20% |
+| Required before public launch: voice, video and moderation | 0 | 3 | 3 | 25% |
 | The continuous AI loop | 11 | 1 | 17 | 40% |
-| Later: workflows and automation | 0 | 0 | 6 | 0% |
+| Later: workflows and automation | 0 | 1 | 5 | 8% |
 | Later: world content, in-game skills and AI insight | 1 | 1 | 7 | 17% |
 | Later: community, shared learning and the jobs bank | 0 | 0 | 7 | 0% |
 | Later: recognising supporters | 0 | 0 | 8 | 0% |
 | Later: the world as the interface | 0 | 2 | 5 | 14% |
-| Also not built | 2 | 0 | 4 | 33% |
-| Later: creating characters and households | 2 | 2 | 5 | 33% |
+| Also not built | 2 | 2 | 2 | 50% |
+| Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 47 | 46 | 142 | 30% |
+| Whole backlog | 48 | 55 | 132 | 32% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -139,10 +139,10 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 ## Required before public launch: AI and input security
 | Item | State |
 | --- | --- |
-| Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | open |
-| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: typed text cleaned; model replies lose links, addresses and markup; schema checks and model guards open |
+| Treat everything from players, other AIs, the game world and social media as untrusted: prompt injection and goal hijacking defences | partial: words to a character are screened and abuse refused; goal hijacking by other AIs and social media open |
+| One input and output middleware pipeline: size and schema checks, sanitising, pattern rules, room for model-based guards | partial: one screen for size, injection, contact details and abuse in, clean-up out; schema checks and model guards open |
 | AI and any AI-written code run sandboxed (gVisor, no host or player-browser access, deny-by-default network), with tools limited to the virtual world | open |
-| Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | open |
+| Output to browsers and devices is encoded and cannot run code; abuse reporting, rate limits and bans; red-team tests in CI | partial: replies are plain text without links; known attacks have tests |
 
 Pattern matching alone does not stop prompt injection. The limit on what an AI is able to do is the real control.
 
@@ -152,7 +152,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Event library: CloudEvents; in-memory, Redis-compatible (Valkey) and RabbitMQ transports | open |
 | Cache abstraction: memory, database, Redis (keyv) | open |
 | Notifications: web push, desktop, mobile (local and push) | partial: device notifications while the game is open; push when closed is open |
-| Connectors, off by default, user-configurable: webhooks out (signed, SSRF-guarded) and in, Slack, email, Discord | partial: a player’s own Discord or Slack webhook on `ai/0.2`; others open |
+| Connectors, off by default, user-configurable: webhooks out (signed, SSRF-guarded) and in, Slack, email, Discord | partial: player’s Discord or Slack, and signed events to the server owner, on `ai/0.2`; incoming and other services open |
 | Social: X, Facebook, Instagram, WhatsApp through official APIs (need app keys and platform approval) | open |
 
 ## Quality and testing
@@ -242,7 +242,7 @@ their names, characters or art.
 | --- | --- |
 | Catalogue of integrations: what each costs whom and whether it works | built on `ai/0.2`: in Settings and on the website |
 | Town files: build, share and load | built on `ai/0.2`; no browser test yet |
-| Shared gallery of towns and models, with review and licence checks | open |
+| Shared gallery of towns and models, with review and licence checks | partial: ready-made towns in the game; more arrive by pull request |
 | One setup screen as the entry point: pick how your character talks and which world you use | open |
 | World generators as opt-in add-ons with your own key (Genie 4) or your own hardware (Matrix-Game) | open; [notes](world-models.md) |
 | AI as a service: cheaper included AI by routing to small models, caching and shared capacity | partial: routing, caching and per-player limits exist; no hosted service |
@@ -277,7 +277,7 @@ another game's classes, spells or art.
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |
-| Expressions and special animations, richer scenes, shadows | open |
+| Expressions and special animations, richer scenes, shadows | partial: moods are shown; face and body expressions open |
 | Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
 | Alerts, updates and sharing of those scenes for owners and their network | open |
 | AI video journal and diary: the character may choose to take part; subscriptions | open |
@@ -338,15 +338,15 @@ Specification: [compute](compute.md).
 | Majority rule and other political systems by region; social, economic and political influence | open; real-world politics needs moderation rules first |
 | Manage rules and settings from the admin portal; decide what stays in code | open |
 | Rules engine from an existing library (today: json-logic) with versioning, preview and rollback | partial |
-| Natural disasters and world events mirroring real ones | open; take care with real tragedies |
+| Natural disasters and world events mirroring real ones | partial: invented festivals through the year |
 
 ## Required before public launch: voice, video and moderation
 | Item | State |
 | --- | --- |
 | Audio and video between players and AIs | open |
 | Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | open |
-| Deterministic filtering and flagging of text, audio and video (bad language, abuse) | open |
-| Report a player or an AI, by players and by AIs | open |
+| Deterministic filtering and flagging of text, audio and video (bad language, abuse) | partial: text only; audio and video open |
+| Report a player or an AI, by players and by AIs | partial: players can report; AIs cannot |
 | Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | partial: friend block |
 | Recording consent and retention rules | open; legal advice needed |
 
@@ -405,7 +405,7 @@ After the MVP: take experiences in (ingestion and digestion), find them again (r
 ## Later: workflows and automation (after the MVP)
 | Item | Status |
 | --- | --- |
-| One list of standard events and actions, as the shared vocabulary (CloudEvents) | open; do this first |
+| One list of standard events and actions, as the shared vocabulary (CloudEvents) | partial: character events are CloudEvents; actions not listed yet |
 | Workflow engine from [Elsa Workflows](https://github.com/elsa-workflows/elsa-core) (open source, .NET), as its own service | open; confirm licence and version when starting |
 | Players build workflows, agents, skills and actions that govern their own AI, using their own data | open |
 | Tailored or evolving (genetic) workflows, scored against goals the player sets | open |
@@ -496,8 +496,8 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 ## Also not built
 | Item | Status |
 | --- | --- |
-| VR through the 3D world | open |
-| Gamepad controls (needed for Xbox) | open |
+| VR through the 3D world | partial: Enter VR button on headsets; not tried on one, no hand controls |
+| Gamepad controls (needed for Xbox) | partial: shoulder buttons change screens |
 | Account deletion and data export | built |
 | Native-speaker review of translations | open |
 | Use the installed location, camera, microphone and biometric plugins, or remove them | open |
@@ -513,7 +513,7 @@ addresses use ipaddr.js, one unused router package removed, each screen has a UR
 | Your digital twin | open |
 | Pets belonging to characters; every extra mind uses more AI, so ration it: equal shares, your own split, or let them decide, with the disagreements that can cause | open |
 | Choose a voice | built on `ai/0.2`: pitch and speed of a voice on your device |
-| Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | partial: tune, random and nurture work |
+| Personality profile: tune it, answer questionnaires, randomise, or let experience shape it | built on `ai/0.2`: tune, random, questionnaire (public-domain items) and experience |
 | History: how personality changed over time, statistics, jobs and game history | built on `ai/0.2`: personality history and jobs done |
 
 Guard rails:

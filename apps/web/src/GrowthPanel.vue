@@ -37,6 +37,8 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
 
 <template>
   <h3>{{ t('growth.title') }}</h3>
+  <p v-if="pet.mood" :class="['mood', pet.mood]">{{ t('mood.' + pet.mood) }}</p>
+  <p v-if="pet.festival">{{ t('festival.' + pet.festival) }}</p>
   <p>{{ t('growth.manners', { words: pet.manners.join(', ') }) }}</p>
   <p v-if="pet.form">{{ t('growth.form', { form: t('growth.forms.' + pet.form) }) }}</p>
   <p v-if="pet.favourite">{{ t('growth.favourite', { place: t('mind.place.' + pet.favourite) }) }}</p>
@@ -75,3 +77,10 @@ const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.va
     <tbody><tr v-for="past in history" :key="past.day"><th scope="row">{{ n(past.day - history[history.length - 1]!.day + 1) }}</th><td v-for="trait in traits" :key="trait">{{ n(past.temperament[trait]) }}</td></tr></tbody>
   </table>
 </template>
+
+<style scoped>
+.mood { font-size: 1.2rem; }
+.happy { animation: bounce 1s ease-in-out 3; }
+@keyframes bounce { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .happy { animation: none; } }
+</style>

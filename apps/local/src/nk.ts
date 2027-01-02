@@ -1,6 +1,6 @@
 // The parts of the game server's storage and social interface the rules use, for one computer.
 // Held in memory; snapshot() and restore() let it be saved to disk.
-import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 
 export interface Stored { value: Record<string, unknown>; version: string }
 interface Edge { user: { userId: string; username: string }; state: number }
@@ -63,6 +63,7 @@ export class LocalNakama {
     this.http(url, method, headers, body, timeoutMs);
 
   uuidv4 = () => randomUUID();
+  hmacSha256Hash = (text: string, key: string): ArrayBuffer => new Uint8Array(createHmac('sha256', key).update(text).digest()).buffer;
   sha256Hash = (text: string) => createHash('sha256').update(text).digest('hex');
 
   aes256Encrypt(text: string, key: string): string {

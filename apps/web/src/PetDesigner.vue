@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { createAvatar } from '@dicebear/core';
 import * as openPeeps from '@dicebear/open-peeps';
 import { IonButton, IonInput, IonItem, IonRange, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { game, type Design } from '@creature/domain';
+import { game, quizItems, traitsFrom, type Design } from '@creature/domain';
 import { act, store } from './store';
 
 const { t } = useI18n();
@@ -14,6 +14,12 @@ interface Form { name: string; kind: NonNullable<Design['kind']>; species: strin
 const blank: Form = { name: '', kind: 'animal', species: '', color: '#6b4226', randomTraits: true, environment: true, traits: { trust: 50, confidence: 50, kindness: 50, sociability: 50 } };
 const form = reactive(blank);
 const portrait = computed(() => createAvatar(openPeeps, { seed: form.name || 'friend', backgroundColor: [form.color.slice(1)] }).toDataUri());
+
+const answers = reactive<Record<string, number>>({});
+function useQuiz() {
+  form.traits = traitsFrom(answers);
+  form.randomTraits = false;
+}
 
 async function save() {
   const design: Design = { kind: form.kind, color: form.color, environment: form.environment };
@@ -44,6 +50,12 @@ async function save() {
   <template v-if="!form.randomTraits">
     <ion-item v-for="name in traits" :key="name"><ion-range v-model="form.traits[name]" :min="min" :max="max" :label="t(name)" /></ion-item>
   </template>
+  <details>
+    <summary>{{ t('quiz.title') }}</summary>
+    <p>{{ t('quiz.note') }}</p>
+    <ion-item v-for="item in quizItems" :key="item.id"><ion-range v-model="answers[item.id]" :min="1" :max="5" :step="1" :value="3" :label="item.text" label-placement="stacked" /></ion-item>
+    <ion-button fill="outline" @click="useQuiz">{{ t('quiz.use') }}</ion-button>
+  </details>
   <ion-item><ion-toggle v-model="form.environment">{{ t('environment') }}</ion-toggle></ion-item>
   <ion-button expand="block" @click="save">{{ t('save') }}</ion-button>
 </template>

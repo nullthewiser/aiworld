@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Scene } from '@creature/domain';
 import { cast, type Character } from './cast.ts';
@@ -28,6 +29,8 @@ export interface TownOptions {
   ground?: string;
   load?: LoadModel;
   editing: boolean;
+  /** Given a button that enters VR, on devices that can. */
+  vr?: (button: HTMLElement) => void;
   drawn: () => void;
 }
 
@@ -60,6 +63,14 @@ function texture(ground: Solid, { models, ground: name }: TownOptions) {
     ground.material.map = map;
     ground.material.needsUpdate = true;
   });
+}
+
+// three.js does the VR; we only offer the button where a headset can be used.
+function headset(renderer: Renderer, { vr }: TownOptions) {
+  const xr = (renderer as Partial<THREE.WebGLRenderer>).xr;
+  if (!vr || !xr || !('xr' in globalThis.navigator)) return;
+  xr.enabled = true;
+  vr(VRButton.createButton(renderer as THREE.WebGLRenderer));
 }
 
 /** Puts the models in, and says what is in the way. */
@@ -198,6 +209,7 @@ export async function createTown(host: HTMLElement, options: TownOptions, draw: 
   ground.position.y = -0.5;
   ground.receiveShadow = true;
   texture(ground, options);
+  headset(renderer, options);
   sun(scene);
   const markers = options.places.map((p) => {
     const m = solid(scene, new THREE.ConeGeometry(2, 2, 6), p.color);

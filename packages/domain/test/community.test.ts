@@ -39,3 +39,10 @@ describe('Tiled maps', () => {
     assert.throws(() => game.fromTiled({}), /not a Tiled map/);
   });
 });
+
+describe('ready-made towns', () => {
+  it('are all good town files', () => {
+    const towns = new URL('../../../apps/web/public/towns/', import.meta.url);
+    for (const file of readdirSync(towns)) assert.ok(game.townFile(JSON.parse(readFileSync(new URL(file, towns), 'utf8'))).places.length);
+  });
+});

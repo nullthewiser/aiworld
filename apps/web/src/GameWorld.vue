@@ -37,6 +37,13 @@ async function use(event: Event) {
     problem.value = t('town.refused');
   }
 }
+// Towns shipped with the game, checked the same way as one a player loads.
+const gallery = ['square', 'garden'];
+async function visit(id: string) {
+  const file = await (await fetch(`${import.meta.env.BASE_URL}towns/${id}.json`)).json() as object;
+  localStorage.setItem(KEY, JSON.stringify(townFile(file)));
+  location.reload();
+}
 function standard() {
   localStorage.removeItem(KEY);
   location.reload();
@@ -56,7 +63,7 @@ const current = (): TownFile => ({ places, scenery, ...(ground ? { ground } : {}
 onMounted(async () => {
   if (!host.value) return;
   const element = host.value;
-  town = await createTown(element, { places, scenery, ground, models, editing, drawn: () => { element.dataset.ready = 'true'; } });
+  town = await createTown(element, { places, scenery, ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (button) => { element.append(button); } });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
   watch(() => props.characters, (list) => {
     void town?.setCast(list.map((c) => ({ ...c, look: (looks as Record<string, Look>)[c.species ?? ''] })));
@@ -75,6 +82,8 @@ onUnmounted(() => town?.dispose());
       <input id="town-file" type="file" accept="application/json,.json,.tmj" @change="use" />
     </label>
     <button type="button" @click="download('town.tmj', toTiled(current()))">{{ t('town.tiled') }}</button>
+    <p>{{ t('town.gallery') }}</p>
+    <button v-for="id in gallery" :key="id" type="button" @click="visit(id)">{{ t('town.named.' + id) }}</button>
     <button v-if="own" type="button" @click="standard">{{ t('town.standard') }}</button>
     <p role="status">{{ problem }}</p>
   </details>
