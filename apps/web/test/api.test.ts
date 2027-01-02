@@ -19,8 +19,11 @@ function gateway(answers: Record<string, () => Response>) {
     asked.push({ url, init });
     return Promise.resolve((answers[url] ?? (() => json({}, 404)))());
   }) as typeof globalThis.fetch;
-  return { asked, api: createApi(noServer, { fetch, storage: memory() }) };
+  const said: string[] = [];
+  const log = { warn: (event: string, text?: unknown) => { said.push(`warn ${event} ${String(text)}`); }, debug: (event: string, text?: unknown) => { said.push(`debug ${event} ${String(text)}`); } };
+  return { asked, said, api: createApi(noServer, { fetch, storage: memory(), log }) };
 }
+const quiet = { warn: () => undefined, debug: () => undefined };
 const signedIn = () => json({ name: 'ann', staffHere: false });
 
 describe('web api behind the gateway', () => {
@@ -37,13 +40,29 @@ describe('web api behind the gateway', () => {
     const quiet = gateway({ 'bff/user': signedIn, 'bff/rpc/me': () => json({}, 500) });
     await assert.rejects(quiet.api.call('me', {}), { message: 'status text' });
   });
+  it('sends each call with its own id, and notes the failed ones with it', async () => {
+    const out = gateway({ 'bff/user': signedIn, 'bff/rpc/me': () => json({}, 500), 'bff/rpc/market_list': () => json({ message: 'no' }, 400) });
+    const sent = () => new Headers(out.asked.at(-1)?.init?.headers).get('X-Correlation-ID');
+    await assert.rejects(out.api.call('me', {}), { message: 'status text' });
+    const first = sent();
+    await assert.rejects(out.api.call('market_list', {}), { message: 'no' });
+    assert.notEqual(sent(), first);
+    assert.deepEqual(out.said, [`warn call.failed 500 POST bff/rpc/me ref ${first}`, `debug call.failed 400 POST bff/rpc/market_list ref ${sent()}`]);
+  });
+  it('notes a call that never arrived', async () => {
+    const said: string[] = [];
+    const fetch = (input: unknown) => (input === 'bff/user' ? Promise.resolve(signedIn()) : Promise.reject(new Error('cable out')));
+    const api = createApi(noServer, { fetch, storage: memory(), log: { ...quiet, warn: (event: string) => { said.push(event); } } });
+    await assert.rejects(api.call('me', {}), { message: 'cable out' });
+    assert.deepEqual(said, ['call.unreachable']);
+  });
   it('knows whether staff screens belong on this address', async () => {
     assert.equal(await gateway({ 'bff/user': signedIn }).api.staffHere(), false);
     assert.equal(await gateway({ 'bff/user': () => json({}) }).api.staffHere(), true);
     assert.equal(await gateway({}).api.staffHere(), true);
     assert.equal(await gateway({ 'bff/user': () => new Response(null) }).api.hasGateway(), false);
     assert.equal(await gateway({ 'bff/user': () => new Response('<html>') }).api.hasGateway(), false);
-    const broken = createApi(noServer, { fetch: () => Promise.reject(new Error('offline')), storage: memory() });
+    const broken = createApi(noServer, { fetch: () => Promise.reject(new Error('offline')), storage: memory(), log: quiet });
     assert.equal(await broken.hasGateway(), false);
   });
   it('offers no API keys for a game on your own computer', async () => {
@@ -129,7 +148,7 @@ describe('web api talking to the game server directly', () => {
       authenticateDevice: (id: string) => { signIns.push(id); return Promise.resolve({ isexpired: () => expired }); },
       rpc,
     } as unknown as Server;
-    return { signIns, storage, api: createApi(client, { fetch: noGateway, storage }) };
+    return { signIns, storage, api: createApi(client, { fetch: noGateway, storage, log: quiet }) };
   };
 
   it('signs in once with a device id it keeps', async () => {

@@ -3,6 +3,8 @@ import { gate, markScripted } from './staff.ts';
 import type { Call } from './store.ts';
 
 const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
+// Refusals are thrown as plain errors; these kinds only come from a mistake in the code.
+const isFault = (e: unknown) => e instanceof TypeError || e instanceof RangeError || e instanceof ReferenceError;
 
 export interface Host { ctx: nkruntime.Context; logger: nkruntime.Logger; nk: nkruntime.Nakama }
 
@@ -29,7 +31,8 @@ export function handle(name: string, { ctx, logger, nk }: Host, payload: string,
     log.debug('answered in %d ms', Date.now() - started);
     return JSON.stringify(out);
   } catch (e) {
-    log.warn('refused after %d ms: %s', Date.now() - started, reason(e));
+    if (isFault(e)) log.error('failed after %d ms: %s', Date.now() - started, reason(e));
+    else log.warn('refused after %d ms: %s', Date.now() - started, reason(e));
     throw e;
   }
 }

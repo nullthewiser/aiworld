@@ -159,7 +159,7 @@ describe('leaderboard', () => {
 
 describe('the call wrapper', () => {
   const lines: string[] = [];
-  const logger = { withFields: () => logger, debug: (m: string) => lines.push('debug ' + m), warn: (m: string) => lines.push('warn ' + m) };
+  const logger = { withFields: () => logger, debug: (m: string) => lines.push('debug ' + m), warn: (m: string) => lines.push('warn ' + m), error: (m: string) => lines.push('error ' + m) };
   const host = (userId: string) => ({ ctx: { userId, env: {} } as unknown as nkruntime.Context, logger: logger as unknown as nkruntime.Logger, nk: server as unknown as nkruntime.Nakama });
 
   it('refuses the signed out, logs success and failure, and never logs the payload', () => {
@@ -169,6 +169,8 @@ describe('the call wrapper', () => {
     assert.throws(() => handle('x', host(ann), '', () => { throw new Error('no'); }), { message: 'no' });
     assert.deepEqual(lines.map((l) => l.split(' ')[0]), ['debug', 'debug', 'warn']);
     assert.equal(lines.join().includes('secret'), false);
+    assert.throws(() => handle('x', host(ann), '', () => { throw new TypeError('broken'); }), TypeError);
+    assert.equal(lines.at(-1)?.split(' ')[0], 'error');
   });
 });
 

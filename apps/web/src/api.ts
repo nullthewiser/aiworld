@@ -3,6 +3,8 @@
 import { Client, type Session } from '@heroiclabs/nakama-js';
 import type { AiChoice, AiStatus } from '@creature/domain';
 import type { Rpc } from '@creature/domain';
+import { log } from './app-log.ts';
+import type { Log } from './log.ts';
 
 /** The server answered with a rule or sign-in error. */
 export class Refused extends Error {}
@@ -23,7 +25,21 @@ export function server(env: Env, hostname: string): Client {
   return new Client(env.VITE_NAKAMA_KEY ?? 'defaultkey', env.VITE_NAKAMA_HOST ?? local, env.VITE_NAKAMA_PORT ?? '7350', env.VITE_NAKAMA_SSL === 'true');
 }
 
-interface Web { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'> }
+interface Web { fetch: typeof fetch; storage: Pick<Storage, 'getItem' | 'setItem'>; log: Pick<Log, 'warn' | 'debug'> }
+
+// Each call carries its own id, which the gateway and the game server put on their log lines too.
+async function traced(web: Web, path: string, method: string, body?: object): Promise<Response> {
+  const ref = crypto.randomUUID();
+  const what = `${method} ${path} ref ${ref}`;
+  const headers = { 'X-CSRF': '1', 'Content-Type': 'application/json', 'X-Correlation-ID': ref };
+  const res = await web.fetch(path, { method, headers, body: body && JSON.stringify(body) }).catch((e: unknown) => {
+    web.log.warn('call.unreachable', what);
+    throw e;
+  });
+  // A refusal is part of the game; only a server fault is worth a warning.
+  if (!res.ok) web.log[res.status >= 500 ? 'warn' : 'debug']('call.failed', `${res.status} ${what}`);
+  return res;
+}
 
 /** A thing a character remembers, as the screens show it. */
 export interface Remembered { at: number; text: string; kept?: boolean }
@@ -108,7 +124,7 @@ export function createApi(client: Server, web: Web) {
   }
 
   async function viaGateway(id: string, input: object): Promise<unknown> {
-    const res = await web.fetch('bff/rpc/' + id, { method: 'POST', headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(input) });
+    const res = await traced(web, 'bff/rpc/' + id, 'POST', input);
     if (res.status === 401) throw new SignInNeeded();
     const body = await res.json() as { message?: string };
     if (!res.ok) throw new Refused(sentence(body.message ?? res.statusText));
@@ -139,7 +155,7 @@ export function createApi(client: Server, web: Web) {
 
   // Keys are managed only through the gateway, by the signed-in person.
   async function keys(method: string, path = '', body?: object): Promise<unknown> {
-    const res = await web.fetch('bff/keys' + path, { method, headers: { 'X-CSRF': '1', 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+    const res = await traced(web, 'bff/keys' + path, method, body);
     if (res.status === 401) throw new SignInNeeded();
     if (res.status === 204) return undefined;
     const answer = await res.json() as { message?: string };
@@ -161,4 +177,4 @@ export function createApi(client: Server, web: Web) {
 
 export const { isLocal, localAi, chooseModel, testModel, memoriesOf, chooseMemory, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
-  { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });
+  { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } }, log });

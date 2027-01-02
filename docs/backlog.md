@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 73 |
+| Ready to build now | 72 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -54,9 +54,9 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 6 | 0 | 3 | 67% |
 | Before go-live: performance, client offload and reach | 4 | 0 | 4 | 50% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
+| 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 191 | 24 | 153 | 55% |
+| Whole backlog | 192 | 24 | 152 | 55% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -657,7 +657,7 @@ benchmark, browser logs and OpenTelemetry. See [diagnostics](diagnostics.md).
 | Measure on real devices and a device farm; run the benchmark from the pipeline | open; needs devices or accounts |
 | Instancing, a shadow budget and a quality setting, guided by those numbers | partial: repeated scenery is drawn once per model, and a simpler-picture setting turns off shadows and extra pixels; not yet tuned from device measurements |
 | Load the 3D view and physics only when needed | source done: loaded the first time the world is shown |
-| Tracing from a screen to the server; review server and game server log messages and their added details | open |
+| Tracing from a screen to the server; review server and game server log messages and their added details | source done: each call from a screen carries an id that is on the gateway and game server log lines, failed calls are noted with it, and faults in the server code are logged as errors; a development connection straight to the game server sends no id |
 | Desktop shell: crash capture and Electron tracing; phone and console apps sending batches | partial: a window or helper that stops is written to the local log; no tracing or sending |
 
 ## 0.2: Godot as another world adapter, and reach

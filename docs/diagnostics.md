@@ -105,6 +105,11 @@ The collector writes `reports/perf/telemetry.jsonl`. To send on to a monitoring 
 Each browser batch carries the service name, a random session number and the device details. It does not carry a
 name, friend code or anything typed, though an error message could quote something: treat the files as private.
 
+## Following one call
+Each call a screen makes through the gateway carries its own id (`X-Correlation-ID`). The gateway, identity service and
+game server put that id on their log lines, and the screen notes it when the call fails (`call.failed`,
+`call.unreachable`), so search all the logs for it. Game server lines carry ids only, never names or what was sent:
+refusals are warnings, faults in the code are errors. A development connection straight to the game server sends no id.
+
 ## Not done yet
-Device farm runs from the pipeline, tracing from a screen through to the server, a review of server and game server
-log messages, crash capture in the desktop shell, and agreed frame rate targets. See the [backlog](backlog.md).
+Device farm runs from the pipeline, crash capture in the desktop shell, and agreed frame rate targets. See the [backlog](backlog.md).
