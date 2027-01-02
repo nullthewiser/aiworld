@@ -48,6 +48,24 @@ export function stop(call: Call, req: In<'pet_stop'>): Out<'pet_stop'> {
   return view(pet, call);
 }
 
+export function befriend(call: Call, req: In<'pet_befriend'>): Out<'pet_befriend'> {
+  const { pet, version } = load(call, req.petId);
+  const result = game.befriend(pet, call.userId, call.now);
+  call.nk.storageWrite([petWrite(pet, version)]);
+  return { ...result, pet: view(pet, call) };
+}
+
+export function breed(call: Call, req: In<'pet_breed'>): Out<'pet_breed'> {
+  if (petIdsOf(call, call.userId).length >= 3) throw Error('at most three pets');
+  const a = load(call, req.petId), b = load(call, req.otherPetId);
+  const id = call.nk.uuidv4();
+  const design = game.breed(a.pet, b.pet, call.userId, id, call.now);
+  const young = game.createPet(id, req.name ?? '', call.userId, call.now, design);
+  young.parents = [a.pet.id, b.pet.id];
+  call.nk.storageWrite([petWrite(a.pet, a.version), petWrite(b.pet, b.version), petWrite(young, '*'), link(call.userId, young.id)]);
+  return view(young, call);
+}
+
 export function mind(call: Call, req: In<'pet_mind'>): Out<'pet_mind'> {
   const { pet, version } = load(call, req.petId);
   game.setPace(pet, call.userId, req);

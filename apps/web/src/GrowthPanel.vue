@@ -1,0 +1,48 @@
+<script setup lang="ts">
+// Who a character is becoming: manner, form, the world around it, companions and young.
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { IonButton, IonInput, IonItem } from '@ionic/vue';
+import type { PetView } from '@creature/domain';
+import ChoiceSelect from './ChoiceSelect.vue';
+import { act, store } from './store';
+
+const props = defineProps<{ pet: PetView }>();
+const { t, n } = useI18n();
+const other = ref('');
+const childName = ref('');
+const partners = computed(() => (store.me?.pets ?? []).filter((p) => p.id !== props.pet.id && p.kind === props.pet.kind).map((p) => ({ value: p.id, text: p.name })));
+const history = computed(() => [...(props.pet.history ?? [])].reverse());
+const traits = ['trust', 'confidence', 'kindness', 'sociability'] as const;
+
+async function befriend() {
+  const out = await act('pet_befriend', { petId: props.pet.id });
+  if (out) store.status = t(out.joined ? 'growth.joined' : 'growth.shy');
+}
+const breed = () => act('pet_breed', { petId: props.pet.id, otherPetId: other.value || (partners.value[0]?.value ?? ''), name: childName.value }, t('growth.born'));
+</script>
+
+<template>
+  <h3>{{ t('growth.title') }}</h3>
+  <p>{{ t('growth.manners', { words: pet.manners.join(', ') }) }}</p>
+  <p v-if="pet.form">{{ t('growth.form', { form: t('growth.forms.' + pet.form) }) }}</p>
+  <p v-if="pet.season">{{ t('growth.season', { season: t('growth.seasons.' + pet.season) }) }} <span v-if="pet.here">{{ t('growth.here.' + pet.here) }}</span></p>
+  <template v-if="pet.wild && !pet.retired">
+    <p>{{ t('growth.wild', { kind: t('growth.kinds.' + pet.wild) }) }}</p>
+    <ion-button fill="outline" @click="befriend">{{ t('growth.befriend') }}</ion-button>
+  </template>
+  <template v-if="pet.companions?.length">
+    <h4>{{ t('growth.companions') }}</h4>
+    <ul><li v-for="c in pet.companions" :key="c.kind">{{ t('growth.kinds.' + c.kind) }}</li></ul>
+  </template>
+  <template v-if="partners.length && ['adult', 'elder'].includes(pet.stage)">
+    <ChoiceSelect :label="t('growth.young')" :model-value="other || partners[0]!.value" :options="partners" @update:model-value="other = $event" />
+    <ion-item><ion-input v-model="childName" :maxlength="20" :label="t('growth.childName')" /></ion-item>
+    <ion-button @click="breed">{{ t('growth.breed') }}</ion-button>
+  </template>
+  <table v-if="history.length > 1">
+    <caption>{{ t('growth.history') }}</caption>
+    <thead><tr><th scope="col">{{ t('growth.day') }}</th><th v-for="trait in traits" :key="trait" scope="col">{{ t(trait) }}</th></tr></thead>
+    <tbody><tr v-for="past in history" :key="past.day"><th scope="row">{{ n(past.day - history[history.length - 1]!.day + 1) }}</th><td v-for="trait in traits" :key="trait">{{ n(past.temperament[trait]) }}</td></tr></tbody>
+  </table>
+</template>

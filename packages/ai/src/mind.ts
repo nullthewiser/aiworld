@@ -10,7 +10,7 @@ import type { Answer } from './router.ts';
 
 /** What else they can notice; each is left out when there is nothing to tell. */
 export interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
-export interface Observation extends Senses { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
+export interface Observation extends Senses { name: string; species: string; stage: string; manners?: string[]; leaning?: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
 export interface World {
   observe(): Promise<Observation>;
   /** Starts the action and says when it ends. used: what thinking about it took, when a model was asked. */
@@ -34,10 +34,11 @@ export interface MindOptions {
 
 const restores = { food: 'eat', energy: 'rest', joy: 'play' } as const satisfies Record<string, Doing>;
 
-// What they do without thinking: look after the lowest need.
-export function habit(needs: Observation['needs']): Doing {
+// What they do without thinking: look after the lowest need, and otherwise what they lean towards.
+export function habit(needs: Observation['needs'], leaning?: string): Doing {
   const lowest = (Object.keys(restores) as (keyof typeof restores)[]).reduce((a, b) => (needs[b] < needs[a] ? b : a));
-  return needs[lowest] < mind.selfCap ? restores[lowest] : 'wait';
+  if (needs[lowest] < mind.selfCap) return restores[lowest];
+  return DOINGS.find((d) => d === leaning) ?? 'wait';
 }
 
 function senses({ weather, heard = [], nearby = [] }: Senses): string {
@@ -53,7 +54,7 @@ export function prompt(seen: Observation, memories: readonly Memory[], notes = '
   const taught = [seen.pace?.notes, notes].join('\n').trim().slice(0, mind.limits.notes);
   const town = around(seen.at).map((p) => `${p.name} (${p.minutes} min, to ${p.goodFor.join(' or ')})`).join(', ');
   const where = seen.at ? `You are at the ${seen.at}. ` : '';
-  return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}. Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
+  return (taught ? `Your guardian taught you: ${taught} ` : '') + `You are ${seen.name}, a ${seen.stage} ${seen.species}.${seen.manners ? ` You come across as ${seen.manners.join(', ')}.` : ''} Needs from 0 to 100: ${JSON.stringify(seen.needs)}. ` +
     `${where}Places: ${town}. Getting there takes that long. ${senses(seen)}You remember: ${recent} Reply with exactly one word, what you do next: ${DOINGS.join(', ')}.`;
 }
 
@@ -67,7 +68,7 @@ export function createMind(options: MindOptions) {
   const limit = (seen: Observation) => ({ bytes: options.memoryBytes ?? seen.pace?.memoryBytes ?? mind.memoryBytes, halfLifeHours: mind.memoryHalfLifeHours });
 
   async function decide(seen: Observation): Promise<Omit<Step, 'until'>> {
-    const habitual = habit(seen.needs);
+    const habitual = habit(seen.needs, seen.leaning);
     // A pressing need is handled by habit, which costs nothing.
     if (Math.min(...Object.values(seen.needs)) < mind.urgentBelow) return { doing: habitual, why: 'urgent' };
     thoughts = thoughts.filter((at) => at > clock.now() - 3_600_000);

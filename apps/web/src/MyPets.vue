@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ChoiceSelect from './ChoiceSelect.vue';
+import GrowthPanel from './GrowthPanel.vue';
 import MemoryList from './MemoryList.vue';
 import MindPanel from './MindPanel.vue';
 import NeedBars from './NeedBars.vue';
@@ -26,6 +27,7 @@ const options = computed(() => pets.value.map((p) => ({ value: p.id, text: p.nam
     <p v-if="pet.retired">{{ t('retired') }}</p>
     <NeedBars v-if="pet.needs" :needs="pet.needs" />
     <PetActions v-if="!pet.retired" :pet="pet" />
+    <GrowthPanel :key="pet.id + 'growth'" :pet="pet" />
     <TalkBox :key="pet.id" :pet-id="pet.id" :name="pet.name" />
     <MindPanel :key="pet.id + 'mind'" :pet="pet" />
     <MemoryList :key="pet.id + 'memory'" :pet-id="pet.id" />

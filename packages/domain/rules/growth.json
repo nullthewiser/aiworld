@@ -1,0 +1,20 @@
+{
+  "historyDays": 30,
+  "forms": [
+    { "name": "trailblazer", "when": { ">=": [{ "var": "confidence" }, 70] } },
+    { "name": "guardian", "when": { "and": [{ ">=": [{ "var": "kindness" }, 70] }, { ">=": [{ "var": "trust" }, 60] }] } },
+    { "name": "heart", "when": { ">=": [{ "var": "sociability" }, 70] } },
+    { "name": "sage", "when": { ">=": [{ "var": "trust" }, 75] } }
+  ],
+  "formsFrom": ["adult", "elder"],
+  "seasons": ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "autumn", "autumn", "autumn", "winter"],
+  "conditions": { "lowBelow": -0.35, "plentyAbove": 0.35, "changesEveryDays": 3 },
+  "creatures": {
+    "firefly": { "skill": "joy", "bonus": 2 },
+    "otter": { "skill": "joy", "bonus": 3 },
+    "squirrel": { "skill": "food", "bonus": 3 },
+    "hedgehog": { "skill": "energy", "bonus": 2 }
+  },
+  "befriend": { "most": 3, "baseChance": 30, "kindnessWeight": 0.4, "trustWeight": 0.2 },
+  "breed": { "stages": ["adult", "elder"], "cooldownDays": 7, "variation": 8, "mostPets": 3 }
+}
