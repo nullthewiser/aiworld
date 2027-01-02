@@ -9,7 +9,7 @@ import { remember, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
 
 /** What else they can notice; each is left out when there is nothing to tell. */
-export interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
+interface Senses { weather?: string; heard?: string[]; nearby?: { name: string; at?: string }[] }
 export interface Observation extends Senses { name: string; species: string; stage: string; needs: { food: number; energy: number; joy: number }; busyUntil: number; retired: boolean; at?: string; pace?: Pace }
 export interface World {
   observe(): Promise<Observation>;

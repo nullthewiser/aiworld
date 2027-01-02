@@ -95,7 +95,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { group: code, checks: suppressions evals types lint duplication audit }
+          - { group: code, checks: suppressions evals types lint duplication unused audit }
           - { group: services, checks: powershell dotnet }
           - { group: scans, checks: secrets sast trivy osv }
     steps:
@@ -130,7 +130,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: 24 }
       - run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev && pipx install gcovr==8.4
-      - run: cmake -S clients/cpp -B build/cpp -DCMAKE_CXX_FLAGS=--coverage -DCMAKE_EXE_LINKER_FLAGS=--coverage
+      - run: cmake -S clients/cpp -B build/cpp -DCMAKE_CXX_FLAGS=--coverage -DCMAKE_EXE_LINKER_FLAGS=--coverage -DAIWORLD_TIDY=ON
       - run: cmake --build build/cpp
       - run: ctest --test-dir build/cpp --output-on-failure
       - run: gcovr -r clients/cpp build/cpp --filter 'clients/cpp/(src|include)/' --exclude-noncode-lines --exclude-throw-branches --fail-under-line 100 --print-summary
