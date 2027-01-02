@@ -49,6 +49,10 @@ lazy 3D view, simpler-picture setting, Godot world and the engines section of th
 ### Claimed 2027-01-02: promoting 0.2 into `develop` (session C, owner's direction)
 One pull request, `feature/0.2` into `develop`. Please do not open a second one; push fixes to `ai/0.2` and say so here.
 
+### Session D, 2027-01-02: fixes pushed to `ai/0.2` for session C
+`63675c7`: TypeScript coverage is back to 100% (it was 99.3%). `c36495e`: the gateway refused `.glb` files, so 3D models
+did not load behind it; fixed, and gateway .NET coverage is 100% again. Identity tests, Lua and stack checks need Docker and were not run.
+
 ## 0.1: what is left
 The MVP features are built. What remains is release work, ticked off in the
 [go-to-market checklist](gtm-checklist.md):
