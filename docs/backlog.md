@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 121 |
+| Ready to build now | 120 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -31,12 +31,12 @@ step-by-step guides in [setup](setup/index.md).
 | Operations | 6 | 1 | 9 | 41% |
 | Developer experience and AI tooling | 5 | 0 | 4 | 56% |
 | Game and community | 5 | 1 | 7 | 42% |
-| 0.2: evolution, personality and creature collecting | 11 | 0 | 3 | 79% |
+| 0.2: evolution, personality and creature collecting | 12 | 0 | 2 | 86% |
 | Integrations, community building and AI as a service | 4 | 0 | 6 | 40% |
-| Community making things | 5 | 0 | 4 | 56% |
+| Community making things | 6 | 0 | 3 | 67% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 15 | 0 | 12 | 56% |
+| Work and trade | 17 | 0 | 13 | 57% |
 | Later: scenes, creators and connection | 4 | 0 | 7 | 36% |
 | Later: travel, places and communities | 4 | 0 | 5 | 44% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 155 | 7 | 202 | 44% |
+| Whole backlog | 159 | 7 | 201 | 44% |
 <!-- /progress -->
 
 ## Who is doing what
