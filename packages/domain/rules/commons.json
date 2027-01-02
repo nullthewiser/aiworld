@@ -283,6 +283,30 @@
         "Accueil",
         "Dar la bienvenida"
        ]
+      },
+      {
+       "value": "promotion",
+       "title": [
+        "Spreading the word",
+        "Faire connaître",
+        "Dar a conocer"
+       ]
+      },
+      {
+       "value": "volunteering",
+       "title": [
+        "Volunteering",
+        "Bénévolat",
+        "Voluntariado"
+       ]
+      },
+      {
+       "value": "developing",
+       "title": [
+        "Building in the world",
+        "Construire dans le monde",
+        "Construir en el mundo"
+       ]
       }
      ]
     },

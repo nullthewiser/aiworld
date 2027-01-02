@@ -275,6 +275,8 @@ export type Shown = Omit<Listing, 'session' | 'by' | 'worker' | 'proposals' | 'r
   /** The poster sees them all; anyone else only their own. */
   proposals: { name: string; note: string; profile?: Profile }[];
   proposalCount: number; canReview: boolean;
+  /** Staff settled a dispute and this person may ask for it to be looked at again. */
+  canAppeal: boolean;
 };
 
 // The payment reference and account ids stay on the server.
@@ -289,7 +291,7 @@ function shown(l: Listing, actor: Trader): Shown {
   const party = mine || l.worker?.userId === actor.id;
   return {
     ...(view as Omit<Listing, 'session' | 'by' | 'worker' | 'proposals' | 'rated'>), mine, proposals, proposalCount: l.proposals.length,
-    thread: party ? l.thread : [], canReview: party && l.status === 'done' && !l.rated.includes(mine ? 'poster' : 'worker'),
+    thread: party ? l.thread : [], canAppeal: party && l.disputed === true && finished(l), canReview: party && l.status === 'done' && !l.rated.includes(mine ? 'poster' : 'worker'),
     ...(l.worker ? { worker: l.worker.name } : {}), moves: marketMoves(l, actor),
   };
 }

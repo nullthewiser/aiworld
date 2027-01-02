@@ -27,25 +27,25 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 4 | 1 | 2 | 64% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 7 | 3 | 1 | 77% |
+| Work and trade | 8 | 2 | 1 | 82% |
 | Later: scenes, creators and connection | 0 | 3 | 3 | 25% |
 | Later: travel, places and communities | 1 | 3 | 2 | 42% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
 | Later: lending compute | 0 | 1 | 7 | 6% |
-| Later: economy, jobs and money | 0 | 3 | 2 | 30% |
+| Later: economy, jobs and money | 1 | 2 | 2 | 40% |
 | Later: society and world rules | 0 | 4 | 1 | 40% |
 | Required before public launch: voice, video and moderation | 2 | 3 | 1 | 58% |
 | The continuous AI loop | 13 | 4 | 12 | 52% |
 | Later: workflows and automation | 1 | 1 | 4 | 25% |
 | Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
 | Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
-| Later: recognising supporters | 1 | 6 | 1 | 50% |
+| Later: recognising supporters | 2 | 5 | 1 | 56% |
 | Later: the world as the interface | 0 | 4 | 3 | 29% |
 | Also not built | 2 | 2 | 2 | 50% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 2 | 1 | 4 | 36% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 71 | 81 | 98 | 45% |
+| Whole backlog | 74 | 78 | 98 | 45% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -296,7 +296,7 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Work profiles and star reviews | built on `ai/0.2` |
 | Categories and search | built on `ai/0.2` |
 | API keys limited to the permissions the owner ticks | built on `ai/0.2` |
-| Disputes settled by staff | partial: staff give to the worker or return to the poster, with a queue in the market; appeals open |
+| Disputes settled by staff | built on `ai/0.2`: staff give to the worker or return to the poster from their own queue; either side can appeal |
 | AI proposes and does jobs by itself, only with a key its owner gave that permission | built on `ai/0.2` (`node scripts/mind.mjs work`) |
 | Trading coins and goods between players and their AI | built on `ai/0.2` |
 | Real money, straight from poster to worker | partial: written for Stripe, off until set up, not run against Stripe ([guide](setup/paid-jobs.md)) |
@@ -355,7 +355,7 @@ Specification: [compute](compute.md).
 | Item | State |
 | --- | --- |
 | One rules-as-data definition for economies, jobs and activities: what each costs, earns, and whether real money is involved | partial: costs and pay are data, marked as not real money; not yet one definition |
-| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | partial: kinds of work in the jobs bank |
+| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | built on `ai/0.2`: every kind is in the jobs bank, paid in game; outside marketplaces are under real money below |
 | Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | open |
 | Owner and parental spending limits; approval before any real-money action | partial: daily coin limit on `ai/0.2`; approval for real money open |
 | Real money earned or spent, including outside marketplaces | open; needs legal advice and marketplace terms (many forbid automated workers) |
@@ -494,7 +494,7 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | partial: shared tasks accepted when two people agree; not yet credited |
 | Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
 | A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | partial: append-only records with staff checks; approved jobs and verified contributions pay coins; AI allowance and corrections open |
-| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | partial: self-reported entries count only after staff verify; daily limits |
+| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | built on `ai/0.2`: staff check every rewarded entry, never their own; daily limits and a cap on each award |
 | My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | partial: own entries, opt-in leaderboard, badges and coin rewards as data; admin view and analytics open |
 | Rewards that have real-money value need legal and tax review first | partial: guide in setup; needs legal advice |
 

@@ -32,6 +32,16 @@ async function run(work: () => Promise<MarketView>): Promise<void> {
     explain(e);
   }
 }
+// An appeal goes to the staff's appeals list, naming the listing.
+async function appeal(listing: { id: string; title: string }): Promise<void> {
+  store.status = '';
+  try {
+    await call('commons_do', { collection: 'appeals', move: 'add', fields: { body: `${listing.title} (${listing.id})` } });
+    store.status = t('done');
+  } catch (e) {
+    explain(e);
+  }
+}
 const act = (move: string, more: object = {}) => run(() => call('market_do', { move, ...more }));
 onMounted(() => run(() => call('market_list', {})));
 </script>
@@ -53,6 +63,6 @@ onMounted(() => run(() => call('market_list', {})));
     <ChoiceSelect v-model="category" :label="t('trading.categoryTitle')" :options="categories" />
     <ion-item><ion-input v-model="search" :label="t('trading.search')" /></ion-item>
     <p v-if="!found.length">{{ t('trading.none') }}</p>
-    <ListingCard v-for="listing in found" :key="listing.id" :listing="listing" :pet="pet" @move="(move, more) => act(move, { id: listing.id, ...more })" />
+    <ListingCard v-for="listing in found" :key="listing.id" :listing="listing" :pet="pet" @move="(move, more) => (move === 'appeal' ? appeal(listing) : act(move, { id: listing.id, ...more }))" />
   </template>
 </template>
