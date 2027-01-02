@@ -108,3 +108,13 @@ describe('asking a stranger', () => {
     assert.ok((p.lessons?.lore ?? 0) > 1);
   });
 });
+
+describe('setting out again', () => {
+  it('waits until they are free, and welcomed back', () => {
+    const p = pet();
+    p.busyUntil = 10;
+    assert.throws(() => { decide(p, 'venture', 'hills', 5); }, { message: 'still busy' });
+    decide(p, 'venture', 'hills', 10);
+    assert.throws(() => { decide(p, 'venture', 'hills', 10 + 4 * game.HOUR); }, { message: 'welcome them back first' });
+  });
+});
