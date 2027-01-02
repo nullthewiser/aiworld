@@ -3,6 +3,32 @@
 Everything asked for that is not finished. Order: [MVP](mvp.md) (try it locally) → **Next** (needed to go live)
 → **Later** (after launch). Tags: **built** (works, checked), **partial**, **open**.
 
+## 0.2 status (2027-01-01)
+
+Version 0.2, branch `ai/0.2`, no pull request yet. Detail is in the tables further down.
+
+**Built:** personality and forms; favourite places; seasons; wild creatures, companions and breeding; diary; schools,
+workshop and library; ways to travel; characters asking for things; paths around places; town files and Tiled maps;
+model and texture packs; block world mod calls; engine starters; integrations list; Discord and Slack posts; cleaning
+of model replies.
+
+**Left:**
+
+| Area | Left to do |
+| --- | --- |
+| Before `develop` | coverage, quality gate, mutation, stack and zero-trust, Lua tests, a look at the new screens, skill evals |
+| World | places visibly changing; bigger world, building and cities; Hyperfy; creatures in the block world |
+| Characters | designer; expressions and animations; character models from packs |
+| Social and creators | scenes with audio, video diary, linked accounts, live sharing, contact between players |
+| Travel and economy | boat, plane, moving house; credits that refill; fines and jail; asking other players |
+| Integrations | webhooks in, other chat and social services, push when closed, one setup screen, world generators |
+| Platform and operations | secrets vault, API definitions and clients, event and cache libraries, deployments, analytics, signing |
+| AI safety | prompt injection defences, model-based guards, sandboxing, abuse handling, red-team tests |
+| Compute and AI contributors | lending compute; AI proposing changes |
+
+**Needs the owner:** an open licence for the block world mod if it goes on ContentDB; legal advice before hosted AI,
+payments or earnings; a strong PC to try Matrix-Game.
+
 ## Who is doing what
 Two AI sessions and the owner work on this at once. This table is kept on the branch `ai/coordination`: fetch it
 before starting something, add a row to claim work, and never push to a branch someone else holds. **A** is the
