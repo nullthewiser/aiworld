@@ -14,7 +14,7 @@ nobody has tried them.
 | Runs on your computer; no account, no tracking | "Private" or "nothing leaves your computer", without conditions | weather, map and cloud AI send data; see the app's privacy text |
 | Works with Ollama and other local model apps | "Works with every provider" | cloud providers, platforms and agents have never been called with real accounts |
 | Source-available, free for noncommercial use | "Open source" | PolyForm Noncommercial is not an open-source licence |
-| Beta for Windows | "Tested on Windows" | it installs and starts on a build machine; no person has played it on a PC |
+| Beta for Windows | "Tested on Windows" | a build machine installs it and plays it with a stand-in model; no person has played it on a PC |
 | English, French, Spanish | "Safe for children" | AI replies are not moderated and there is no age rule |
 
 ## Cut the release (owner)

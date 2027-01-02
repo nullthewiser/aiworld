@@ -47,6 +47,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix: { os: [ubuntu-latest, windows-latest, macos-latest] }
+    # macOS runners are the ones that run out; a missing .dmg must not stop the Windows beta.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -74,6 +76,8 @@ jobs:
           $app = Start-Process $installed.FullName -ArgumentList '--smoke' -PassThru
           if (-not $app.WaitForExit(120000)) { $app.Kill(); throw 'The installed app did not finish starting.' }
           if ($app.ExitCode) { throw "The installed app could not start its game (exit $($app.ExitCode))." }
+          node scripts/desktop-play.mjs $installed.FullName apps/desktop/dist
+          if ($LASTEXITCODE) { throw 'The installed app could not be played.' }
       - uses: ./.github/actions/artifact
         with:
           name: desktop-${{ matrix.os }}
@@ -82,6 +86,9 @@ jobs:
             apps/desktop/dist/*.exe
             apps/desktop/dist/*.dmg
             apps/desktop/dist/*.md
+      - if: failure() && matrix.os == 'windows-latest'
+        uses: ./.github/actions/artifact
+        with: { name: windows-play-failure, path: apps/desktop/dist/*.png }
       - if: matrix.os == 'windows-latest' && inputs.publish_steam
         uses: game-ci/steam-deploy@e7611639217c867b632617692cdfe82aab92e12e # v3
         with:
@@ -132,29 +139,28 @@ jobs:
       - run: npm run build
       - run: npx cap add ios && npx cap sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
         working-directory: apps/web
+  # The desktop beta is what is released. Other targets still build above, and neither they nor macOS hold it up.
+  # Branches rehearse everything except the publishing itself.
   publish:
-    if: startsWith(github.ref, 'refs/tags/v') && github.server_url == 'https://github.com'
-    needs: [image, desktop, xbox, android, ios]
+    if: ${{ !cancelled() && needs.desktop.result == 'success' && github.server_url == 'https://github.com' }}
+    needs: [desktop]
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write, attestations: write }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with: { path: out, merge-multiple: true }
+        with: { path: out, pattern: desktop-*, merge-multiple: true }
       - run: ./scripts/ci/checksums.ps1 -Path out
         shell: pwsh
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with: { subject-path: "out/**" }
-      # A version with a suffix, such as v0.1.0-beta.1, is a pre-release and never becomes "latest".
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          KIND: ${{ contains(github.ref_name, '-') && '--prerelease' || '--latest' }}
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mapfile -t files < <(find out -type f)
-          # Written notes for this version, when there are some, come before the list of changes.
-          notes=("docs/release-notes/$GITHUB_REF_NAME.md")
-          [ -f "${notes[0]}" ] && notes=(--notes-file "${notes[0]}") || notes=()
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" "${notes[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes --verify-tag "$KIND"
+          $release = $env:GITHUB_REF -like 'refs/tags/v*'
+          $tag = $release ? $env:GITHUB_REF_NAME : "v$((Get-Content apps/desktop/package.json | ConvertFrom-Json).version)-rehearsal"
+          ./scripts/ci/publish.ps1 -Path out -Tag $tag -Repository $env:GITHUB_REPOSITORY -DryRun:(-not $release)
   deploy:
     if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && vars.DEPLOY_HOST != ''
     needs: image
