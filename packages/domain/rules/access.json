@@ -19,7 +19,8 @@
     "talk": ["pet_talk"],
     "jobs": ["market_list", "market_do:apply", "market_do:withdraw", "market_do:submit", "market_do:drop", "market_do:message"],
     "trade": ["market_list", "market_do:take"],
-    "report": ["report_player"]
+    "report": ["report_player"],
+    "draw": ["commons_do:pictures.add"]
   },
   "readOnly": ["me", "account_export", "market_list", "pet_get", "pets_of", "ai_overview"]
 }

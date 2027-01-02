@@ -32,6 +32,7 @@
     "test:e2e:ai": "node scripts/e2e-ai.mjs",
     "test:backend": "npm run build -w apps/backend && mocha apps/backend/test/live.e2e.ts",
     "mind": "node scripts/mind.mjs live",
+    "mind:draw": "node scripts/mind.mjs draw",
     "mind:sim": "node scripts/mind.mjs sim",
     "mind:bench": "node scripts/mind.mjs bench",
     "backend": "npm run build -w apps/backend && docker compose -f infra/nakama/compose.yaml up -d --wait",

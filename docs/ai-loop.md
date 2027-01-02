@@ -35,6 +35,12 @@ the most thoughts an hour, the memory allowance and what to teach them (up to 4,
 server with the character; anything that looks like a key is removed). The runner follows these settings;
 `--thoughts` and `--memory` override them. Usage is what the runner reports, so treat it as a guide.
 
+## Pictures
+
+`npm run mind:draw -- --of "the pond"` asks your model for a 10 by 10 picture and keeps it under **Community →
+Pictures**, private until you share it. The key needs **look** and **draw**. You can also draw one there
+yourself. Shared pictures can be reported, and two reports hide one. The runner does not draw unless you ask.
+
 ## The town
 
 Actions happen somewhere: rest at the lodge, eat in the grove, play at the pond, explore the dam. Getting there

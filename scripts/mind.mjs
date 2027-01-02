@@ -3,6 +3,7 @@
 //   node scripts/mind.mjs bench  [--hours 24]                                your model (ai.config.json), virtual actions
 //   node scripts/mind.mjs live                                               your character on a server, with an API key
 //   node scripts/mind.mjs work  [--paid]                                     one market job, with an API key
+//   node scripts/mind.mjs draw  [--of "a pond"]                              one picture, with an API key
 // live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,6 +11,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import writeFileAtomic from 'write-file-atomic';
 import { repoRoot, routerFromEnv } from '../packages/ai/src/config.ts';
+import { drawOnce } from '../packages/ai/src/draw.ts';
 import { workOnce } from '../packages/ai/src/worker.ts';
 import { createMind } from '../packages/ai/src/mind.ts';
 import { simulate } from '../packages/ai/src/simulate.ts';
@@ -17,7 +19,7 @@ import { keySession, serverWorld } from '../packages/ai/src/worlds.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' } },
+  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' }, of: { type: 'string' } },
 });
 const mode = positionals[0] ?? 'sim';
 const limits = {
@@ -84,6 +86,15 @@ if (mode === 'sim') {
   const petId = process.env.AIWORLD_PET ?? (await rpc('me', {})).pets[0]?.id;
   if (!petId) throw new Error('create a character first');
   console.log(await workOnce({ rpc, petId, paid: values.paid, think: (text) => ai.ask(text) }));
+} else if (mode === 'draw') {
+  const { AIWORLD_URL = 'http://localhost:8080', AIWORLD_KEY_ID: id, AIWORLD_KEY_SECRET: secret, AIWORLD_PET: petId } = process.env;
+  if (!id || !secret) throw new Error('set AIWORLD_KEY_ID and AIWORLD_KEY_SECRET (Settings, API keys)');
+  const ai = router();
+  const rpc = keySession({ url: AIWORLD_URL, id, secret });
+  const { pets } = await rpc('me', {});
+  const pet = petId ? pets.find((p) => p.id === petId) : pets[0];
+  if (!pet) throw new Error('create a character first');
+  console.log(await drawOnce({ rpc, name: pet.name, of: values.of, think: (text) => ai.ask(text) }));
 } else {
-  throw new Error('use sim, bench, live or work');
+  throw new Error('use sim, bench, live, work or draw');
 }

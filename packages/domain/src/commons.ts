@@ -2,11 +2,12 @@
 // more. One engine enforces who may see and do what; each collection is data in ../rules/commons.json.
 import rules from '../rules/commons.json' with { type: 'json' };
 import { HOUR, RuleError, dayOf, must, pick, type Pet } from './pet.ts';
+import { readPicture } from './picture.ts';
 import { screen } from './screen.ts';
 import { townFile } from './townfile.ts';
 
 export interface Choice { value: string; title: string[] }
-export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choice'; title: string[]; min?: number; max?: number; optional?: boolean; choices?: Choice[] }
+export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choice' | 'picture'; title: string[]; min?: number; max?: number; optional?: boolean; choices?: Choice[] }
 export interface Move {
   by: 'anyone' | 'other' | 'owner' | 'staff' | 'target' | 'claimer';
   from: string[]; to?: string; title: string[]; once?: boolean; group?: string; clears?: string; takes?: string;
@@ -64,7 +65,7 @@ function bounded(value: unknown, field: Field): number {
 }
 
 type Reader = (value: unknown, field: Field, actor: Actor) => string | number;
-const readers: Record<string, Reader> = { choice: chosen, number: bounded };
+const readers: Record<string, Reader> = { choice: chosen, number: bounded, picture: readPicture };
 const read: Reader = (value, field, actor) => (readers[field.type] ?? words)(value, field, actor);
 
 // Words that start like a file are meant as one: anything else is a description, and stays as written.

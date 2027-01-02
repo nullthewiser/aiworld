@@ -1,5 +1,10 @@
 {
  "keep": 500,
+ "picture": {
+  "side": 10,
+  "blank": "w",
+  "colours": {"w": "#ffffff", "k": "#222222", "r": "#c62828", "o": "#ef6c00", "y": "#fbc02d", "g": "#2e7d32", "b": "#1565c0", "p": "#6a1b9a", "n": "#6d4c41", "s": "#90a4ae"}
+ },
  "publicStatuses": [
   "published",
   "open",
@@ -826,6 +831,20 @@
      ]
     }
    }
+  },
+  "pictures": {
+   "title": ["Pictures", "Dessins", "Dibujos"],
+   "create": "anyone",
+   "start": "kept",
+   "visible": "shared",
+   "perDay": 10,
+   "private": true,
+   "fields": [
+    {"name": "name", "type": "text", "title": ["Name", "Nom", "Nombre"], "max": 60},
+    {"name": "art", "type": "picture", "title": ["Picture", "Dessin", "Dibujo"]},
+    {"name": "share", "type": "choice", "title": ["Who can see it", "Qui peut voir", "Quién puede verlo"], "choices": [{"value": "private", "title": ["Only me", "Moi seul", "Solo yo"]}, {"value": "everyone", "title": ["Everyone", "Tout le monde", "Todos"]}]}
+   ],
+   "moves": {"report": {"by": "other", "from": ["kept"], "title": ["Report", "Signaler", "Denunciar"], "once": true, "passes": {"count": 2, "to": "hidden"}}, "remove": {"by": "owner", "from": ["kept", "hidden"], "to": "removed", "title": ["Remove", "Retirer", "Quitar"]}}
   },
   "messages": {
    "title": [

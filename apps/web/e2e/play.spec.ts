@@ -206,6 +206,25 @@ test('the community screen writes to the library and shows what others wrote', a
   await accessible(page);
 });
 
+test('a picture is drawn a square at a time and shown back', async ({ page }) => {
+  await gateway(page);
+  const sent: unknown[] = [];
+  const art = 'k' + 'w'.repeat(99);
+  const entry = { id: 'p1', byName: 'ann', mine: true, at: 0, status: 'kept', fields: { name: 'My dot', art, share: 'private' }, counts: {}, moves: ['remove'] };
+  await page.route('**/bff/rpc/commons_do', (route) => { sent.push(route.request().postDataJSON()); return route.fulfill({ json: { entries: [entry], board: [] } }); });
+  await open(page, 'Community');
+  await page.getByText('Library', { exact: true }).filter({ visible: true }).click();
+  await page.getByRole('radio', { name: 'Pictures' }).click();
+  await page.getByRole('button', { name: 'OK', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('My dot');
+  await page.getByRole('button', { name: 'Row 1, column 1: white' }).click();
+  await expect(page.getByRole('button', { name: 'Row 1, column 1: black' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'My dot' })).toBeVisible();
+  expect(sent).toEqual([{ collection: 'pictures', move: 'add', fields: { name: 'My dot', art, share: 'private' } }]);
+  await accessible(page);
+});
+
 test('the market shows offers, the bag and how to post', async ({ page }) => {
   await gateway(page);
   await open(page, 'Market');

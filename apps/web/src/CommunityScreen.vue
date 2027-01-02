@@ -6,6 +6,8 @@ import { IonButton, IonInput, IonItem, IonTextarea } from '@ionic/vue';
 import { collection, collections, defaultPace, type Field, type Rpc, findsFor, withSkill } from '@creature/domain';
 import ChoiceSelect from './ChoiceSelect.vue';
 import LookUp from './LookUp.vue';
+import PixelArt from './PixelArt.vue';
+import PixelEditor from './PixelEditor.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
 import { settings } from './settings';
@@ -58,6 +60,7 @@ const kinds = computed(() => {
   return choices.length ? [{ value: '', text: t('commons.all') }, ...choices.map((c) => ({ value: c.value, text: word(c.title) }))] : [];
 });
 const listed = computed(() => shown.value.entries.filter((e) => !kind.value || e.fields.kind === kind.value));
+const isPicture = (name: string) => rule.value.fields.some((f) => f.name === name && f.type === 'picture');
 const townOf = (entry: Rpc['commons_list']['out']['entries'][number]) =>
   (entry.fields.kind === 'town' && entry.status === 'published' ? sharedTown(String(entry.fields.body)) : undefined);
 const shownValue = (name: string, v: string | number) => {
@@ -87,7 +90,8 @@ watch(which, () => {
   <ChoiceSelect v-model="which" :label="t('commons.which')" :options="options" />
   <form v-if="fields.length" @submit.prevent="add">
     <template v-for="f in fields" :key="f.name">
-      <ChoiceSelect v-if="f.choices" :label="word(f.title)" :model-value="String(form[f.name] ?? f.choices[0]!.value)" :options="f.choices.map((c) => ({ value: c.value, text: word(c.title) }))" @update:model-value="form[f.name] = $event" />
+      <PixelEditor v-if="f.type === 'picture'" :label="word(f.title)" :model-value="form[f.name]" @update:model-value="form[f.name] = $event" />
+      <ChoiceSelect v-else-if="f.choices" :label="word(f.title)" :model-value="String(form[f.name] ?? f.choices[0]!.value)" :options="f.choices.map((c) => ({ value: c.value, text: word(c.title) }))" @update:model-value="form[f.name] = $event" />
       <ion-item v-else-if="f.type === 'long'"><ion-textarea v-model="form[f.name]" :label="word(f.title)" label-placement="stacked" :maxlength="f.max" auto-grow /></ion-item>
       <ion-item v-else><ion-input v-model="form[f.name]" :type="f.type === 'number' ? 'number' : 'text'" :label="word(f.title)" label-placement="stacked" /></ion-item>
     </template>
@@ -102,7 +106,10 @@ watch(which, () => {
   <article v-for="entry in listed" :key="entry.id">
     <p><strong>{{ entry.byName }}</strong> · {{ d(entry.at) }} · {{ entry.status }}<template v-if="entry.version"> · {{ t('commons.version', { n: entry.version }) }}</template></p>
         <p v-if="entry.readyAt">{{ t('commons.readyAt', { time: d(entry.readyAt) }) }}</p>
-    <p v-for="(v, name) in entry.fields" :key="name">{{ shownValue(String(name), v) }}</p>
+    <template v-for="(v, name) in entry.fields" :key="name">
+      <PixelArt v-if="isPicture(String(name))" :art="String(v)" :label="String(entry.fields.name)" />
+      <p v-else>{{ shownValue(String(name), v) }}</p>
+    </template>
     <p v-if="entry.result">{{ entry.result }}</p>
     <ion-button v-if="pet && entry.fields.kind === 'skill' && entry.status === 'published'" fill="clear" @click="teach(String(entry.fields.body))">{{ t('commons.teach', { name: pet.name }) }}</ion-button>
     <ion-button v-if="rule.versions && entry.mine && entry.status === rule.versions.live" fill="clear" @click="revise(entry)">{{ t('commons.revise') }}</ion-button>

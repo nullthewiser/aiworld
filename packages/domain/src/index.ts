@@ -32,6 +32,7 @@ export * from './moods.ts';
 export * from './quiz.ts';
 export * from './commons.ts';
 export * from './pack.ts';
+export * from './picture.ts';
 export * from './tiled.ts';
 export * from './living.ts';
 export { marketView } from './marketview.ts';

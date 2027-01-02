@@ -21,10 +21,12 @@ once and stored hashed by OpenIddict.
 | jobs | send and withdraw proposals, message, hand in and give back jobs |
 | trade | accept trades that ask for little |
 | report | report a player |
+| draw | keep a picture it drew (`mind.mjs draw`) |
 
 - No permission lets a key post or hire, accept work, pay, review, change settings, privacy or family
 - The list lives in `keyScopes` in `packages/domain/rules/access.json`, and the game server checks it on every call
-- What your own runner needs: `mind.mjs live` needs **look** and **live**; `mind.mjs work` needs **look** and **jobs**
+- What your own runner needs: `mind.mjs live` needs **look** and **live**; `mind.mjs work` needs **look** and **jobs**; `mind.mjs draw` needs
+  **look** and **draw**
 - Keys made before permissions existed may only look: remake them
 - A key cannot make, list or remove keys
 - The game knows a call came from a key. Others see it on the leaderboard
