@@ -48,3 +48,16 @@ describe('work that is waiting', () => {
     assert.deepEqual(news(before, after), [{ key: 'work', name: '2' }]);
   });
 });
+
+describe('a change of mood', () => {
+  const feeling = (mood: string) => me({ pets: [{ id: 'p', name: 'Willow', mood }] });
+  it('is told when a character turns happy or sad', () => {
+    for (const mood of ['happy', 'sad']) assert.deepEqual(news(feeling('content'), feeling(mood)), [{ key: 'moment', name: 'Willow' }]);
+  });
+
+  it('says nothing for a mood that has not changed, an everyday one, or a character not seen before', () => {
+    assert.deepEqual(news(feeling('sad'), feeling('sad')), []);
+    assert.deepEqual(news(feeling('sad'), feeling('content')), []);
+    assert.deepEqual(news(me(), feeling('sad')), []);
+  });
+});

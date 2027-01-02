@@ -244,10 +244,16 @@ test('what your own harness decided is shown beside the thoughts', async ({ page
 test('a moment shows how a character feels, line by line', async ({ page }) => {
   await gateway(page);
   await page.route('**/bff/rpc/me', (route) => route.fulfill({ json: { ...me, role: 'player', pets: [{ ...pet, mood: 'sad' }] } }));
+  // Headless browsers have no share sheet, so this one keeps what it is given.
+  await page.addInitScript(() => {
+    Object.assign(navigator, { canShare: () => true, share: (data: { text: string }) => { document.title = data.text; return Promise.resolve(); } });
+  });
   await open(page, 'My pets');
   await page.getByRole('button', { name: 'Play the moment' }).click();
   await expect(page.getByRole('img', { name: `${pet.name}’s face` })).toBeVisible();
   await expect(page.getByText(`Some time with you would help.`)).toBeVisible();
+  await page.getByRole('button', { name: 'Share this moment' }).click();
+  await expect(page).toHaveTitle(`${pet.name} is quiet. The day feels a bit grey. Some time with you would help.`);
   await accessible(page);
 });
 

@@ -2,7 +2,7 @@
 // How a character feels right now, as a short moment: its face, a few lines and a little tune.
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useIntervalFn } from '@vueuse/core';
+import { useIntervalFn, useShare } from '@vueuse/core';
 import { IonButton, IonCheckbox, IonItem } from '@ionic/vue';
 import { moments, type PetView } from '@creature/domain';
 import { tune } from './tune';
@@ -12,6 +12,10 @@ const { t } = useI18n();
 const LINES = ['a', 'b', 'c'] as const;
 const mood = computed(() => (props.pet.mood ?? 'content') as keyof typeof moments.moods);
 const look = computed(() => moments.moods[mood.value]);
+const lines = computed(() => LINES.map((line) => t(`moment.${mood.value}.${line}`, { name: props.pet.name })));
+// The device's own share sheet, where it has one: the player picks who sees it.
+const { share, isSupported: canShare } = useShare();
+const pass = () => share({ title: props.pet.name, text: lines.value.join(' ') });
 const sound = ref(true);
 const shown = ref(0);
 let hush: (() => void) | undefined;
@@ -40,8 +44,9 @@ const mouth = computed(() => `M 35 65 Q 50 ${65 + look.value.curve * 18} 65 65`)
       <path :d="mouth" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round" />
     </svg>
     <div aria-live="polite">
-      <p v-for="line in LINES.slice(0, shown)" :key="line">{{ t(`moment.${mood}.${line}`, { name: pet.name }) }}</p>
+      <p v-for="line in lines.slice(0, shown)" :key="line">{{ line }}</p>
     </div>
+    <ion-button v-if="canShare" fill="clear" @click="pass">{{ t('moment.share') }}</ion-button>
   </template>
 </template>
 
