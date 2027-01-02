@@ -1,13 +1,13 @@
 {{- $r := .Release.Name }}
 apiVersion: apps/v1
 kind: StatefulSet
-metadata: { name: postgres }
+metadata: { name: postgres, labels: { {{ include "labels" (dict "root" $ "name" "postgres") }} } }
 spec:
   serviceName: postgres
   replicas: 1
   selector: { matchLabels: { app: postgres } }
   template:
-    metadata: { labels: { app: postgres } }
+    metadata: { labels: { app: postgres, {{ include "labels" (dict "root" $ "name" "postgres") }} } }
     spec:
       automountServiceAccountToken: false
       securityContext: { runAsUser: 70, runAsGroup: 70, fsGroup: 70, runAsNonRoot: true }

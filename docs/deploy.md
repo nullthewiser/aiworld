@@ -40,3 +40,8 @@ SSH: use `gcloud compute ssh creature --tunnel-through-iap`. The release workflo
 with Docker and security updates in place, for DigitalOcean or Google Cloud. Pass it as `-var machine_image=...`.
 No image has been built against a real account yet.
 
+
+## Labels for dashboards
+Published images carry the standard OCI labels (source, revision, version, licence). Every workload in the Helm chart
+carries Kubernetes' recommended `app.kubernetes.io/` labels, so costs and health can be grouped by component and
+release. The `infra` pipeline fails if a workload is missing one (`scripts/chart-check.mjs`).

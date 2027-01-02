@@ -1,8 +1,20 @@
 name: infra
 on:
-  pull_request: { paths: ['infra/**'] }
-  push: { branches: [main, develop], paths: ['infra/**'] }
+  pull_request: { paths: ['infra/**', 'deploy/**'] }
+  push: { branches: [main, develop], paths: ['infra/**', 'deploy/**'] }
 jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: "1" }
+      - shell: bash
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/src" -w /src alpine/helm:3.19.0 template aw deploy/helm/aiworld | node scripts/chart-check.mjs
   image:
     runs-on: ubuntu-latest
     steps:

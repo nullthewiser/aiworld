@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 66 |
+| Ready to build now | 65 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -23,7 +23,7 @@ step-by-step guides in [setup](setup/index.md).
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 6 | 1 | 7 | 46% |
-| Next: measure, cost, operate | 6 | 4 | 9 | 42% |
+| Next: measure, cost, operate | 6 | 5 | 8 | 45% |
 | Required before public launch: AI and input security | 6 | 0 | 2 | 75% |
 | Events, notifications, integrations | 2 | 1 | 5 | 31% |
 | Quality and testing | 6 | 4 | 2 | 67% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 192 | 30 | 146 | 56% |
+| Whole backlog | 192 | 31 | 145 | 56% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -106,7 +106,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Levels and per-call server logs | source done |
 | Tenant and correlation ids on every line | partial: one correlation id through the gateway, identity service and game server lines; tenants open (there is one tenant so far) |
 | Central log collection and AI traffic through our proxy | open, needs Docker |
-| Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | open |
+| Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | partial: images carry the standard OCI labels from the pipeline and workloads the recommended Kubernetes labels, checked from the rendered chart; cost and infrastructure dashboards are not built |
 | PostHog and ClickHouse analytics | open |
 | Rate limit per player | source done |
 | Queuing, survival mode and graceful degradation | partial: staff can pause the free AI and the rest carries on; requests are not queued |

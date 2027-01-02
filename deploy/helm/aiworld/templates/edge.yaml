@@ -20,13 +20,13 @@ spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 64Mi } }
 {{- end }}
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: edge }
+metadata: { name: edge, labels: { {{ include "labels" (dict "root" $ "name" "edge") }} } }
 spec:
   replicas: 1
   strategy: { type: Recreate }
   selector: { matchLabels: { app: edge } }
   template:
-    metadata: { labels: { app: edge } }
+    metadata: { labels: { app: edge, {{ include "labels" (dict "root" $ "name" "edge") }} } }
     spec:
       automountServiceAccountToken: false
       securityContext: { fsGroup: 65532 }

@@ -12,12 +12,12 @@ spec:
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: identity }
+metadata: { name: identity, labels: { {{ include "labels" (dict "root" $ "name" "identity") }} } }
 spec:
   replicas: 1    # OpenIddict keys are per instance without signingSecret
   selector: { matchLabels: { app: identity } }
   template:
-    metadata: { labels: { app: identity } }
+    metadata: { labels: { app: identity, {{ include "labels" (dict "root" $ "name" "identity") }} } }
     spec:
       automountServiceAccountToken: false
       securityContext: { fsGroup: 1654 }
@@ -66,12 +66,12 @@ spec:
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: gateway }
+metadata: { name: gateway, labels: { {{ include "labels" (dict "root" $ "name" "gateway") }} } }
 spec:
   replicas: 1
   selector: { matchLabels: { app: gateway } }
   template:
-    metadata: { labels: { app: gateway } }
+    metadata: { labels: { app: gateway, {{ include "labels" (dict "root" $ "name" "gateway") }} } }
     spec:
       automountServiceAccountToken: false
       securityContext: { fsGroup: 1654 }
@@ -118,12 +118,12 @@ data:
 ---
 apiVersion: apps/v1
 kind: Deployment
-metadata: { name: nakama }
+metadata: { name: nakama, labels: { {{ include "labels" (dict "root" $ "name" "nakama") }} } }
 spec:
   replicas: 1
   selector: { matchLabels: { app: nakama } }
   template:
-    metadata: { labels: { app: nakama } }
+    metadata: { labels: { app: nakama, {{ include "labels" (dict "root" $ "name" "nakama") }} } }
     spec:
       automountServiceAccountToken: false
       securityContext: { fsGroup: 1000 }

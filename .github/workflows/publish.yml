@@ -29,6 +29,9 @@ jobs:
           IMAGE=$(echo "ghcr.io/$GITHUB_REPOSITORY/${{ matrix.name }}" | tr A-Z a-z)
           # A container builder can attach a bill of materials and record how the image was built.
           { docker buildx create --use && docker buildx build --sbom=true --provenance=mode=max --metadata-file meta.json --push \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" --label "org.opencontainers.image.version=$TAG" \
+              --label "org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0" \
               -f ${{ matrix.file }} -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:$TAG" .; } 2>&1 | tee build.log \
             || { echo "::error::$(tail -n 8 build.log | tr '\n' ' ' | cut -c1-900)"; exit 1; }
       # Keyless: the signature says this repository's pipeline built exactly this image.
