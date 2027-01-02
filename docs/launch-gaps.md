@@ -19,7 +19,7 @@ A tagged release carries the desktop builds only, and goes out even if the macOS
 | 8 | The welcome screen links to Ollama and shows the command, but installing it is still up to the player | Some people stop here | M |
 | 12 | Weather stays on by default and sends a city to Open-Meteo; **Work offline** in Settings turns it and the map off | Owner may prefer off by default | S |
 | 14 | The privacy text in the app and on the legal page has had no legal review | Expected for public release | owner, then S |
-| 15 | No age guidance for local mode (the app has a link to report a bad reply, as a public GitHub issue) | Model output is not moderated; children may play | owner decision |
+| 15 | No age limit or rating for local mode (the welcome screen says replies come from an AI; the app has a link to report a bad reply, as a public GitHub issue) | Model output is not moderated; children may play | owner decision |
 | 17 | Open-Meteo is free for noncommercial use only, and "AIWORLD" is a registered US trademark for conferences | Matters if this is sold or promoted | owner decision |
 
 Fixed since this list was written: replies no longer freeze the app (7), a log file and diagnostics report (9),
@@ -27,7 +27,7 @@ licence notices shipped with the app (13), and
 backup and restore to move a game between computers (10).
 
 ## Can wait
-Friends and visits on one PC, richer town art, gamepad, travel choices, knowledge-graph memory, mobile, consoles,
+Friends and visits on one PC, richer town art, travel choices, knowledge-graph memory, mobile, consoles,
 hosted platform, marketplace and economy. See the [backlog](backlog.md).
 
 ## Suggested order

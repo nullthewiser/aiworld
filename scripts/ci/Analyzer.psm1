@@ -1,6 +1,8 @@
-# PSScriptAnalyzer sometimes crashes with "Object reference not set to an instance of an object" while its rules
-# look up commands in parallel. The crash says nothing about the scripts, so only that one is tried again.
-# What it finds is always returned, and a crash that keeps happening still fails.
+# PSScriptAnalyzer sometimes crashes while its rules look up commands in parallel, with one of the messages below.
+# A crash says nothing about the scripts, so only those are tried again. What it finds is always returned, and a
+# crash that keeps happening still fails.
+$script:Crashes = 'Object reference not set to an instance of an object', 'more than one dynamic module in each dynamic assembly'
+
 function Find-ScriptProblem {
     <#
     .SYNOPSIS
@@ -11,7 +13,8 @@ function Find-ScriptProblem {
     for ($attempt = 1; ; $attempt++) {
         try { return Invoke-ScriptAnalyzer -Path $Path -Recurse -ErrorAction Stop }
         catch {
-            if ($attempt -ge $Attempts -or "$_" -notlike '*Object reference not set to an instance of an object*') { throw }
+            $problem = "$_"
+            if ($attempt -ge $Attempts -or -not ($script:Crashes | Where-Object { $problem -like "*$_*" })) { throw }
             Write-Output "::warning::PSScriptAnalyzer crashed, trying again ($attempt of $Attempts)." | Out-Host
         }
     }
