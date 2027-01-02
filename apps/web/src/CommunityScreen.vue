@@ -108,7 +108,7 @@ watch(which, () => {
         <p v-if="entry.readyAt">{{ t('commons.readyAt', { time: d(entry.readyAt) }) }}</p>
     <template v-for="(v, name) in entry.fields" :key="name">
       <PixelArt v-if="isPicture(String(name))" :art="String(v)" :label="String(entry.fields.name)" />
-      <p v-else>{{ shownValue(String(name), v) }}</p>
+      <p v-else-if="v !== ''">{{ shownValue(String(name), v) }}</p>
     </template>
     <p v-if="entry.result">{{ entry.result }}</p>
     <ion-button v-if="pet && entry.fields.kind === 'skill' && entry.status === 'published'" fill="clear" @click="teach(String(entry.fields.body))">{{ t('commons.teach', { name: pet.name }) }}</ion-button>

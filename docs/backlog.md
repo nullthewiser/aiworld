@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 57 |
+| Ready to build now | 56 |
 | Needs you | 42 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 1 | 3 | 50% |
 | Later: society and world rules | 5 | 2 | 1 | 75% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 21 | 4 | 8 | 70% |
+| The continuous AI loop | 21 | 5 | 7 | 71% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 3 | 3 | 63% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 195 | 37 | 136 | 58% |
+| Whole backlog | 195 | 38 | 135 | 58% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -456,7 +456,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | partial: one contract, with the built-in harness and your own over HTTP (`mind --harness`); no adapters or sandbox for the named harnesses |
 | Skills per character with platform defaults and reviewed sharing | source done: ready-made skills, skills shared in the library after review, and free text, per character |
 | Media shrinking for context and storage (images, audio, video), with retention | open |
-| Per-item and per-source access grants between people, characters and games, enforced on the server | open |
+| Per-item and per-source access grants between people, characters and games, enforced on the server | partial: a journal entry or picture can be shown to one named player, checked by the server; no grants for a whole source, for characters or games, and none that expire |
 | Private journals and memories a character chooses whether to share | built on `ai/0.2` (Community screen): a journal, private or shared |
 | Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |
 

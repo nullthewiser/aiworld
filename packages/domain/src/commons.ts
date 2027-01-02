@@ -7,7 +7,7 @@ import { screen } from './screen.ts';
 import { townFile } from './townfile.ts';
 
 export interface Choice { value: string; title: string[] }
-export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choice' | 'picture'; title: string[]; min?: number; max?: number; optional?: boolean; choices?: Choice[] }
+export interface Field { name: string; type: 'text' | 'long' | 'number' | 'choice' | 'picture'; title: string[]; min?: number; max?: number; optional?: boolean; choices?: Choice[]; /** Needed after all when another field holds this. */ when?: { field: string; is: string } }
 export interface Move {
   by: 'anyone' | 'other' | 'owner' | 'staff' | 'target' | 'claimer';
   from: string[]; to?: string; title: string[]; once?: boolean; group?: string; clears?: string; takes?: string;
@@ -112,6 +112,8 @@ export function add(entries: Entry[], rule: Collection, actor: Actor, given: Rec
   if (entries.filter((e) => e.by === actor.id && dayOf(e.at) === dayOf(now)).length >= rule.perDay) throw new RuleError('that is enough for today');
   const fields: Entry['fields'] = {};
   for (const f of rule.fields) fields[f.name] = read(given[f.name], f, actor);
+  const missing = rule.fields.find((f) => f.when && fields[f.when.field] === f.when.is && !fields[f.name]);
+  if (missing) throw new RuleError(`${must(missing.title[0])} is needed`);
   checkFile(rule, fields);
   const entry = { id, by: actor.id, byName: actor.name, at: now, status: rule.start, fields, joined: {}, ...(replaces ? follows(entries, rule, actor, fields, replaces) : {}) };
   // The oldest go first when a collection is full.
@@ -202,7 +204,7 @@ const sees: Record<Collection['visible'], (e: Entry, a: Actor) => boolean> = {
   all: (e) => e.status !== 'removed',
   approved: (e, a) => a.staff || e.by === a.id || rules.publicStatuses.includes(e.status),
   own: (e, a) => a.staff || e.by === a.id,
-  shared: (e, a) => e.by === a.id || (e.status === 'kept' && e.fields.share === 'everyone'),
+  shared: (e, a) => e.by === a.id || (e.status === 'kept' && (e.fields.share === 'everyone' || (e.fields.share === 'one' && e.fields.with === a.name))),
   parties: (e, a) => e.by === a.id || e.fields.to === a.name,
 };
 const visible = (e: Entry, rule: Collection, actor: Actor): boolean => sees[rule.visible](e, actor);

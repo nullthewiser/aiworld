@@ -216,12 +216,12 @@ test('a picture is drawn a square at a time and shown back', async ({ page }) =>
   await page.getByText('Library', { exact: true }).filter({ visible: true }).click();
   await page.getByRole('radio', { name: 'Pictures' }).click();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Name' }).fill('My dot');
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill('My dot');
   await page.getByRole('button', { name: 'Row 1, column 1: white' }).click();
   await expect(page.getByRole('button', { name: 'Row 1, column 1: black' })).toBeVisible();
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('img', { name: 'My dot' })).toBeVisible();
-  expect(sent).toEqual([{ collection: 'pictures', move: 'add', fields: { name: 'My dot', art, share: 'private' } }]);
+  expect(sent).toEqual([{ collection: 'pictures', move: 'add', fields: { name: 'My dot', art, share: 'private', with: '' } }]);
   await accessible(page);
 });
 

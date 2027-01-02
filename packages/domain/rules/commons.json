@@ -790,6 +790,7 @@
         "Solo yo"
        ]
       },
+      {"value": "one", "title": ["One person", "Une personne", "Una persona"]},
       {
        "value": "everyone",
        "title": [
@@ -799,7 +800,8 @@
        ]
       }
      ]
-    }
+    },
+    {"name": "with", "type": "text", "optional": true, "when": {"field": "share", "is": "one"}, "title": ["Their player name (for one person)", "Son nom de joueur (pour une personne)", "Su nombre de jugador (para una persona)"], "max": 60}
    ],
    "moves": {
     "report": {
@@ -843,7 +845,8 @@
    "fields": [
     {"name": "name", "type": "text", "title": ["Name", "Nom", "Nombre"], "max": 60},
     {"name": "art", "type": "picture", "title": ["Picture", "Dessin", "Dibujo"]},
-    {"name": "share", "type": "choice", "title": ["Who can see it", "Qui peut voir", "Quién puede verlo"], "choices": [{"value": "private", "title": ["Only me", "Moi seul", "Solo yo"]}, {"value": "everyone", "title": ["Everyone", "Tout le monde", "Todos"]}]}
+    {"name": "share", "type": "choice", "title": ["Who can see it", "Qui peut voir", "Quién puede verlo"], "choices": [{"value": "private", "title": ["Only me", "Moi seul", "Solo yo"]}, {"value": "one", "title": ["One person", "Une personne", "Una persona"]}, {"value": "everyone", "title": ["Everyone", "Tout le monde", "Todos"]}]},
+    {"name": "with", "type": "text", "optional": true, "when": {"field": "share", "is": "one"}, "title": ["Their player name (for one person)", "Son nom de joueur (pour une personne)", "Su nombre de jugador (para una persona)"], "max": 60}
    ],
    "moves": {"report": {"by": "other", "from": ["kept"], "title": ["Report", "Signaler", "Denunciar"], "once": true, "passes": {"count": 2, "to": "hidden"}}, "remove": {"by": "owner", "from": ["kept", "hidden"], "to": "removed", "title": ["Remove", "Retirer", "Quitar"]}}
   },

@@ -45,7 +45,7 @@ server with the character; anything that looks like a key is removed). The runne
 
 `npm run mind:draw -- --of "the pond"` asks your model for a 10 by 10 picture and keeps it under **Community →
 Pictures**, private until you share it. The key needs **look** and **draw**. You can also draw one there
-yourself. Shared pictures can be reported, and two reports hide one. The runner does not draw unless you ask.
+yourself. Journal entries and pictures can be shown to everyone, or to one player you name. Shared pictures can be reported, and two reports hide one. The runner does not draw unless you ask.
 
 ## The town
 
