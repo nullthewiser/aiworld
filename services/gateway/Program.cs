@@ -4,6 +4,8 @@ using Aiworld.Platform;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddTelemetry();
+// Console lines carry the request's correlation id.
+builder.Logging.AddSimpleConsole(o => o.IncludeScopes = true);
 var mtls = builder.AddMtls();
 var options = GatewayOptions.From(builder.Configuration, builder.Environment.IsDevelopment());
 builder.Services.AddSignIn(options, mtls);
@@ -13,6 +15,7 @@ builder.Services.AddAdminPortal(options);
 
 var app = builder.Build();
 app.UseForwardedHeaders();
+app.UseCorrelation();
 app.Use((http, next) =>
 {
     var h = http.Response.Headers;

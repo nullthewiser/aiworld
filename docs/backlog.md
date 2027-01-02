@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**44% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**45% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 120 |
+| Ready to build now | 118 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -23,7 +23,7 @@ step-by-step guides in [setup](setup/index.md).
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
 | Next: needed before going live | 6 | 0 | 8 | 43% |
-| Next: measure, cost, operate | 6 | 0 | 13 | 32% |
+| Next: measure, cost, operate | 6 | 1 | 12 | 34% |
 | Required before public launch: AI and input security | 5 | 0 | 3 | 63% |
 | Events, notifications, integrations | 2 | 0 | 6 | 25% |
 | Quality and testing | 6 | 4 | 2 | 67% |
@@ -32,7 +32,7 @@ step-by-step guides in [setup](setup/index.md).
 | Developer experience and AI tooling | 5 | 0 | 4 | 56% |
 | Game and community | 5 | 1 | 7 | 42% |
 | 0.2: evolution, personality and creature collecting | 12 | 0 | 2 | 86% |
-| Integrations, community building and AI as a service | 4 | 0 | 6 | 40% |
+| Integrations, community building and AI as a service | 4 | 1 | 5 | 45% |
 | Community making things | 6 | 0 | 3 | 67% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 0 | 0 | 6 | 0% |
 | 0.2: Godot as another world adapter, and reach | 0 | 0 | 4 | 0% |
-| Whole backlog | 159 | 7 | 201 | 44% |
+| Whole backlog | 159 | 9 | 199 | 45% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -150,7 +150,7 @@ Claim a row in the table above before starting one. Fixes go on `release/0.2`.
 | Cost alerts per vendor | open, needs you: a hosting account |
 | Shrink the 6 KB sign-in cookie (server-side sessions); survive sign-in bursts | open |
 | Levels and per-call server logs | source done |
-| Tenant and correlation ids on every line | open, ready |
+| Tenant and correlation ids on every line | partial: correlation ids through the gateway and identity service; game server lines and tenants open |
 | Central log collection and AI traffic through our proxy | open, needs Docker |
 | Standard container and Kubernetes tags as pipeline variables; cost and infrastructure dashboards | open |
 | PostHog and ClickHouse analytics | open |
@@ -298,7 +298,7 @@ their names, characters or art.
 | Catalogue of integrations: what each costs whom and whether it works | built on `ai/0.2`: in Settings and on the website |
 | Town files: build, share and load | built on `ai/0.2`; no browser test yet |
 | Ready-made towns in the game | source done |
-| Gallery with review and licence checks | open, ready |
+| Gallery with review and licence checks | partial: library entries state a licence and are reviewed; no gallery view yet |
 | One setup screen as the entry point: pick how your character talks and which world you use | open |
 | World generators as opt-in add-ons with your own key (Genie 4) or your own hardware (Matrix-Game) | open; [notes](world-models.md) |
 | Routing, caching and per-player limits | source done |

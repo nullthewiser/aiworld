@@ -81,3 +81,13 @@ describe('shared work and safety', () => {
     assert.deepEqual(game.forget(list, 'a'), []);
   });
 });
+
+describe('what others may do with a shared thing', () => {
+  const rule = game.collection('library');
+  const add = (fields: Record<string, unknown>) => game.add([], rule, { id: 'u', name: 'ann', staff: false }, { kind: 'town', name: 'Fen', body: 'Reeds', ...fields }, { id: '1', now: 0 })[0]?.fields.licence;
+  it('is free to use unless the maker says otherwise, and only a listed licence is taken', () => {
+    assert.equal(add({}), 'CC0-1.0');
+    assert.equal(add({ licence: 'MIT' }), 'MIT');
+    assert.throws(() => add({ licence: 'all rights reserved' }), /choose/);
+  });
+});

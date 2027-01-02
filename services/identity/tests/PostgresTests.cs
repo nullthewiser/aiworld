@@ -10,6 +10,8 @@ public sealed class PostgresTests : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:16-alpine").Build();
 
+    private static readonly string[] Look = ["look"];
+
     public Task InitializeAsync() => _database.StartAsync();
 
     public Task DisposeAsync() => _database.DisposeAsync().AsTask();
@@ -20,7 +22,7 @@ public sealed class PostgresTests : IAsyncLifetime
         using var host = new Host { Settings = { ["ConnectionStrings:Identity"] = _database.GetConnectionString() } };
         var browser = await Host.SignedIn(host, "Durable");
         var token = await Host.AccessToken(browser);
-        var made = await Host.Json(await browser.SendAsync(Host.Bearer(HttpMethod.Post, "/auth/keys", token, JsonContent.Create(new { name = "script", days = 1, scopes = new[] { "look" } }))));
+        var made = await Host.Json(await browser.SendAsync(Host.Bearer(HttpMethod.Post, "/auth/keys", token, JsonContent.Create(new { name = "script", days = 1, scopes = Look }))));
         var id = made.GetProperty("id").GetString();
 
         var removed = await browser.SendAsync(Host.Bearer(HttpMethod.Delete, "/auth/keys/" + id, token));

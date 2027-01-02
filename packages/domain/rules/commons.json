@@ -118,6 +118,42 @@
       "Detalles"
      ],
      "max": 2000
+    },
+    {
+     "name": "licence",
+     "type": "choice",
+     "optional": true,
+     "title": [
+      "Others may",
+      "Les autres peuvent",
+      "Otros pueden"
+     ],
+     "choices": [
+      {
+       "value": "CC0-1.0",
+       "title": [
+        "use it freely (CC0)",
+        "l’utiliser librement (CC0)",
+        "usarlo libremente (CC0)"
+       ]
+      },
+      {
+       "value": "CC-BY-4.0",
+       "title": [
+        "use it and credit me (CC BY)",
+        "l’utiliser en me citant (CC BY)",
+        "usarlo citándome (CC BY)"
+       ]
+      },
+      {
+       "value": "MIT",
+       "title": [
+        "use the code with its notice (MIT)",
+        "utiliser le code avec sa mention (MIT)",
+        "usar el código con su aviso (MIT)"
+       ]
+      }
+     ]
     }
    ],
    "moves": {
