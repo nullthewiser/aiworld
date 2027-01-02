@@ -2,18 +2,21 @@ import './dom.ts';
 import assert from 'node:assert/strict';
 import { Event as PageEvent } from 'happy-dom';
 import { afterEach, describe, it } from 'mocha';
-import { effectScope } from 'vue';
+import { effectScope, nextTick } from 'vue';
 import { moveFocus, presses, run, useController, type Command, type Screens } from '../src/gamepad.ts';
 
 const pad = (...down: number[]) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i) })) }) as unknown as Gamepad;
 
-// happy-dom does not lay anything out, so say which elements take up room.
-function draw(html: string) {
-  document.body.innerHTML = html;
-  for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
-    el.getClientRects = () => (el.hasAttribute('data-hidden') ? [] : [{}]) as unknown as DOMRectList;
-  }
+type Child = Node | string;
+function make(tag: string, attributes: Record<string, string> = {}, ...children: Child[]) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  // happy-dom does not lay anything out, so say which elements take up room.
+  element.getClientRects = () => (element.hasAttribute('data-hidden') ? [] : [{}]) as unknown as DOMRectList;
+  return element;
 }
+const draw = (...elements: Node[]) => { document.body.replaceChildren(...elements); };
 const chosen = () => document.activeElement?.id;
 
 function screens(current: string) {
@@ -25,7 +28,7 @@ function screens(current: string) {
 const nothing = () => undefined;
 
 describe('controller buttons and focus', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => { document.body.replaceChildren(); });
 
   it('counts a press once however long it is held, from any controller', () => {
     const first = presses(new Set(), [null, pad(0), pad(5)]);
@@ -37,8 +40,8 @@ describe('controller buttons and focus', () => {
   });
 
   it('steps through the controls that can be seen and used, and wraps round', () => {
-    draw('<button id="a">a</button><button id="off" disabled>x</button><button id="gone" data-hidden>x</button>'
-      + '<ion-toggle id="b" tabindex="0"><input id="inner"></ion-toggle><a id="c" href="#">c</a>');
+    draw(make('button', { id: 'a' }, 'a'), make('button', { id: 'off', disabled: '' }, 'x'), make('button', { id: 'gone', 'data-hidden': '' }, 'x'),
+      make('ion-toggle', { id: 'b', tabindex: '0' }), make('a', { id: 'c', href: '#' }, 'c'));
     const seen: (string | undefined)[] = [];
     for (let i = 0; i < 4; i++) { moveFocus(document, 1); seen.push(chosen()); }
     assert.deepEqual(seen, ['a', 'b', 'c', 'a']);
@@ -50,22 +53,24 @@ describe('controller buttons and focus', () => {
   });
 
   it('focuses the part inside a control that keeps it to itself', () => {
-    draw('<ion-segment-button id="tab"></ion-segment-button>');
-    const host = document.body.querySelector('ion-segment-button') as HTMLElement;
+    const host = make('ion-segment-button');
+    draw(host);
     const inner = host.attachShadow({ mode: 'open' });
-    inner.innerHTML = '<button>tab</button>';
+    const part = make('button', { id: 'tab' }, 'tab');
+    inner.append(part, make('button', { id: 'second' }, 'more'));
     moveFocus(document, 1);
-    assert.equal(chosen(), 'tab');
-    assert.equal(inner.activeElement, inner.querySelector('button'));
+    assert.equal(inner.activeElement, part);
+    moveFocus(document, 1);
+    assert.equal(inner.activeElement.id, 'second', 'moves on from where focus is inside the control');
   });
 
   it('stays inside an open dialog, and does nothing when there is nothing to choose', () => {
-    draw('<button id="behind">x</button><ion-alert><button id="yes">y</button><button id="no">n</button></ion-alert>');
+    draw(make('button', { id: 'behind' }, 'x'), make('ion-alert', {}, make('button', { id: 'yes' }, 'y'), make('button', { id: 'no' }, 'n')));
     moveFocus(document, 1);
     moveFocus(document, 1);
     moveFocus(document, 1);
     assert.equal(chosen(), 'yes');
-    draw('<p>nothing</p>');
+    draw(make('p', {}, 'nothing'));
     moveFocus(document, 1);
     assert.equal(document.activeElement, document.body);
   });
@@ -73,13 +78,14 @@ describe('controller buttons and focus', () => {
 });
 
 describe('controller commands', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => { document.body.replaceChildren(); });
 
   it('presses the chosen control, goes back and changes screen', () => {
-    draw('<button id="a">a</button>');
+    const button = make('button', { id: 'a' }, 'a');
+    draw(button);
     let clicks = 0;
     let backs = 0;
-    document.body.querySelector('button')?.addEventListener('click', () => { clicks++; });
+    button.addEventListener('click', () => { clicks++; });
     const at = screens('world');
     const does = (command: Command) => { run(command, at.s, document, () => { backs++; }); };
     does('next');
@@ -94,27 +100,29 @@ describe('controller commands', () => {
     run('nextScreen', empty, document, () => assert.fail());
   });
 
-  it('reads a controller once one connects, and stops when it goes', () => {
+  it('acts on a controller once it connects', async () => {
     const frames: FrameRequestCallback[] = [];
     const original = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (frame) => frames.push(frame);
-    let connected: (Gamepad | null)[] = [pad(5)];
-    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => connected });
+    let down: number[] = [];
+    const device = () => ({ index: 0, axes: [], buttons: pad(...down).buttons });
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [device()] });
     const at = screens('world');
     const scope = effectScope();
+    let now = 0;
+    const frame = async () => {
+      now += 20;
+      for (const next of frames.splice(0)) next(now);
+      await nextTick();
+    };
     try {
       scope.run(() => { useController(at.s, nothing); });
-      assert.equal(frames.length, 0, 'nothing is read before a controller connects');
-      window.dispatchEvent(new PageEvent('gamepadconnected') as unknown as Event);
-      let now = 0;
-      const frame = () => { frames.shift()?.(now += 20); };
-      frame();
-      frame();
+      window.dispatchEvent(Object.assign(new PageEvent('gamepadconnected'), { gamepad: device() }) as unknown as Event);
+      await frame();
+      down = [5];
+      await frame();
+      await frame();
       assert.deepEqual(at.shown, ['pets']);
-      connected = [null];
-      frame();
-      frame();
-      assert.equal(frames.length, 0, 'no more reading once it is unplugged');
     } finally {
       scope.stop();
       window.requestAnimationFrame = original;

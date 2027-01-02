@@ -109,7 +109,10 @@ describe('a character who is gone', () => {
     game.call('pet_create', { name: 'Willow' });
     const naps: number[] = [];
     let now = Date.now();
-    const clock = { now: () => now, sleep: (ms: number) => { now += ms; if (naps.push(ms) === 1) game.call('account_delete', { confirm: game.player().username }); return Promise.resolve(); } };
+    const clock = { now: () => now, sleep: (ms: number) => { now += ms;
+      if (naps.push(ms) === 1) game.call('account_delete', { confirm: game.player().username });
+      return Promise.resolve();
+    } };
     await accompany({ game, clock, saved: () => undefined, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }), weather: () => undefined }, () => naps.length > 3);
     assert.ok(naps.every((ms) => ms <= 15_000));
     assert.equal((JSON.parse(game.call('me', {})) as { pets: object[] }).pets.length, 0);
@@ -123,7 +126,11 @@ describe('the character on this computer', () => {
     let turns = 0;
     let kept = 0;
     let now = Date.now();
-    const clock = { now: () => now, sleep: (ms: number) => { now += ms; if (++turns === 1) game.call('pet_create', { name: 'Willow' }); return Promise.resolve(); } };
+    const clock = { now: () => now, sleep: (ms: number) => { now += ms;
+      turns += 1;
+      if (turns === 1) game.call('pet_create', { name: 'Willow' });
+      return Promise.resolve();
+    } };
     await accompany({ game, clock, saved: () => { kept++; }, think: () => Promise.resolve(null), memory: () => ({ load: () => [], save: () => undefined }), weather: () => undefined }, () => turns > 2);
     assert.ok(kept > 0);
     const idle = createGame(new LocalNakama(model), {});

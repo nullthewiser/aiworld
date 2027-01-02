@@ -47,6 +47,15 @@ async function create(page: Page) {
   await expect(page.getByRole('heading', { name: 'Willow' })).toBeVisible();
 }
 
+// Types the code the screen asks for, deletes the account, and comes back as a new player.
+async function deleteEverything(page: Page) {
+  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
+  await page.getByLabel('Code to confirm').fill(code);
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
+  await page.reload();
+}
+
 test('plays alone: create, care, shop, talk and set their loop', async ({ page }) => {
   const seen = problems(page);
   await create(page);
@@ -92,11 +101,7 @@ test('says friends need a server, and has profile and settings without accounts 
 test('deletes everything on request and starts over', async ({ page }) => {
   await create(page);
   await show(page, 'Settings');
-  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
-  await page.getByLabel('Code to confirm').fill(code);
-  await page.getByRole('button', { name: 'Delete my account' }).click();
-  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
-  await page.reload();
+  await deleteEverything(page);
   await show(page, 'My pets');
   await expect(page.getByText('You have no pet yet.')).toBeVisible();
 });
@@ -143,11 +148,7 @@ test('saves a backup, and brings the character back after it is deleted', async 
   const saved = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save a backup' }).click();
   const copy = await (await saved).path();
-  const code = (await page.getByText('Deleting cannot be undone.').innerText()).split('Type ')[1]?.split(' to confirm')[0] ?? '';
-  await page.getByLabel('Code to confirm').fill(code);
-  await page.getByRole('button', { name: 'Delete my account' }).click();
-  await expect(page.getByText('Your account has been deleted.')).toBeVisible();
-  await page.reload();
+  await deleteEverything(page);
   await show(page, 'Settings');
   await page.getByRole('checkbox', { name: 'Replace the game on this computer' }).click();
   await page.getByLabel('Restore a backup').setInputFiles(copy);

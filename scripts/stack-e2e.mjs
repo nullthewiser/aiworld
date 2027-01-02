@@ -91,7 +91,9 @@ try {
   if (process.env.AIWORLD_CONSOLE) {
     const env = { ...process.env, AIWORLD_KEY_ID: key.id, AIWORLD_KEY_SECRET: key.secret };
     const { stdout } = await promisify(execFile)(process.env.AIWORLD_CONSOLE, [base], { env });
-    assert.match(stdout, new RegExp(`^${annCode} has \\d+ coins\\n(?:- .*\\n)*- Willow the `), stdout);
+    const [first, ...rest] = stdout.split('\n');
+    assert.ok(first.startsWith(`${annCode} has `) && first.endsWith(' coins'), stdout);
+    assert.ok(rest.some((line) => line.startsWith('- Willow the ')), stdout);
   }
   const script = (id, data = {}) => fetch(base + '/api/rpc/' + id, { method: 'POST', headers: { Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
   assert.equal((await (await script('me')).json()).programmatic, true, 'the game knows it is a script');

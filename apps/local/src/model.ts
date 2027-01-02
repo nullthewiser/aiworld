@@ -13,7 +13,7 @@ export interface Settings {
   /** Told why when the model does not answer. */
   failed?: (why: string) => void;
 }
-interface Kept { provider: string; url: string; fields: Record<string, string>; model: string; dailyRequests: number; sealed?: string | undefined; offline?: boolean | undefined }
+interface Kept { provider: string; url: string; fields: Record<string, string>; model: string; dailyRequests: number; sealed?: string; offline?: boolean }
 
 const NEEDS_INTERNET = 'that provider needs the internet: turn off Work offline first';
 

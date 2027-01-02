@@ -1,16 +1,7 @@
 // Saving a copy of your data and deleting the account.
 import * as api from './api.ts';
+import { save, type Save } from './download.ts';
 import { explain, refresh, store } from './store.ts';
-
-export type Save = (name: string, text: string) => void;
-
-const save: Save = (name, text) => {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(link.href);
-};
 
 export async function downloadData(done: string, to: Save = save): Promise<void> {
   store.status = '';

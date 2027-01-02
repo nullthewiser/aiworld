@@ -123,14 +123,14 @@ describe('using the chosen provider', () => {
 
 describe('asking the app to seal a key', () => {
   it('matches each answer to its question', async () => {
-    let answer: (event: { data: { id: number; text?: string } }) => void = () => undefined;
+    let answer: ((event: { data: { id: number; text?: string } }) => void) | undefined;
     const port: Port = {
       on: (_event, listener) => { answer = listener; },
-      postMessage: (message) => { const { id, vault: what, text } = message as { id: number; vault: string; text: string }; queueMicrotask(() => { answer({ data: { id, text: `${what}:${text}` } }); }); },
+      postMessage: (message) => { const { id, vault: what, text } = message as { id: number; vault: string; text: string }; queueMicrotask(() => { answer?.({ data: { id, text: `${what}:${text}` } }); }); },
     };
     const through = portVault(port);
     assert.deepEqual(await Promise.all([through.seal('a'), through.open('b')]), ['seal:a', 'open:b']);
-    answer({ data: { id: 99 } });
+    answer?.({ data: { id: 99 } });
     assert.equal(await noVault.open('x'), undefined);
   });
 });

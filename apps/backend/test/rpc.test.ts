@@ -8,21 +8,15 @@ import * as social from '../src/social.ts';
 import { me } from '../src/me.ts';
 import { handle } from '../src/handle.ts';
 import { confirmToken, welcome } from '../src/auth.ts';
-import { FakeServer } from './fake.ts';
+import { befriend as makeFriends, FakeServer, household } from './fake.ts';
 
 let server: FakeServer, ann: string, bo: string, id: string;
 const a = () => server.call(ann);
 const b = () => server.call(bo);
-const befriend = () => {
-  social.addFriend(a(), { username: 'bo' });
-  social.addFriend(b(), { username: 'ann' });
-};
+const befriend = () => { makeFriends(server, ann, bo); };
 
 beforeEach(() => {
-  server = new FakeServer();
-  ann = server.player('ann');
-  bo = server.player('bo');
-  id = pets.create(a(), { name: 'Birch' }).id;
+  ({ server, ann, bo, id } = household());
 });
 
 describe('own pet', () => {

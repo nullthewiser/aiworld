@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const state = window as unknown as Held;
     state.held = [];
-    navigator.getGamepads = () => [{ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: state.held.includes(i) })) } as unknown as Gamepad];
+    navigator.getGamepads = () => [{ index: 0, axes: [], buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: state.held.includes(i) })) } as unknown as Gamepad];
   });
 });
 
@@ -25,7 +25,7 @@ const A = 0, B = 1, RB = 5, DOWN = 13;
 
 test('moves between screens and controls with a controller alone', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => { window.dispatchEvent(new Event('gamepadconnected')); });
+  await page.evaluate(() => { window.dispatchEvent(Object.assign(new Event('gamepadconnected'), { gamepad: navigator.getGamepads()[0] })); });
   await push(page, RB);
   await expect(page).toHaveURL('/#/pets');
   await push(page, B);
