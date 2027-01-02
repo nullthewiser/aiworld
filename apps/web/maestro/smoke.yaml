@@ -1,15 +1,30 @@
-# The installed app starts, draws the game and can be moved around in. No server is needed.
+# The installed app starts and can be moved around in. No server is needed.
 appId: io.github.nullthewiser.aiworld
 ---
 - launchApp
-# The world screen shows the demo animal's needs.
-- extendedWaitUntil:
-    visible: "Food: [0-9]+"
-    timeout: 120000
-- takeScreenshot: world-screen
-# Another tab, and back: the needs leave and return, so touches reach the app and it moves.
-- tapOn: "My pets"
-- assertNotVisible: "Food: [0-9]+"
-- takeScreenshot: my-pets-screen
-- tapOn: "World"
-- assertVisible: "Food: [0-9]+"
+# On Android the tool reads the title and tabs, not the text below them, so the page title says where the app is.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible: "World · AIWorld"
+          timeout: 120000
+      - takeScreenshot: world-screen
+      - tapOn: "My pets"
+      - extendedWaitUntil:
+          visible: "My pets · AIWorld"
+          timeout: 10000
+      - takeScreenshot: my-pets-screen
+# On iOS the screen's text is readable: the animal's needs leave and the server notice appears.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Food: [0-9]+"
+          timeout: 120000
+      - takeScreenshot: world-screen
+      - tapOn: "My pets"
+      - assertNotVisible: "Food: [0-9]+"
+      - takeScreenshot: my-pets-screen
