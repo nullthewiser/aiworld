@@ -1,5 +1,7 @@
 // Optional paths with abilities; "normal" has none. Names and effects are our own, and are all data.
 import rules from '../rules/abilities.json' with { type: 'json' };
+import packs from '../rules/packs.json' with { type: 'json' };
+import type { PackPath } from './pack.ts';
 import { HOUR, RuleError, advance, apply, clamp, dayOf, must, pick, retired, type Need, type Pet } from './pet.ts';
 
 export interface Ability {
@@ -10,7 +12,17 @@ export interface Ability {
   others?: Partial<Record<Need, number>>;
 }
 export interface Calling { path: string; chosenDay: number; uses: number; readyAt: Record<string, number>; /** How often each ability has been used on this path. */ used?: Record<string, number> }
-export const paths = rules.paths as Record<string, Ability[]>;
+const added = packs.installed.paths as unknown as PackPath[];
+export const paths: Record<string, Ability[]> = { ...(rules.paths as Record<string, Ability[]>) };
+
+/** What installed packs call their paths and abilities, as each brought its own wording. */
+export const pathTitles: Record<string, string[]> = {};
+export const abilityTitles: Record<string, string[]> = {};
+for (const path of added) {
+  paths[path.id] = path.abilities;
+  pathTitles[path.id] = path.title;
+  for (const ability of path.abilities) abilityTitles[ability.name] = ability.title;
+}
 
 export const rank = (calling: Calling | undefined): number => Math.floor((calling?.uses ?? 0) / rules.usesPerRank);
 

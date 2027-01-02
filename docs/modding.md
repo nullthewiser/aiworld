@@ -32,6 +32,16 @@ A pack is a folder of your models and textures.
 - Licence: CC0, CC BY 4.0, CC BY-SA 4.0 or MIT, and only work you may share. No "non-commercial" or "no derivatives".
 - In a town file a model is `packs/my-pack/thing.glb`. The starter pack has a signpost, campfire, fence and cobbles.
 
+## Add a path
+
+A pack can add up to three paths, each with up to four abilities, in `pack.json`:
+
+    "paths": [{ "id": "lamplighter", "title": ["Lamplighter", "Allumeur de réverbères", "Farolero"], "abilities": [
+      { "name": "kindle", "title": ["Light a lamp", "Allumer une lampe", "Encender un farol"], "rank": 0, "energy": 8, "hours": 3, "needs": { "joy": 8 } } ] }]
+
+Titles are in English, French and Spanish. Names must be new. An ability costs 8 to 40 energy, rests 2 to 24 hours and
+adds at most 30 to food, energy or joy. It cannot make coins or affect other people. Then run `npm run packs -- index`.
+
 ## Send it in
 
 Open a pull request with your pack folder, or [open an issue](https://github.com/nullthewiser/aiworld/issues/new?template=content.yml)

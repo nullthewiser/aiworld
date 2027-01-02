@@ -5,5 +5,15 @@
   "licence": "CC0-1.0",
   "source": "made for this project",
   "models": ["signpost.glb", "campfire.glb", "fence.glb"],
-  "textures": ["cobbles.png"]
+  "textures": ["cobbles.png"],
+  "paths": [
+    {
+      "id": "lamplighter",
+      "title": ["Lamplighter", "Allumeur de réverbères", "Farolero"],
+      "abilities": [
+        { "name": "kindle", "title": ["Light a lamp", "Allumer une lampe", "Encender un farol"], "rank": 0, "energy": 8, "hours": 3, "needs": { "joy": 8 } },
+        { "name": "beacon", "title": ["Light the beacon", "Allumer le phare", "Encender la baliza"], "rank": 1, "energy": 16, "hours": 10, "needs": { "joy": 16 } }
+      ]
+    }
+  ]
 }

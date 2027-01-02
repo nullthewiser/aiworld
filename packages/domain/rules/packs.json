@@ -8,7 +8,21 @@
   "limits": {
     "models": 50,
     "textures": 20,
-    "fileBytes": 2000000
+    "fileBytes": 2000000,
+    "paths": {
+      "most": 3,
+      "abilities": 4,
+      "rank": 3,
+      "energy": [
+        8,
+        40
+      ],
+      "hours": [
+        2,
+        24
+      ],
+      "gain": 30
+    }
   },
   "installed": {
     "models": [
@@ -32,6 +46,46 @@
     ],
     "textures": [
       "packs/starter/cobbles.png"
+    ],
+    "paths": [
+      {
+        "id": "lamplighter",
+        "title": [
+          "Lamplighter",
+          "Allumeur de réverbères",
+          "Farolero"
+        ],
+        "abilities": [
+          {
+            "name": "kindle",
+            "title": [
+              "Light a lamp",
+              "Allumer une lampe",
+              "Encender un farol"
+            ],
+            "rank": 0,
+            "needs": {
+              "joy": 8
+            },
+            "energy": 8,
+            "hours": 3
+          },
+          {
+            "name": "beacon",
+            "title": [
+              "Light the beacon",
+              "Allumer le phare",
+              "Encender la baliza"
+            ],
+            "rank": 1,
+            "needs": {
+              "joy": 16
+            },
+            "energy": 16,
+            "hours": 10
+          }
+        ]
+      }
     ]
   }
 }

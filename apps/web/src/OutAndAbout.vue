@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton } from '@ionic/vue';
 import { careersFor, homes, lessons, paths, rides, teamCareers, type PetView } from '@creature/domain';
+import { useMagicNames } from './magic';
 import ChoiceSelect from './ChoiceSelect.vue';
 import { act, store } from './store';
 
@@ -17,7 +18,8 @@ const ability = ref('steady');
 const picked = ref(['0', '0', '0']);
 const homeChoices = computed(() => homes.names.map((value) => ({ value, text: t('out.home.' + value) })));
 const skills = computed(() => Object.values(lessons).map(({ skill: value }) => ({ value, text: t('growth.skills.' + value) })));
-const abilities = computed(() => Object.values(paths).flat().filter((a) => a.rank === 0).map(({ name }) => ({ value: name, text: t('magic.do.' + name) })));
+const { abilityName } = useMagicNames();
+const abilities = computed(() => Object.values(paths).flat().filter((a) => a.rank === 0).map(({ name }) => ({ value: name, text: abilityName(name) })));
 // Courses whose lessons are done and whose exam is still to pass.
 const ready = computed(() => (props.pet.certificates ?? []).filter((c) => !life.value.passed?.includes(c)));
 const careers = computed(() => careersFor(props.pet.skills ?? {}));

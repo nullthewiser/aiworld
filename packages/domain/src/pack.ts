@@ -1,8 +1,13 @@
 // A pack of models and textures somebody contributes. What it may contain is listed here and in ../rules.
+import core from '../rules/abilities.json' with { type: 'json' };
 import rules from '../rules/packs.json' with { type: 'json' };
-import { RuleError } from './pet.ts';
+import { whole } from './life.ts';
+import { RuleError, must, type Need } from './pet.ts';
 
-export interface Pack { id: string; title: string; author: string; licence: string; source?: string; models: string[]; textures: string[] }
+export interface PackAbility { name: string; title: string[]; rank: number; energy: number; hours: number; needs: Partial<Record<Need, number>> }
+/** A path a pack adds. Titles are in English, French and Spanish. */
+export interface PackPath { id: string; title: string[]; abilities: PackAbility[] }
+export interface Pack { id: string; title: string; author: string; licence: string; source?: string; models: string[]; textures: string[]; paths?: PackPath[] }
 
 export const packRules = rules;
 
@@ -17,6 +22,43 @@ function files(value: unknown, pattern: RegExp, most: number, what: string): str
   return list as string[];
 }
 
+const NEEDS: readonly string[] = ['food', 'energy', 'joy'];
+const own = Object.values(core.paths) as { name: string }[][];
+const taken = new Set(Object.keys(core.paths).concat(...own.map((abilities) => abilities.map((a) => a.name))));
+
+const object = (value: unknown): Record<string, unknown> => (typeof value === 'object' && value !== null ? value as Record<string, unknown> : {});
+const titles = (value: unknown): string[] => {
+  if (!Array.isArray(value) || value.length !== 3) throw new RuleError('a title is needed in English, French and Spanish');
+  return value.map((t) => text(t, 'a title in each language'));
+};
+const newName = (value: unknown): string => {
+  if (typeof value !== 'string' || !/^[a-z]{2,20}$/.test(value) || taken.has(value)) throw new RuleError('paths and abilities need new names in lower-case letters');
+  return value;
+};
+const several = (value: unknown, most: number, what: string): unknown[] => {
+  if (!Array.isArray(value) || !value.length || value.length > most) throw new RuleError(`a pack has 1 to ${most} ${what}`);
+  return value;
+};
+
+// A pack path may only cheer or feed, within limits: it can never make coins or reach other people.
+function ability(input: unknown): PackAbility {
+  const a = object(input), { energy, hours, rank, gain } = rules.limits.paths;
+  const needs: PackAbility['needs'] = {};
+  for (const [need, by] of Object.entries(object(a.needs))) {
+    if (!NEEDS.includes(need)) throw new RuleError('an ability can change food, energy or joy');
+    needs[need as Need] = whole(by, 1, gain, 'a gain');
+  }
+  return {
+    name: newName(a.name), title: titles(a.title), rank: whole(a.rank, 0, rank, 'a rank'), needs,
+    energy: whole(a.energy, must(energy[0]), must(energy[1]), 'energy'), hours: whole(a.hours, must(hours[0]), must(hours[1]), 'hours'),
+  };
+}
+
+const path = (input: unknown): PackPath => {
+  const p = object(input);
+  return { id: newName(p.id), title: titles(p.title), abilities: several(p.abilities, rules.limits.paths.abilities, 'abilities').map(ability) };
+};
+
 export function packManifest(input: unknown): Pack {
   const p = (input ?? {}) as Record<string, unknown>;
   const id = text(p.id, 'an id'), licence = text(p.licence, 'a licence');
@@ -28,5 +70,6 @@ export function packManifest(input: unknown): Pack {
     ...(p.source === undefined ? {} : { source: text(p.source, 'a source') }),
     models: files(p.models, /^[a-z0-9_-]{1,40}\.glb$/, rules.limits.models, 'models'),
     textures: files(p.textures, /^[a-z0-9_-]{1,40}\.(png|jpg)$/, rules.limits.textures, 'textures'),
+    ...(p.paths === undefined ? {} : { paths: several(p.paths, rules.limits.paths.most, 'paths').map(path) }),
   };
 }

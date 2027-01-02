@@ -26,6 +26,18 @@ async function model(path) {
   return problems.map((p) => `${path}: ${p}`);
 }
 
+// Two packs cannot both bring a path or an ability of one name.
+function addPaths(dir, paths, installed) {
+  const names = (list) => list.flatMap((p) => [p.id, ...p.abilities.map((a) => a.name)]);
+  const problems = [];
+  for (const path of paths) {
+    const known = names(installed), twice = names([path]).filter((n, i, all) => known.includes(n) || all.indexOf(n) !== i);
+    if (twice.length) problems.push(`${dir}: the name ${twice[0]} is used twice`);
+    installed.push(path);
+  }
+  return problems;
+}
+
 async function check(id, installed) {
   const dir = join(root, id);
   const pack = packManifest(JSON.parse(readFileSync(join(dir, 'pack.json'), 'utf8')));
@@ -41,6 +53,7 @@ async function check(id, installed) {
   if (!problems.length) for (const file of pack.models) problems.push(...(await model(join(dir, file))));
   installed.models.push(...pack.models.map((f) => `packs/${id}/${f}`));
   installed.textures.push(...pack.textures.map((f) => `packs/${id}/${f}`));
+  problems.push(...addPaths(dir, pack.paths ?? [], installed.paths));
   return problems;
 }
 
@@ -69,7 +82,7 @@ function embed(path) {
 if (command === 'embed') embed(name);
 else if (command === 'new') start(name);
 else {
-  const installed = { models: [], textures: [] };
+  const installed = { models: [], textures: [], paths: [] };
   const problems = [];
   for (const id of readdirSync(root).sort()) problems.push(...(await check(id, installed)));
   const rules = JSON.parse(readFileSync(list, 'utf8'));

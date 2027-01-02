@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**52% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**53% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 83 |
+| Ready to build now | 82 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -34,7 +34,7 @@ step-by-step guides in [setup](setup/index.md).
 | 0.2: evolution, personality and creature collecting | 12 | 1 | 1 | 89% |
 | Integrations, community building and AI as a service | 5 | 1 | 4 | 55% |
 | Community making things | 6 | 0 | 3 | 67% |
-| Magic and abilities | 3 | 0 | 2 | 60% |
+| Magic and abilities | 4 | 0 | 1 | 80% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
 | Work and trade | 17 | 1 | 12 | 58% |
 | Later: scenes, creators and connection | 5 | 1 | 5 | 50% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 181 | 24 | 163 | 52% |
+| Whole backlog | 182 | 24 | 162 | 53% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -286,7 +286,7 @@ another game's classes, spells or art.
 | More paths, abilities that affect others or the world, skill trees | [D&D SRD 5.2](https://www.dndbeyond.com/srd) (CC BY 4.0, needs attribution) as a design reference | source done: gardener and bard paths; a second ability opens after practice and reaches your other characters. No world effects |
 | Spell and ability effects you can see | `three.quarks` or similar particle library; check licence | built on `ai/0.2`: a sparkle in town, off when the device asks for less motion |
 | Abilities in the block world and other engines | Luanti mana mods; [godot-gameplay-abilities](https://godotengine.org/asset-library/asset/3847) for Godot; check licences | open |
-| Makers add their own paths in packs | | open |
+| Makers add their own paths in packs | | source done: a pack can bring paths and abilities with their own names, within limits; the starter pack adds Lamplighter |
 
 ## Ready-made art and animation (owner, 2027-01-01)
 
