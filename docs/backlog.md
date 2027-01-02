@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 117 |
+| Ready to build now | 116 |
 | Needs you | 44 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -36,7 +36,7 @@ step-by-step guides in [setup](setup/index.md).
 | Community making things | 5 | 0 | 4 | 56% |
 | Magic and abilities | 2 | 0 | 3 | 40% |
 | Ready-made art and animation | 2 | 0 | 2 | 50% |
-| Work and trade | 14 | 0 | 13 | 52% |
+| Work and trade | 14 | 0 | 12 | 54% |
 | Later: scenes, creators and connection | 3 | 0 | 8 | 27% |
 | Later: travel, places and communities | 4 | 0 | 5 | 44% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
@@ -54,7 +54,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
 | Before go-live: performance, client offload and reach | 3 | 0 | 5 | 38% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 149 | 7 | 198 | 43% |
+| Whole backlog | 149 | 7 | 197 | 43% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -370,7 +370,6 @@ Freelance work as a feature of the platform, in the way Upwork works, for people
 | Shared payment package (Stripe and PayPal, .NET) in the private packages repository | source done |
 | Use the shared package from aiworld: it is private and aiworld is public | open, needs you: a decision |
 | Direct charges with no fee, and a real Alipay adapter, in the shared package | open, ready |
-| Move NexFab to the shared payment package | open, ready |
 | Hourly contracts and attachments | open, ready |
 | Age limit, terms and legal review before real money | open: a person must do this |
 
