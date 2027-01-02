@@ -46,11 +46,17 @@ nav:
       - The world is the interface: world-design.md
       - Guidelines: guidelines.md
       - Portability and consoles: portability.md
+      - Console and native client: console-client.md
       - Backup and restore: backup.md
       - Local mode: local-mode.md
       - AI providers: providers.md
       - Launch gaps: launch-gaps.md
       - Go-to-market handoff: gtm-handoff.md
+      - Go-to-market checklist: gtm-checklist.md
+      - Account setup: accounts.md
+      - Store listing text: store-listing.md
+      - Signing and stores: signing.md
+      - Launch kit: launch-kit.md
       - Release notes 0.1.0 beta 1: release-notes/v0.1.0-beta.1.md
       - Windows test checklist: windows-test.md
       - Build the world: build.md
@@ -69,7 +75,6 @@ nav:
           - Game server: adr/0001-nakama-backend.md
           - Rules as data: adr/0002-rules-as-data.md
           - World adapters: adr/0003-world-adapters.md
-      - Gap audit: gap-audit.md
   - Plans and costs:
       - Costs: costs.md
       - Storage: storage.md

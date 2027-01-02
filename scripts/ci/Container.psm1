@@ -21,4 +21,19 @@ function Build-TestImage {
     docker build --quiet @extra --tag $Tag --file $Dockerfile docker
 }
 
-Export-ModuleMember -Function Invoke-Container, Build-TestImage
+function Get-DockerEngine {
+    <#
+    .SYNOPSIS
+    The operating system the Docker engine runs containers for. Hosted Windows runners sometimes arrive with the
+    engine stopped, so it is started once when nothing answers.
+    #>
+    param([scriptblock] $Start = { Start-Service docker })
+    $os = docker version --format '{{.Server.Os}}'
+    if (-not $os) {
+        & $Start
+        $os = docker version --format '{{.Server.Os}}'
+    }
+    return $os
+}
+
+Export-ModuleMember -Function Invoke-Container, Build-TestImage, Get-DockerEngine
