@@ -38,13 +38,22 @@
       }
     ],
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "category": "Game",
       "maintainer": "nullthewiser <nullthewiser@users.noreply.github.com>",
       "executableName": "aiworld"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "nullthewiser",
+      "repo": "aiworld"
     }
   },
   "dependencies": {
-    "electron-log": "^5.5.0"
+    "electron-log": "^5.5.0",
+    "electron-updater": "^6.8.11"
   }
 }
