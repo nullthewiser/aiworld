@@ -4,7 +4,7 @@ import type { Profile } from './profile.ts';
 import type { Arrangement, Companion, Condition, Design, Happening, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
 
 import type { Calling } from './abilities.ts';
-import type { Seen } from './commons.ts';
+import type { Seen, Tally } from './commons.ts';
 import type { Life } from './life.ts';
 export interface GuardianView { userId: string; share: number }
 export interface ProposalView { key: keyof Settings; value: unknown; approvals: string[] }
@@ -38,7 +38,7 @@ export interface Site { announcement: string; readOnly: boolean }
 export interface ReportView { id: string; by: string; against: string; kind: string; note: string; at: number; byScript: boolean; open: boolean; resolution?: string }
 export interface AuditView { at: number; by: string; action: string; target: string }
 export interface PlayerView { userId: string; username: string; role: Role; suspendedUntil: number; banned: boolean; banRequestedBy?: string; /** Exams their characters have passed. */ exams: string[]; /** What their characters’ AI loops used in the last week. */ loop: { thoughts: number; tokens: number } }
-export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[]; /** What all characters’ AI loops used in the last week, and how many used one. */ loop?: { characters: number; thoughts: number; tokens: number } }
+export interface Overview { site: Site; reports: ReportView[]; staff: { username: string; role: Role }[]; banRequests: { username: string; by: string; reason: string }[]; audit: AuditView[]; /** What all characters’ AI loops used in the last week, and how many used one. */ loop?: { characters: number; thoughts: number; tokens: number }; contributions?: Tally[] }
 type Nothing = Record<string, never>;
 
 export interface Edge { connected: boolean; securityLevel?: string }

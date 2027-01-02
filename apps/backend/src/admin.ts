@@ -1,4 +1,5 @@
 // Reports and moderation. Every staff action is checked against the caller's role and written to the audit log.
+import { contributionTotals } from './commons.ts';
 import * as game from '../../../packages/domain/src/index.ts';
 import { record, roleOf, sanctionOf, siteOf, type Sanction } from './staff.ts';
 import { SYSTEM, load, petIdsOf, petWrite, userId, type Call } from './store.ts';
@@ -49,7 +50,7 @@ export function overview(call: Call): game.Overview {
     reports: all<game.ReportView>(call, 'reports').map((r) => ({ ...r, id: r.key })),
     staff: can.can('assign', 'Staff') ? all<{ role: game.Role }>(call, 'staff').map((s) => ({ username: nameOf(call, s.key), role: s.role })) : [],
     banRequests: sanctions.filter(asked).map((s) => ({ username: nameOf(call, s.key), by: nameOf(call, s.banRequestedBy), reason: s.banReason ?? '' })),
-    ...(can.can('read', 'Player') ? { loop: everyLoop(call) } : {}),
+    ...(can.can('read', 'Player') ? { loop: everyLoop(call), contributions: contributionTotals(call) } : {}),
     audit: can.can('read', 'Audit') ? all<game.AuditView>(call, 'audit').sort((a, b) => b.at - a.at) : [],
   };
 }

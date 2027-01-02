@@ -96,3 +96,16 @@ describe('materials for a shared build', () => {
     assert.deepEqual([server.wallets.get(bo), load(as(bo), id).pet.life?.finds?.quartz], [60, 1]);
   });
 });
+
+describe('a correction by staff', () => {
+  it('takes back what is still there, and shows staff the totals', () => {
+    const { entries } = commons.change(as(bo), { collection: 'contributions', move: 'add', fields: { kind: 'art', body: 'A bench', amount: 40, show: 'no' } });
+    const id = game.must(entries[0]).id;
+    commons.change(as(root), { collection: 'contributions', move: 'verify', id });
+    assert.equal(server.wallets.get(bo), 90);
+    assert.deepEqual(admin.overview(as(root)).contributions, [{ kind: 'art', waiting: 0, verified: 1, coins: 40 }]);
+    server.wallets.set(bo, 10);
+    commons.change(as(root), { collection: 'contributions', move: 'reverse', id });
+    assert.equal(server.wallets.get(bo), 0);
+  });
+});

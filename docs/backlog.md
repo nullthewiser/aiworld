@@ -11,11 +11,11 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**51% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**52% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 88 |
+| Ready to build now | 86 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -48,7 +48,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
-| Later: recognising supporters | 7 | 0 | 6 | 54% |
+| Later: recognising supporters | 8 | 1 | 4 | 65% |
 | Later: the world as the interface | 7 | 0 | 4 | 64% |
 | Also not built | 6 | 0 | 3 | 67% |
 | Later: creating characters and households | 5 | 0 | 4 | 56% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 179 | 21 | 168 | 51% |
+| Whole backlog | 180 | 22 | 166 | 52% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -556,10 +556,10 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Credit for lent compute, safe from collusion | open, ready |
 | Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
 | Records, staff checks and coin payouts | source done |
-| AI allowance earned, and correction entries | open, ready |
+| AI allowance earned, and correction entries | partial: staff can take a reward back; earning extra AI allowance is not built |
 | Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | built on `ai/0.2`: staff check every rewarded entry, never their own; daily limits and a cap on each award |
 | Own entries, leaderboard, badges and rewards | source done |
-| Admin view and analytics | open, ready |
+| Admin view and analytics | source done: staff see contributions by kind, what is waiting and the coins earned |
 | Setup guide | source done |
 | Legal and tax review | open, needs you: an adviser |
 

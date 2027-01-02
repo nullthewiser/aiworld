@@ -10,7 +10,7 @@ const pet = {
 };
 const me = { userId: 'u1', username: 'ann-code', coins: 50, leaderboard: false, pets: [pet], invites: [], friends: [{ userId: 'u2', username: 'bo-code', state: 0 }], board: [],
   role: 'player', programmatic: false, suspendedUntil: 0, site: { announcement: '', readOnly: false } };
-const overview = { site: { announcement: '', readOnly: false }, reports: [{ id: 'r1', by: 'ann-code', against: 'bo-code', kind: 'spam', note: 'too many waves', at: 0, byScript: true, open: true }], staff: [], banRequests: [], audit: [{ at: 0, by: 'root', action: 'role moderator', target: 'mo' }] };
+const overview = { site: { announcement: '', readOnly: false }, reports: [{ id: 'r1', by: 'ann-code', against: 'bo-code', kind: 'spam', note: 'too many waves', at: 0, byScript: true, open: true }], staff: [], banRequests: [], contributions: [{ kind: 'art', waiting: 1, verified: 2, coins: 30 }], audit: [{ at: 0, by: 'root', action: 'role moderator', target: 'mo' }] };
 
 const aiOverview = { platform: true, canLink: true, platformDailyTokens: 20000, days: [{ day: '2027-01-01', platform: { calls: 2, cached: 1, inputTokens: 200, outputTokens: 40, usd: 0.001, savedTokens: 120, savedUsd: 0.0005 } }] };
 

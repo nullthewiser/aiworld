@@ -154,3 +154,21 @@ describe('materials and build time', () => {
     assert.deepEqual([seenAt(now + 24 * 3_600_000)?.status, seenAt(now + 24 * 3_600_000)?.readyAt], ['built', undefined]);
   });
 });
+
+describe('correcting a reward and counting what was given', () => {
+  const rule = game.collection('contributions');
+  const now = Date.UTC(2027, 0, 1);
+  const staff = { id: 's', name: 'sam', staff: true };
+  const given = () => game.add([], rule, { id: 'a', name: 'ann', staff: false }, { kind: 'art', body: 'A bench', amount: 80, show: 'yes' }, { id: 'c1', now });
+
+  it('takes the coins back and drops it from the totals', () => {
+    const entries = game.act(given(), rule, staff, { id: 'c1', name: 'verify' });
+    assert.deepEqual(game.contributed(entries), [{ kind: 'art', waiting: 0, verified: 1, coins: 50 }]);
+    game.act(entries, rule, staff, { id: 'c1', name: 'reverse' });
+    assert.deepEqual(game.payout(entries, rule, { id: 'c1', name: 'reverse' }), [{ userId: 'a', coins: -50 }]);
+    assert.deepEqual([game.contributed(entries), game.board(entries, rule)], [[{ kind: 'art', waiting: 0, verified: 0, coins: 0 }], []]);
+  });
+  it('counts what waits', () => {
+    assert.deepEqual(game.contributed(given()), [{ kind: 'art', waiting: 1, verified: 0, coins: 0 }]);
+  });
+});

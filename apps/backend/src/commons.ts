@@ -20,7 +20,9 @@ const save = ({ nk }: Call, id: string, entries: game.Entry[], version: string) 
 
 // Staff agreeing and the coins arriving happen together, so nothing is paid twice.
 function reward(call: Call, id: string, entries: game.Entry[], version: string, earned: { userId: string; coins: number }[]): void {
-  const wallets = earned.map(({ userId, coins }) => ({ userId, changeset: { coins }, metadata: { earned: id } }));
+  // A correction takes what is still there: coins already spent do not block it.
+  const held = (userId: string) => (call.nk.accountGetId(userId).wallet as { coins?: number }).coins ?? 0;
+  const wallets = earned.map(({ userId, coins }) => ({ userId, changeset: { coins: coins < 0 ? Math.max(coins, -held(userId)) : coins }, metadata: { earned: id } }));
   call.nk.multiUpdate(null, [record(id, entries, version)], null, wallets, true);
 }
 
@@ -93,3 +95,5 @@ export function exported(call: Call): Record<string, game.Entry[]> {
 export function erase(call: Call): void {
   each(call, (id, { entries, version }) => { save(call, id, game.forget(entries, call.userId), version); });
 }
+
+export const contributionTotals = (call: Call): game.Tally[] => game.contributed(kept(call, 'contributions').entries);

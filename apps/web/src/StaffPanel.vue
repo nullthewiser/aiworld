@@ -2,17 +2,20 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IonButton, IonInput, IonItem, IonLabel, IonToggle } from '@ionic/vue';
-import { abilityFor, type Overview } from '@creature/domain';
+import { abilityFor, collections, type Overview } from '@creature/domain';
 import StaffPlayer from './StaffPlayer.vue';
 import StaffReports from './StaffReports.vue';
 import EdgePanel from './EdgePanel.vue';
 import { call } from './api';
 import { act, explain, store } from './store';
+import { settings } from './settings';
 
 const { t, d, n } = useI18n();
 const overview = ref<Overview>();
 const announcement = ref('');
 const readOnly = ref(false);
+const kinds = collections.contributions?.fields.find((f) => f.name === 'kind')?.choices ?? [];
+const kindName = (kind: string) => kinds.find((c) => c.value === kind)?.title[Math.max(0, ['en', 'fr', 'es'].indexOf(settings.language))] ?? kind;
 const can = computed(() => abilityFor(store.me?.role ?? 'player'));
 
 async function load() {
@@ -32,6 +35,10 @@ const saveSite = async () => { if (await act('admin_site', { announcement: annou
   <template v-if="overview">
     <StaffReports :reports="overview.reports" :may-resolve="can.can('resolve', 'Report')" @close="close" />
     <p v-if="overview.loop">{{ t('staff.allLoops', { characters: n(overview.loop.characters), thoughts: n(overview.loop.thoughts), tokens: n(overview.loop.tokens) }) }}</p>
+    <template v-if="overview.contributions?.length">
+      <h2>{{ t('staff.contributions') }}</h2>
+      <ul><li v-for="c in overview.contributions" :key="c.kind">{{ t('staff.gave', { kind: kindName(c.kind), verified: n(c.verified), coins: n(c.coins), waiting: n(c.waiting) }) }}</li></ul>
+    </template>
     <StaffPlayer v-if="can.can('read', 'Player')" />
     <template v-if="overview.banRequests.length">
       <h2>{{ t('staff.banRequests') }}</h2>

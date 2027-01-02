@@ -10,7 +10,7 @@ export interface Move {
   by: 'anyone' | 'other' | 'owner' | 'staff' | 'target' | 'claimer';
   from: string[]; to?: string; title: string[]; once?: boolean; group?: string; clears?: string; takes?: string;
   /** Coins the game gives when this move is made: to whom, how many (a field of the entry) and the most. */
-  pays?: { to: 'owner' | 'claimer'; field: string; most: number };
+  pays?: { to: 'owner' | 'claimer'; field: string; most: number; /** A correction: the coins are taken back. */ back?: boolean };
   passes?: { count: number; to: string; against?: string }; agree?: { count: number; to: string };
 }
 export interface Collection {
@@ -68,7 +68,7 @@ export function payout(entries: Entry[], rule: Collection, { id, name }: { id: s
   const pays = rule.moves[name]?.pays;
   const entry = entries.find((e) => e.id === id);
   if (!pays || !entry) return [];
-  const coins = Math.min(pays.most, Number(entry.fields[pays.field]) || 0);
+  const coins = Math.min(pays.most, Number(entry.fields[pays.field]) || 0) * (pays.back ? -1 : 1);
   const to = pays.to === 'owner' ? [entry.by] : entry.joined.claim ?? [];
   return coins ? to.map((userId) => ({ userId, coins })) : [];
 }
@@ -184,6 +184,17 @@ function seen(e: Entry, rule: Collection, actor: Actor, now: number): Seen {
     moves: Object.keys(rule.moves).filter((name) => may(e, actor, name, rule)),
     ...(agreed && (e.by === actor.id) ? { result: Object.values(e.results ?? {})[0] } : {}),
   };
+}
+
+/** What was given, by kind: how many wait for a check, how many passed, and the coins those earned. */
+export interface Tally { kind: string; waiting: number; verified: number; coins: number }
+export function contributed(entries: Entry[]): Tally[] {
+  const most = must(collection('contributions').moves.verify?.pays).most;
+  const kinds = entries.map((e) => String(e.fields.kind)).filter((kind, i, all) => all.indexOf(kind) === i);
+  return kinds.map((kind) => {
+    const of = entries.filter((e) => e.fields.kind === kind), passed = of.filter((e) => e.status === 'verified');
+    return { kind, waiting: of.filter((e) => e.status === 'unverified').length, verified: passed.length, coins: passed.reduce((sum, e) => sum + Math.min(most, Number(e.fields.amount)), 0) };
+  });
 }
 
 /** Newest first, optionally only those mentioning some words. */
