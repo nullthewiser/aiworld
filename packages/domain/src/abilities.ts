@@ -24,7 +24,7 @@ function ready(pet: Pet, name: unknown, now: number): Ability {
 }
 
 /** One go at a first-rank ability of any path, without taking the path or keeping what it earns. */
-export function tryAbility(pet: Pet, name: unknown, now: number): void {
+export function tryAbility(pet: Pet, name: unknown): void {
   const ability = Object.values(paths).flat().find((a) => a.name === name && a.rank === 0);
   if (!ability) throw new RuleError('that cannot be tried');
   if (pet.needs.energy < ability.energy) throw new RuleError('too tired');

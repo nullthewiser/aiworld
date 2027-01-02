@@ -46,7 +46,7 @@ describe('outings', () => {
     assert.equal(p.life?.answered, 'failed');
     decide(p, 'exam', 'apprentice');
     decide(p, 'answers', [1, 0, 2]);
-    assert.deepEqual(p.life?.passed, ['apprentice']);
+    assert.deepEqual(p.life.passed, ['apprentice']);
     assert.throws(() => { decide(p, 'exam', 'apprentice'); }, { message: 'already passed' });
   });
   it('tries an ability once a day without taking its path', () => {

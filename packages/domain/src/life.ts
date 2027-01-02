@@ -106,7 +106,7 @@ const changes: Record<string, Change> = {
   answers: (pet, value, _, now) => { finishExam(pet, value, now); },
   trial: (pet, value, _, now) => {
     if (life(pet).triedDay === dayOf(now)) throw new RuleError('one try a day');
-    tryAbility(pet, value, now);
+    tryAbility(pet, value);
     life(pet).triedDay = dayOf(now);
   },
   // Quicker for a fare, but never instant: half of what is left of the journey.
