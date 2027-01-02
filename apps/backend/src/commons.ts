@@ -21,7 +21,8 @@ const save = ({ nk }: Call, id: string, entries: game.Entry[], version: string) 
 // Staff agreeing and the coins arriving happen together, so nothing is paid twice.
 function reward(call: Call, id: string, entries: game.Entry[], version: string, earned: { userId: string; coins: number }[]): void {
   // A correction takes what is still there: coins already spent do not block it.
-  const held = (userId: string) => (call.nk.accountGetId(userId).wallet as { coins?: number }).coins ?? 0;
+  // Whoever is being corrected was paid before, so their wallet has coins in it.
+  const held = (userId: string) => (call.nk.accountGetId(userId).wallet as { coins: number }).coins;
   const wallets = earned.map(({ userId, coins }) => ({ userId, changeset: { coins: coins < 0 ? Math.max(coins, -held(userId)) : coins }, metadata: { earned: id } }));
   call.nk.multiUpdate(null, [record(id, entries, version)], null, wallets, true);
 }
