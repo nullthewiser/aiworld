@@ -148,3 +148,113 @@ describe('shared entries', () => {
     assert.equal(game.board(verified(0), rule('contributions'))[0]?.badge, undefined);
   });
 });
+
+describe('one-sided conditions', () => {
+  const rule = (name: string) => game.collection(name);
+  const entry = (status: string, fields: Record<string, string | number> = {}): game.Entry => ({ id: 'e', by: 'a', byName: 'ann', at: NOW, status, fields, joined: {} });
+  const bare = { id: 'b', name: 'bo', staff: false };
+
+  it('copes with entries that nobody has touched', () => {
+    assert.deepEqual(game.payout([entry('submitted', { pay: 'much' })], rule('jobs'), { id: 'e', name: 'approve' }), []);
+    assert.deepEqual(game.payout([entry('submitted', { pay: 5 })], rule('jobs'), { id: 'e', name: 'approve' }), []);
+    assert.deepEqual(game.look([entry('claimed')], rule('jobs'), bare)[0]?.moves, []);
+    assert.equal(game.look([entry('done')], rule('compute'), { ...bare, id: 'a' })[0]?.result, undefined);
+    assert.deepEqual(game.forget([entry('queued')], 'z')[0]?.results, {});
+    assert.equal(game.act([entry('kept', { share: 'everyone' })], rule('journal'), bare, { id: 'e', name: 'report' })[0]?.status, 'kept');
+  });
+  it('keeps a category the rules know, and a trade needs something asked for', () => {
+    assert.equal(post({ ...job, category: 'art' })[0]?.category, 'art');
+    assert.throws(() => post({ kind: 'trade', title: 'Gift', give: { coins: 1 } }), /what you want/);
+  });
+  it('offers each side only what fits, and counts work to hand in or pay', () => {
+    const handed = act(claimed(), bo, 'submit', { work: 'Done.' }).listings;
+    assert.equal(game.waitingOn(handed, 'a'), 1);
+    const paid = act(act(claimed({ ...job, cents: 500, currency: 'cad' }), bo, 'submit', { work: 'Done.' }).listings, ann, 'accept').listings;
+    assert.equal(game.waitingOn(paid, 'a'), 1);
+    const disputed = act(claimed(), bo, 'dispute').listings;
+    assert.ok(game.marketView(disputed, staff)[0]?.moves.includes('award'));
+    const done = act(handed, ann, 'accept').listings;
+    assert.equal(game.reviewListing(done, bo, 'l1', 5).review?.userId, 'a');
+    const dear = post({ kind: 'trade', title: 'Toys', give: { coins: 1 }, want: { goods: { toy: 4 } } });
+    assert.throws(() => act(dear, { ...bo, script: true }, 'take'), /too large/);
+  });
+  it('starts counting jobs, lessons and care from nothing', () => {
+    const mine = pet();
+    mine.companions = [{ kind: 'otter', metAt: NOW }] as never;
+    assert.equal(game.lessonsLeft({}, 'apprentice') > 0, true);
+    assert.equal(game.lessonsLeft({}, 'nowhere'), 0);
+    assert.ok(game.scene(mine, NOW).includes('an otter'));
+    assert.equal(game.spentForToday({ ...game.defaultPace(), thoughtsPerDay: 0 }, undefined, NOW), true);
+  });
+  it('reads a town with a place of no colour, and refuses one with no places', () => {
+    const copy = structuredClone(town) as unknown as { places: Record<string, unknown>[]; scenery: unknown };
+    delete game.must(copy.places[0]).color;
+    assert.equal(game.townFile(copy).places[0]?.color, '#888888');
+    assert.throws(() => game.townFile({ ...copy, scenery: 'trees' }), /not a town file/);
+  });
+});
+
+describe('first times', () => {
+  it('settles a vote that nobody voted against, and one nobody has answered', () => {
+    const journal = game.collection('compute');
+    const bare: game.Entry = { id: 'e', by: 'a', byName: 'ann', at: NOW, status: 'queued', fields: {}, joined: {} };
+    assert.equal(game.act([bare], journal, { id: 'b', name: 'bo', staff: false }, { id: 'e', name: 'result' }, '2')[0]?.status, 'queued');
+    const hidden = game.act([{ ...bare, status: 'kept', fields: { share: 'everyone' }, joined: { report: ['c'] } }], game.collection('journal'), { id: 'b', name: 'bo', staff: false }, { id: 'e', name: 'report' });
+    assert.equal(hidden[0]?.status, 'hidden');
+  });
+  it('counts the first lesson, job and thought', () => {
+    const grown = NOW + 20 * game.DAY;
+    const mine = pet();
+    mine.purse = 20;
+    mine.needs = { food: 80, energy: 100, joy: 80 };
+    delete mine.life;
+    delete mine.lessons;
+    const job = Object.entries(game.game.jobs).find(([, j]) => j.stages.includes('adult'));
+    game.work(mine, 'ann', job?.[0] ?? '', grown);
+    assert.ok(mine.life);
+    assert.equal(game.spentForToday({ ...game.defaultPace(), thoughtsPerDay: 1 }, [{ day: 0, thoughts: 5 }] as never, NOW), false);
+    mine.companions = [{ kind: 'squirrel', metAt: NOW }] as never;
+    assert.ok(game.scene(mine, NOW).includes('a squirrel'));
+  });
+});
+
+describe('second times', () => {
+  it('adds to what was already counted', () => {
+    const grown = NOW + 20 * game.DAY;
+    const mine = pet();
+    mine.purse = 40;
+    mine.needs = { food: 80, energy: 100, joy: 80 };
+    const job = Object.entries(game.game.jobs).find(([, j]) => j.stages.includes('adult'))?.[0] ?? '';
+    game.work(mine, 'ann', job, grown);
+    mine.needs.energy = 100;
+    game.work(mine, 'ann', job, grown + 2 * game.DAY);
+    assert.equal(mine.life?.jobs?.[job]?.times, 2);
+    assert.equal(game.spentForToday({ ...game.defaultPace(), thoughtsPerDay: 1 }, [], NOW), false);
+  });
+});
+
+describe('days and gains with gaps in them', () => {
+  it('counts a day with nothing thought as none, and a companion only where it helps', () => {
+    const today = Math.floor(NOW / game.DAY);
+    assert.equal(game.spentForToday({ ...game.defaultPace(), thoughtsPerDay: 1 }, [{ day: today }] as never, NOW), false);
+    const mine = pet();
+    mine.companions = [{ kind: 'otter', metAt: NOW }, { kind: 'firefly', metAt: NOW }] as never;
+    for (const doing of game.DOINGS) {
+      mine.needs = { food: 20, energy: 20, joy: 20 };
+      game.liveOn(mine, 'ann', doing, mine.busyUntil ?? NOW);
+      game.advance(mine, mine.busyUntil ?? NOW);
+    }
+    assert.ok(mine.needs.joy >= 20);
+  });
+  it('remembers a second lesson of the same kind', () => {
+    const grown = NOW + 20 * game.DAY;
+    const mine = pet();
+    mine.purse = 100;
+    for (const hour of [0, 1]) {
+      mine.needs = { food: 80, energy: 100, joy: 80 };
+      const at = grown + hour * game.DAY;
+      game.attend(mine, 'ann', 'school', 0, at - (at % game.DAY) + 10 * game.HOUR);
+    }
+    assert.equal(Object.values(mine.lessons ?? {})[0], 2);
+  });
+});

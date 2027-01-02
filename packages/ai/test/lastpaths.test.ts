@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'mocha';
 import { recall } from '../src/memory.ts';
+import { prompt } from '../src/mind.ts';
 import { workOnce } from '../src/worker.ts';
 
 describe('what comes to mind, and what is not sent', () => {
@@ -15,5 +16,13 @@ describe('what comes to mind, and what is not sent', () => {
     const rpc = <T>(_: string, input: object) => { if ('move' in input) sent.push(input); return Promise.resolve({ listings: [job] } as T); };
     assert.equal(await workOnce({ rpc, think: () => Promise.resolve({ text: 'Mail me at a@b.com' }), petId: 'p1' }), 'skipped: Poem');
     assert.deepEqual(sent, []);
+  });
+});
+
+describe('what a character is told it knows', () => {
+  it('leaves out places it does not know yet', () => {
+    const seen = { name: 'Birch', species: 'otter', stage: 'adult', needs: { food: 50, energy: 50, joy: 50 }, busyUntil: 0, retired: false, familiar: { pond: 1, grove: undefined as never } };
+    const told = prompt(seen, []);
+    assert.ok(told.includes('pond') && !told.includes('grove,'));
   });
 });

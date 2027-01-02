@@ -2,12 +2,15 @@
 import './dom.ts';
 import assert from 'node:assert/strict';
 import { describe, it } from 'mocha';
+import RAPIER from '@dimforge/rapier3d-compat';
 import * as THREE from 'three';
 import level from '../../../levels/town.json' with { type: 'json' };
 import type { Renderer } from '../src/town.ts';
 import type { Sample } from '../src/perf.ts';
 
 const { createTown } = await import('../src/town.ts');
+const { cast } = await import('../src/cast.ts');
+const { navigator: navigator_ } = await import('../src/nav.ts');
 const { host, stand } = await import('./stage.ts');
 
 describe('town devices', () => {
@@ -68,5 +71,36 @@ describe('town devices', () => {
     gpu.frames(2);
     assert.deepEqual([samples[0]?.calls, samples[0]?.triangles, samples[0]?.textures], [7, 900, 2]);
     town.dispose();
+  });
+});
+
+describe('ways and tall things', () => {
+  it('walks round a model that stands up, and stays put when the way leads nowhere', async () => {
+    const gpu = stand();
+    const tall = () => Promise.resolve(new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(2, 4, 2))));
+    const town = await createTown(host(), { places: structuredClone(level.places), scenery: [{ model: 'rock.glb', x: 0, z: 0 }], models: 'm/', load: tall, editing: false, drawn: () => undefined }, () => gpu.renderer);
+    await town.setCast([{ id: 'a', place: 'pond' }]);
+    gpu.frames(30);
+    assert.ok(gpu.seen.scene);
+    town.dispose();
+  });
+  it('does not move someone whose next step is where they already are', async () => {
+    const scene = new THREE.Scene();
+    const world = new RAPIER.World({ x: 0, y: 0, z: 0 });
+    const people = cast(scene, world, () => Promise.resolve(undefined));
+    await people.set([{ id: 'a', place: 'far' }]);
+    people.walk([{ name: 'far', x: 20, z: 0 }], (from) => from);
+    world.step();
+    people.draw();
+    assert.equal(people.busy(), false);
+    world.free();
+  });
+  it('heads straight there from outside the walkable ground', async () => {
+    const route = await navigator_([]);
+    assert.deepEqual(route({ x: 500, z: 500 }, { x: 0, z: 0 }), { x: 0, z: 0 });
+    // A model with broken measurements leaves no map to walk by; they still get there.
+    const broken = await navigator_([new THREE.Box3(new THREE.Vector3(NaN, 0, NaN), new THREE.Vector3(NaN, 9, NaN))]);
+    const to = { x: 10, z: 0 };
+    assert.equal(broken({ x: -10, z: 0 }, to), to);
   });
 });

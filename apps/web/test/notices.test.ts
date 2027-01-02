@@ -41,3 +41,10 @@ describe('notifications', () => {
     assert.equal(notifier(), (globalThis as { Notification?: unknown }).Notification);
   });
 });
+
+describe('work that is waiting', () => {
+  it('is announced when there is more of it than before', () => {
+    const before = me(), after = { ...me(), waiting: 2 };
+    assert.deepEqual(news(before, after), [{ key: 'work', name: '2' }]);
+  });
+});

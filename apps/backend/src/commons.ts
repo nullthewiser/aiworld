@@ -12,9 +12,9 @@ function kept({ nk }: Call, id: string): Kept {
   const found = nk.storageRead([{ collection: 'commons', key: id, userId: SYSTEM }])[0];
   return found ? { entries: (found.value as unknown as { entries: game.Entry[] }).entries, version: found.version } : { entries: [], version: '*' };
 }
-const record = (id: string, entries: game.Entry[], version?: string) =>
-  ({ collection: 'commons', key: id, userId: SYSTEM, value: { entries }, ...(version === undefined ? {} : { version }), permissionRead: 0 as const, permissionWrite: 0 as const });
-const save = ({ nk }: Call, id: string, entries: game.Entry[], version?: string) => {
+const record = (id: string, entries: game.Entry[], version: string) =>
+  ({ collection: 'commons', key: id, userId: SYSTEM, value: { entries }, version, permissionRead: 0 as const, permissionWrite: 0 as const });
+const save = ({ nk }: Call, id: string, entries: game.Entry[], version: string) => {
   nk.storageWrite([record(id, entries, version)]);
 };
 
@@ -45,10 +45,11 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
   const id = String(req.collection);
   const rule = game.collection(id);
   const { entries, version } = kept(call, id);
+  const given = req.fields ?? {};
   const next = req.move === 'add'
-    ? game.add(entries, rule, actor(call), req.fields ?? {}, { id: call.nk.uuidv4(), now: call.now })
+    ? game.add(entries, rule, actor(call), given, { id: call.nk.uuidv4(), now: call.now })
     : game.act(entries, rule, actor(call), { id: String(req.id), name: String(req.move) }, req.value);
-  const price = req.move === 'add' ? game.costOf(rule, req.fields ?? {}) : 0;
+  const price = req.move === 'add' ? game.costOf(rule, given) : 0;
   const earned = req.move === 'add' ? [] : game.payout(next, rule, { id: String(req.id), name: String(req.move) });
   // The version check makes two people acting at once safe: the second write fails and retries.
   if (price) pay(call, id, next, version, price);

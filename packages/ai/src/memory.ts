@@ -25,5 +25,5 @@ export function recall(entries: readonly Memory[], about: string, most = { all: 
   index.addAll(older.map((m, id) => ({ id, text: m.text })));
   const related = index.search(about).slice(0, most.related).map((hit) => Number(hit.id)).sort((a, b) => a - b);
   // With nothing related, the latest fill the space.
-  return [...related.flatMap((i) => older[i] ?? []), ...entries.slice(related.length - most.all)];
+  return [...older.filter((_, i) => related.includes(i)), ...entries.slice(related.length - most.all)];
 }

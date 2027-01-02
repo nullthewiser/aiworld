@@ -100,7 +100,7 @@ function settle(e: Entry, name: string, move: Move): void {
   const count = (key: string) => (e.joined[key] ?? []).length;
   if (passes && count(name) >= passes.count && count(name) > (passes.against ? count(passes.against) : 0)) e.status = passes.to;
   if (agree) {
-    const said = Object.values(e.results ?? {});
+    const said = Object.values({ ...e.results });
     // Enough separate people must send the same answer.
     if (said.some((one) => said.filter((other) => other === one).length >= agree.count)) e.status = agree.to;
   }
