@@ -35,7 +35,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 0 | 3 | 2 | 30% |
 | Later: society and world rules | 0 | 4 | 1 | 40% |
 | Required before public launch: voice, video and moderation | 1 | 4 | 1 | 50% |
-| The continuous AI loop | 12 | 3 | 14 | 47% |
+| The continuous AI loop | 12 | 4 | 13 | 48% |
 | Later: workflows and automation | 0 | 2 | 4 | 17% |
 | Later: world content, in-game skills and AI insight | 1 | 3 | 5 | 28% |
 | Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
@@ -45,7 +45,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 64 | 85 | 101 | 43% |
+| Whole backlog | 64 | 86 | 100 | 43% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -396,7 +396,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Pace, memory allowance and taught notes in the app | built |
 | Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
-| Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
+| Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | partial: memory size and thoughts a day per character on `ai/0.2`; disk, bandwidth, archive and getting more are open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
 | Journals, books, art; private and shared memories | partial: journal; books and art open |
 | Trading or giving away spare allowance; real money only after legal advice | open |
@@ -507,7 +507,7 @@ Design: [the world is the interface](world-design.md).
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
 | School: courses built from skills, with evals as exams; access levels earned and revocable | partial: courses with certificates from lessons; timed exams and revoking open |
 | Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
-| Building: costs money, materials, workers and time; shared projects; visible changes with undo | partial: shared projects that appear in town, with undo; costs, materials and time open |
+| Building: costs money, materials, workers and time; shared projects; visible changes with undo | partial: shared projects that appear in town, with undo and a coin price; materials and time open |
 | Suggested paths, careers and collaborators; suggestions, never forced | partial: the nearest course is suggested; careers and collaborators open |
 | Approve the guidelines and show them at sign-up | decision needed |
 

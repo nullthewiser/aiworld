@@ -12,9 +12,17 @@ function kept({ nk }: Call, id: string): Kept {
   const found = nk.storageRead([{ collection: 'commons', key: id, userId: SYSTEM }])[0];
   return found ? { entries: (found.value as unknown as { entries: game.Entry[] }).entries, version: found.version } : { entries: [], version: '*' };
 }
+const record = (id: string, entries: game.Entry[], version?: string) =>
+  ({ collection: 'commons', key: id, userId: SYSTEM, value: { entries }, ...(version === undefined ? {} : { version }), permissionRead: 0 as const, permissionWrite: 0 as const });
 const save = ({ nk }: Call, id: string, entries: game.Entry[], version?: string) => {
-  nk.storageWrite([{ collection: 'commons', key: id, userId: SYSTEM, value: { entries }, ...(version === undefined ? {} : { version }), permissionRead: 0, permissionWrite: 0 }]);
+  nk.storageWrite([record(id, entries, version)]);
 };
+
+// The coins leave and the record appears together, or neither does. A key cannot spend them.
+function pay(call: Call, id: string, entries: game.Entry[], version: string, price: number): void {
+  if (call.programmatic) throw Error('only a person can do that');
+  call.nk.multiUpdate(null, [record(id, entries, version)], null, [{ userId: call.userId, changeset: { coins: -price }, metadata: { built: id } }], true);
+}
 
 const shown = (call: Call, rule: game.Collection, entries: game.Entry[], search?: string): Out =>
   ({ entries: game.look(entries, rule, actor(call), search), board: game.board(entries, rule) });
@@ -32,8 +40,10 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
   const next = req.move === 'add'
     ? game.add(entries, rule, actor(call), req.fields ?? {}, { id: call.nk.uuidv4(), now: call.now })
     : game.act(entries, rule, actor(call), { id: String(req.id), name: String(req.move) }, req.value);
+  const price = req.move === 'add' ? game.costOf(rule, req.fields ?? {}) : 0;
   // The version check makes two people acting at once safe: the second write fails and retries.
-  save(call, id, next, version);
+  if (price) pay(call, id, next, version, price);
+  else save(call, id, next, version);
   return shown(call, rule, next);
 }
 

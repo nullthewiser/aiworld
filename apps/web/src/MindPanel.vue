@@ -11,6 +11,7 @@ const props = defineProps<{ pet: PetView }>();
 const { t, n } = useI18n();
 const start = props.pet.pace ?? defaultPace();
 const thoughts = ref(String(start.thoughtsPerHour));
+const daily = ref(String(start.thoughtsPerDay ?? ''));
 const memory = ref(String(start.memoryBytes / 1024));
 const notes = ref(start.notes);
 const days = computed(() => [...(props.pet.loop ?? [])].reverse());
@@ -31,7 +32,7 @@ const way = ref('walk');
 const ways = computed(() => Object.entries(waysToTravel).map(([value, { fare }]) => ({ value, text: t('travel.' + value, { fare }) })));
 const ask = (doing: string) => act('pet_live', { petId: props.pet.id, doing, instead: true, by: way.value }, t('done'));
 
-const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Number(thoughts.value), memoryBytes: Number(memory.value) * 1024, notes: notes.value }, t('done'));
+const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Number(thoughts.value), ...(daily.value === '' ? {} : { thoughtsPerDay: Number(daily.value) }), memoryBytes: Number(memory.value) * 1024, notes: notes.value }, t('done'));
 </script>
 
 <template>
@@ -47,6 +48,7 @@ const save = () => act('pet_mind', { petId: props.pet.id, thoughtsPerHour: Numbe
   </template>
   <p>{{ t('mind.help') }}</p>
   <ion-item><ion-input v-model="thoughts" type="number" min="0" :max="mind.maxThoughtsPerHour" :label="t('mind.thoughts')" /></ion-item>
+  <ion-item><ion-input v-model="daily" type="number" min="0" :max="mind.maxThoughtsPerHour * 24" :label="t('mind.daily')" /></ion-item>
   <ion-item><ion-input v-model="memory" type="number" :min="mind.limits.minMemoryBytes / 1024" :max="mind.memoryBytes / 1024" :label="t('mind.memory')" /></ion-item>
   <ion-item><ion-textarea v-model="notes" :maxlength="mind.limits.notes" :label="t('mind.notes')" label-placement="stacked" auto-grow /></ion-item>
   <ion-button @click="save">{{ t('mind.save') }}</ion-button>

@@ -13,7 +13,7 @@ export interface Move {
 }
 export interface Collection {
   title: string[]; create: 'anyone' | 'staff'; start: string; visible: 'all' | 'approved' | 'own' | 'shared' | 'parties';
-  perDay: number; private?: boolean; fields: Field[]; moves: Record<string, Move>;
+  perDay: number; private?: boolean; /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
   board?: { amount: string; show: string; status: string; badges?: { name: string; from: number }[] };
 }
 export interface Entry {
@@ -48,6 +48,9 @@ function read(value: unknown, field: Field, actor: Actor): string | number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) throw new RuleError(`${must(field.title[0])} must be from ${min} to ${max}`);
   return value;
 }
+
+export const costOf = (rule: Collection, given: Record<string, unknown>): number =>
+  (rule.costs ? rule.costs.coins[String(given[rule.costs.field])] ?? 0 : 0);
 
 export function add(entries: Entry[], rule: Collection, actor: Actor, given: Record<string, unknown>, { id, now }: { id: string; now: number }): Entry[] {
   if (rule.create === 'staff' && !actor.staff) throw new RuleError('only staff can add these');

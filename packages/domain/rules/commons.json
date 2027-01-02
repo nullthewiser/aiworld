@@ -877,6 +877,15 @@
       "Quitar"
      ]
     }
+   },
+   "costs": {
+    "field": "what",
+    "coins": {
+     "flag": 5,
+     "grove": 15,
+     "fountain": 40,
+     "house": 60
+    }
    }
   },
   "compute": {
