@@ -50,7 +50,7 @@ describe('shared screen state', () => {
 
 describe('translations', () => {
   const keys = (value: object, prefix = ''): string[] => Object.entries(value)
-    .flatMap(([k, v]) => (typeof v === 'object' ? keys(v as object, prefix + k + '.') : [prefix + k])).sort();
+    .flatMap(([k, v]) => (typeof v === 'object' ? keys(v as object, prefix + k + '.') : [prefix + k])).sort((a, b) => a.localeCompare(b));
   it('French and Spanish have every English line, and nothing else', () => {
     assert.deepEqual(keys(messages.fr), keys(messages.en));
     assert.deepEqual(keys(messages.es), keys(messages.en));

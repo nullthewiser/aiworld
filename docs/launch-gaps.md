@@ -22,7 +22,6 @@ A tagged release carries the desktop builds only, and goes out even if the macOS
 | 14 | The privacy text in the app and on the legal page has had no legal review | Expected for public release | owner, then S |
 | 15 | No age guidance for local mode (the app has a link to report a bad reply, as a public GitHub issue) | Model output is not moderated; children may play | owner decision |
 | 17 | Open-Meteo is free for noncommercial use only, and "AIWORLD" is a registered US trademark for conferences | Matters if this is sold or promoted | owner decision |
-| 16 | Small local models are not benchmarked: which ones behave well, on what hardware | Poor model choice makes the character dull or slow | M |
 
 Fixed since this list was written: replies no longer freeze the app (7), a log file and diagnostics report (9),
 licence notices shipped with the app (13), and

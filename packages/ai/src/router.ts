@@ -13,7 +13,7 @@ export interface Provider {
   monthlyUsd?: number;
   dailyCalls?: number;
   /** Some providers name the reply limit differently. */
-  tokenField?: string | undefined;
+  tokenField?: string;
 }
 export interface AiConfig {
   strategy?: 'order' | 'cheapest';
@@ -24,6 +24,8 @@ export interface AiConfig {
 
 export interface Answer { text: string; provider: string; inputTokens: number; outputTokens: number; usd: number }
 
+const isPrice = (value: unknown) => typeof value === 'number' && !Number.isNaN(value) && value >= 0;
+
 export function validate(config: AiConfig): AiConfig {
   if (!Array.isArray(config.providers) || config.providers.length === 0) throw new Error('ai config: add at least one provider');
   const names = new Set<string>();
@@ -32,7 +34,7 @@ export function validate(config: AiConfig): AiConfig {
     if (names.has(p.name)) throw new Error(`ai config: duplicate provider name ${p.name}`);
     names.add(p.name);
     for (const key of ['inputPerM', 'outputPerM'] as const)
-      if (!(p[key] >= 0)) throw new Error(`ai config: ${p.name} needs ${key} (0 if free), or budgets cannot work`);
+      if (!isPrice(p[key])) throw new Error(`ai config: ${p.name} needs ${key} (0 if free), or budgets cannot work`);
   }
   return config;
 }

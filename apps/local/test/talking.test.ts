@@ -41,13 +41,13 @@ describe('talking while the model writes', () => {
     const { game, petId, view } = playing();
     const before = view();
     const questions: string[] = [];
-    let arrive: (answer: ReturnType<typeof reply>) => void = () => undefined;
+    let arrive: ((answer: ReturnType<typeof reply>) => void) | undefined;
     const talking = game.ask('pet_talk', { petId, message: 'a secret word' }, (url, _method, _headers, body) => {
       questions.push(url, body);
       return new Promise((done) => { arrive = done; });
     });
     assert.equal(view(), before);
-    arrive(reply('Hello at last!'));
+    arrive?.(reply('Hello at last!'));
     assert.equal((JSON.parse(await talking) as { reply: string }).reply, 'Hello at last!');
     assert.equal(questions[0], 'http://m/v1/chat/completions');
     assert.equal(questions.length, 2);

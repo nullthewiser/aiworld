@@ -3,30 +3,21 @@ import { beforeEach, describe, it } from 'mocha';
 import { erase, exportData } from '../src/account.ts';
 import * as ai from '../src/ai.ts';
 import * as family from '../src/family.ts';
-import * as pets from '../src/pets.ts';
-import * as social from '../src/social.ts';
 import { record } from '../src/staff.ts';
 import { load, petWrite } from '../src/store.ts';
-import { FakeServer } from './fake.ts';
+import { befriend, FakeServer, household } from './fake.ts';
 
 let server: FakeServer, ann: string, bo: string, id: string;
 const a = () => server.call(ann);
 const b = () => server.call(bo);
-const befriend = () => {
-  social.addFriend(a(), { username: 'bo' });
-  social.addFriend(b(), { username: 'ann' });
-};
 const invite = () => {
-  befriend();
+  befriend(server, ann, bo);
   family.invite(a(), { petId: id, username: 'bo', share: 0.4, arrangement: 'co-parents' });
 };
 
 beforeEach(() => {
-  server = new FakeServer();
+  ({ server, ann, bo, id } = household());
   server.env.AI_KEY_SECRET = 'x'.repeat(32);
-  ann = server.player('ann');
-  bo = server.player('bo');
-  id = pets.create(a(), { name: 'Birch' }).id;
 });
 
 describe('taking a copy of your data', () => {

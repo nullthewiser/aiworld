@@ -28,7 +28,7 @@ function solid(scene: THREE.Scene, geometry: THREE.BufferGeometry, color: string
 function weatherLayer(scene: THREE.Scene, ground: Solid, light: THREE.HemisphereLight) {
   const sky = new Sky();
   sky.scale.setScalar(90);
-  const spread = Array.from({ length: 900 }, (_, i) => (i % 3 === 1 ? Math.random() * 15 : Math.random() * 30 - 15));
+  const spread = Array.from({ length: 900 }, (_, i) => (i % 3 === 1 ? THREE.MathUtils.randFloat(0, 15) : THREE.MathUtils.randFloatSpread(30)));
   const flakes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(spread, 3)), new THREE.PointsMaterial({ size: 0.15 }));
   flakes.visible = false;
   scene.add(flakes);

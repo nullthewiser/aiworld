@@ -18,6 +18,8 @@ nobody has tried them.
 | English, French, Spanish | "Safe for children" | AI replies are not moderated and there is no age rule |
 
 ## What only the owner can do, in order
+Every step with its commands is in the [release guide](release-guide.md).
+
 1. **Test** the 0.1.0 build with the [Windows checklist](windows-test.md). Report what fails.
 2. **Decide** the rows in the table below that you want settled before people get it.
 3. **Publish the beta:** `git tag v0.1.0-beta.1 <tested commit> && git push origin v0.1.0-beta.1`. The pipeline builds,
