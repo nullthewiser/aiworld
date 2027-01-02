@@ -126,6 +126,9 @@ jobs:
             apps/desktop/dist/*.dmg
             apps/desktop/dist/*.deb
             apps/desktop/dist/*.appx
+            apps/desktop/dist/*.blockmap
+            apps/desktop/dist/latest*.yml
+            apps/desktop/dist/beta*.yml
             apps/desktop/dist/*.md
       - if: failure()
         uses: ./.github/actions/artifact

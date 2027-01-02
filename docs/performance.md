@@ -1,5 +1,7 @@
 # Performance
 
+This page is the server under load. How the game draws on a device is in [client performance](client-performance.md).
+
 Load tests are k6, run with `pwsh scripts/load.ps1 -Scenario smoke|load|stress`. CI runs `smoke` and fails at
 1% errors or a 95th percentile of 500 ms. Costs derived from these numbers are in [costs](costs.md).
 
