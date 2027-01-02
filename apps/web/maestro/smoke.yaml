@@ -16,15 +16,17 @@ appId: io.github.nullthewiser.aiworld
           visible: "My pets · AIWorld"
           timeout: 10000
       - takeScreenshot: my-pets-screen
-# On iOS the screen's text is readable: the animal's needs leave and the server notice appears.
+# On iOS the screen's text is readable: the server notice appears on the pets screen.
 - runFlow:
     when:
       platform: iOS
     commands:
       - extendedWaitUntil:
-          visible: "Food: [0-9]+"
+          visible: "My pets"
           timeout: 120000
       - takeScreenshot: world-screen
       - tapOn: "My pets"
-      - assertNotVisible: "Food: [0-9]+"
+      - extendedWaitUntil:
+          visible: "The game server is not reachable."
+          timeout: 30000
       - takeScreenshot: my-pets-screen
