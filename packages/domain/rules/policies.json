@@ -17,6 +17,10 @@
     "meet": [
       false,
       true
+    ],
+    "builds": [
+      false,
+      true
     ]
   },
   "allow": {

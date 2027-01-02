@@ -72,7 +72,8 @@ export function setSetting(pet: Pet, userId: string, key: string, value: unknown
   const levels = own(settingLevels, key) ? must(settingLevels[key]) : [];
   if (!levels.includes(value)) throw new RuleError('unknown setting');
   const k = key as keyof Settings;
-  const tighter = levels.indexOf(value) <= levels.indexOf(pet.settings[k]);
+  // A setting added since they were born starts at its tightest.
+  const tighter = levels.indexOf(value) <= levels.indexOf(pet.settings[k] ?? levels[0]);
   let p = pet.proposals.find((x) => x.key === k && x.value === value);
   if (!tighter) {
     if (!p) { p = { key: k, value, approvals: [] }; pet.proposals.push(p); }

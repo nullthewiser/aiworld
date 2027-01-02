@@ -1,6 +1,6 @@
 {
   "source": "/aiworld/characters",
   "prefix": "world.aiworld.",
-  "types": ["born", "befriended", "young", "went", "met"],
+  "types": ["born", "befriended", "young", "went", "met", "helped"],
   "keep": 50
 }

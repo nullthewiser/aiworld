@@ -3,7 +3,7 @@ import events from '../rules/events.json' with { type: 'json' };
 import { DOINGS } from './mind.ts';
 import type { Happening, Pet } from './pet.ts';
 
-export type HappeningType = 'born' | 'befriended' | 'young' | 'went' | 'met';
+export type HappeningType = 'born' | 'befriended' | 'young' | 'went' | 'met' | 'helped';
 
 export function record(pet: Pet, type: HappeningType, at: number, about = ''): void {
   pet.diary = [...(pet.diary ?? []), { type, at, about }].slice(-events.keep);

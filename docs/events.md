@@ -11,6 +11,7 @@ One shared list of names, used in the character's diary, in signed webhooks
 - `world.aiworld.young`
 - `world.aiworld.went`
 - `world.aiworld.met`
+- `world.aiworld.helped`
 
 ## Actions
 

@@ -21,7 +21,7 @@ export interface CareDay { day: number; done: Record<string, number> }
 export interface Guardian { userId: string; share: number; joinedAt: number; days: CareDay[] }
 export interface Invite { userId: string; from: string; share: number; arrangement: Arrangement }
 export type Visits = 'nobody' | 'friends' | 'anyone';
-export interface Settings { visits: Visits; gestures: boolean; meet: boolean; blockWorld: boolean }
+export interface Settings { visits: Visits; gestures: boolean; meet: boolean; blockWorld: boolean; /** Lends a hand to other people’s shared builds while out exploring. */ builds?: boolean }
 export interface Design {
   kind?: 'animal' | 'person'; species?: string; color?: string;
   traits?: Partial<Record<Trait, number>>;  // leave out for a random personality
@@ -38,7 +38,7 @@ interface Heard { at: number; by: string; text: string }
 export interface Companion { kind: string; since: number }
 /** How they came across on a day. */
 export interface Past { day: number; temperament: Record<Trait, number> }
-export interface Happening { type: 'born' | 'befriended' | 'young' | 'went' | 'met'; at: number; about: string }
+export interface Happening { type: 'born' | 'befriended' | 'young' | 'went' | 'met' | 'helped'; at: number; about: string }
 export interface Pet {
   calling?: Calling;
   /** What their guardians decided about daily life. */
@@ -62,6 +62,8 @@ export interface Pet {
   activity?: Activity;
   /** Where they are, or are heading. */
   at?: string; pace?: Pace; loop?: LoopDay[];
+  /** The day they last lent a hand. */
+  lentOn?: number;
 }
 
 export class RuleError extends Error {

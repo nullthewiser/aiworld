@@ -58,6 +58,15 @@ export function change(call: Call, req: Partial<game.Rpc['commons_do']['in']>): 
   return shown(call, rule, next);
 }
 
+/** What to write along with the character if it lent a hand this turn. */
+export function lend(call: Call, pet: game.Pet): ReturnType<typeof record>[] {
+  const { entries, version } = kept(call, 'projects');
+  const helped = game.lendHand(entries, game.collection('projects'), pet, call.now);
+  if (!helped) return [];
+  game.record(pet, 'helped', call.now, String(helped.fields.name));
+  return [record('projects', entries, version)];
+}
+
 const each = (call: Call, visit: (id: string, found: Kept) => void) => {
   for (const id of Object.keys(game.collections)) {
     const found = kept(call, id);

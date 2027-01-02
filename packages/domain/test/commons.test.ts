@@ -91,3 +91,29 @@ describe('what others may do with a shared thing', () => {
     assert.throws(() => add({ licence: 'all rights reserved' }), /choose/);
   });
 });
+
+describe('a character lending a hand', () => {
+  const rule = game.collection('projects');
+  const now = Date.UTC(2027, 0, 1);
+  const build = () => game.add([], rule, ann, { name: 'Well', what: 'fountain', x: 0, z: 0 }, { id: 'p1', now });
+  const helper = (userId: string) => {
+    const pet = game.createPet('c-' + userId, 'Bo', userId, now);
+    return Object.assign(pet, { doing: 'explore', settings: { ...pet.settings, builds: true } });
+  };
+  it('counts once for its household, costs energy and happens once a day', () => {
+    const entries = build(), pet = helper('b');
+    const energy = pet.needs.energy;
+    assert.equal(game.lendHand(entries, rule, pet, now)?.id, 'p1');
+    assert.equal(pet.needs.energy, energy - 5);
+    assert.equal(game.lendHand(entries, rule, pet, now), undefined);
+    assert.throws(() => game.act(entries, rule, { id: 'b', name: 'bo', staff: false }, { id: 'p1', name: 'help' }), /not yours/);
+    assert.equal(game.lendHand(entries, rule, helper('b'), now), undefined);
+    assert.equal(game.lendHand(entries, rule, helper('c'), now)?.status, 'built');
+  });
+  it('is off until allowed, and never for their own build', () => {
+    const shy = helper('b');
+    shy.settings.builds = false;
+    assert.equal(game.lendHand(build(), rule, shy, now), undefined);
+    assert.equal(game.lendHand(build(), rule, helper('a'), now), undefined);
+  });
+});

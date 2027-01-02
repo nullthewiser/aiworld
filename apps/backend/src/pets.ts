@@ -1,6 +1,6 @@
 // What a guardian does with their own pet.
 import * as game from '../../../packages/domain/src/index.ts';
-import { townRules } from './commons.ts';
+import { lend, townRules } from './commons.ts';
 import { announce } from './world.ts';
 import { tell } from './connect.ts';
 import { link, load, petIdsOf, petWrite, score, view, type Call } from './store.ts';
@@ -39,7 +39,9 @@ export function live(call: Call, req: In<'pet_live'>): Out<'pet_live'> {
   game.liveOn(pet, call.userId, String(req.doing), call.now, { way: typeof req.by === 'string' ? req.by : 'walk', voted: townRules(call) });
   // Only their own loop counts as use; being asked by a person does not.
   if (!instead) game.tally(pet, req.used, call.now);
-  call.nk.storageWrite([petWrite(pet, version)]);
+  // Only what it chose itself: being sent somewhere does not make it lend a hand.
+  const lent = instead ? [] : lend(call, pet);
+  call.nk.storageWrite([...lent, petWrite(pet, version)]);
   announce(call, pet);
   tell(call, pet);
   return view(pet, call);

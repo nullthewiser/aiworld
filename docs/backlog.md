@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 94 |
+| Ready to build now | 93 |
 | Needs you | 43 |
 | Needs Docker | 16 |
 | Waits on another item | 22 |
@@ -46,7 +46,7 @@ step-by-step guides in [setup](setup/index.md).
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
 | The continuous AI loop | 18 | 0 | 15 | 55% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
-| Later: world content, in-game skills and AI insight | 5 | 0 | 7 | 42% |
+| Later: world content, in-game skills and AI insight | 6 | 0 | 6 | 50% |
 | Later: community, shared learning and the jobs bank | 4 | 0 | 6 | 40% |
 | Later: recognising supporters | 7 | 0 | 6 | 54% |
 | Later: the world as the interface | 6 | 0 | 5 | 55% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 1 | 2 | 3 | 33% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 174 | 19 | 175 | 50% |
+| Whole backlog | 175 | 19 | 174 | 50% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -521,7 +521,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Town, positions and speech | source done |
 | Link Luanti to accounts and AI | open, needs Docker |
 | Players build shared projects with undo | source done |
-| Characters build, within limits | open, ready |
+| Characters build, within limits | source done: if you allow it, your character helps with one other player’s shared build a day while out exploring |
 | Write, share and teach skills | source done |
 | Trying a skill out first | source done: one try a day of a first ability |
 | In-game workflow and agent creator (with the workflow engine below) | open, after: workflow engine |

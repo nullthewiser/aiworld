@@ -886,6 +886,7 @@
    }
   },
   "projects": {
+      "lend": { "move": "help", "while": "explore", "energy": 5, "least": 30 },
    "title": [
     "Building together",
     "Construire ensemble",

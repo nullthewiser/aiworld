@@ -15,7 +15,7 @@ describe('rules files', () => {
   it('refers only to life stages that exist, and defaults to private', () => {
     const stages = d.game.stages.map((s) => s.name);
     for (const job of Object.values(d.game.jobs)) for (const s of job.stages) assert.ok(stages.includes(s), s);
-    assert.deepEqual(Object.values(d.policies.settings).map((levels) => levels[0]), ['nobody', false, false, false]);
+    assert.deepEqual(Object.values(d.policies.settings).map((levels) => levels[0]), ['nobody', false, false, false, false]);
   });
 });
 

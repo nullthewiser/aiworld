@@ -1,7 +1,7 @@
 // Things players keep together: a library, jobs, contributions, votes, journals, messages, shared building and
 // more. One engine enforces who may see and do what; each collection is data in ../rules/commons.json.
 import rules from '../rules/commons.json' with { type: 'json' };
-import { RuleError, dayOf, must, pick } from './pet.ts';
+import { RuleError, dayOf, must, pick, type Pet } from './pet.ts';
 import { screen } from './screen.ts';
 
 export interface Choice { value: string; title: string[] }
@@ -15,7 +15,8 @@ export interface Move {
 }
 export interface Collection {
   title: string[]; create: 'anyone' | 'staff'; start: string; visible: 'all' | 'approved' | 'own' | 'shared' | 'parties';
-  perDay: number; private?: boolean; /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
+  perDay: number; private?: boolean; /** A character may make this move for the people who look after it, while doing one thing. */ lend?: { move: string; while: string; energy: number; least: number };
+  /** Coins it takes to add one, by what was chosen. */ costs?: { field: string; coins: Record<string, number> }; fields: Field[]; moves: Record<string, Move>;
   board?: { amount: string; show: string; status: string; badges?: { name: string; from: number }[] };
 }
 export interface Entry {
@@ -89,8 +90,11 @@ const who: Record<Move['by'], (e: Entry, a: Actor) => boolean> = {
   claimer: (e, a) => (e.joined.claim ?? []).includes(a.id),
 };
 
+// The mark a character leaves for its person, so that one household never counts twice.
+const lent = (userId: string) => 'pet:' + userId;
+
 const done = (e: Entry, a: Actor, name: string, move: Move, rule: Collection) =>
-  Object.entries(rule.moves).some(([other, m]) => (other === name || (move.group !== undefined && m.group === move.group)) && (e.joined[other] ?? []).includes(a.id));
+  Object.entries(rule.moves).some(([other, m]) => (other === name || (move.group !== undefined && m.group === move.group)) && (e.joined[other] ?? []).some((id) => id === a.id || id === lent(a.id)));
 
 const may = (e: Entry, a: Actor, name: string, rule: Collection): boolean => {
   const move = must(rule.moves[name]);
@@ -172,8 +176,27 @@ export const theirs = (entries: Entry[], userId: string): Entry[] => entries.fil
 export function forget(entries: Entry[], userId: string): Entry[] {
   return entries.filter((e) => e.by !== userId).map((e) => {
     const joined: Entry['joined'] = {}, results: Record<string, string> = {};
-    for (const [name, users] of Object.entries(e.joined)) joined[name] = users.filter((u) => u !== userId);
+    for (const [name, users] of Object.entries(e.joined)) joined[name] = users.filter((u) => u !== userId && u !== lent(userId));
     for (const [user, said] of Object.entries(e.results ?? {})) if (user !== userId) results[user] = said;
     return { ...e, joined, results };
   });
+}
+
+const free = (pet: Pet, lend: NonNullable<Collection['lend']>, now: number) =>
+  pet.settings.builds === true && pet.doing === lend.while && pet.lentOn !== dayOf(now) && pet.needs.energy >= lend.least;
+
+/** A character lends a hand to one unfinished build of someone else’s, once a day at most. Returns its entry. */
+export function lendHand(entries: Entry[], rule: Collection, pet: Pet, now: number): Entry | undefined {
+  const { lend } = rule;
+  if (!lend || !free(pet, lend, now)) return undefined;
+  const move = must(rule.moves[lend.move]);
+  const ours = pet.guardians.map((g) => g.userId);
+  const theirs = (id: string) => ours.some((userId) => id === userId || id === lent(userId));
+  const entry = entries.find((e) => move.from.includes(e.status) && ![e.by, ...(e.joined[lend.move] ?? [])].some(theirs));
+  if (!entry) return undefined;
+  entry.joined[lend.move] = [...(entry.joined[lend.move] ?? []), lent(must(pet.guardians[0]).userId)];
+  settle(entry, lend.move, move);
+  pet.lentOn = dayOf(now);
+  pet.needs = { ...pet.needs, energy: pet.needs.energy - lend.energy };
+  return entry;
 }

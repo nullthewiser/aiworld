@@ -31,6 +31,7 @@ const leave = () => act('pet_leave', { petId: props.pet.id }, t('done'));
   <ion-item><ion-toggle :checked="pet.settings?.gestures" @ion-change="set('gestures', $event.detail.checked)">{{ t('gestures') }}</ion-toggle></ion-item>
   <ion-item><ion-toggle :checked="pet.settings?.meet" @ion-change="set('meet', $event.detail.checked)">{{ t('meet') }}</ion-toggle></ion-item>
   <ion-item><ion-toggle :checked="pet.settings?.blockWorld" @ion-change="set('blockWorld', $event.detail.checked)">{{ t('blockWorld') }}</ion-toggle></ion-item>
+  <ion-item><ion-toggle :checked="pet.settings?.builds" @ion-change="set('builds', $event.detail.checked)">{{ t('builds') }}</ion-toggle></ion-item>
   <h3>{{ t('familyTitle') }}</h3>
   <template v-if="guests.length">
     <ChoiceSelect v-model="guest" :label="t('friend')" :options="guests" />
