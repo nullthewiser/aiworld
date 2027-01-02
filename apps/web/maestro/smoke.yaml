@@ -2,10 +2,14 @@
 appId: io.github.nullthewiser.aiworld
 ---
 - launchApp
-# The tabs a narrow phone shows first; without a server, My pets says so.
+# The world screen shows the demo animal's needs.
 - extendedWaitUntil:
-    visible: "My pets"
+    visible: "Food: [0-9]+"
     timeout: 120000
+- takeScreenshot: world-screen
+# Another tab, and back: the needs leave and return, so touches reach the app and it moves.
 - tapOn: "My pets"
-- assertVisible: "The game server is not reachable."
+- assertNotVisible: "Food: [0-9]+"
 - takeScreenshot: my-pets-screen
+- tapOn: "World"
+- assertVisible: "Food: [0-9]+"
