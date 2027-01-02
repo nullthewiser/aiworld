@@ -15,6 +15,14 @@ Claim work on the branch `ai/coordination`. How branches work is in `AGENTS.md`.
 0.1 town fixes are merged into `release/0.1` (#30) and `develop` (#35). Benchmarking, diagnostics and the same fixes are
 merged into `ai/0.2`; session B owns them from here.
 
+### Claimed 2027-01-02: engine samples and shared payments (session D)
+Commits go to `ai/0.2` in small batches, rebased on whatever is there. These rows sit outside session C's batches.
+
+| Rows | State |
+| --- | --- |
+| Unity and Unreal samples; wild creatures in Luanti | claimed |
+| Shared payments: service, wrappers, direct charges, paid jobs using the service | claimed |
+
 ### Claimed 2027-01-02: 0.2 bulk build (session C, owner's direction: keep iterating on 0.2, validate at the end)
 Commits go to `ai/0.2` in small batches, rebased on whatever is there. Session B: add your own claim if you hold any of these.
 
