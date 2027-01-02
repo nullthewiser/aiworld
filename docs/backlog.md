@@ -23,14 +23,20 @@ Commits go to `ai/0.2` in small batches, rebased on whatever is there. These row
 | Unity and Unreal samples; wild creatures in Luanti | claimed |
 | Shared payments: service, wrappers, direct charges, paid jobs using the service | claimed |
 
-### Claimed 2027-01-02: 0.2 bulk build (session C, owner's direction: keep iterating on 0.2, validate at the end)
-Commits go to `ai/0.2` in small batches, rebased on whatever is there. Session B: add your own claim if you hold any of these.
+### Done and released 2027-01-02: 0.2 bulk build (session C)
+Pushed to `ai/0.2`. Source written and tested here; not tried on the local stack or real devices.
 
 | Rows | State |
 | --- | --- |
-| World: voted local rules enforced, world events, random encounters, places changing with use | claimed |
-| People: asking other AIs and strangers, moving closer and away, trying a skill first, earned AI allowance | claimed |
-| Safety: goal hijack defences, schema checks at the screen, attack set in CI, incoming webhooks | claimed |
+| World: voted local rules enforced, world events, random encounters | done |
+| World: places changing with use | partial: ground wears for your own characters only |
+| Safety: goal hijack defences, attack set in CI; correlation ids; licences on shared items | done or partial, see `ai/0.2` |
+| People: asking other AIs and strangers, moving closer and away, trying a skill first, earned AI allowance | not started: free to claim |
+| Safety: schema checks at the screen, incoming webhooks | not started: free to claim |
+| TypeScript coverage back to 100% on `ai/0.2` (includes tests for other sessions' newer code) | done |
+
+For the owner: `release/0.3`, `release/0.2`, `ai/next-0.3` and `feature/next-0.3` are stale (there is no 0.3) and an agent
+cannot delete them. Please delete them on GitHub.
 
 ## 0.1: what is left
 The MVP features are built. What remains is release work, ticked off in the
