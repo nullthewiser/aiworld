@@ -1,7 +1,7 @@
 // The window rules, checked against a stand-in for Electron.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { describe, it } from 'mocha';
+import { after, describe, it } from 'mocha';
 
 // The module is loaded once, so its exports forward to whichever stand-in the running test set up.
 const fake = `
@@ -12,7 +12,11 @@ export const app = now('app'), BrowserWindow = now('BrowserWindow'), session = n
 const fakeLog = `
 export default { info: (line) => globalThis.lines.push(['info', line]), error: (line) => globalThis.lines.push(['error', line]), transports: { file: { getFile: () => ({ path: '/logs/main.log' }) } } };
 `;
-const stands = { electron: ['electron:fake', fake], 'electron-log/main.js': ['electron:log', fakeLog] };
+// The updater only records that it was asked.
+const fakeUpdater = `
+export default { autoUpdater: { checkForUpdatesAndNotify: () => { globalThis.checks += 1; return globalThis.updateFails ? Promise.reject(new Error('no network')) : Promise.resolve(); } } };
+`;
+const stands = { electron: ['electron:fake', fake], 'electron-log/main.js': ['electron:log', fakeLog], 'electron-updater': ['electron:updater', fakeUpdater] };
 registerHooks({
   resolve: (specifier, context, next) => (stands[specifier] ? { url: stands[specifier][0], shortCircuit: true } : next(specifier, context)),
   load: (url, context, next) => {
@@ -194,5 +198,37 @@ describe('keys kept by the desktop app', () => {
     assert.equal(await ask('open', Buffer.from('other').toString('base64')), undefined);
     globalThis.backend = 'basic_text';
     assert.equal(await ask('seal', 'k'), undefined);
+  });
+});
+
+describe('looking for a newer version', () => {
+  const up = { url: 'http://127.0.0.1:47615/', token: 't' };
+  const checks = async (tag, options) => {
+    globalThis.checks = 0;
+    const app = await start({ tag, packaged: true, platform: 'win32', local: up, ...options });
+    return { asked: globalThis.checks, app };
+  };
+  after(() => { delete globalThis.updateFails; delete process.env.SteamAppId; delete process.env.APPIMAGE; });
+
+  it('asks once from the installed Windows app and the AppImage', async () => {
+    assert.equal((await checks('up-win')).asked, 1);
+    process.env.APPIMAGE = '/apps/AIWorld.AppImage';
+    assert.equal((await checks('up-appimage', { platform: 'linux' })).asked, 1);
+    delete process.env.APPIMAGE;
+  });
+  it('does not ask while working offline, unpackaged, elsewhere or under Steam', async () => {
+    assert.equal((await checks('up-offline', { local: { ...up, offline: true } })).asked, 0);
+    assert.equal((await checks('up-dev', { packaged: false })).asked, 0);
+    assert.equal((await checks('up-deb', { platform: 'linux' })).asked, 0);
+    assert.equal((await checks('up-mac', { platform: 'darwin' })).asked, 0);
+    process.env.SteamAppId = '480';
+    assert.equal((await checks('up-steam')).asked, 0);
+    delete process.env.SteamAppId;
+  });
+  it('writes a failed check to the log and carries on', async () => {
+    globalThis.updateFails = true;
+    const { app } = await checks('up-fail');
+    assert.deepEqual(app.lines.at(-1), ['error', 'could not check for a newer version: no network']);
+    assert.equal(app.windows.length, 1);
   });
 });

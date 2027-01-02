@@ -76,5 +76,5 @@ export async function startLocal({ data, web, env, port = PORT, send = request, 
   let stopped = false;
   void accompany({ game, clock, saved: keep, think: (text) => model.ask(text), memory: (petId) => memory.of(petId), weather: around.weather }, () => stopped);
 
-  return { url: url + '/', token, stop: async () => { stopped = true; keep(); await app.close(); } };
+  return { url: url + '/', token, offline: model.offline(), stop: async () => { stopped = true; keep(); await app.close(); } };
 }

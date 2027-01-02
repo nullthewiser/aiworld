@@ -124,6 +124,6 @@ export async function modelChoice(settings: Settings) {
     return answer ? { ok: true, reply: answer.text.slice(0, 100) } : { ok: false, reply: String(router.status()[0]?.blockedBy) };
   }
 
-  return { ask, ready, choose, status, test, setOffline };
+  return { ask, ready, choose, status, test, setOffline, offline: () => kept.offline === true };
 }
 export type ModelChoice = Awaited<ReturnType<typeof modelChoice>>;

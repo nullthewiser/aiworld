@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, safeStorage, session, shell, utilityProcess } from 'electron';
 import log from 'electron-log/main.js';
+import updater from 'electron-updater';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Point the app at a server with --url=... or AIWORLD_URL; without one it runs the game on this computer,
@@ -31,6 +32,18 @@ function vault({ vault: what, text }) {
   }
 }
 
+// A newer release is fetched from GitHub and installed when the app is closed. Only for the Windows installer and
+// the Linux AppImage: stores and Steam update their own copies, and macOS needs a signed build first.
+function update() {
+  const ours = app.isPackaged && !process.windowsStore && !process.env.SteamAppId;
+  if (!ours || (process.platform !== 'win32' && !process.env.APPIMAGE)) return;
+  updater.autoUpdater.logger = log;
+  updater.autoUpdater.checkForUpdatesAndNotify().catch((error) => log.error(`could not check for a newer version: ${error.message}`));
+}
+
+/** Whether the player has Work offline on, as the local game last said. */
+let offline = false;
+
 /** The game in its own process, so a slow model never freezes the window. */
 let local;
 function startLocal() {
@@ -45,6 +58,7 @@ function startLocal() {
     child.on('message', async (message) => {
       if (message.vault) return child.postMessage({ id: message.id, text: vault(message) });
       const { url, token } = message;
+      offline = message.offline;
       // Only this window holds the key to the local game.
       await session.defaultSession.cookies.set({ url, name: 'aiworld_local', value: token, httpOnly: true, sameSite: 'strict' });
       resolve(url);
@@ -90,6 +104,8 @@ if (only) app.whenReady().then(async () => {
   }
   if (smoke) return app.exit(local ? 0 : 1);
   open();
+  // The check is a call to the internet, so Work offline stops it.
+  if (local && !offline) update();
   app.on('activate', () => BrowserWindow.getAllWindows().length || open());
 });
 app.on('window-all-closed', () => process.platform !== 'darwin' && app.quit());
