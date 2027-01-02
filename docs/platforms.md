@@ -1,5 +1,34 @@
 # Platforms
 
+How each platform gets our build, and what to do before sending it. Account setup, fees and rules for each store are
+in [accounts](accounts.md); the steps to a first release are in the [release guide](release-guide.md).
+
+```mermaid
+flowchart LR
+  tag["Version tag"] --> ci["release workflow"]
+  ci --> dl["Direct download"]
+  ci --> ms["Microsoft Store"]
+  ci --> steam["Steam"]
+  ci --> play["Google Play"]
+  ci --> apple["TestFlight, App Store"]
+  ci -. after approval .-> xbox["Xbox"]
+```
+
+## Before submitting anywhere
+| Check | Desktop | Mobile | Xbox |
+| --- | --- | --- | --- |
+| World moves at the same speed on a fast screen and on battery saver | yes | yes | yes |
+| Sharp picture, right size after rotating or resizing | yes | yes | yes |
+| Twenty minutes of play without slowing down | yes | yes | yes |
+| Controller can reach every control | if offered | | required |
+| Runs on the weakest device you will claim to support | yes | yes | yes |
+
+None of these has been checked on real hardware yet. See [client performance](client-performance.md).
+
+## Web
+The website and downloads are on GitHub Pages: [release guide, step 6](release-guide.md#6-turn-on-the-website). A
+hosted game needs a server: [deploy](deploy.md).
+
 ## Steam
 1. Join Steamworks, pay the per-app fee and note your App ID and depot ID.
 2. On Windows: `npm ci && npm run dist`.
@@ -9,6 +38,9 @@
 5. For achievements or overlay, add `steamworks.js` in the Electron app (not wired yet).
 
 ## Xbox
+Submit it as a **game**, not an app: apps get far less memory and graphics time
+([limits](https://learn.microsoft.com/en-us/windows/uwp/xbox-apps/system-resource-allocation)).
+
 1. Register as a partner and apply to ID@Xbox (NDA, concept approval).
 2. `apps/xbox` is a UWP WebView2 shell around the web build. On Windows with Visual Studio's UWP workload: `npm run build`, open `apps/xbox/Creature.Xbox.csproj`, and deploy to a console in Dev Mode.
    To publish: set the identity in `Package.appxmanifest` to the values from Partner Center, build with the `release` workflow and submit the package there.
