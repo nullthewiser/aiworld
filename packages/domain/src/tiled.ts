@@ -12,7 +12,7 @@ interface Layer { type?: unknown; objects?: TiledObject[] }
 
 const extras = (o: TiledObject): Record<string, unknown> => {
   const found: Record<string, unknown> = {};
-  for (const p of o.properties ?? []) found[p.name] = p.value as unknown;
+  for (const p of o.properties ?? []) found[p.name] = p.value;
   return found;
 };
 const step = (pixels: unknown, tile: unknown, tiles: unknown) => Number(pixels) / Number(tile) - Number(tiles) / 2;
@@ -32,7 +32,7 @@ export function fromTiled(input: unknown): TownFile {
   });
 }
 
-const properties = (values: object): Property[] =>
+const properties = (values: Record<string, unknown>): Property[] =>
   Object.entries(values).filter(([, v]) => v !== undefined).map(([name, value]) => ({ name, type: typeof value === 'number' ? 'float' : 'string', value }));
 
 export function toTiled(town: TownFile): object {
