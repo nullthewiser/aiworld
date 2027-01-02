@@ -113,7 +113,9 @@ export function createMind(options: MindOptions) {
     if (thoughts.length >= perHour(seen) || spentForToday(seen.pace, seen.loop, clock.now())) return { doing: habitual, why: 'ration' };
     const thoughtsLeft = perHour(seen) - thoughts.length;
     thoughts.push(clock.now());
-    const answer = await harness.choose({ see: seen, may: DOINGS, remember: recall(memories, about(seen)).map((m) => m.text), spend: { thoughtsLeft } }, memories);
+    // Looking back takes work, and the built-in harness does its own: it is done only if a harness reads it.
+    const view = { see: seen, may: DOINGS, get remember() { return recall(memories, about(seen)).map((m) => m.text); }, spend: { thoughtsLeft } };
+    const answer = await harness.choose(view, memories);
     const chosen = answer ? pickWord(answer.text, DOINGS) : undefined;
     if (!answer || !chosen) return { doing: habitual, why: 'no answer', ...(answer ? { answer } : {}) };
     return { doing: chosen, why: 'model', answer };

@@ -1,4 +1,5 @@
 // Runs a mind on a virtual clock, so a day of life can be measured in the time the model takes to answer.
+import type { Harness } from './harness.ts';
 import { createMind, type Clock } from './mind.ts';
 import { sizeOf, type Memory } from './memory.ts';
 import type { Answer } from './router.ts';
@@ -6,7 +7,9 @@ import { simulatedWorld } from './worlds.ts';
 
 export interface SimulateOptions {
   hours: number;
-  think(prompt: string): Promise<Answer | null>;
+  think?: (prompt: string) => Promise<Answer | null>;
+  /** Your own harness, measured in place of the built-in one. */
+  harness?: Harness;
   /** Seconds the answer took; measured for a real model, fixed for a pretend one. */
   latency(run: () => Promise<Answer | null>): Promise<[Answer | null, number]>;
   maxThoughtsPerHour?: number;
@@ -23,16 +26,21 @@ export async function simulate(options: SimulateOptions) {
   let saved: Memory[] = [];
   const count = (into: Record<string, number>, key: string) => { into[key] = (into[key] ?? 0) + 1; };
 
+  // Whatever was asked takes its time off the virtual day.
+  const timed = async (run: () => Promise<Answer | null>) => {
+    const [answer, took] = await options.latency(run);
+    now += took * 1000;
+    seconds.push(took);
+    return answer;
+  };
+  const { think, harness } = options;
+
   const mind = createMind({
     world: simulatedWorld(clock),
     clock,
     store: { load: () => saved, save: (entries) => { saved = entries; } },
-    think: async (text) => {
-      const [answer, took] = await options.latency(() => options.think(text));
-      now += took * 1000;
-      seconds.push(took);
-      return answer;
-    },
+    think: think && ((text) => timed(() => think(text))),
+    harness: harness && { choose: (view, memories) => timed(() => harness.choose(view, memories)) },
     maxThoughtsPerHour: options.maxThoughtsPerHour,
     memoryBytes: options.memoryBytes,
   });

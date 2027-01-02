@@ -26,7 +26,8 @@ model in `ai.config.json` ([AI setup](ai.md)). The key stays in the runner and i
 it uses a key, the account shows as programmatic.
 
 The benchmark reports actions, model calls, answer time, tokens, cost and memory size. A high "no answer" count
-means the model did not reply with one of the listed actions.
+means the model did not reply with one of the listed actions. Add `--harness <address>` to run
+[your own harness](#choosing-a-harness) over the same kind of day and compare the two reports.
 
 ## In the app
 

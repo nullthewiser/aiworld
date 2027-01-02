@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'mocha';
 import { remoteHarness, type View } from '../src/harness.ts';
+import { simulate } from '../src/simulate.ts';
 
 const view = { may: ['eat'], remember: ['I chose to eat.'], spend: { thoughtsLeft: 3 } } as unknown as View;
 const answering = (res: () => Response) => {
@@ -29,5 +30,14 @@ describe('your own harness', () => {
 
   it('has to be a web address', () => {
     assert.throws(() => remoteHarness({ url: 'file:///bin/sh' }), { message: 'a harness address starts with http or https' });
+  });
+});
+
+describe('measuring your own harness', () => {
+  it('runs it over a virtual day, counting what it took', async () => {
+    const answer = { text: 'explore', provider: 'harness', inputTokens: 2, outputTokens: 1, usd: 0 };
+    const report = await simulate({ hours: 1, harness: { choose: () => Promise.resolve(answer) }, latency: async (run) => [await run(), 5] });
+    assert.ok(report.thoughts > 0);
+    assert.deepEqual([report.meanAnswerSeconds, report.inputTokens, report.byReason.model], [5, report.thoughts * 2, report.thoughts]);
   });
 });

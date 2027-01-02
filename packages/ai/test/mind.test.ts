@@ -229,8 +229,9 @@ describe('a harness of your own', () => {
 
   it('is told what it sees, may do, remembers and may spend, and is listened to', async () => {
     const views: View[] = [];
-    const step = await run({ choose: (view) => { views.push(view); return Promise.resolve(answer('explore')); } });
+    const step = await run({ choose: (view) => { views.push(JSON.parse(JSON.stringify(view)) as View); return Promise.resolve(answer('explore')); } });
     assert.deepEqual([step.doing, step.why], ['explore', 'model']);
+    // As it would be sent: what was asked for is written out.
     assert.deepEqual(views, [{ see: seen, may: DOINGS, remember: ['I chose to eat.'], spend: { thoughtsLeft: 5 } }]);
   });
 

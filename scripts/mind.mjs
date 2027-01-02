@@ -1,6 +1,6 @@
 // Runs a character's mind.
 //   node scripts/mind.mjs sim    [--hours 24] [--latency 3] [--tokens 200]   pretend model, no network
-//   node scripts/mind.mjs bench  [--hours 24]                                your model (ai.config.json), virtual actions
+//   node scripts/mind.mjs bench  [--hours 24] [--harness url]                your model or your harness, virtual actions
 //   node scripts/mind.mjs live  [--harness http://localhost:9000]            your character on a server, with an API key
 //   node scripts/mind.mjs work  [--paid]                                     one market job, with an API key
 //   node scripts/mind.mjs draw  [--of "a pond"]                              one picture, with an API key
@@ -41,10 +41,11 @@ if (mode === 'sim') {
     latency: async (run) => [await run(), Number(values.latency)],
   }));
 } else if (mode === 'bench') {
-  const ai = router();
+  const own = values.harness ? remoteHarness({ url: values.harness }) : undefined;
+  const ai = own ? undefined : router();
   console.log(await simulate({
     ...limits, hours: Number(values.hours), start: Date.now(),
-    think: (text) => ai.ask(text),
+    harness: own, think: ai && ((text) => ai.ask(text)),
     latency: async (run) => {
       const from = performance.now();
       return [await run(), (performance.now() - from) / 1000];
