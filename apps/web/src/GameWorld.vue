@@ -5,9 +5,10 @@ import { useI18n } from 'vue-i18n';
 import looks from './characters.json';
 import level from '../../../levels/town.json';
 import type { Look } from './actor';
+import { call } from './api';
 import { createTown, type Place, type Prop, type Town } from './town';
 
-const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number }[]; scene?: Scene }>();
+const props = defineProps<{ characters: { id: string; place?: string; color?: string; species?: string; size?: number; mood?: string }[]; scene?: Scene }>();
 const host = ref<HTMLDivElement>();
 const editing = new URLSearchParams(location.search).has('edit');
 const { t } = useI18n();
@@ -39,12 +40,28 @@ async function use(event: Event) {
   }
 }
 // Towns shipped with the game, checked the same way as one a player loads.
-const gallery = ['square', 'garden'];
+const gallery = ['square', 'garden', 'harbour'];
 async function visit(id: string) {
   const file = await (await fetch(`${import.meta.env.BASE_URL}towns/${id}.json`)).json() as object;
   localStorage.setItem(KEY, JSON.stringify(townFile(file)));
   location.reload();
 }
+// What players built together stands in everyone's town.
+async function builtProps(): Promise<Prop[]> {
+  try {
+    const { entries } = await call('commons_list', { collection: 'projects' });
+    return entries.filter((e) => e.status === 'built').map((e) => {
+      const { model, size } = built[String(e.fields.what)] ?? { model: 'packs/kenney-play/flag.glb', size: 2 };
+      return { model, size, x: Number(e.fields.x), z: Number(e.fields.z) };
+    });
+  } catch {
+    return [];
+  }
+}
+const built: Record<string, { model: string; size: number }> = {
+  fountain: { model: 'packs/kenney-city/pavement-fountain.glb', size: 2 }, grove: { model: 'packs/kenney-city/grass-trees.glb', size: 2 },
+  house: { model: 'packs/kenney-city/building-small-a.glb', size: 2 }, flag: { model: 'packs/kenney-play/flag.glb', size: 2 },
+};
 function standard() {
   localStorage.removeItem(KEY);
   location.reload();
@@ -64,10 +81,14 @@ const current = (): TownFile => ({ places, scenery, ...(ground ? { ground } : {}
 onMounted(async () => {
   if (!host.value) return;
   const element = host.value;
-  town = await createTown(element, { places, scenery, ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; } });
+  town = await createTown(element, { places, scenery: [...scenery, ...(await builtProps())], ground, models, editing, drawn: () => { element.dataset.ready = 'true'; }, vr: (enter) => { enterVr.value = enter; } });
   watch(() => props.scene, (scene) => { if (scene) town?.setScene(scene); }, { immediate: true });
   watch(() => props.characters, (list) => {
-    void town?.setCast(list.map((c) => ({ ...c, look: (looks as Record<string, Look>)[c.species ?? ''] })));
+    void town?.setCast(list.map((c) => {
+      const look = (looks as Record<string, Look>)[c.species ?? ''];
+      // Standing about, they show how they feel.
+      return { ...c, look: look && { ...look, idle: look.moods?.[c.mood ?? ''] ?? look.idle } };
+    }));
   }, { immediate: true, deep: true });
 });
 onUnmounted(() => town?.dispose());

@@ -1,0 +1,9 @@
+{
+  "id": "kenney-city",
+  "title": "Kenney city",
+  "author": "Kenney (kenney.nl)",
+  "licence": "CC0-1.0",
+  "source": "https://github.com/KenneyNL/Starter-Kit-City-Builder",
+  "models": ["building-small-a.glb", "building-small-b.glb", "building-small-c.glb", "building-small-d.glb", "building-garage.glb", "pavement-fountain.glb", "grass-trees.glb", "grass-trees-tall.glb", "road-corner.glb", "road-split.glb"],
+  "textures": []
+}

@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import * as game from '../src/index.ts';
+
+const ann = { id: 'a', name: 'ann', staff: false };
+const bo = { id: 'b', name: 'bo', staff: false };
+const cy = { id: 'c', name: 'cy', staff: false };
+const mod = { id: 'm', name: 'mo', staff: true };
+const of = (id: string) => game.collection(id);
+const make = (id: string, who: game.Actor, fields: Record<string, unknown>, before: game.Entry[] = []) => game.add(before, of(id), who, fields, { id: `e${before.length}`, now: 0 });
+const move = (list: game.Entry[], id: string, who: game.Actor, name: string, value?: string) => game.act(list, of(id), who, { id: 'e0', name }, value);
+const status = (list: game.Entry[]) => list[0]?.status;
+
+describe('shared records', () => {
+  it('publish only after another person approves', () => {
+    const list = make('library', ann, { kind: 'skill', name: 'Fishing', body: 'Sit still' });
+    assert.equal(game.look(list, of('library'), bo).length, 0);
+    assert.throws(() => move(list, 'library', bo, 'approve'), /no such entry/);
+    move(list, 'library', mod, 'approve');
+    assert.deepEqual(game.look(list, of('library'), bo, 'fish')[0]?.moves, ['use']);
+    move(list, 'library', bo, 'use');
+    assert.throws(() => move(list, 'library', bo, 'use'), /not yours/);
+    assert.equal(game.look(list, of('library'), bo, 'zzz').length, 0);
+  });
+  it('lets staff post jobs, one person take and hand in, and staff approve', () => {
+    assert.throws(() => make('jobs', ann, {}), /only staff/);
+    const list = make('jobs', mod, { name: 'Translate', body: 'A page', kind: 'translation', pay: 5 });
+    move(list, 'jobs', ann, 'claim');
+    assert.throws(() => move(list, 'jobs', bo, 'submit'), /not yours/);
+    move(list, 'jobs', ann, 'submit');
+    move(list, 'jobs', { ...ann, id: 'm2', staff: true }, 'approve');
+    assert.equal(status(list), 'done');
+  });
+  it('passes a rule by majority, one vote each', () => {
+    const list = make('votes', ann, { name: 'Quiet nights', body: 'No fireworks' });
+    move(list, 'votes', ann, 'yes');
+    assert.throws(() => move(list, 'votes', ann, 'no'), /not yours/);
+    move(list, 'votes', bo, 'yes');
+    move(list, 'votes', cy, 'yes');
+    assert.equal(status(list), 'accepted');
+  });
+  it('keeps private things private', () => {
+    const journal = make('journal', ann, { name: 'Day', body: 'Quiet', share: 'private' });
+    assert.equal(game.look(journal, of('journal'), mod).length, 0);
+    const post = make('messages', ann, { to: 'bo', body: 'hi' });
+    assert.deepEqual([bo, cy, mod].map((who) => game.look(post, of('messages'), who).length), [1, 0, 0]);
+    move(post, 'messages', bo, 'read');
+  });
+});
+
+describe('shared work and safety', () => {
+  it('accepts a result only when two others agree', () => {
+    const list = make('compute', ann, { body: 'two plus two' });
+    move(list, 'compute', bo, 'result', '4');
+    move(list, 'compute', cy, 'result', '5');
+    assert.equal(status(list), 'queued');
+    move(list, 'compute', mod, 'result', '4');
+    assert.equal(game.look(list, of('compute'), ann)[0]?.result, '4');
+    assert.equal(game.look(list, of('compute'), bo)[0]?.result, undefined);
+  });
+  it('adds up verified help for those who want to be seen', () => {
+    let list = make('contributions', ann, { kind: 'art', body: 'A bench', amount: 3, show: 'yes' });
+    list = make('contributions', bo, { kind: 'code', body: 'A fix', amount: 9, show: 'no' }, list);
+    move(list, 'contributions', mod, 'verify');
+    game.act(list, of('contributions'), mod, { id: 'e1', name: 'verify' });
+    assert.deepEqual(game.board(list, of('contributions')), [{ name: 'ann', total: 3 }]);
+    assert.deepEqual(game.board(list, of('library')), []);
+  });
+  it('refuses unkind words, contact details, bad fields and too many', () => {
+    const write = (body: unknown) => make('appeals', ann, { body });
+    for (const body of ['kys', 'call 204-555-0199', '', 'x'.repeat(3000)]) assert.throws(() => write(body), game.RuleError);
+    assert.throws(() => make('projects', ann, { name: 'x', what: 'castle', x: 0, z: 0 }), /choose/);
+    assert.throws(() => make('projects', ann, { name: 'x', what: 'flag', x: 99, z: 0 }), /from -14/);
+    const two = make('appeals', ann, { body: 'b' }, write('a'));
+    assert.throws(() => make('appeals', ann, { body: 'c' }, two), /enough for today/);
+  });
+  it('gives people their own entries and forgets them on request', () => {
+    const list = make('compute', ann, { body: 'task' });
+    move(list, 'compute', bo, 'result', 'x');
+    assert.equal(game.theirs(list, 'a').length, 1);
+    assert.deepEqual(game.forget(list, 'b')[0]?.results, {});
+    assert.deepEqual(game.forget(list, 'a'), []);
+  });
+});

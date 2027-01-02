@@ -12,6 +12,7 @@ import PetDesigner from './PetDesigner.vue';
 import AppSettings from './AppSettings.vue';
 import MyPets from './MyPets.vue';
 import FriendList from './FriendList.vue';
+import CommunityScreen from './CommunityScreen.vue';
 import StaffPanel from './StaffPanel.vue';
 import ProfileScreen from './ProfileScreen.vue';
 import NeedBars from './NeedBars.vue';
@@ -77,7 +78,7 @@ const title = computed(() => own.value ?? profile);
 const inTown = computed(() => {
   const pets = store.me?.pets ?? [];
   // Companions trot along, small, wherever their character goes.
-  if (pets.length) return pets.flatMap((p) => [{ id: p.id, place: p.at, color: p.color, species: p.species },
+  if (pets.length) return pets.flatMap((p) => [{ id: p.id, place: p.at, color: p.color, species: p.species, mood: p.mood },
     ...(p.companions ?? []).map((c) => ({ id: `${p.id} ${c.kind}`, place: p.at, color: COMPANION_COLOURS[c.kind], species: c.kind, size: 0.4 }))]);
   return [{ id: 'demo', place: state.value.last && ACTIONS[state.value.last].place, species: profile.species }];
 });
@@ -132,6 +133,7 @@ useShoulderButtons(screens, page);
         <PetDesigner v-else-if="page === 'create'" />
         <StaffPanel v-else-if="page === 'staffScreen'" />
         <AppSettings v-else-if="page === 'settings'" />
+        <CommunityScreen v-else-if="page === 'community'" />
       </section>
     </ion-content>
   </ion-app>

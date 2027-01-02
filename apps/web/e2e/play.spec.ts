@@ -29,6 +29,8 @@ async function gateway(page: Page, signedIn = true, role = 'player') {
   await page.route('**/bff/rpc/*', async (route) => {
     const id = route.request().url().split('/').pop() ?? '';
     if (!signedIn) return route.fulfill({ status: 401, json: {} });
+    // The town asks for shared buildings as it opens, whatever the test is doing.
+    if (id === 'commons_list') return route.fulfill({ json: { entries: [], board: [] } });
     if (id !== 'me') calls.push({ id, body: route.request().postDataJSON() as unknown });
     if (id === 'shop_buy') return route.fulfill({ status: 400, json: { message: 'Error: not enough coins at shopBuy (index.js:1)' } });
     const answers: Record<string, object> = { me: { ...me, role }, pet_talk: { reply: 'Hello friend', source: 'platform', cached: false }, ai_overview: aiOverview, admin_overview: overview, admin_player: { userId: 'u2', username: 'bo-code', role: 'player', suspendedUntil: 0, banned: false }, pets_of: { pets: [{ ...pet, id: 'p2', name: 'Moss' }] } };
@@ -173,4 +175,11 @@ test('unknown and forbidden links open the world screen', async ({ page }) => {
     await expect(page).toHaveURL('/#/');
     await expect(page).toHaveTitle('World · AIWorld');
   }
+});
+
+test('the community screen writes to the library and shows what others wrote', async ({ page }) => {
+  await gateway(page);
+  await open(page, 'Community');
+  await expect(page.getByRole('button', { name: 'Add' })).toBeVisible();
+  await accessible(page);
 });

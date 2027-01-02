@@ -1,6 +1,7 @@
 // A player's own data: taking a copy of it, and removing the account.
 // Moderation records (reports, sanctions, audit) are kept, so deleting cannot undo or escape them.
 import * as game from '../../../packages/domain/src/index.ts';
+import * as commons from './commons.ts';
 import { roleOf, sanctionOf } from './staff.ts';
 import { SYSTEM, load, petIdsOf, petWrite, userId, type Call } from './store.ts';
 
@@ -32,6 +33,7 @@ export function exportData(call: Call): game.AccountExport {
     account: JSON.parse(call.nk.accountExportId(call.userId)) as object,
     pets: petIdsOf(call, call.userId).map((id) => petData(call, id)),
     stored,
+    shared: commons.exported(call),
   };
 }
 
@@ -61,6 +63,7 @@ function withdraw(call: Call): void {
 }
 
 export function erase(call: Call, req: { confirm?: unknown }): object {
+  commons.erase(call);
   if (userId(call, req.confirm) !== call.userId) throw Error('type your own friend code to confirm');
   const sanction = sanctionOf(call, call.userId);
   if (sanction.banRequestedBy || sanction.until > call.now) throw Error('your account is under moderation and cannot be deleted yet');

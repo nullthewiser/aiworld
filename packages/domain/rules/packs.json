@@ -12,6 +12,20 @@
   },
   "installed": {
     "models": [
+      "packs/kenney-city/building-small-a.glb",
+      "packs/kenney-city/building-small-b.glb",
+      "packs/kenney-city/building-small-c.glb",
+      "packs/kenney-city/building-small-d.glb",
+      "packs/kenney-city/building-garage.glb",
+      "packs/kenney-city/pavement-fountain.glb",
+      "packs/kenney-city/grass-trees.glb",
+      "packs/kenney-city/grass-trees-tall.glb",
+      "packs/kenney-city/road-corner.glb",
+      "packs/kenney-city/road-split.glb",
+      "packs/kenney-play/flag.glb",
+      "packs/kenney-play/coin.glb",
+      "packs/kenney-play/cloud.glb",
+      "packs/kenney-play/character.glb",
       "packs/starter/signpost.glb",
       "packs/starter/campfire.glb",
       "packs/starter/fence.glb"

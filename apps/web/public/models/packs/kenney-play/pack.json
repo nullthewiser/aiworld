@@ -1,0 +1,9 @@
+{
+  "id": "kenney-play",
+  "title": "Kenney play things",
+  "author": "Kenney (kenney.nl)",
+  "licence": "CC0-1.0",
+  "source": "https://github.com/KenneyNL/Starter-Kit-3D-Platformer",
+  "models": ["flag.glb", "coin.glb", "cloud.glb", "character.glb"],
+  "textures": []
+}

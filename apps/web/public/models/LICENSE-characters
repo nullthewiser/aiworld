@@ -2,4 +2,4 @@ person.glb: "Rogue Hooded" from KayKit : Adventurers 1.0 by Kay Lousberg (www.ka
   https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
 robot.glb: "RobotExpressive" by Tomas Laulhe (Quaternius), modified by Don McCurdy, CC0 1.0.
   https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/RobotExpressive
-Both were cut down to their standing and walking animations.
+person.glb was cut down to its standing and walking animations. robot.glb is the full file with all its animations.

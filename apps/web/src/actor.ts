@@ -1,7 +1,8 @@
 // The body that stands where the physics ball is. Which model a species uses is data, in apps/web/src/characters.json.
 import * as THREE from 'three';
 
-export interface Look { model: string; size: number; idle: string; walk: string }
+/** `moods` names the clip to stand in for each feeling; without one they stand as usual. */
+export interface Look { model: string; size: number; idle: string; walk: string; moods?: Record<string, string> }
 
 const STEP = 1 / 60;
 // The ball's radius: models stand with their feet where the ball touches the ground.

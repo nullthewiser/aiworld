@@ -8,6 +8,7 @@ Everything only a person can do, step by step. Nothing here is needed to try the
 | [Server settings and secrets](server.md) | To run a shared game server | your hosting |
 | [Discord and Slack news](chat.md) | To post characters' news in a chat | free |
 | [Block world](block-world.md) | To show characters in Luanti | free |
+| [Art packs](art.md) | To add more free models and animations | free |
 | [World models](world-models.md) | To try generated scenes | your hardware or provider |
 | [Website](website.md) | To publish the site and documentation | free |
 | [Signing apps](signing.md) | So devices do not warn people | certificates and fees |

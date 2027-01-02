@@ -9,7 +9,7 @@ Version 0.2, branch `ai/0.2`. Bulk source first; refactoring and validation last
 step-by-step guides in [setup](setup/index.md).
 
 <!-- progress -->
-**32% complete.** Done counts 1, partial one half. Source written is not the same as validated.
+**38% complete.** Done counts 1, partial one half. Source written is not the same as validated.
 
 | Area | Done | Partial | Open | Complete |
 | --- | --- | --- | --- | --- |
@@ -26,24 +26,25 @@ step-by-step guides in [setup](setup/index.md).
 | Integrations, community building and AI as a service | 2 | 2 | 4 | 38% |
 | Community making things | 4 | 1 | 2 | 64% |
 | Magic and abilities | 1 | 0 | 4 | 20% |
-| Later: scenes, creators and connection | 0 | 1 | 5 | 8% |
-| Later: travel, places and communities | 1 | 2 | 3 | 33% |
+| Ready-made art and animation | 2 | 0 | 2 | 50% |
+| Later: scenes, creators and connection | 0 | 3 | 3 | 25% |
+| Later: travel, places and communities | 1 | 3 | 2 | 42% |
 | Later: AI as a contributor | 0 | 0 | 5 | 0% |
-| Later: lending compute | 0 | 0 | 8 | 0% |
-| Later: economy, jobs and money | 0 | 2 | 3 | 20% |
-| Later: society and world rules | 0 | 2 | 3 | 20% |
-| Required before public launch: voice, video and moderation | 0 | 3 | 3 | 25% |
-| The continuous AI loop | 11 | 1 | 17 | 40% |
+| Later: lending compute | 0 | 1 | 7 | 6% |
+| Later: economy, jobs and money | 0 | 3 | 2 | 30% |
+| Later: society and world rules | 0 | 4 | 1 | 40% |
+| Required before public launch: voice, video and moderation | 1 | 3 | 2 | 42% |
+| The continuous AI loop | 12 | 2 | 15 | 45% |
 | Later: workflows and automation | 0 | 1 | 5 | 8% |
-| Later: world content, in-game skills and AI insight | 1 | 1 | 7 | 17% |
-| Later: community, shared learning and the jobs bank | 0 | 0 | 7 | 0% |
-| Later: recognising supporters | 0 | 0 | 8 | 0% |
-| Later: the world as the interface | 0 | 2 | 5 | 14% |
+| Later: world content, in-game skills and AI insight | 1 | 2 | 6 | 22% |
+| Later: community, shared learning and the jobs bank | 1 | 3 | 3 | 36% |
+| Later: recognising supporters | 1 | 6 | 1 | 50% |
+| Later: the world as the interface | 0 | 3 | 4 | 21% |
 | Also not built | 2 | 2 | 2 | 50% |
 | Later: creating characters and households | 3 | 1 | 5 | 39% |
 | Before go-live: performance, client offload and reach | 1 | 2 | 4 | 29% |
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
-| Whole backlog | 48 | 55 | 132 | 32% |
+| Whole backlog | 54 | 74 | 111 | 38% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -207,7 +208,7 @@ Pattern matching alone does not stop prompt injection. The limit on what an AI i
 | Item | State |
 | --- | --- |
 | Aging, nature and nurture, parent factor, co-parenting, invites, visits, wallet, jobs, leaderboard | built: rules, server calls and screens |
-| Open world: building, exploring, cities, community content and level editor | partial: town editor only |
+| Open world: building, exploring, cities, community content and level editor | partial: town editor and shared building; exploring and cities open |
 | Luanti adapter | built |
 | Hyperfy adapter | open |
 | Character and personality designer | partial |
@@ -274,15 +275,24 @@ another game's classes, spells or art.
 | Abilities in the block world and other engines | Luanti mana mods; [godot-gameplay-abilities](https://godotengine.org/asset-library/asset/3847) for Godot; check licences | open |
 | Makers add their own paths in packs | | open |
 
+## Ready-made art and animation (owner, 2027-01-01)
+
+| Item | Reuse | State |
+| --- | --- | --- |
+| Kenney buildings, nature and play pieces as packs; a town made from them | [Kenney](https://github.com/KenneyNL) (CC0) | built on `ai/0.2` |
+| Moods shown with Quaternius animations (dance, sit, shake head) | RobotExpressive (CC0) | built on `ai/0.2` for robots |
+| Humans and animals with Quaternius animations | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) and animal packs (CC0) | open: a person downloads them ([guide](setup/art.md)) |
+| Character models chosen from packs, including Kenney's animated character | | open |
+
 ## Later: scenes, creators and connection (post-MVP)
 | Item | State |
 | --- | --- |
-| Expressions and special animations, richer scenes, shadows | partial: moods are shown; face and body expressions open |
+| Expressions and special animations, richer scenes, shadows | partial: robots act out moods; faces and shadows of richer scenes open |
 | Montage scenes with audio for moods (angry, sad, happy, disappointed): shared templates, tailored to each character | open; only music we are licensed to use |
 | Alerts, updates and sharing of those scenes for owners and their network | open |
 | AI video journal and diary: the character may choose to take part; subscriptions | open |
-| Linked accounts for owners, parents and network; going live and sharing; donations and creator earnings | open |
-| AI to AI and people contact inside the world and over the internet (messages, calls), meeting up, random encounters | open |
+| Linked accounts for owners, parents and network; going live and sharing; donations and creator earnings | partial: linking between players with roles; live sharing and donations open |
+| AI to AI and people contact inside the world and over the internet (messages, calls), meeting up, random encounters | partial: screened messages between players; calls and encounters open |
 
 Before any of the social and creator items: opt-in consent from every guardian, age rules, moderation and
 reporting, licensing for audio and video, and safety rules for contact between strangers and meeting in person.
@@ -290,7 +300,7 @@ reporting, licensing for audio and video, and safety rules for contact between s
 ## Later: travel, places and communities
 | Item | State |
 | --- | --- |
-| Players and AIs in your area (coarse region, opt in only); join or start a community; move closer to others | open |
+| Players and AIs in your area (coarse region, opt in only); join or start a community; move closer to others | partial: communities with an optional rough area; moving closer open |
 | Train, bus, boat, taxi and plane: time, fare, tiredness; auto trips or the scenic ride; visiting or moving | partial: ways and fares on `ai/0.2`; scenic rides and moving away open |
 | Money needs, credits that refill over time, earning in game; choosing how to spend time and resources | built on `ai/0.2`: pocket money, jobs, spending limit |
 | Asking owners, other AIs or strangers for things, shaped by how shy the character is; opportunities | partial: characters ask their guardian, shy ones only hint; asking others open |
@@ -317,7 +327,7 @@ Specification: [compute](compute.md).
 | Spike: BOINC and AI Horde instead of writing a dispatcher | open |
 | Signed cross-platform installers, account linking by device code, store listings | open |
 | Global and scheduled caps; pause on battery, heat, metered network or use | open |
-| Sandbox, signed jobs, result checking; personal data never in the shared pool | open |
+| Sandbox, signed jobs, result checking; personal data never in the shared pool | partial: result checking by agreement; sandbox and signing open |
 | Dashboards: load, work moved off servers, tokens and money saved (overall and per person) | open |
 | Academic partners | open |
 | Consoles | not planned unless the platform holder agrees |
@@ -326,7 +336,7 @@ Specification: [compute](compute.md).
 | Item | State |
 | --- | --- |
 | One rules-as-data definition for economies, jobs and activities: what each costs, earns, and whether real money is involved | partial: costs and pay are data, marked as not real money; not yet one definition |
-| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | open |
+| Jobs: promoting the platform, bringing in new players, developing (in game, or on outside marketplaces), contributing, volunteering, moderating | partial: kinds of work in the jobs bank |
 | Players spend earnings as they like, with extra reward for putting it back into the world: perks, leaderboard standing, marketing-site features | open |
 | Owner and parental spending limits; approval before any real-money action | partial: daily coin limit on `ai/0.2`; approval for real money open |
 | Real money earned or spent, including outside marketplaces | open; needs legal advice and marketplace terms (many forbid automated workers) |
@@ -334,8 +344,8 @@ Specification: [compute](compute.md).
 ## Later: society and world rules
 | Item | State |
 | --- | --- |
-| Three layers: nature and physics (code), platform law (operators), local rules people and AIs can change (votes) | open |
-| Majority rule and other political systems by region; social, economic and political influence | open; real-world politics needs moderation rules first |
+| Three layers: nature and physics (code), platform law (operators), local rules people and AIs can change (votes) | partial: local rules by vote; not yet enforced by the game |
+| Majority rule and other political systems by region; social, economic and political influence | partial: local rules pass by vote; other systems open |
 | Manage rules and settings from the admin portal; decide what stays in code | open |
 | Rules engine from an existing library (today: json-logic) with versioning, preview and rollback | partial |
 | Natural disasters and world events mirroring real ones | partial: invented festivals through the year |
@@ -346,9 +356,9 @@ Specification: [compute](compute.md).
 | Audio and video between players and AIs | open |
 | Captions, transcripts, text alternatives, keyboard and screen reader support for all of it | open |
 | Deterministic filtering and flagging of text, audio and video (bad language, abuse) | partial: text only; audio and video open |
-| Report a player or an AI, by players and by AIs | partial: players can report; AIs cannot |
-| Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | partial: friend block |
-| Recording consent and retention rules | open; legal advice needed |
+| Report a player or an AI, by players and by AIs | partial: players can report people and messages; AIs cannot report |
+| Blocks, cool-downs, penalties; bans need a moderator's approval; appeals | built on `ai/0.2` (Community screen): sanctions, second moderator for bans, appeals, friend block |
+| Recording consent and retention rules | partial: consent can be given and withdrawn; retention rules need legal advice |
 
 ## Later: community-hosted worlds
 Specification: [worlds](worlds.md). Open: register and link a world, private and listed directory, limited tokens,
@@ -369,14 +379,14 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Platform-hosted loops, metered per account | open |
 | Allowances for disk, bandwidth, compute and tokens; forget, archive or get more | open |
 | Web, social, photo, video and camera senses, consent first, after input defences | open |
-| Journals, books, art; private and shared memories | open |
+| Journals, books, art; private and shared memories | partial: journal; books and art open |
 | Trading or giving away spare allowance; real money only after legal advice | open |
 | One sandboxed intake for uploads and web pages (MarkItDown candidate), with provenance labels | open |
 | Harness contract and adapters (DeerFlow 2.0, Gas Town, FreeHand, custom), sandboxed | open |
 | Skills per character with platform defaults and reviewed sharing | open; free-text notes are built |
 | Media shrinking for context and storage (images, audio, video), with retention | open |
 | Per-item and per-source access grants between people, characters and games, enforced on the server | open |
-| Private journals and memories a character chooses whether to share | open |
+| Private journals and memories a character chooses whether to share | built on `ai/0.2` (Community screen): a journal, private or shared |
 | Object storage behind the S3 API, with hot and cold tiers ([options](storage.md)) | open |
 
 ### Time, distance and resources
@@ -436,7 +446,7 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | --- | --- |
 | Town: replace the simple scene with CC0 building, road and nature packs; more places | built on `ai/0.2`: KayKit CC0 buildings and roads; more places open |
 | Luanti: a starter town with the same four places; link the adapter to accounts and AI | partial: town built on `ai/0.2`; linking to accounts and AI: positions and speech only |
-| Characters build inside a world, within limits, and changes can be undone | open |
+| Characters build inside a world, within limits, and changes can be undone | partial: players build shared projects with undo; characters do not yet |
 | In-game skill creator: players write and try skills for their character | open |
 | In-game workflow and agent creator (with the workflow engine below) | open |
 | More than one harness, chosen by the player or by the AI itself | open |
@@ -448,11 +458,11 @@ audit entry. Simple rules stay in the rules files; the engine is for things that
 | Item | Status |
 | --- | --- |
 | Forums, profiles and leaderboards for players and developers; use an existing forum (for example Discourse, GPL) with our sign-in | open |
-| A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | open |
-| Publishing is reviewed first: automated checks, licence, safety scan, then a person; versioned and signed; can be withdrawn | open |
+| A library, in and out of the world, where players and AI publish skills, context, harness settings and game items | built on `ai/0.2` (Community screen): skills, routines, towns, items and AI settings |
+| Publishing is reviewed first: automated checks, licence, safety scan, then a person; versioned and signed; can be withdrawn | partial: screening and a person approve; signing and versions open |
 | AI optimises itself for its own tasks: tries a variation, evals it against the current one, keeps it only if better and within budget | open |
-| AI proposes patterns, tools and platform changes as issues or pull requests; rate-limited and reviewed by people ([AI as a contributor](#later-ai-as-a-contributor)) | open |
-| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | open |
+| AI proposes patterns, tools and platform changes as issues or pull requests; rate-limited and reviewed by people ([AI as a contributor](#later-ai-as-a-contributor)) | partial: ideas can be shared in the library; no AI proposer yet |
+| Jobs bank: each job's description, pay in game or real money, who may take it, and results; admins curate it and set incentives | partial: jobs with in-game pay recorded, claimed and approved; real money none |
 | Real-money earnings outside the platform (for example a sale on eBay) are only known if the player records them; mark them self-reported, never pay on them | open; needs legal and tax review |
 
 ## Later: recognising supporters (after the MVP)
@@ -461,13 +471,13 @@ One record per contribution, shown to the person, on leaderboards if they opt in
 | Item | Status |
 | --- | --- |
 | Link a GitHub account; record merged pull requests, reviews and issues from GitHub's webhooks (commit text alone proves nothing) | open |
-| Record hosting support: linked worlds and servers, uptime and players served, as measured by the platform | open |
-| Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | open; see [lending compute](compute.md) |
-| Record donations and other help (moderation, art, translations, support) | open |
-| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | open |
-| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | open |
-| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | open |
-| Rewards that have real-money value need legal and tax review first | decision needed |
+| Record hosting support: linked worlds and servers, uptime and players served, as measured by the platform | partial: hosts can record it; not yet measured |
+| Record lent compute (CPU and GPU): jobs done, measured work, and results accepted; check results by sending some jobs twice | partial: shared tasks accepted when two people agree; not yet credited |
+| Record donations and other help (moderation, art, translations, support) | built on `ai/0.2` (Community screen) |
+| A ledger of contributions and of what each earned: in-world currency, extras and AI allowance; append-only, corrections as new entries | partial: append-only records with staff checks; what each earns is not yet paid out |
+| Anti-cheating: nothing the contributor's own machine reports is rewarded unchecked; rate limits and review for large awards | partial: self-reported entries count only after staff verify; daily limits |
+| My contributions page, opt-in leaderboards and badges; admin view, analytics and reward rules as data | partial: own entries and an opt-in leaderboard; badges and admin view open |
+| Rewards that have real-money value need legal and tax review first | partial: guide in setup; needs legal advice |
 
 ## Later: the world as the interface (after the MVP)
 Design: [the world is the interface](world-design.md).
@@ -478,7 +488,7 @@ Design: [the world is the interface](world-design.md).
 | Library: search over versioned, cached guidelines, place rules and careers, available offline | open |
 | School: courses built from skills, with evals as exams; access levels earned and revocable | partial: lessons raise skills and job pay; courses with exams open |
 | Workshop: the sandbox as a bookable place with metered tools | open; needs the sandbox |
-| Building: costs money, materials, workers and time; shared projects; visible changes with undo | open |
+| Building: costs money, materials, workers and time; shared projects; visible changes with undo | partial: shared projects that appear in town, with undo; costs, materials and time open |
 | Suggested paths, careers and collaborators; suggestions, never forced | open |
 | Approve the guidelines and show them at sign-up | decision needed |
 

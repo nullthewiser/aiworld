@@ -44,7 +44,30 @@ async function check(id, installed) {
   return problems;
 }
 
-if (command === 'new') start(name);
+// Puts textures a .glb points to inside the file, which packs require. Kenney's models come this way.
+function embed(path) {
+  const file = readFileSync(path);
+  const jsonLength = file.readUInt32LE(12);
+  const json = JSON.parse(file.subarray(20, 20 + jsonLength).toString());
+  let bin = file.subarray(28 + jsonLength);
+  for (const image of json.images ?? []) {
+    if (!image.uri) continue;
+    const data = readFileSync(join(path, '..', image.uri));
+    const padded = Buffer.alloc(Math.ceil(data.length / 4) * 4);
+    data.copy(padded);
+    json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: data.length });
+    Object.assign(image, { bufferView: json.bufferViews.length - 1, mimeType: image.uri.endsWith('.png') ? 'image/png' : 'image/jpeg' });
+    delete image.uri;
+    bin = Buffer.concat([bin, padded]);
+  }
+  json.buffers[0].byteLength = bin.length;
+  const text = Buffer.from(JSON.stringify(json).padEnd(Math.ceil(Buffer.byteLength(JSON.stringify(json)) / 4) * 4, ' '));
+  const word = (...n) => Buffer.from(new Uint32Array(n).buffer);
+  writeFileSync(path, Buffer.concat([word(0x46546c67, 2, 28 + text.length + bin.length), word(text.length, 0x4e4f534a), text, word(bin.length, 0x004e4942), bin]));
+}
+
+if (command === 'embed') embed(name);
+else if (command === 'new') start(name);
 else {
   const installed = { models: [], textures: [] };
   const problems = [];

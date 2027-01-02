@@ -1,5 +1,6 @@
 // Nakama runtime module: the only thing allowed to change game state.
 // Nakama finds functions by name, so each one is a top-level declaration registered directly in InitModule.
+import * as commons from './commons.ts';
 import * as account from './account.ts';
 import * as admin from './admin.ts';
 import * as connect from './connect.ts';
@@ -51,6 +52,12 @@ function rpcChatConnect(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nk
 }
 function rpcPetDecide(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_decide', { ctx, logger, nk }, payload, pets.decide);
+}
+function rpcCommonsList(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('commons_list', { ctx, logger, nk }, payload, commons.list);
+}
+function rpcCommonsDo(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+  return handle('commons_do', { ctx, logger, nk }, payload, commons.change);
 }
 function rpcPetAttend(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
   return handle('pet_attend', { ctx, logger, nk }, payload, pets.attend);
@@ -179,6 +186,8 @@ function InitModule(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
   initializer.registerRpc('pet_stop', rpcPetStop);
   initializer.registerRpc('pet_befriend', rpcPetBefriend);
   initializer.registerRpc('pet_attend', rpcPetAttend);
+  initializer.registerRpc('commons_list', rpcCommonsList);
+  initializer.registerRpc('commons_do', rpcCommonsDo);
   initializer.registerRpc('pet_decide', rpcPetDecide);
   initializer.registerRpc('chat_connect', rpcChatConnect);
   initializer.registerRpc('pet_breed', rpcPetBreed);

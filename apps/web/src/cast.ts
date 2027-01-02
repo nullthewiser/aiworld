@@ -27,7 +27,7 @@ function member(scene: THREE.Scene, world: RAPIER.World, load: (name: string) =>
     target = c.place;
     ball.material.color.set(c.color ?? FUR);
     ball.scale.setScalar(c.size ?? 1);
-    if (c.look?.model === worn?.model) return;
+    if (c.look?.model === worn?.model && c.look?.idle === worn?.idle) return;
     worn = c.look;
     await skin.wear(c.look);
   };

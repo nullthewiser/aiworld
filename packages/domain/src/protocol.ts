@@ -2,6 +2,7 @@
 import type { Arrangement, Companion, Condition, Design, Happening, Past, Season, LoopDay, Need, Pace, Role, Settings, Trait, Used } from './index.ts';
 
 import type { Calling } from './abilities.ts';
+import type { Seen } from './commons.ts';
 import type { Life } from './life.ts';
 export interface GuardianView { userId: string; share: number }
 export interface ProposalView { key: keyof Settings; value: unknown; approvals: string[] }
@@ -46,7 +47,9 @@ export interface AiOverview { platform: boolean; canLink: boolean; platformDaily
 export interface AiReply { reply: string; source: AiSource; cached: boolean }
 
 /** Everything held about one player, as they may take it away. */
-export interface AccountExport { exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
+export interface AccountExport {
+  /** What they wrote in the shared collections. */
+  shared?: Record<string, unknown[]>; exportedAt: number; account: object; pets: object[]; stored: Record<string, { key: string; value: object }[]> }
 
 interface PetRef { petId: string }
 export interface Rpc {
@@ -62,6 +65,9 @@ export interface Rpc {
   chat_connect: { in: { url: string }; out: { chat?: string } };
   /** One thing a guardian decides: pocket money, limits, routines, voice and so on. */
   pet_decide: { in: PetRef & { what: string; value?: unknown }; out: PetView };
+  commons_list: { in: { collection: string; search?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
+  /** `move` is "add" to write a new entry, otherwise something done to an entry. */
+  commons_do: { in: { collection: string; move: string; id?: string; fields?: Record<string, unknown>; value?: string }; out: { entries: Seen[]; board: { name: string; total: number }[] } };
   pet_attend: { in: PetRef & { place: string; offsetMinutes: number }; out: PetView };
   pet_befriend: { in: PetRef; out: { joined: boolean; kind: string; pet: PetView } };
   pet_breed: { in: PetRef & { otherPetId: string; name: string }; out: PetView };
