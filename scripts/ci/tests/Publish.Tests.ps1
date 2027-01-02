@@ -22,6 +22,11 @@ Describe 'publishing a release' {
         $gh.arguments | Should -Contain (Get-Item "$out/AIWorld-setup.exe").FullName
         $gh.arguments | Should -Not -Contain '--latest'
     }
+    It 'keeps the store package out of the release' {
+        Set-Content "$out/AIWorld.appx" 'x'
+        & $tool -Path $out -Tag v1.0.0 -Repository o/r -Notes $notes
+        $gh.arguments | Should -Not -Contain (Get-Item "$out/AIWorld.appx").FullName
+    }
     It 'publishes a final version as latest, without notes when none are written' {
         & $tool -Path $out -Tag v1.0.0 -Repository o/r -Notes $notes
         $gh.arguments | Should -Contain '--latest'
