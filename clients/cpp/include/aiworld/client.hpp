@@ -1,5 +1,6 @@
 // The game as a native client sees it: sign in, then ask the server. All rules stay on the server.
-#pragma once
+#ifndef AIWORLD_CLIENT_HPP
+#define AIWORLD_CLIENT_HPP
 #include <string>
 #include <vector>
 
@@ -56,3 +57,5 @@ class Client {
 };
 
 }  // namespace aiworld
+
+#endif  // AIWORLD_CLIENT_HPP

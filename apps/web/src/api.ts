@@ -156,6 +156,6 @@ export function createApi(client: Server, web: Web) {
   return { ...localApi(web.fetch, async () => await hasGateway() && !await keysHere()), signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey };
 }
 
-export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, hasGateway, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
+export const { isLocal, localAi, chooseModel, testModel, memoriesOf, tellWeather, tellOffline, diagnostics, licences, takeBackup, restoreBackup, signOut, call, keysHere, staffHere, listKeys, createKey, deleteKey } = createApi(
   server((import.meta as { env?: Env }).env ?? {}, globalThis.location.hostname),
   { fetch: (input, init) => globalThis.fetch(input, init), storage: { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => { localStorage.setItem(k, v); } } });

@@ -17,4 +17,3 @@ export function problems(write: (line: string) => void, now: () => Date = () => 
   }
   return { note, recent: (): readonly string[] => recent };
 }
-export type Problems = ReturnType<typeof problems>;

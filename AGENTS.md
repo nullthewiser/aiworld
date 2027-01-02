@@ -64,6 +64,21 @@ is out of date, or run it with a local model. A new skill needs a suite in `eval
 - Pipeline scripts are PowerShell 7 with Pester tests. Coverage is 100% and complexity at most 10.
 - Do not claim something works unless you ran it.
 
+## No slop
+Each of these has been broken here before. Most fail a check; the rest are for review.
+
+| Rule | Checked by |
+| --- | --- |
+| Use the library or framework that does it: VueUse (timers, listeners, gamepad, storage), Ionic, tabbable, the server's schema validation, `node:timers/promises`, write-file-atomic | ESLint bans hand-written timers, listeners and randomness in the web app |
+| One copy of a thing, across platforms and tests. A fake builds on the real code where there is one | jscpd, threshold zero |
+| No unused files, exports or packages | knip |
+| Tests wait for a condition, never for time; no regular expressions or HTML strings in tests of a screen or a browser; find by role, label or text | ESLint: `apps/web/test`, `e2e`, browser scripts, Maestro flows |
+| Every test file is run by `npm test` and by CI | review: look at the test command |
+| C++, C# and PowerShell pass their analyzers with warnings as errors | clang-tidy, .NET analyzers, PSScriptAnalyzer |
+
+A new kind of slop found in review gets a lint rule in the same change. Write several fixes, then check once: one
+pull request for a batch costs one CI run.
+
 ## Layout
 | Path | What |
 | --- | --- |
