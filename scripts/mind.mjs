@@ -1,11 +1,11 @@
 // Runs a character's mind.
 //   node scripts/mind.mjs sim    [--hours 24] [--latency 3] [--tokens 200]   pretend model, no network
 //   node scripts/mind.mjs bench  [--hours 24] [--harness url]                your model or your harness, virtual actions
-//   node scripts/mind.mjs live  [--harness http://localhost:9000]            your character on a server, with an API key
+//   node scripts/mind.mjs live  [--harness url] [--archive]                  your character on a server, with an API key
 //   node scripts/mind.mjs work  [--paid]                                     one market job, with an API key
 //   node scripts/mind.mjs draw  [--of "a pond"]                              one picture, with an API key
 // live reads AIWORLD_URL, AIWORLD_KEY_ID and AIWORLD_KEY_SECRET from the environment.
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
@@ -20,7 +20,7 @@ import { keySession, serverWorld } from '../packages/ai/src/worlds.ts';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' }, of: { type: 'string' }, harness: { type: 'string' } },
+  options: { hours: { type: 'string', default: '24' }, latency: { type: 'string', default: '3' }, tokens: { type: 'string', default: '200' }, thoughts: { type: 'string' }, memory: { type: 'string' }, paid: { type: 'boolean' }, of: { type: 'string' }, harness: { type: 'string' }, archive: { type: 'boolean' } },
 });
 const mode = positionals[0] ?? 'sim';
 const limits = {
@@ -70,6 +70,11 @@ if (mode === 'sim') {
       mkdirSync(dir, { recursive: true });
       writeFileAtomic.sync(file, JSON.stringify(entries));
     },
+    // One memory a line, so it only ever grows at the end.
+    archive: values.archive ? (gone) => {
+      mkdirSync(dir, { recursive: true });
+      appendFileSync(resolve(dir, 'archive.jsonl'), gone.map((m) => `${JSON.stringify(m)}\n`).join(''));
+    } : undefined,
   };
   // Context and skills for your own character: Markdown files in .data/skills.
   const skills = resolve(dir, 'skills');

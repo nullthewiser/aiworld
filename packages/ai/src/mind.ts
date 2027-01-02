@@ -20,7 +20,12 @@ export interface World {
   act(doing: Doing, used?: Used & { provider?: string }): Promise<{ busyUntil: number }>;
 }
 export interface Clock { now(): number; sleep(ms: number): Promise<void> }
-export interface Store { load(): Memory[]; save(entries: Memory[]): void }
+export interface Store {
+  load(): Memory[];
+  save(entries: Memory[]): void;
+  /** Keeps what no longer fits the allowance. Without it, that is forgotten for good. */
+  archive?: (gone: Memory[]) => void;
+}
 
 /** why: 'model' chose, 'urgent' need, 'ration' of thoughts used up, or the model gave 'no answer'. */
 export interface Step { doing: Doing; why: 'model' | 'routine' | 'urgent' | 'ration' | 'no answer'; answer?: Answer; until: number }
@@ -121,6 +126,17 @@ export function createMind(options: MindOptions) {
     return { doing: chosen, why: 'model', answer };
   }
 
+  // Adds what they just did, and hands over whatever that pushed out.
+  function keep(doing: Doing, seen: Observation): void {
+    const before = store.load();
+    const entry = { at: clock.now(), text: `I chose to ${doing}.`, importance: mind.actions[doing].importance };
+    memories = remember(before, entry, limit(seen));
+    const gone = [...before, entry].filter((m) => !memories.includes(m));
+    // Put away first: a failure leaves the memory where it was.
+    if (gone.length) store.archive?.(gone);
+    store.save(memories);
+  }
+
   // One turn. Returns nothing when there was only waiting to do.
   async function step(): Promise<Step | 'retired' | undefined> {
     const seen = await world.observe();
@@ -133,8 +149,7 @@ export function createMind(options: MindOptions) {
     memories = store.load();
     const choice = await decide(seen);
     const { busyUntil } = await world.act(choice.doing, choice.answer);
-    memories = remember(store.load(), { at: clock.now(), text: `I chose to ${choice.doing}.`, importance: mind.actions[choice.doing].importance }, limit(seen));
-    store.save(memories);
+    keep(choice.doing, seen);
     // Never spin, even if the world says the action is already over.
     await clock.sleep(Math.max(1000, busyUntil - clock.now()));
     return { ...choice, until: busyUntil };

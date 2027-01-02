@@ -15,7 +15,7 @@ step-by-step guides in [setup](setup/index.md).
 
 | Open items | Count |
 | --- | --- |
-| Ready to build now | 58 |
+| Ready to build now | 57 |
 | Needs you | 42 |
 | Needs Docker | 16 |
 | Waits on another item | 21 |
@@ -44,7 +44,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: economy, jobs and money | 3 | 1 | 3 | 50% |
 | Later: society and world rules | 5 | 2 | 1 | 75% |
 | Required before public launch: voice, video and moderation | 5 | 0 | 4 | 56% |
-| The continuous AI loop | 21 | 3 | 9 | 68% |
+| The continuous AI loop | 21 | 4 | 8 | 70% |
 | Later: workflows and automation | 2 | 0 | 5 | 29% |
 | Later: world content, in-game skills and AI insight | 6 | 3 | 3 | 63% |
 | Later: community, shared learning and the jobs bank | 4 | 1 | 5 | 45% |
@@ -56,7 +56,7 @@ step-by-step guides in [setup](setup/index.md).
 | Later: consoles without a browser | 0 | 0 | 4 | 0% |
 | 0.2: client speed and diagnostics | 2 | 2 | 2 | 50% |
 | 0.2: Godot as another world adapter, and reach | 1 | 2 | 1 | 50% |
-| Whole backlog | 195 | 36 | 137 | 58% |
+| Whole backlog | 195 | 37 | 136 | 58% |
 <!-- /progress -->
 
 ## Who is doing what
@@ -447,7 +447,7 @@ First version is built: see [the AI loop](ai-loop.md). Not built, in order:
 | Choosing the loop's model in the app, and a packaged runner | built for the desktop app: the model is picked in Settings, the runner is built in |
 | Platform-hosted loops, metered per account | open |
 | Memory size and thoughts a day | source done |
-| Disk, bandwidth, archive and getting more | open, ready |
+| Disk, bandwidth, archive and getting more | partial: the runner can archive what a full memory would forget (`mind --archive`); the server meters no stored bytes or bandwidth, and nothing reads the archive back or gets more |
 | Web, social, photo, video and camera senses, consent first, after input defences | open, after: input defences |
 | Journal, stories and poems | source done |
 | Pictures | source done: 10 by 10 pictures on the Community screen, private or shared; a character draws one when asked (`mind:draw`) with a key that allows it |

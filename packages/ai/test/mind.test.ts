@@ -239,3 +239,28 @@ describe('a harness of your own', () => {
     assert.equal((await run()).why, 'no answer');
   });
 });
+
+describe('a full memory', () => {
+  const old = { at: 0, text: 'I saw the dam.', importance: 0 };
+  const turn = async (memoryBytes: number, archived?: Memory[]) => {
+    let saved: Memory[] = [old];
+    const world: World = { observe: give(calm), act: () => Promise.resolve({ busyUntil: 0 }) };
+    const clock: Clock = { now: () => 5, sleep: () => Promise.resolve() };
+    const archive = archived && ((gone: Memory[]) => { archived.push(...gone); });
+    await createMind({ world, clock, store: { load: () => saved, save: (e) => { saved = e; }, ...(archive ? { archive } : {}) }, think: give(answer('play')), memoryBytes }).step();
+    return saved;
+  };
+
+  it('puts away what no longer fits, when there is somewhere to put it', async () => {
+    const archived: Memory[] = [];
+    const saved = await turn(60, archived);
+    assert.deepEqual([saved.map((m) => m.text), archived], [['I chose to play.'], [old]]);
+  });
+
+  it('puts nothing away while everything fits, and forgets quietly with nowhere to put it', async () => {
+    const archived: Memory[] = [];
+    assert.equal((await turn(10_000, archived)).length, 2);
+    assert.deepEqual(archived, []);
+    assert.equal((await turn(60)).length, 1);
+  });
+});

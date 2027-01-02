@@ -29,6 +29,11 @@ The benchmark reports actions, model calls, answer time, tokens, cost and memory
 means the model did not reply with one of the listed actions. Add `--harness <address>` to run
 [your own harness](#choosing-a-harness) over the same kind of day and compare the two reports.
 
+## Keeping what does not fit
+
+A full memory forgets the least important, oldest first. `npm run mind -- --archive` writes those to
+`.data/archive.jsonl` on your machine instead, one a line. The character does not read the archive back.
+
 ## In the app
 
 **My pets → Their own life** shows where a character is and what its loop used each day, and lets a guardian set
