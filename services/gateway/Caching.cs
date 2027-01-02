@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
 
 namespace Aiworld.Gateway;
@@ -16,9 +17,19 @@ static class Caching
 
     public static StaticFileOptions Files() => new()
     {
+        ContentTypeProvider = Types(),
         OnPrepareResponse = c => c.Context.Response.Headers[HeaderNames.CacheControl] =
             For(c.Context.Request.Path),
     };
+
+    // The framework does not know 3D models, and does not serve a file whose type it does not know.
+    private static FileExtensionContentTypeProvider Types()
+    {
+        var types = new FileExtensionContentTypeProvider();
+        types.Mappings[".glb"] = "model/gltf-binary";
+        types.Mappings[".gltf"] = "model/gltf+json";
+        return types;
+    }
 
     private static string For(PathString path)
     {

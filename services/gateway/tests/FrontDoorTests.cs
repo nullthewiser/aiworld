@@ -45,6 +45,30 @@ public sealed class FrontDoorTests : IDisposable
         Assert.Equal(HttpStatusCode.BadGateway, (await browser.GetAsync(Path("/auth/health"))).StatusCode);
     }
 
+    [Fact]
+    public async Task ModelsTownsAndIconsAreKeptForADay()
+    {
+        var web = Directory.CreateTempSubdirectory();
+        string[] files = ["models/a.glb", "towns/a.json", "icon.png", "icon.svg", "other.png"];
+        foreach (var file in files)
+        {
+            var path = System.IO.Path.Combine(web.FullName, file);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, "x");
+        }
+        using var host = new Host();
+        host.Settings["webroot"] = web.FullName;
+        var browser = host.Browser();
+        foreach (var file in files)
+        {
+            var reply = await browser.GetAsync(Path("/" + file));
+            Assert.True(reply.IsSuccessStatusCode, file + " " + reply.StatusCode);
+            var kept = reply.Headers.CacheControl!.ToString();
+            Assert.Equal(file != "other.png", kept.Contains("max-age=86400", StringComparison.Ordinal));
+        }
+        web.Delete(true);
+    }
+
     [Theory]
     [InlineData("https://play.test", true)]
     [InlineData("http://play.test", false)]
